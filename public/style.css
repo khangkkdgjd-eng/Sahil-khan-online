@@ -2769,3 +2769,24 @@ body.fx-open .bottomnav *,body.fx-open .bottomnav *:before,body.fx-open .bottomn
 .sme-cat.anim-clap{animation:catClap .65s ease-in-out infinite}
 @media(max-width:380px){.cat-sticker-art{width:50px;height:50px}.cat-sticker-name{font-size:9.5px}.sme-cat{width:78px;height:78px}}
 @media(prefers-reduced-motion:reduce){.dock-cat,.cat-sticker-art,.sme-cat{animation:none!important}}
+
+/* ===== v90: room top real signal bars (photo jaisay green bars) ===== */
+.sig-slot{flex:none;display:flex;align-items:center;padding-right:8px;z-index:3}
+.sig-indicator{display:inline-flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;
+ padding:3px 5px;border-radius:9px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.sig-bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+.sig-bars i{width:4px;border-radius:1.5px;background:rgba(255,255,255,.28);display:block}
+.sig-fan{width:24px;height:18px;display:block}
+.sig-fan path{stroke:rgba(255,255,255,.3)}
+.sig-fan circle{fill:rgba(255,255,255,.3)}
+.sig-label{font-size:8.5px;font-weight:900;letter-spacing:.4px;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sig-good .sig-bars i.on{background:linear-gradient(180deg,#86efac,#22c55e);box-shadow:0 0 7px rgba(34,197,94,.95)}
+.sig-good .sig-fan path.on{stroke:#22c55e;filter:drop-shadow(0 0 3px rgba(34,197,94,.9))}
+.sig-good .sig-fan circle.on{fill:#22c55e}
+.sig-weak .sig-bars i.on{background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 0 7px rgba(245,158,11,.9)}
+.sig-weak .sig-fan path.on{stroke:#f59e0b}
+.sig-weak .sig-fan circle.on{fill:#f59e0b}
+.sig-bad .sig-bars i.on{background:linear-gradient(180deg,#fca5a5,#ef4444);box-shadow:0 0 7px rgba(239,68,68,.9)}
+.sig-bad .sig-fan path.on{stroke:#ef4444}
+.sig-bad .sig-fan circle.on{fill:#ef4444}
+@media(max-width:560px){.sig-slot{padding-right:4px}.sig-bars i{width:3.5px}.sig-fan{width:21px}}

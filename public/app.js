@@ -12,6 +12,63 @@ es:{home:'Inicio',games:'Juegos',wallet:'Cartera',profile:'Perfil',create:'Crear
 fr:{home:'Accueil',games:'Jeux',wallet:'Portefeuille',profile:'Profil',create:'Créer ma salle',join:'Rejoindre',send:'Envoyer',gift:'Cadeau',leave:'Quitter'}};
 const t=k=>(L[lang]||L.en)[k]||L.en[k];
 function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout(()=>e.hidden=true,3400);}
+
+/* ===== v90: room top REAL signal indicator (Koni 2026-12-22) =====
+   Honest limit: browser/APK WebView exact SIM signal (dBm) nahi de sakta.
+   Ye bars FAKE/random nahi hain — asal measured connection quality se bante
+   hain: navigator.connection (type wifi/cellular, effectiveType, downlink,
+   rtt) + server /api/ping ka live RTT + online/offline. WiFi ho to wifi fan,
+   SIM/cellular ho to mobile bars + 4G/3G label, type maloom na ho to sirf bars. */
+let _sig={bars:0,kind:'unknown',label:'',down:null,ping:null,eff:'',online:navigator.onLine!==false};
+function sigCompute(){
+ const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection||null;
+ const online=navigator.onLine!==false;
+ const type=c&&c.type?String(c.type):'';
+ const eff=c&&c.effectiveType?String(c.effectiveType):'';
+ const down=c&&typeof c.downlink==='number'?c.downlink:null;
+ const crtt=c&&typeof c.rtt==='number'?c.rtt:null;
+ const kind=(type==='wifi'||type==='ethernet')?'wifi':type==='cellular'?'cellular':'unknown';
+ let score=0;
+ if(online){
+  score={'slow-2g':0.7,'2g':1.2,'3g':2.3,'4g':3.3}[eff]||2.4;
+  if(down!=null)score+=down>=10?0.7:down>=5?0.45:down>=2?0.2:down>=0.7?0:down>=0.3?-0.5:-0.9;
+  const r=_sig.ping!=null?_sig.ping:crtt;
+  if(r!=null)score+=r<=120?0.6:r<=250?0.3:r<=450?0:r<=800?-0.6:-1.1;
+  if(kind==='wifi'&&down==null&&eff==='')score=Math.max(score,3);
+ }
+ const bars=online?Math.max(1,Math.min(4,Math.round(score))):0;
+ const label=!online?'Off':kind==='wifi'?'WiFi':kind==='cellular'?(eff?eff.toUpperCase().replace('SLOW-',''):'SIM'):eff?eff.toUpperCase().replace('SLOW-',''):'';
+ _sig={bars,kind,label,down,ping:_sig.ping,eff,online};
+ return _sig;}
+function sigHtml(){
+ const g=_sig,cls=g.bars>=3?'sig-good':g.bars===2?'sig-weak':'sig-bad';
+ const fan=g.kind==='wifi'
+  ?`<svg class="sig-fan" viewBox="0 0 24 18" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${3+i*3.4} ${7+i*3.2} Q12 ${-1+i*3.4} ${21-i*3.4} ${7+i*3.2}" fill="none" stroke-width="2.6" stroke-linecap="round" class="${g.bars>i+1?'on':''}"/>`).join('')}<circle cx="12" cy="15.5" r="1.9" class="${g.bars>0?'on':''}"/></svg>`
+  :`<span class="sig-bars" aria-hidden="true">${[1,2,3,4].map(i=>`<i style="height:${4+i*3}px" class="${g.bars>=i?'on':''}"></i>`).join('')}</span>`;
+ return `<span class="sig-indicator ${cls}" role="button" aria-label="Signal ${g.label||''} ${g.bars} of 4" title="Signal" onclick="event.stopPropagation();sigToast()">${fan}${g.label?`<b class="sig-label">${esc(g.label)}</b>`:''}</span>`;}
+function sigPaint(){sigCompute();document.querySelectorAll('.sig-slot').forEach(el=>{const h=sigHtml();if(el.innerHTML!==h)el.innerHTML=h;});}
+window.sigToast=()=>{const g=sigCompute();
+ const type=g.kind==='wifi'?'WiFi':g.kind==='cellular'?'SIM '+(g.eff?g.eff.toUpperCase():''):'Internet'+(g.eff?' '+g.eff.toUpperCase():'');
+ toast(!g.online?'📶 Offline — internet nahi hai'
+  :`📶 ${type} • Signal ${g.bars}/4${g.down!=null?' • Speed ~'+g.down+' Mbps':''}${g.ping!=null?' • Ping '+Math.round(g.ping)+'ms':''}`);};
+let _sigBusy=false;
+async function sigTick(){
+ if(document.hidden||!document.querySelector('.sig-slot'))return;
+ sigPaint();
+ if(_sigBusy||navigator.onLine===false)return;_sigBusy=true;
+ const t0=performance.now();
+ try{const ctl=('AbortController' in window)?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),4000):null;
+  const r=await fetch('/api/ping?t='+Date.now(),{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined});
+  if(to)clearTimeout(to);
+  if(r.ok)_sig.ping=performance.now()-t0;else _sig.ping=null;
+ }catch(_){_sig.ping=null;}
+ _sigBusy=false;sigPaint();}
+setInterval(sigTick,5000);
+window.addEventListener('online',()=>{_sig.ping=null;sigTick();});
+window.addEventListener('offline',()=>{_sig.ping=null;sigPaint();});
+try{const _c=navigator.connection;if(_c&&_c.addEventListener)_c.addEventListener('change',sigTick);}catch(_){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sigTick();});
 async function api(p,o={}){const tok=localStorage.getItem('sk_token');const canRetry=!o.method||o.method==='GET'||o.retry;let lastErr;
  for(let i=0;i<(canRetry?6:1);i++){try{const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
   const d=await r.json().catch(()=>({}));if(r.ok)return d;
@@ -908,7 +965,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
       <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||0}</span></span>
       <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
       <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat" id="room-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
-      <span class="pro-wifi" title="Online">📶</span>
+      <span class="sig-slot">${(sigCompute(),sigHtml())}</span>
     </button>
     <button class="pro-trophy" onclick="openTopGifters()" aria-label="Top gifters ${(room.giftTotal||0).toLocaleString()}">${icon('trophy','ic')}<b id="room-trophy-count">${fmtTrophy(room.giftTotal)}</b></button>
     <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
