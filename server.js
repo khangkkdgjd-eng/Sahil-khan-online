@@ -555,6 +555,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       results.push({videoId:m[1],title:'YouTube video',thumb:'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg'});}}
     return send(res,200,{results});}
    catch(e){return send(res,502,{error:'YouTube search failed'});}}
+  if(p==='/api/ping'&&req.method==='GET'){return send(res,200,{ok:true,t:Date.now()});} /* v90 signal ping: tiny, no auth, no-store */
   if(p==='/api/catalog'){const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
    return send(res,200,{gifts:[...GIFTS.map(g=>({...g,price:gp[g.id]!=null?gp[g.id]:g.price})),...celeb],
