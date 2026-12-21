@@ -659,6 +659,7 @@ window.createRoom=async()=>{if(window._busy)return;window._busy=true;
 window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;view='room';window._pendingEntry=jd.entry||null;
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
+  events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
  events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);syncRtc();if(view!=='room')return;const same=prev&&prev.id===room.id&&prev.theme===room.theme&&prev.type===room.type&&prev.name===room.name&&JSON.stringify(prev.yt||{})===JSON.stringify(room.yt||{})&&prev.members.length===room.members.length&&prev.members.every((m,i)=>m.userId===room.members[i].userId);if(!(same&&patchRoomDom()))renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
@@ -858,7 +859,14 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const mine=room.seats.find(s=>s.userId===me.id);
    const el=mine&&document.querySelector(`[data-seat="${mine.n}"]`);if(el)el.classList.toggle('speaking-live',lv>.14);}
   else if(track)track.style.width='8%';
-  for(const[pid,e]of rtcPeers){if(e.pc&&e.pc.connectionState!=='connected')rtcNudge(pid,e);
+  if(myMicOn()&&micStream)startRelayCapture();else stopRelayCapture();
+  updateVoiceStatus();
+  for(const[pid,e]of rtcPeers){
+   if(e.pc&&e.pc.connectionState!=='connected'&&Date.now()-(e.createdAt||0)>14000){
+    /* 14s se nahi juda — pura peer dobara banao (relay-only try bhi hoga) */
+    window._rtcAttempt=window._rtcAttempt||{};window._rtcAttempt[pid]=(window._rtcAttempt[pid]||0)+1;
+    rtcClosePeer(pid,false);syncRtc();continue;}
+   if(e.pc&&e.pc.connectionState!=='connected')rtcNudge(pid,e);
    const seat=room.seats.find(s=>s.userId===pid);
    const el=seat&&document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
    el.classList.toggle('speaking-live',!!(seat.mic&&analyserLevel(e.analyser)>.14));}
@@ -884,10 +892,11 @@ async function rtcNudge(pid,e){if(!e.pc||e.pc.connectionState==='connected')retu
 function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
  /* Entry pehle map mein daalo — syncRtc aur offer ek saath aayein to do
     alag connections ban kar voice adhoori reh jati thi. */
- e={pc:null,audio:null,analyser:null,makingOffer:false,pendingIce:[],polite:me.id>pid,initiator:me.id<pid,restartTimer:null,lastOfferAt:0,lastNudgeAt:0,lastRemoteOfferSdp:null,lastAnswer:null,connectedToast:false,ready:null};
+ e={pc:null,audio:null,analyser:null,makingOffer:false,pendingIce:[],polite:me.id>pid,initiator:me.id<pid,restartTimer:null,lastOfferAt:0,lastNudgeAt:0,lastRemoteOfferSdp:null,lastAnswer:null,connectedToast:false,ready:null,createdAt:Date.now()};
  rtcPeers.set(pid,e);
  e.ready=(async()=>{
- const pc=new RTCPeerConnection({iceServers:await rtcIceServers(),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:4});
+ const _att=(window._rtcAttempt&&window._rtcAttempt[pid])||0;
+  const pc=new RTCPeerConnection({iceServers:await rtcIceServers(),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:4,...(_att%2===1?{iceTransportPolicy:'relay'}:{})});
  const audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.volume=1;audio.muted=false;
  rtcAudioBox().appendChild(audio);
  e.pc=pc;e.audio=audio;
@@ -925,7 +934,8 @@ async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')r
   if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());
   for(const pid of others){const e=await rtcPeer(pid);
    const localTrack=micStream&&micStream.getAudioTracks()[0];
-   if(e.sender&&e.sender.track!==localTrack){try{await e.sender.replaceTrack(localTrack||null);}catch(_){}}
+   if(e.sender&&e.sender.track!==localTrack){try{await e.sender.replaceTrack(localTrack||null);}catch(_){}
+    if(localTrack&&e.pc.signalingState==='stable'){if(e.initiator)rtcMakeOffer(pid,e);else rtcSignal(pid,'hello',null);}}
    if(e.initiator&&e.pc.signalingState==='stable'&&!e.pc.localDescription)rtcMakeOffer(pid,e);
    else rtcNudge(pid,e);}
   startRtcLevels();
@@ -954,11 +964,85 @@ async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)retu
    if(pc.remoteDescription){try{await pc.addIceCandidate(d.data);}catch(_){}}
    else e.pendingIce.push(d.data);}
  }catch(_){}}
-function stopRtc(sendBye){for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,sendBye);
+function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)_vs.hidden=true;
+ for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,sendBye);
  if(micStream){micStream.getTracks().forEach(tr=>tr.stop());micStream=null;}
  window._localAnalyser=null;window._rtcTapToast=false;}
+/* ===== Server-relay voice fallback =====
+   WebRTC direct connection mobile CGNAT par fail ho jaye to mic voice
+   server ke through (HTTPS POST + SSE) jati hai — chat/entry jis raaste
+   se chal raha hai, voice bhi usi se chalegi. WebRTC jud jaye to relay
+   khud band ho jata hai (double awaz nahi aati). */
+let relayNode=null,relaySrc=null,relayBuf=[],relaySeq=0,relayLastSend=0,relaySending=false;
+const relayPlay={}; // fromId -> {next:AudioContext time}
+function mulawEncode(sample){const BIAS=132,CLIP=32635;let sign=sample<0?0x80:0;sample=Math.min(Math.abs(sample),CLIP)+BIAS;
+ let exp=7;for(let m=0x4000;!(sample&m)&&exp>0;m>>=1)exp--;
+ return ~(sign|(exp<<4)|((sample>>(exp+3))&0x0F))&0xFF;}
+function mulawDecode(u){u=~u&0xFF;const sign=u&0x80,exp=(u>>4)&7,man=u&0x0F;
+ let sample=(((man<<3)+132)<<exp)-132;return (sign?-sample:sample)/32768;}
+function anyPeerConnected(){for(const e of rtcPeers.values())if(e.pc&&e.pc.connectionState==='connected')return true;return false;}
+function relayNeeded(){ /* koi dusra member hai aur WebRTC nahi juda */
+ if(!room||!me)return false;
+ const others=(room.members||[]).some(m=>m.userId&&m.userId!==me.id);
+ return others&&!anyPeerConnected();}
+function startRelayCapture(){
+ if(relayNode||!micStream)return;
+ try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
+  relaySrc=rtcCtx.createMediaStreamSource(micStream);
+  relayNode=rtcCtx.createScriptProcessor(4096,1,1);
+  const inRate=rtcCtx.sampleRate,ratio=inRate/16000;
+  relayNode.onaudioprocess=ev=>{
+   if(!myMicOn()||!relayNeeded()){relayBuf=[];return;}
+   const ch=ev.inputBuffer.getChannelData(0);
+   let peak=0;for(let i=0;i<ch.length;i+=16)peak=Math.max(peak,Math.abs(ch[i]));
+   const outLen=Math.floor(ch.length/ratio);
+   for(let i=0;i<outLen;i++){const v=ch[Math.floor(i*ratio)]||0;
+    relayBuf.push(mulawEncode(Math.max(-1,Math.min(1,v))*32767));}
+   const nowMs=Date.now();
+   if(relayBuf.length>=3200){ /* ~200ms chunk */
+    const chunk=relayBuf.splice(0,3200);
+    if(peak<0.008&&nowMs-relayLastSend<900)return; /* khamoshi skip, bandwidth bache */
+    if(relaySending)return;relaySending=true;relayLastSend=nowMs;
+    let bin='';for(let i=0;i<chunk.length;i+=1024)bin+=String.fromCharCode.apply(null,chunk.slice(i,i+1024));
+    post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,data:btoa(bin)})
+     .catch(()=>{}).finally(()=>{relaySending=false;});}};
+  relaySrc.connect(relayNode);relayNode.connect(rtcCtx.destination);
+ }catch(_){relayNode=null;}}
+function stopRelayCapture(){try{if(relayNode){relayNode.onaudioprocess=null;relayNode.disconnect();}}catch(_){}
+ try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayBuf=[];}
+function playRelayVoice(d){
+ if(!room||!me||!d||d.from===me.id||!d.data)return;
+ const peer=rtcPeers.get(d.from);
+ if(peer&&peer.pc&&peer.pc.connectionState==='connected')return; /* WebRTC awaz already aa rahi */
+ try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
+  const bin=atob(d.data),n=bin.length;
+  const buf=rtcCtx.createBuffer(1,n,16000),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=mulawDecode(bin.charCodeAt(i));
+  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0});
+  const t0=Math.max(rtcCtx.currentTime+0.12,st.next);
+  const src=rtcCtx.createBufferSource();src.buffer=buf;src.connect(rtcCtx.destination);
+  src.start(t0);st.next=t0+buf.duration;
+  window._relayHeardAt=Date.now();
+ }catch(_){}}
+function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement('div');
+ b.id='voice-status';b.className='voice-status';document.body.appendChild(b);}return b;}
+function updateVoiceStatus(){
+ const b=voiceStatusEl();
+ if(!room||view!=='room'){b.hidden=true;return;}
+ const others=(room.members||[]).filter(m=>m.userId&&m.userId!==me.id).length;
+ if(!others){b.hidden=true;return;}
+ b.hidden=false;
+ if(anyPeerConnected()){b.textContent='🔊 Voice connect hai — bol sakte hain';b.className='voice-status ok';}
+ else if(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000){b.textContent='🔊 Voice chal rahi hai (server relay)';b.className='voice-status ok';}
+ else if(myMicOn()&&!micStream){b.textContent='🎤 Mic permission ke liye screen tap karein';b.className='voice-status warn';}
+ else{b.textContent='⏳ Voice connect ho rahi hai…';b.className='voice-status';}}
+
 document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});
- if(rtcCtx&&rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});},{passive:true});
+ if(rtcCtx&&rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
+ if(room&&view==='room'&&myMicOn()&&!micStream&&!window._micAsking){window._micAsking=true;
+  ensureMic().then(()=>syncRtc()).catch(()=>{}).finally(()=>{window._micAsking=false;});}},{passive:true});
 window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  if(!mine)return toast('Take a mic seat first');if(mine.ownerMuted&&!mine.mic)return toast('Owner ne mute kiya hai — song bhi band hai');
  if(mine.mic&&!micStream){try{await ensureMic();syncRtc();toast('Mic on — voice live hai 🎤');}
