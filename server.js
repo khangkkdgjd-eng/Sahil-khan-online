@@ -16,12 +16,12 @@ let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],e
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
   payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},upaisa:{number:'',title:''},bank:{name:'',title:'',iban:''}},
-  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:''},
+  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
  games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
  vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
-try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
+try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 const GAME_KEYS=['greedy','supercar','football'];
 const clampNum=(v,lo,hi,def)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):def;};
 const cleanTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v):'00:00';
@@ -37,6 +37,9 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
  g.maxBet=Math.max(g.minBet,Math.round(clampNum(g.maxBet,g.minBet,100000000,1000000)));return g;}
 db.settings.payments=db.settings.payments||{};for(const k of['easypaisa','jazzcash','upaisa'])db.settings.payments[k]=Object.assign({number:'',title:''},db.settings.payments[k]||{});db.settings.payments.bank=Object.assign({name:'',title:'',iban:''},db.settings.payments.bank||{});
 normalizeGameSettings();
+db.settings.loginKeys=db.settings.loginKeys||{};if(!db.settings.loginKeys.x)db.settings.loginKeys.x='VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';db.settings.loginSecrets=Object.assign({google:'',x:''},db.settings.loginSecrets||{});
+/* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
+const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':''}};};
 let st=null;function saveNow(){clearTimeout(st);try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});const tmp=DATA_FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(db));fs.renameSync(tmp,DATA_FILE);}catch(e){console.error(e.message)}}
 function save(){clearTimeout(st);st=setTimeout(saveNow,700);}
 process.on('SIGTERM',()=>{saveNow();process.exit(0);});process.on('SIGINT',()=>{saveNow();process.exit(0);});
@@ -541,6 +544,39 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     gu.googleId=prof.sub;gu.provider='google';if(prof.picture)gu.picture=prof.picture;save();
     res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(gu.id)});return res.end();
    }catch(e){console.error('google oauth',e.message);return fail('google-error');}}
+  if(p==='/auth/x/callback'&&req.method==='GET'){ /* v93 X/Twitter OAuth 2.0 + PKCE plain (code_challenge=state) */
+   const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
+   if(url.searchParams.get('error'))return fail('x-denied');
+   const code=url.searchParams.get('code'),state=url.searchParams.get('state');
+   if(!code)return fail('x-no-code');
+   if(!state)return fail('x-no-state');
+   const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};
+   const clientId=process.env.X_CLIENT_ID||lk.x;
+   const clientSecret=process.env.X_CLIENT_SECRET||ls.x;
+   if(!clientId||!clientSecret)return fail('x-not-configured');
+   const proto=req.headers['x-forwarded-proto']||'https';
+   const redirectUri=proto+'://'+req.headers.host+'/auth/x/callback';
+   try{
+    const tr=await fetch('https://api.twitter.com/2/oauth2/token',{method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded',
+      Authorization:'Basic '+Buffer.from(clientId+':'+clientSecret).toString('base64')},
+     body:new URLSearchParams({code,grant_type:'authorization_code',redirect_uri:redirectUri,code_verifier:state})});
+    const tok=await tr.json().catch(()=>({}));if(!tr.ok||!tok.access_token)return fail('x-token-failed');
+    const ur=await fetch('https://api.twitter.com/2/users/me?user.fields=profile_image_url,username,name',
+     {headers:{Authorization:'Bearer '+tok.access_token}});
+    const prof=await ur.json().catch(()=>({}));const xd=prof&&prof.data;
+    if(!ur.ok||!xd||!xd.id)return fail('x-profile-failed');
+    const username=String(xd.username||'').toLowerCase();
+    let xu=db.users.find(x=>x.xId===String(xd.id))||(username?db.users.find(x=>String(x.xUsername||'').toLowerCase()===username):null);
+    if(xu&&xu.blocked)return fail('blocked');
+    const isNew=!xu;
+    if(!xu)xu=makeUser({name:xd.name||xd.username||'X Member'});
+    xu.xId=String(xd.id);if(xd.username)xu.xUsername=xd.username;xu.provider='x';
+    if(isNew&&xd.name)xu.name=clean(xd.name,40)||xu.name;
+    if(xd.profile_image_url)xu.picture=String(xd.profile_image_url).replace('_normal.','_400x400.');
+    save();
+    res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(xu.id)});return res.end();
+   }catch(e){console.error('x oauth',e.message);return fail('x-error');}}
   if(p==='/api/youtube/search'){const q=clean(url.searchParams.get('q'),120);
    if(!q)return send(res,400,{error:'Write a song name'});
    try{const r=await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q),
@@ -1218,14 +1254,23 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(p==='/api/owner/data'){const gameStats={};for(const k of GAME_KEYS){const hs=db.gameHistory.filter(h=>h.game===k);
      const totalBet=hs.reduce((a,h)=>a+(h.totalBet||0),0),totalPay=hs.reduce((a,h)=>a+(h.totalPay||0),0);
      gameStats[k]={rounds:hs.length,totalBet,totalPay,ownerSaved:totalBet-totalPay,actualWinPercent:totalBet?Math.round(totalPay/totalBet*1000)/10:0};}
-    return send(res,200,{settings:db.settings,gameStats,recharges:db.recharges.slice(-50).reverse(),
+    return send(res,200,{settings:maskedSettings(),gameStats,recharges:db.recharges.slice(-50).reverse(),
     reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(roomView),
     gameHistory:db.gameHistory.slice(0,30),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
    const b=req.method==='POST'?await readBody(req):{};
-   if(p==='/api/owner/settings'){db.settings=Object.assign(db.settings,b.settings||{});normalizeGameSettings();
+   if(p==='/api/owner/settings'){const inc=b.settings||{};const prevSecrets={...(db.settings.loginSecrets||{})},prevKeys={...(db.settings.loginKeys||{})};
+    db.settings=Object.assign(db.settings,inc);
+    /* Secrets: khaali ya 'saved' placeholder aaye to purana secret hi rahega;
+       naya likha ho tabhi badlega. Catalog mein secrets kabhi nahi jaate. */
+    const incSecrets=inc.loginSecrets||{};db.settings.loginSecrets={google:prevSecrets.google||'',x:prevSecrets.x||''};
+    for(const k of['google','x']){const v=String(incSecrets[k]||'').trim();if(v&&v!=='saved')db.settings.loginSecrets[k]=v;}
+    db.settings.loginKeys=Object.assign({},prevKeys,inc.loginKeys||{});
+    if(!db.settings.loginKeys.x)db.settings.loginKeys.x=prevKeys.x||'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';
+    if(!db.settings.loginKeys.google)db.settings.loginKeys.google=prevKeys.google||'';
+    normalizeGameSettings();
     for(const k of GAME_KEYS){const r=rounds[k];if(r&&!r.result&&!r.bets.length)newRound(k);}
     db.audit.unshift({action:'settings games '+GAME_KEYS.map(k=>k+' win '+db.settings.games.controls[k].winPercent+'% round '+db.settings.games.controls[k].roundSeconds+'s').join(', '),at:now()});saveNow();
-    return send(res,200,{settings:db.settings});}
+    return send(res,200,{settings:maskedSettings()});}
    if(p==='/api/owner/recharge/decide'){const r=db.recharges.find(x=>x.id===b.id);
     if(!r||r.status!=='pending')return send(res,404,{error:'Not pending'});
     r.status=b.approve?'approved':'rejected';
