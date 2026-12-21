@@ -414,7 +414,7 @@ function tickSnd(final){if(localStorage.getItem('sk_sound')==='off')return;
   gn.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(gn).connect(audioCtx.destination);
   o.start(t);o.stop(t+.2);}catch(_){}}
 function fxKey(name){const n=String(name).toLowerCase();
- const map=[[/pyara song|sahil song/,'sahil-song'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
+ const map=[[/pyara song|sahil song/,'sahil-song'],[/cp rose rain|rose rain/,'petals'],[/cp diamond heart|diamond heart/,'diamond'],[/cp love heart|love heart|couple heart sky|dancing couple|pink couple|cp couple/,'couple'],[/golden cp rings|cp rings/,'ring'],[/cp bear/,'bear'],[/cp wedding suits|cp royal wedding|royal wedding|royal couple suit|bride|groom/,'wedding'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
  [/bear/,'bear'],[/elephant/,'elephant'],[/wolf/,'wolf'],[/cobra/,'cobra'],[/camel/,'camel'],[/horse|carriage/,'horse'],
  [/bubu|bunny|rabbit/,'bunny'],[/cat|biu/,'cat'],[/bomb|boom/,'bomb'],[/hammer/,'hammer'],[/boxing/,'boxing'],
  [/war|battle/,'war'],[/rocket|spaceship/,'rocket'],[/plane/,'plane'],[/jet/,'jet'],[/thunder.*motorcycle/,'bike'],
@@ -423,9 +423,9 @@ function fxKey(name){const n=String(name).toLowerCase();
  [/dream sportcar|pink car|pink convertible/,'pink-car'],[/bugatti|mclaren/,'supercar-blue'],[/golden ferrari|ferrari/,'supercar-gold'],[/red sportcar/,'supercar-red'],[/bicycle/,'bicycle'],[/fighter/,'jet'],[/convertible/,'convertible'],[/jeep/,'jeep'],[/police/,'police'],[/limousine/,'limo'],
  [/supercar|speed|car/,'supercar-gold'],[/patang|kite/,'kite'],[/sankranti|firework|surprise|celebrat/,'fireworks'],
  [/cake|birthday/,'cake'],[/kiss|lipstick/,'kiss'],[/proposal|ring/,'ring'],
- [/cp|couple|suit|bride|groom/,'wedding'],[/wedding|marriage|dress|prince|princess|queen|cleopatra/,'wedding'],
+ [/suit|wedding|marriage|dress|prince|princess|queen|cleopatra/,'wedding'],[/cp|couple/,'couple'],
  [/banquet|picnic|dating|date|meet|journey|love|heart|cupid|confession|chocolate|candy|hug|promise/,'couple'],
- [/rose rain/,'petals'],[/diamond heart|love heart/,'heart'],[/rose/,'rose'],[/flower|petal/,'petals'],[/diamond|gem|jewel|emerald|crystal/,'diamond'],
+ [/rose/,'rose'],[/flower|petal/,'petals'],[/diamond|gem|jewel|emerald|crystal/,'diamond'],
  [/vault|tycoon|money|storm|fountain|gold|pot|card|blessing|lucky/,'coins'],[/palace/,'palace'],[/crown|throne/,'crown'],
  [/angel|cloud/,'clouds'],[/planet/,'planet'],[/space|nebula|battleship/,'nebula'],[/airship|balloon/,'balloon'],
  [/tribe/,'tribe'],[/lightning/,'lightning'],[/oud|guitar|concert|music/,'guitar'],[/food|kunafa|baklava|rice|snack/,'food'],
@@ -441,17 +441,20 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=song?16000:Math.min(ms||5200,isEntry?4800:12000);
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=72" autoplay playsinline preload="auto" ${dur>6000?'loop':''} ${snd?'':'muted'}></video>
-  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div><div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel||1,110)}<b>CP Lv${opts.cpLevel||1}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=86" autoplay playsinline preload="auto" ${dur>6000?'loop':''} ${snd?'':'muted'}></video>
+  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
    <b>${esc(title)}</b><span class="fx-sub">${esc(sub)}</span>
    <span class="fx-sound" hidden>🔇 Tap for sound</span></div></div>`;
  e.hidden=false;const v=e.querySelector('video');
- const close=()=>{clearTimeout(e._t);e.hidden=true;e.innerHTML='';};
+ document.body.classList.add('fx-open'); /* fx video ke dauran peeche ki animations pause — video smooth */
+ const close=()=>{clearTimeout(e._t);e.hidden=true;e.innerHTML='';document.body.classList.remove('fx-open');};
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
-  const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});
+  const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=86';v.load();tryPlay();}};
+  tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   v.onended=()=>{if(!v.loop)setTimeout(close,350);};}
  e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
@@ -818,20 +821,21 @@ window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200,g.cp&&g.cp.partner?{cp:true,cpLevel:g.cp.level}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
  events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
  }catch(e){toast(e.message)}finally{window._joining=false;}};
 
-function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
+function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
  const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
  <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
  ${m?`<div class="seat-badges">${roomRoleBadge(s.userId)}${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}${cpBadge(m.cp)}</div>`:''}
  ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
- </div>`;}).join('');}
+ </div>`;}
+function seatsHtml(){return room.seats.map(seatHtml).join('');}
 
 /* Dono CP partner mic seats par hon to beech mein shining dil (level size/rang/wings) */
 function cpHeartsHtml(){if(!room)return'';const seated={};
@@ -859,10 +863,23 @@ function positionCpHearts(){const wrap=document.querySelector('.seats-wrap');if(
    line.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(by-ay,bx-ax)}rad)`;
    line.style.top='-20px';}});}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
-let _seatsSig='';
+let _seatSigs={},_cpSig='';
+function seatSig(s){const mm=room.members.find(x=>x.userId===s.userId);
+ return [s.userId||'',s.mic?1:0,s.locked?1:0,mm?mm.name:'',mm?mm.level||0:0,mm?mm.vip||0:0,mm?mm.svip||0:0,
+  mm?mm.picture||'':'',roomRoleOfId(s.userId)||'',mm&&mm.cp?mm.cp.partnerId+'/'+mm.cp.level:'',
+  mm&&mm.equipped?mm.equipped['Mic Seat Effects']||'':'',mm&&mm.equipped?mm.equipped.frameOff?'off':(mm.equipped['VIP Frame']||mm.equipped.Frame||''):''].join(':');}
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
- const sig=room.seats.map(s=>{const mm=room.members.find(x=>x.userId===s.userId);return s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)+':'+(mm?mm.level||0:0)+':'+(roomRoleOfId(s.userId)||'')+':'+(mm&&mm.cp?mm.cp.partnerId+'/'+mm.cp.level:'');}).join('|')+'#'+room.members.length;
- if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();const hw=$('cp-hearts');if(hw)hw.innerHTML=cpHeartsHtml();}
+ /* Per-seat patch: sirf badli hui seat ka DOM badlo, baaki seats ke img
+    nodes waisay ke waisay — DP/frame dobara load/decode nahi, blink nahi. */
+ const nodes=box.querySelectorAll('[data-seat]');
+ if(nodes.length!==room.seats.length){box.innerHTML=seatsHtml();_seatSigs={};
+  room.seats.forEach(s=>_seatSigs[s.n]=seatSig(s));}
+ else room.seats.forEach((s,i)=>{const sig=seatSig(s);
+  if(_seatSigs[s.n]!==sig){_seatSigs[s.n]=sig;
+   const tmp=document.createElement('div');tmp.innerHTML=seatHtml(s);
+   if(tmp.firstElementChild)nodes[i].replaceWith(tmp.firstElementChild);}});
+ const cpSig=room.seats.map(s=>s.userId||'').join(',')+'#'+(room.members||[]).map(m=>m.cp?m.userId+'>'+m.cp.partnerId+'/'+m.cp.level:'').join(',');
+ if(cpSig!==_cpSig){_cpSig=cpSig;const hw=$('cp-hearts');if(hw)hw.innerHTML=cpHeartsHtml();}
  requestAnimationFrame(positionCpHearts);
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
@@ -939,7 +956,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
     if(_oldMenu)_oldMenu.remove();if(_newMenu)_oldStage.appendChild(_newMenu);
     const _oldNav=document.querySelector('#app > nav, #app .bottom-nav'),_newNav=_tpl.content.querySelector('nav');
     if(_oldNav&&_newNav)_oldNav.replaceWith(_newNav);
-    _seatsSig='';
+    _seatSigs={};_cpSig='';
     if(window._ytPlayingState!==undefined&&window._ytPlayingState!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');
     _morphed=true;}}}catch(_){_morphed=false;}
  if(!_morphed)$('app').innerHTML=_html;requestAnimationFrame(positionCpHearts);
@@ -1061,7 +1078,7 @@ async function ensureMic(){
  window._micError=null;
  micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';
   tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())syncRtc();}};});
- startRtcLevels();if(myMicOn())startRelayCapture();return micStream;})();
+ startRtcLevels();if(myMicOn()&&relayNeeded())startRelayCapture();return micStream;})();
  try{return await micPromise;}finally{micPromise=null;}}
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
@@ -1083,8 +1100,8 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const mine=room.seats.find(s=>s.userId===me.id);
    const el=mine&&document.querySelector(`[data-seat="${mine.n}"]`);if(el)el.classList.toggle('speaking-live',lv>.14);}
   else if(track)track.style.width='8%';
-  if(myMicOn()&&micStream){if(relayNode&&relayStream!==micStream)stopRelayCapture();startRelayCapture();}
-  else stopRelayCapture();
+  if(myMicOn()&&micStream&&relayNeeded()){if(relayNode&&relayStream!==micStream)stopRelayCapture();startRelayCapture();}
+  else stopRelayCapture(); /* sab WebRTC confirm kar dein to capture bhi band — CPU/net free */
   if(myMicOn()&&!micStream&&Date.now()-(window._micRetryAt||0)>5000){window._micRetryAt=Date.now();syncRtc();}
   updateVoiceStatus();
   for(const[pid,e]of rtcPeers){
@@ -1098,7 +1115,12 @@ function startRtcLevels(){if(rtcLevelTimer)return;
       connection juda hota tha magar ek taraf ka track khamosh rehta tha. */
    if(e.pc&&e.pc.connectionState==='connected'&&Date.now()-(e.statsAt||0)>2000){e.statsAt=Date.now();
     e.pc.getStats().then(st=>{st.forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){
-     if(r.bytesReceived>(e.inboundBytes||0)){e.inboundBytes=r.bytesReceived;e.inboundAt=Date.now();}}});}).catch(()=>{});
+     if(r.bytesReceived>(e.inboundBytes||0)){e.inboundBytes=r.bytesReceived;e.inboundAt=Date.now();}}});
+     /* Sender ko batao: tumhari WebRTC awaz mujhe asal mein aa rahi hai —
+        tab sender relay double-send band kar sakta hai. Bina is confirm ke
+        relay chalta rehta hai, one-way voice wala bug wapas nahi aayega. */
+     if(e.inboundAt&&Date.now()-e.inboundAt<5000&&Date.now()-(e.heardSentAt||0)>4000){
+      e.heardSentAt=Date.now();rtcSignal(pid,'heard',{ok:true});}}).catch(()=>{});
     if(e.audio&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
    const _lt=micStream&&micStream.getAudioTracks()[0];
    if(myMicOn()&&_lt&&e.sender&&e.sender.track!==_lt&&Date.now()-(window._trackHealAt||0)>3000){window._trackHealAt=Date.now();syncRtc();}
@@ -1177,6 +1199,7 @@ async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')r
  }catch(_){}finally{rtcSyncBusy=false;if(rtcSyncAgain){rtcSyncAgain=false;syncRtc();}}}
 async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)return;
  if(d.kind==='bye'){rtcClosePeer(d.from,false);return;}
+ if(d.kind==='heard'){const pe=rtcPeers.get(d.from);if(pe)pe.heardAt=Date.now();return;}
  const e=await rtcPeer(d.from),pc=e.pc;
  try{if(d.kind==='hello'){e.lastNudgeAt=0;await rtcNudge(d.from,e);}
   else if(d.kind==='offer'&&d.data&&d.data.sdp&&d.data.sdp===e.lastRemoteOfferSdp&&pc.remoteDescription){
@@ -1239,14 +1262,20 @@ function adpcmDecode(bytes,count){let pred=0,idx=0;const out=new Float32Array(co
  return out;}
 function mulawDecode(u){u=~u&0xFF;const sign=u&0x80,exp=(u>>4)&7,man=u&0x0F;
  let sample=(((man<<3)+132)<<exp)-132;return (sign?-sample:sample)/32768;}
-function relayNeeded(){ /* mic on + koi dusra member = relay bhejo (receiver
-   asal WebRTC awaz dekh kar duplicate rokta hai — one-way wala bug na ho).
-   Ab bitrate aadha/chothai hai, isliye hamesha bhejna load nahi banta. */
+function relayNeeded(){ /* Relay sirf tab bhejo jab koi sunne wala WebRTC se
+   confirm na kar raha ho. Sab peers 'heard' bhej rahe hon (asal inbound
+   bytes dekh kar) to relay capture/send band — double-send ka bojh khatam,
+   WebRTC ko poori uplink milti hai, awaz atakti nahi. Koi peer confirm
+   band kare (7s) to relay khud wapas shuru. Receiver duplicate-suppression
+   waisa hi hai. */
  if(!room||!me)return false;
- return (room.members||[]).some(m=>m.userId&&m.userId!==me.id);}
+ const others=(room.members||[]).filter(m=>m.userId&&m.userId!==me.id);
+ if(!others.length)return false;
+ return others.some(m=>{const e=rtcPeers.get(m.userId);
+  return !(e&&e.heardAt&&Date.now()-e.heardAt<7000);});}
 function relayAdapt(rtt){ /* net ki asal speed dekh kar rate badlo */
  relayRtt=relayRtt?relayRtt*.7+rtt*.3:rtt;
- if(relayRtt>650||relayPcm.length>relayRate*1.1){relaySlowHits++;relayFastHits=0;}
+ if(relayRtt>650||relayPcm.length>relayRate*0.7){relaySlowHits++;relayFastHits=0;}
  else if(relayRtt<320){relayFastHits++;relaySlowHits=0;}
  if(relayRate===16000&&relaySlowHits>=2){relayRate=8000;relayPcm=[];relaySlowHits=0;}
  else if(relayRate===8000&&relayFastHits>=8){relayRate=16000;relayPcm=[];relayFastHits=0;}}
@@ -1255,7 +1284,7 @@ function relayFlush(){
  const minChunk=relayRate*0.2; /* 200ms */
  if(relayPcm.length<minChunk)return;
  if(Date.now()>relaySpeechUntil){relayPcm=relayPcm.slice(-Math.floor(relayRate*0.15));return;} /* khamoshi mat bhejo, sirf pre-roll rakho */
- const samples=relayPcm.splice(0,Math.floor(relayRate*0.8)); /* 0.8s tak ek POST */
+ const samples=relayPcm.splice(0,Math.floor(relayRate*0.4)); /* 0.4s tak ek POST — chhota chunk, kam delay */
  const bytes=adpcmEncode(samples),rate=relayRate;
  relaySending=true;const t0=Date.now();
  let bin='';for(let i=0;i<bytes.length;i+=1024)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+1024));
@@ -1287,8 +1316,8 @@ function startRelayCapture(){
    /* naram auto-gain: halki awaz uthao, tez awaz dabao — ahista ahista */
    if(peak>0.02){const want=Math.max(.65,Math.min(2.4,0.62/Math.max(peak,.05)));
     relayGain+=(want-relayGain)*0.04;}
-   const cap=Math.floor(relayRate*1.6);
-   if(relayPcm.length>cap)relayPcm.splice(0,relayPcm.length-Math.floor(relayRate*1.0)); /* backlog = purani awaz chhodo, live raho */
+   const cap=Math.floor(relayRate*0.9);
+   if(relayPcm.length>cap)relayPcm.splice(0,relayPcm.length-Math.floor(relayRate*0.5)); /* backlog = purani awaz chhodo, live raho */
    relayFlush();};
   relaySrc.connect(relayNode);
   /* ScriptProcessor ko destination se jodna zaroori hai kuch WebView mein,
@@ -1324,17 +1353,24 @@ function playRelayVoice(d){
   const fade=Math.min(80,Math.floor(n/4)); /* kinare naram — click/tukda nahi sunega */
   for(let i=0;i<fade;i++){const f=i/fade;samples[i]*=f;samples[n-1-i]*=f;}
   const buf=rtcCtx.createBuffer(1,n,rate);buf.getChannelData(0).set(samples);
-  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.22,seq:0,chain:null});
+  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.35,seq:0,chain:null,last:null,lastRate:0});
   if(d.seq&&st.seq&&d.seq<=st.seq)return; /* purana/out-of-order chunk chhodo */
   if(d.seq)st.seq=d.seq;
   const nowT=rtcCtx.currentTime;
   if(st.next>nowT+1.5)return; /* bohat peeche chal raha — live rehne ke liye chhodo */
+  const gap=d.seq&&st._prevSeq&&d.seq>st._prevSeq+1;if(d.seq)st._prevSeq=d.seq;
   let t0;
   if(st.next<nowT+0.04){ /* underrun/net hichki — buffer thoda bada karo, phir smooth chalega */
-   st.jitter=Math.min(.75,st.jitter+.12);t0=nowT+st.jitter;}
-  else{t0=st.next;st.jitter=Math.max(.18,st.jitter-.01);} /* smooth hai to ahista delay kam */
+   st.jitter=Math.min(.9,st.jitter+.12);t0=nowT+st.jitter;}
+  else{t0=st.next;st.jitter=Math.max(.3,st.jitter-.003);} /* smooth hai to bohat ahista delay kam */
+  if(gap&&st.last&&st.lastRate===rate){ /* PLC: khoya chunk = pichla chunk halka fade-repeat, khamoshi/atak nahi */
+   const rep=new Float32Array(st.last);for(let i=0;i<rep.length;i++)rep[i]*=.55*(1-i/rep.length*.6);
+   const rb=rtcCtx.createBuffer(1,rep.length,rate);rb.getChannelData(0).set(rep);
+   const rs=rtcCtx.createBufferSource();rs.buffer=rb;rs.connect(relayChain(st));
+   const rt=Math.max(nowT+.02,t0-rb.duration);rs.start(rt);
+   if(t0<rt+rb.duration)t0=rt+rb.duration;}
   const src=rtcCtx.createBufferSource();src.buffer=buf;src.connect(relayChain(st));
-  src.start(t0);st.next=t0+buf.duration;
+  src.start(t0);st.next=t0+buf.duration;st.last=samples.slice();st.lastRate=rate;
   window._relayHeardAt=Date.now();
  }catch(_){}}
 function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement('div');
@@ -2116,7 +2152,7 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
  const snd=localStorage.getItem('sk_sound')!=='off';
  sheet(`<div class="gift-bio">
   <h2>${icon('gift','ic gold-ic')} Gift Detail</h2>
-  <div class="gift-bio-media"><video src="/assets/fx/${fxKey(g.gift)}.mp4?v=72" autoplay playsinline loop ${snd?'':'muted'}></video>
+  <div class="gift-bio-media"><video src="/assets/fx/${fxKey(g.gift)}.mp4?v=86" autoplay playsinline loop ${snd?'':'muted'}></video>
    <span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
   <p class="big center gift-bio-name">${esc(g.gift)} <span class="gold-id">×${g.qty||1}</span></p>
   <div class="gift-bio-people">
@@ -2535,7 +2571,7 @@ window.giftFromProfile=(id,name)=>{
  <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
 window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo});
  me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);cpToast(d);
- if(d.cp&&d.cp.partner&&d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{cp:true,cpLevel:d.cp.level});if(view==='room')renderRoom(true);else render();}
+ if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,d.cp&&d.cp.cpGift?{cp:true,cpLevel:d.cp.partner?d.cp.level:0}:null);if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
 
 window.openTribe=async()=>{const d=await api('/api/tribe');
@@ -2686,7 +2722,11 @@ window.ownerCpDirect=async(action)=>{const aDisplayId=($('o-cp-a').value||'').tr
  catch(e){toast(e.message)}};
 window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
 
-window.openTopGifters=(period)=>{period=['daily','weekly','monthly'].includes(period)?period:'daily';
+window.openTopGifters=async(period)=>{period=['daily','weekly','monthly'].includes(period)?period:'daily';
+ /* Generous list har room broadcast mein nahi aati (lag) — trophy panel
+    khulne par hi fresh mangwao, cache room par rakho. */
+ if(room&&(!room.generous||Date.now()-(room._genAt||0)>30000)){
+  try{const d=await api(`/api/rooms/${room.id}/generous`);room.generous=d.generous;room._genAt=Date.now();}catch(_){}}
  const gen=(room&&room.generous)||{};const list=gen[period]||(period==='daily'?(room&&room.topGifters)||[]:[]);
  const label={daily:'Today',weekly:'This Week',monthly:'This Month'}[period];
  const pk=new Date(Date.now()+5*3600e3);const remain=86400-(pk.getUTCHours()*3600+pk.getUTCMinutes()*60+pk.getUTCSeconds());
@@ -2764,7 +2804,7 @@ function backFromAway(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500)
   beaconPost(`/api/rooms/${rid}/leave`,{offline:true});render();
   toast('Bohat der bahar rahe — room se leave ho gaye. Dobara join karein 🏠');}
  else beaconPost('/api/presence',{online:false});}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)goAway();else backFromAway();});
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('anim-paused',document.hidden);if(document.hidden)goAway();else backFromAway();});
 window.addEventListener('pagehide',()=>goAway());
 window.addEventListener('pageshow',e=>{if(e.persisted)backFromAway();});
 async function refreshDmSummary(){if(!me)return null;try{const d=await api('/api/dm/inbox');
@@ -3002,7 +3042,7 @@ window.openDmGifts=()=>{const cats=['CP','Recommend','Relation','Lucky','Event',
    <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
    ||'<p class="hint">Nothing here yet</p>'}</div>`);};
 window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty});
- if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName==='Pyara Song'?16000:undefined,d.cp&&d.cp.partner?{cp:true,cpLevel:d.cp.level}:null);}};
+ if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName==='Pyara Song'?16000:undefined,d.cp&&d.cp.cpGift?{cp:true,cpLevel:d.cp.partner?d.cp.level:0}:null);}};
 window.followUser=async(id,after)=>{try{const d=await post('/api/follow',{userId:id});me=d.user;
   await refreshDmSummary();
   if(d.relation&&d.relation.friend)toast('Friend ban gaya ✓ — chat khul gayi 💬');

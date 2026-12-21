@@ -2694,3 +2694,18 @@ img{decoding:async}
 .cp-banner-btn{flex:none;white-space:nowrap}
 .dm-person.cp-pinned{background:linear-gradient(120deg,rgba(131,24,67,.85),rgba(180,83,9,.75));border:2px solid #fbbf24;border-radius:18px;margin:8px}
 @media (prefers-reduced-motion:reduce){.cp-banner{animation:none}}
+
+/* ===== v86 lag fix: animations sirf transform/opacity, filter repaint nahi.
+   Shining look waisa hi — glow static shadow/opacity se, animated element
+   par drop-shadow filter (har frame repaint) hata diya. ===== */
+@keyframes glowPulse{0%,100%{opacity:.82}50%{opacity:1}}
+.vip-frame-big:before,.royal-dp:before{filter:none}
+.frame-svg,.vipf-shine,.frame-shine-ring{filter:none}
+.cp-heart,.cp-heart.lv9,.cp-heart.lv10,.cp-crown,.cp-spark{filter:none}
+.cp-heart{box-shadow:0 6px 22px rgba(225,29,72,.45);border-radius:50%}
+.seat.speaking-live .face{filter:none;box-shadow:0 0 0 3px rgba(34,197,94,.95),0 0 16px rgba(34,197,94,.8)}
+.fx-banner b{filter:none;text-shadow:0 3px 14px rgba(0,0,0,.85)}
+.entry-banner i,.sticker-emoji-big{filter:none}
+body.anim-paused *,body.anim-paused *:before,body.anim-paused *:after{animation-play-state:paused!important}
+body.fx-open .room-stage *,body.fx-open .room-stage *:before,body.fx-open .room-stage *:after,
+body.fx-open .bottomnav *,body.fx-open .bottomnav *:before,body.fx-open .bottomnav *:after{animation-play-state:paused!important}
