@@ -256,9 +256,9 @@ function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
 function badges(u0){const u=displayUser(u0)||{};return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
-function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
+function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['messages',icon('bubble')+'Chat'+dmBadgeHtml()],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
  .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
-window.go=v=>{view=v;room=null;window._seatMenu=null;window._seatInvite=false;closeSheet();if(events)events.close();clearInterval(gameTimer);window.scrollTo(0,0);render();};
+window.go=v=>{view=v;room=null;window._seatMenu=null;window._seatInvite=false;closeSheet();if(events)events.close();clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();};
 function header(){return `<div class="hero"><h1><span class="logo-dp"><img src="${OWNER_DP}" alt=""></span>Sahil Khan</h1><p>Voice Club • Live Rooms</p>
  ${me?`<p><b>${esc(me.name)}</b> <span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}<br>${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0} • Lv${me.level}</p>`:''}</div>`;}
 
@@ -283,7 +283,7 @@ const DEFAULT_ROOM_BG='assets/themes/golden-palace.webp';
 function themeImgTag(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
- if(!src||!th||th.id==='theme0')src=DEFAULT_ROOM_BG;
+ if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  return `<img class="room-bg" src="${src}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
 let audioCtx=null;
 function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
@@ -466,6 +466,8 @@ async function render(){const a=$('app');
   <select onchange="setLang(this.value)">${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['tr','Türkçe'],['id','Indonesia'],['es','Español'],['fr','Français']].map(x=>`<option value="${x[0]}" ${lang===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
   </section></div>`;return;}
  if(room&&!window._roomKept)return renderRoom();
+ if(view==='messages')return renderInbox();
+ if(view==='chat')return renderChat();
  if(view==='games')return renderGames();
  if(view==='wallet')return renderWallet();
  if(view==='profile')return renderProfile();
@@ -487,7 +489,7 @@ window.oauthLogin=provider=>{
  location.href=urls[provider];};
 window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').value.trim(),email:$('email').value.trim().toLowerCase(),password:$('password').value,country:$('country').value};
  if(kind!=='guest'){if(!b.email.includes('@'))return toast('Write your email first');if(b.password.length<6)return toast('Password must be 6+ characters');}
- window._authBusy=true;try{const d=await post('/api/auth/'+kind,b);if(d.token)localStorage.setItem('sk_token',d.token);me=d.user;room=null;view='home';homeTab='Party';await render();toast(kind==='guest'?'Welcome Guest':'Welcome '+me.name+' — ID '+me.displayId+' • Lv'+me.level);}catch(e){toast(e.message==='Email already registered'?'Email already registered — press Login':e.message)}finally{window._authBusy=false}};
+ window._authBusy=true;try{const d=await post('/api/auth/'+kind,b);if(d.token)localStorage.setItem('sk_token',d.token);me=d.user;room=null;view='home';homeTab='Party';startPresence();refreshDmSummary();await render();toast(kind==='guest'?'Welcome Guest':'Welcome '+me.name+' — ID '+me.displayId+' • Lv'+me.level);}catch(e){toast(e.message==='Email already registered'?'Email already registered — press Login':e.message)}finally{window._authBusy=false}};
 async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
  roomFilter.type=roomFilter.type||'All';roomFilter.list=roomFilter.list||'Joined';
  const meD=displayUser(me),isOwner=meD.role==='owner';
@@ -520,11 +522,11 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p>
   <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type" onchange="roomTypeChange(this)">
   <option value="big" ${roomFilter.preset==='big'?'selected':''}>Big Room (1–20 seats)</option><option value="chat" ${roomFilter.preset==='chat'?'selected':''}>Chat Room (10)</option><option value="youtube" ${roomFilter.preset==='youtube'?'selected':''}>YouTube Room (10)</option>
-  <option value="couple" ${roomFilter.preset==='couple'?'selected':''}>Couple Room (2)</option><option value="meeting" ${roomFilter.preset==='meeting'?'selected':''}>Meeting (4)</option><option value="family" ${roomFilter.preset==='family'?'selected':''}>Family (10)</option>
+  <option value="couple" ${roomFilter.preset==='couple'?'selected':''}>Couple Room (2)</option><option value="meeting" ${roomFilter.preset==='meeting'?'selected':''}>Meeting (4)</option><option value="family" ${roomFilter.preset==='family'?'selected':''}>Family (8)</option>
   <option value="sweet" ${roomFilter.preset==='sweet'?'selected':''}>Sweet (10)</option><option value="party" ${roomFilter.preset==='party'?'selected':''}>Party (15)</option><option value="singing" ${roomFilter.preset==='singing'?'selected':''}>Singing (10)</option>
   <option value="poetry" ${roomFilter.preset==='poetry'?'selected':''}>Poetry (10)</option><option value="video" ${roomFilter.preset==='video'?'selected':''}>Video (8)</option><option value="game" ${roomFilter.preset==='game'?'selected':''}>Game Room (10)</option></select>
-  <select id="room-seats" ${roomFilter.preset&&roomFilter.preset!=='big'?'disabled':''}>${Array.from({length:20},(_,i)=>`<option ${i+1===({big:20,chat:10,youtube:10,couple:2,meeting:4,family:10,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||20)?'selected':''}>${i+1}</option>`).join('')}</select></div>
-  <div class="seat-preview">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
+  <select id="room-seats" ${roomFilter.preset&&roomFilter.preset!=='big'?'disabled':''}>${Array.from({length:20},(_,i)=>`<option ${i+1===({big:20,chat:10,youtube:10,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||20)?'selected':''}>${i+1}</option>`).join('')}</select></div>
+  <div class="seat-preview" id="seat-preview">${Array.from({length:({big:20,chat:10,youtube:10,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||10)},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
  const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
   <p class="home-create-note">Your room cover photo (DP) shows big outside. The room with the most gifting comes on top 👑</p>${createForm}`;
@@ -592,8 +594,8 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  return'assets/cover-party.webp';}
 window.createTab=(kind,btn)=>{const sel=$('room-type');if(sel){sel.value=kind==='game'?'game':'big';roomTypeChange(sel);}
  if(btn&&btn.parentElement)[...btn.parentElement.children].forEach(b=>b.classList.toggle('on',b===btn));};
-window.roomTypeChange=sel=>{const seats={big:20,chat:10,youtube:10,couple:2,meeting:4,family:10,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
- const ss=$('room-seats');if(ss){ss.value=seats[sel.value]||10;ss.disabled=sel.value!=='big';}};
+window.roomTypeChange=sel=>{const seats={big:20,chat:10,youtube:10,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
+ const ss=$('room-seats');if(ss){ss.value=seats[sel.value]||10;ss.disabled=sel.value!=='big';}const pv=$('seat-preview');if(pv)pv.innerHTML=Array.from({length:seats[sel.value]||10},(_,i)=>`<span>${i+1}</span>`).join('');};
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,type:$('room-type').value,
  seats:+$('room-seats').value,country:$('room-country').value});roomFilter.create=false;await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
@@ -603,7 +605,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;window._joining=true;try{c
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
-  if(b){b.hidden=false;b.innerHTML=`${art(g.gift)}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
+  if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200);});
  events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
  events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
@@ -641,7 +643,7 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
  const heat=room.giftTotal?room.giftTotal:863277;
  const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
  $('app').innerHTML=`<div class="wrap room-wrap">
- <section class="card room-stage demo-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
+ <section class="card room-stage demo-room ${esc(room.type||'chat')}-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
   <div class="pro-room-top">
     <button class="pro-host-card" onclick="openTopGifters()" title="Top gifters">
       <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||105}</span></span>
@@ -663,7 +665,7 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
    <button onclick="ytSearch()">Search</button>
    <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
-  <div class="seats-wrap"><div class="seats" id="seats">${seatsHtml()}</div></div>
+  <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats" id="seats">${seatsHtml()}</div></div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
@@ -934,46 +936,138 @@ function coinPackArt(coinsAmt){
  return `<svg class="pack-art" viewBox="0 0 104 86" aria-hidden="true"><defs>
  <linearGradient id="cgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ffb300"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
  <ellipse cx="52" cy="79" rx="42" ry="5" fill="#f59e0b" opacity=".22"/>${body}</svg>`;}
+
+function payLogo(m){
+ if(m==='easypaisa')return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="Easypaisa">
+  <rect x="1" y="5" width="34" height="34" rx="10" fill="#4cb050"/>
+  <path d="M10 22c4-7 11-9 17-6-2 6-7 10-14 10l7 5c-6 1-11-3-10-9z" fill="#fff"/>
+  <text x="40" y="29" font-size="17" font-weight="800" fill="#3d9b45" font-family="Arial,sans-serif">easypaisa</text></svg>`;
+ if(m==='jazzcash')return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="JazzCash">
+  <circle cx="18" cy="22" r="16" fill="#d71920"/>
+  <path d="M24 10c1 8-1 15-7 19-4 3-9 2-10-2 5 1 8-1 10-5 2-4 2-8 1-12z" fill="#fff"/>
+  <text x="39" y="29" font-size="17" font-weight="900" font-family="Arial,sans-serif"><tspan fill="#111">Jazz</tspan><tspan fill="#d71920">Cash</tspan></text></svg>`;
+ return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="Bank Islami">
+  <path d="M6 38V20c6-8 10-12 12-16 2 4 6 8 12 16v18h-7V24c-2-3-4-5-5-7-1 2-3 4-5 7v14z" fill="#007a5e"/>
+  <path d="M4 40h28" stroke="#0057a8" stroke-width="3" stroke-linecap="round"/>
+  <text x="37" y="24" font-size="15" font-weight="900" fill="#007a5e" font-family="Arial,sans-serif">Bank</text>
+  <text x="37" y="39" font-size="15" font-weight="900" fill="#0057a8" font-family="Arial,sans-serif">Islami</text></svg>`;}
+window.refreshWallet=async()=>{try{cat=await api('/api/catalog');me=(await api('/api/me')).user;
+ toast('Wallet coins updated: '+coins());renderWallet();}catch(e){toast(e.message)}};
+window.walletHistory=()=>{const e=$('my-recharges');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});};
+window.copyPayAccount=async()=>{const c=(window._payChannels||[]).find(x=>x[0]===payMethod);
+ const num=c&&c[3];if(!num)return toast('Owner account number abhi add nahi hua');
+ try{await navigator.clipboard.writeText(num);toast('Account number copy ho gaya ✓');}
+ catch(_){toast(num);}};
 let payMethod='easypaisa';
 window.selChannel=(m,el)=>{payMethod=m;const h=$('pay-method');if(h)h.value=m;
- document.querySelectorAll('.channel-card').forEach(x=>x.classList.toggle('sel',x===el));};
+ document.querySelectorAll('.channel-card').forEach(x=>x.classList.toggle('sel',x===el));
+ const c=(window._payChannels||[]).find(x=>x[0]===m),d=$('pay-account-detail');
+ if(d&&c)d.innerHTML=`<span><b>${esc(c[1])}</b><small>${esc(c[3]||'Owner account number jald add hoga')}${c[4]?' • '+esc(c[4]):''}</small></span>
+  <button class="copy-pay-btn" onclick="copyPayAccount()">Copy</button>`;};
+
+/* ===== v36 Diamond exchange (screenshot) + owner targets 25k/50k ===== */
+function diaTargets(s){const t=(s.diamond&&s.diamond.targets)||[];
+ return t.length?t:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}
+function diamondHtml(s,myEx){const d=s.diamond||{},have=me.diamonds||0;
+ const pending=(myEx||[]).some(r=>r.status==='pending');
+ return `<h3 class="dia-h"><span class="dia-h-ic">◆</span> Diamond Exchange</h3>
+ <p class="dia-min">*At least exchange of ${d.min||100} diamonds</p>
+ <div class="dia-input-row"><input id="dia-amt" type="number" inputmode="numeric" placeholder="Enter Exchange number" oninput="diaAmtInput()">
+ <button class="dia-all" onclick="diaAll()">All</button></div>
+ <h3 class="dia-h"><span class="dia-h-ic">▤</span> Redemption Details</h3>
+ <ul class="dia-details">
+  <li>The gifts you receive will be automatically converted into diamonds</li>
+  <li>Data is refreshed every 10 minutes</li>
+  <li>The ratio of diamonds to golds is ${d.ratio||1}:1</li>
+  <li>Please note that: the gifts received in rooms or private chats will be automatically converted to diamond (not include lucky gifts), the gifts received in moment will not be automatically converted to diamond temporarily</li></ul>
+ <p class="dia-golds">Exchange the golds: <i class="gold-star-coin">★</i> <b id="dia-golds">0</b></p>
+ ${d.enabled?`<button class="dia-exchange-btn" onclick="diaExchange()">Exchange to Golds</button>`
+  :`<button class="dia-exchange-btn off" onclick="toast('Diamond to gold exchange abhi OFF hai — Owner decide karega')">Exchange to Golds (OFF)</button>`}
+ <h3 class="dia-h"><span class="dia-h-ic">🎯</span> Target Exchange</h3>
+ <p class="dia-min">Target complete karo, phir yahan se exchange request bhejo. Owner approve karega to paisay aapke account mein bheje jayenge.</p>
+ ${diaTargets(s).map((t,i)=>{const need=+t.diamonds||0,pct=Math.min(100,Math.floor(have/need*100))||0,done=have>=need;
+  return `<div class="dia-target ${done?'done':''}">
+   <div class="dia-target-top"><b>🎯 Target ${i+1}</b><span>💎 ${need.toLocaleString()}</span></div>
+   <p class="dia-target-amt">${+t.amount?'Rs '+(+t.amount).toLocaleString():'Amount Owner set karega'}</p>
+   <div class="dia-progress"><i style="width:${pct}%"></i></div>
+   <small>${have.toLocaleString()} / ${need.toLocaleString()} diamonds • ${pct}%</small>
+   <button class="dia-req-btn" ${done&&!pending?'':'disabled'} onclick="openExchangeRequest(${i})">${pending?'Request pending — Owner decide karega':done?'Request Exchange':'Target complete karo'}</button>
+  </div>`;}).join('')}
+ <h3 class="dia-h"><span class="dia-h-ic">▤</span> My exchange requests</h3>
+ ${(myEx||[]).map(r=>`<p class="recharge-row"><span>💎 ${r.diamonds.toLocaleString()} • ${esc(r.method)} • ${r.amount?'Rs '+r.amount.toLocaleString():'amount Owner set karega'}</span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}`;}
+window.diaAmtInput=()=>{const v=+$('dia-amt').value||0,r=(cat.settings.diamond||{}).ratio||1;
+ const g=$('dia-golds');if(g)g.textContent=Math.floor(v*r).toLocaleString();};
+window.diaAll=()=>{const i=$('dia-amt');if(i){i.value=Math.floor(me.diamonds||0);diaAmtInput();}};
+window.openExchangeRequest=i=>{const t=diaTargets(cat.settings)[i];if(!t)return;
+ sheet(`<h2>🎯 Target Exchange Request</h2>
+ <p class="hint center">💎 ${(+t.diamonds).toLocaleString()} diamonds ${+t.amount?'• Rs '+(+t.amount).toLocaleString():''}<br>
+ Request bhejte hi diamonds hold ho jayenge. Owner approve karega to paisay is account mein bheje jayenge. Reject hua to diamonds wapas mil jayenge.</p>
+ <label class="edit-label">Paisay kahan bhejein?</label>
+ <select id="ex-method"><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option><option value="bank">Bank Islami</option></select>
+ <label class="edit-label">Account title (aapka naam)</label>
+ <input id="ex-title" placeholder="Account title" value="${esc(me.name||'')}">
+ <label class="edit-label">Account number / IBAN</label>
+ <input id="ex-number" placeholder="03xx-xxxxxxx" inputmode="tel">
+ <button class="dia-exchange-btn" onclick="submitExchangeRequest(${i})">Send Request to Owner</button>`);};
+window.submitExchangeRequest=async i=>{if(!$('ex-title').value.trim()||!$('ex-number').value.trim())
+  return toast('Account title aur number likhein');
+ try{const d=await post('/api/diamond/request',{targetIndex:i,method:$('ex-method').value,
+  accountTitle:$('ex-title').value,accountNumber:$('ex-number').value});
+  me=d.user;closeSheet();toast('Exchange request Owner ko bhej di ✓');renderWallet();}
+ catch(e){toast(e.message)}};
+
 async function renderWallet(){const s=cat.settings;const mine=await api('/api/recharge/mine').catch(()=>({recharges:[]}));
  const bal=walletTab==='Diamond'?{n:(me.diamonds||0).toLocaleString(),label:'Diamond balance',ic:'💎'}
   :walletTab==='Silver'?{n:(me.silver||0).toLocaleString(),label:'Silver balance',ic:'🪙'}
   :{n:coins(),label:'Gold balance',ic:'🪙'};
  const maxBonus=Math.max(0,...s.coinPacks.map(p=>p.bonus||0));
- const channels=[['easypaisa','Easypaisa','#22c55e',s.payments.easypaisa.number,s.payments.easypaisa.title],
-  ['jazzcash','JazzCash','#dc2626',s.payments.jazzcash.number,s.payments.jazzcash.title],
-  ['bank','Bank Account','#2563eb',s.payments.bank.iban,(s.payments.bank.name+' '+s.payments.bank.title).trim()]];
+ const channels=[['easypaisa','Easypaisa','#4cb050',s.payments.easypaisa.number,s.payments.easypaisa.title],
+  ['jazzcash','JazzCash','#d71920',s.payments.jazzcash.number,s.payments.jazzcash.title],
+  ['bank','Bank Islami','#007a5e',s.payments.bank.iban,s.payments.bank.title]];
+ window._payChannels=channels;const selCh=channels.find(c=>c[0]===payMethod)||channels[0];
+ if(walletTab==='Diamond'){const myEx=(await api('/api/diamond/mine').catch(()=>({requests:[]}))).requests||[];
+  $('app').innerHTML=`<div class="wrap recharge-wrap"><section class="recharge-page">
+  <div class="recharge-top"><button class="recharge-back" onclick="go('profile')" aria-label="Back">‹</button>
+   <div class="recharge-tabs">${['Gold','Silver','Diamond'].map(c=>`<button class="${walletTab===c?'on':''}" onclick="setWalletTab('${c}')">${c}</button>`).join('')}</div>
+   <span class="recharge-top-spacer"></span></div>
+  <div class="balance-card dia-balance"><span class="balance-coin">💎</span>
+   <span class="balance-main"><b>${(me.diamonds||0).toLocaleString()}</b><small>Diamond balance • Lv${me.level}</small></span>
+   <span class="balance-actions"><button onclick="refreshWallet()" aria-label="Refresh balance">↻</button></span></div>
+  ${diamondHtml(s,myEx)}
+  </section></div>${nav()}`;return;}
  $('app').innerHTML=`<div class="wrap recharge-wrap"><section class="recharge-page">
- <h2 class="recharge-title">Recharge</h2>
- <div class="recharge-tabs">${['Gold','Silver','Diamond'].map(c=>`<button class="${walletTab===c?'on':''}" onclick="setWalletTab('${c}')">${c}</button>`).join('')}</div>
- <div class="balance-card"><span class="balance-coin">${bal.ic}</span>
-  <span><small>${bal.label}</small><b>${bal.n}</b></span>
-  <span class="balance-lv">Lv${me.level}</span></div>
- <div class="rewards-banner"><b>🎁 Recharge Rewards</b><span>${maxBonus?'Bigger packs give up to +'+maxBonus.toLocaleString()+' bonus coins':'Bonus coins on selected packs'}</span></div>
- ${walletTab==='Diamond'?`<p class="recharge-note">Diamond exchange: ${s.diamond.enabled?`ON • ratio ${s.diamond.ratio} • min ${s.diamond.min}`:'OFF (Owner decides)'} • target ${(s.diamond||{}).target||0}</p>
- ${s.diamond.enabled?`<div class="row"><input id="dia-amt" type="number" placeholder="Diamonds">
- <button class="gold" onclick="diaExchange()">Exchange</button></div>`:''}`:''}
- <h3 class="recharge-h">Recharge Channels <span>🇵🇰 Pakistan</span></h3>
+ <div class="recharge-top"><button class="recharge-back" onclick="go('profile')" aria-label="Back">‹</button>
+  <div class="recharge-tabs">${['Gold','Silver','Diamond'].map(c=>`<button class="${walletTab===c?'on':''}" onclick="setWalletTab('${c}')">${c}</button>`).join('')}</div>
+  <span class="recharge-top-spacer"></span></div>
+ <div class="balance-card"><span class="balance-coin">${walletTab==='Diamond'?'💎':'★'}</span>
+  <span class="balance-main"><b>${bal.n}</b><small>${bal.label} • Lv${me.level}</small></span>
+  <span class="balance-actions"><button onclick="refreshWallet()" aria-label="Refresh balance">↻</button>
+  <button onclick="walletHistory()" aria-label="Recharge history">▤</button></span></div>
+ <div class="rewards-banner"><span class="rewards-txt"><b>Recharge Rewards</b>
+  <small>${maxBonus?'Bigger packs give up to +'+maxBonus.toLocaleString()+' bonus coins':'Bonus coins on selected packs'}</small></span></div>
+ <h3 class="recharge-h"><span class="recharge-h-ic">▭</span> Recharge Channels
+  <span class="recharge-country">◎ Pakistan <i>▾</i></span></h3>
  <div class="channel-grid">${channels.map(([m,name,col,num,title])=>`
-  <button class="channel-card ${payMethod===m?'sel':''}" onclick="selChannel('${m}',this)">
-   <span class="channel-logo" style="background:${col}">${name.charAt(0)}</span><b>${name}</b>
+  <button class="channel-card ${payMethod===m?'sel':''}" onclick="selChannel('${m}',this)" aria-label="${name}">
+   ${payLogo(m)}<b>${name}</b>
    <small>${esc(num||'Owner will add')}</small>${title?`<small>${esc(title)}</small>`:''}</button>`).join('')}</div>
+ <div id="pay-account-detail" class="pay-account-detail"><span><b>${esc(selCh[1])}</b>
+  <small>${esc(selCh[3]||'Owner account number jald add hoga')}${selCh[4]?' • '+esc(selCh[4]):''}</small></span>
+  <button class="copy-pay-btn" onclick="copyPayAccount()">Copy</button></div>
  <input type="hidden" id="pay-method" value="${payMethod}">
- <h3 class="recharge-h">Choose coin pack</h3>
+ <h3 class="recharge-h"><span class="recharge-h-ic">🪙</span> Recharge Amounts</h3>
  <div class="pack-grid">${s.coinPacks.map(p=>`
   <button class="pack ${selPackId===p.id?'sel':''}" data-id="${p.id}" onclick="selPack('${p.id}',this)">
    ${p.bonus?`<span class="pack-bonus">+${p.bonus.toLocaleString()} bonus</span>`:''}
-   ${coinPackArt(p.coins+(p.bonus||0))}
-   <b class="pack-coins">🪙 ${p.coins.toLocaleString()}</b>
+   <span class="pack-amount"><i class="gold-star-coin">★</i><b>${p.coins.toLocaleString()}</b></span>
+   ${p.bonus?`<small class="pack-total">Total ${(p.coins+p.bonus).toLocaleString()} coins</small>`:''}
    <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
  <input class="recharge-input" id="pay-sender" placeholder="Your sender number">
  <input class="recharge-input" id="pay-txn" placeholder="Transaction ID (after paying)">
  <button class="recharge-btn" onclick="submitRecharge()">Recharge</button>
  <p class="recharge-note">Pay to the Owner account above, then submit. Coins come after Owner approval.<br>
  Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
- <h3 class="recharge-h">My recharges</h3>
+ <h3 class="recharge-h" id="my-recharges">My recharges</h3>
  ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}</span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
  </section></div>${nav()}`;}
 let selPackId=null;window.selPack=(id,el)=>{selPackId=id;
@@ -983,7 +1077,7 @@ window.submitRecharge=async()=>{if(!selPackId)return toast('Choose a coin pack f
  if(!$('pay-txn').value.trim())return toast('Write the transaction ID after paying');
  try{await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender:$('pay-sender').value,txn:$('pay-txn').value});
  toast('Submitted — Owner will approve');renderWallet();}catch(e){toast(e.message)}};
-window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;renderWallet();}
+window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;toast('Diamonds golds mein exchange ho gaye ✓');renderWallet();}
  catch(e){toast(e.message)}};
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
 const FRUIT={apple:'🍎',banana:'🍌',lemon:'🍋',watermelon:'🍉',bar:'BAR',lucky:'Lucky'};
@@ -1118,6 +1212,43 @@ window.betGame=async(g)=>{const entries=Object.entries(gState.staged).filter(([,
   gState.staged={};paintStaged();if($('g-balance'))$('g-balance').textContent=coins();
   toast('Bet placed — good luck!');gameVoice(g,g==='greedy'?'Bet placed! Good luck!':g==='football'?'Bet placed! Kick off, good luck!':'Bet placed! Start your engines, good luck!');if(window.loadGame)loadGame();
  }catch(e){toast(e.message);if(window.loadGame)loadGame();}};
+function giftSender(g){return{id:g.fromId,name:g.fromName,picture:g.fromPicture||'',role:g.fromRole||(g.fromName==='Sahil Khan'?'owner':'member'),vip:g.fromVip||0,svip:g.fromSvip||0,equipped:g.fromEquipped||{},customDp:!!g.fromCustomDp,displayId:g.fromDisplayId||''};}
+function giftReceiver(g){return{id:g.toId,name:g.toName,picture:g.toPicture||'',role:g.toRole||(g.toName==='Sahil Khan'?'owner':'member'),vip:g.toVip||0,svip:g.toSvip||0,equipped:g.toEquipped||{},customDp:!!g.toCustomDp,displayId:g.toDisplayId||''};}
+function giftArtHD(name){const src=GIFT_THEME_IMG[name]?'/assets/themes/'+GIFT_THEME_IMG[name]+'.webp'
+ :GIFT_IMG[name]?'/assets/gifts/'+GIFT_IMG[name]+'.webp':'/assets/'+keywordImg(name)+'.webp';
+ return `<span class="wall-art"><img src="${src}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;}
+function buildGiftCards(list,all){const grouped={};
+ list.forEach(g=>{const k=g.gift;const c=grouped[k]||(grouped[k]={gift:g.gift,count:0,coins:0,records:[],senders:{},latestIdx:all.indexOf(g),latestAt:0});
+  c.count+=(g.qty||1);c.coins+=(g.cost||0);c.records.push(all.indexOf(g));
+  if((g.at||0)>=c.latestAt){c.latestAt=g.at||0;c.latestIdx=all.indexOf(g);}
+  const sk=g.fromId||g.fromName;const s=c.senders[sk]||(c.senders[sk]={user:giftSender(g),qty:0,coins:0,lastAt:0});
+  s.qty+=(g.qty||1);s.coins+=(g.cost||0);s.lastAt=Math.max(s.lastAt,g.at||0);});
+ return Object.values(grouped).map(c=>({...c,senders:Object.values(c.senders).sort((a,b)=>b.qty-a.qty||b.coins-a.coins)}))
+  .sort((a,b)=>b.count-a.count||b.coins-a.coins||b.latestAt-a.latestAt);}
+function giftWallSection(key,title,cards,totalTypes){const showAll=window._wallShowAll&&window._wallShowAll[key];
+ const shown=showAll?cards:cards.slice(0,24);const totalQty=cards.reduce((s,c)=>s+c.count,0);
+ return `<div class="wall-head"><h3>${icon('gift','ic gold-ic')} ${title} <span class="wall-distinct">(${cards.length}/${totalTypes})</span></h3>
+  <span class="wall-total">${totalQty.toLocaleString()} gifts</span></div>
+  <div class="moments-grid">${shown.map((c,i)=>{const top=c.senders[0];
+   return `<button class="moment-card" onclick="giftWallDetail('${key}',${i})" title="${esc(c.gift)} ×${c.count}${top?' — top sender '+esc(top.user.name):''}">
+   ${giftArtHD(c.gift)}<b class="moment-count">${c.count.toLocaleString()}</b>
+   <span class="moment-name">${esc(c.gift)}</span>
+   ${top?`<span class="hex-wrap">${avatarHtml(top.user,'avatar hex-av')}</span>
+   <small class="wall-sender">${esc(top.user.name)}${c.senders.length>1?' +'+(c.senders.length-1)+' more':''}</small>`:''}
+   </button>`;}).join('')||'<p class="hint dark-hint wall-empty">No gifts here yet — room mein gift milega to yahan dikhega</p>'}</div>
+  ${cards.length>24?`<button class="wall-more" onclick="window._wallShowAll=window._wallShowAll||{};window._wallShowAll.${key}=!window._wallShowAll.${key};renderProfile()">${showAll?'Show less':'Show all '+cards.length+' gifts ›'}</button>`:''}`;}
+window.giftWallDetail=(key,i)=>{const c=(window._giftWall&&window._giftWall[key]||[])[i];if(!c)return toast('Gift record not found');
+ const recs=c.records.map(idx=>(window._momGifts||[])[idx]).filter(Boolean);
+ sheet(`<div class="gift-bio"><h2>${icon('gift','ic gold-ic')} ${esc(c.gift)}</h2>
+  <div class="wall-detail-art">${giftArtHD(c.gift)}</div>
+  <p class="big center gift-bio-name">${esc(c.gift)} <span class="gold-id">×${c.count.toLocaleString()}</span></p>
+  <p class="hint center">${c.coins.toLocaleString()} coins total • ${c.senders.length} sender${c.senders.length===1?'':'s'} • tap any record for full detail</p>
+  <div class="gift-record">${recs.map(g=>`<button class="gift-record-row" onclick="giftBio(${(window._momGifts||[]).indexOf(g)})">
+   ${avatarHtml(giftSender(g),'avatar mini-av')}
+   <span class="gift-record-txt"><b>${esc(g.fromName)} → ${esc(g.toName)}</b>
+   <small>${esc(g.gift)} ×${g.qty||1}${g.roomName?' • '+esc(g.roomName):''}<br>${g.at?new Date(g.at).toLocaleString():''}</small></span>
+   <span class="gift-record-coins">${Number(g.cost||0).toLocaleString()} coins</span></button>`).join('')}</div>
+  <button class="gold" style="width:100%;margin-top:10px" onclick="giftBio(${c.latestIdx})">▶ Latest gift — full detail + effect</button></div>`);};
 function giftBioRows(g){const when=g.at?new Date(g.at):null;
  const date=when?when.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
  const time=when?when.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'}):'—';
@@ -1132,9 +1263,9 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
    <span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
   <p class="big center gift-bio-name">${esc(g.gift)} <span class="gold-id">×${g.qty||1}</span></p>
   <div class="gift-bio-people">
-   <span>${avatarHtml({name:g.fromName,role:g.fromName==='Sahil Khan'?'owner':'member'},'avatar mini-av')}<b>${esc(g.fromName||'—')}</b><small>Sender</small></span>
+   <span>${avatarHtml(giftSender(g),'avatar mini-av')}<b>${esc(g.fromName||'—')}</b><small>Sender${g.fromDisplayId?' • ID '+esc(g.fromDisplayId):''}</small></span>
    <span class="gift-bio-arrow">➜</span>
-   <span>${avatarHtml({name:g.toName,role:g.toName==='Sahil Khan'?'owner':'member'},'avatar mini-av')}<b>${esc(g.toName||'—')}</b><small>Receiver</small></span></div>
+   <span>${avatarHtml(giftReceiver(g),'avatar mini-av')}<b>${esc(g.toName||'—')}</b><small>Receiver${g.toDisplayId?' • ID '+esc(g.toDisplayId):''}</small></span></div>
   <div class="gift-bio-rows">${giftBioRows(g).map(r=>`<div><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
   <button class="gold" style="width:100%" onclick="showFx(decodeURIComponent('${encodeURIComponent(g.gift)}'),'${esc(g.fromName||'')} → ${esc(g.toName||'')} ×${g.qty||1}')">▶ Play shining gift effect</button>
   <button style="width:100%;margin-top:8px" onclick="closeSheet();go('home')">Send gift in a room</button></div>`);};
@@ -1152,9 +1283,12 @@ async function renderProfile(){
  const rels=relD.relationships||[];
  const gifts=mom.gifts||[];window._momGifts=gifts;
  const posts=mom.posts||[];
- const filtered=gifts.filter(g=>momFilter==='all'||(momFilter==='sent'?g.fromId===me.id||g.fromName===me.name:g.toName===me.name));
- const grouped={};filtered.forEach(g=>{const k=g.gift;grouped[k]=grouped[k]||{gift:g.gift,count:0,fromName:g.fromName,toName:g.toName,idx:gifts.indexOf(g)};grouped[k].count+=(g.qty||1);});
- const cards=Object.values(grouped).sort((a,b)=>b.count-a.count);
+ const mine=gifts.filter(g=>g.fromId===me.id||g.toId===me.id||(!g.fromId&&g.fromName===me.name)||(!g.toId&&g.toName===me.name));
+ const filtered=mine.filter(g=>momFilter==='all'||(momFilter==='sent'?g.fromId===me.id:g.toId===me.id));
+ const roomCards=buildGiftCards(filtered.filter(g=>g.roomId),gifts);
+ const momCards=buildGiftCards(filtered.filter(g=>!g.roomId),gifts);
+ window._giftWall={room:roomCards,moments:momCards};
+ const totalTypes=mom.giftTotalTypes||(cat.gifts||[]).length||roomCards.length+momCards.length;
  const provider=me.provider?('SIGNED IN WITH '+String(me.provider).toUpperCase()+(me.provider==='x'?' (X)':'')):me.guest?'GUEST ACCOUNT':'EMAIL ACCOUNT';
  const dp=(me.customDp&&me.picture)?me.picture:isOwner?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
  const _pfx=(me.equipped&&me.equipped['Profile Effects']&&cat.mall)?cat.mall.find(x=>x.id===me.equipped['Profile Effects']):null;
@@ -1163,21 +1297,23 @@ async function renderProfile(){
  const medalCount=medals.filter(m=>m[1]).length;
  const notifs=[
   ...(mom.reports||[]).map(r=>`Your report: ${esc(r.text)} — ${r.status==='resolved'?'Resolved ✓':'Owner is reviewing'}`),
-  ...gifts.slice(0,6).map(g=>g.fromName===me.name?`You sent ${esc(g.gift)} to ${esc(g.toName)} (${Number(g.cost).toLocaleString()} coins) — tap gift below for full detail`:`${esc(g.fromName)} sent you ${esc(g.gift)} (${Number(g.cost).toLocaleString()} coins) — tap gift below for full detail`),
+  ...gifts.slice(0,6).map(g=>g.fromId===me.id?`You sent ${esc(g.gift)} to ${esc(g.toName)} (${Number(g.cost).toLocaleString()} coins) — tap gift below for full detail`:`${esc(g.fromName)} sent you ${esc(g.gift)} (${Number(g.cost).toLocaleString()} coins) — tap gift below for full detail`),
   'Your daily bonus is ready in the Wallet.'];
  const iconRow=[['Tribe','openTribe()','tent'],['Mall',"openMall()",'bag'],['Prop',"mallBag=true;openMall()",'gift'],['Level',"openVip()",'star'],['Points',"openPoints()",'coin']]
   .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'⛺':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
  <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.45),rgba(10,5,30,.78)),url(/assets/${MALL_IMG[_pfx.id]||'gifts/palace'}.webp);background-size:cover;background-position:center"`:''}>
+  ${(me.profilePhotos||[]).length?`<div class="profile-cover">${me.profilePhotos.map(p=>`<img src="${esc(p)}" alt="">`).join('')}</div>`:''}
   ${_pfx?`<p class="profile-fx-tag">✨ ${esc(_pfx.name)} profile effect</p>`:''}
   <p class="royal-kicker">${esc(meD.name.toUpperCase())} • ROYAL PROFILE</p>
-  <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}" style="--vc:${frameCol};--fc:${frameCol}" title="${esc((_fr&&_fr.name)||'My frame')}" onclick="vipFramePreview('${me.svip?'svip':'vip'}',${me.svip||me.vip||1})" aria-label="My frame">
+  <button class="royal-dp small-dp${_fr&&_fr.bought?' bought-frame':''}" style="--vc:${frameCol};--fc:${frameCol}" title="${esc((_fr&&_fr.name)||'My frame')}" onclick="vipFramePreview('${me.svip?'svip':'vip'}',${me.svip||me.vip||1})" aria-label="My frame">
    <img src="${dp}" alt="${esc(meD.name)}"><i></i><span class="frame-spark f1"></span><span class="frame-spark f2"></span></button>
-  <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openCustomDp()">📷 Custom DP</button>
+  <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openEditProfile()">✏️ Edit Profile</button>
+  <button class="custom-dp-btn" onclick="openCustomDp()">📷 Custom DP</button>
   <button class="dp-bg-btn" onclick="openCustomDp('bg')">✨ Background</button></div>
   <h2 class="royal-name">${esc(meD.name)}</h2>
-  <p class="royal-tag">🎤 King of the voice party • Singing, friendship and fun</p>
+  <p class="royal-tag">${me.bio?esc(me.bio):'🎤 King of the voice party • Singing, friendship and fun'}</p>
   <p class="royal-provider">${provider}</p>
   <p class="royal-pills"><span>${flagEmoji(me.country||'Pakistan')} ${esc(me.country||'Pakistan')}</span>
    <span>Level ${me.level} • ${(me.xp||0).toLocaleString()} XP</span>
@@ -1201,6 +1337,7 @@ async function renderProfile(){
   ${menuRow('Title',esc(me.title||'Equip'),'openTitle()','crown')}
   ${menuRow('Medal',medalCount+'/8','openMedals()','trophy')}
   ${menuRow('Invitation','Earn golds','openInvitation()','users')}
+  ${menuRow('Messages',dmUnread?dmUnread+' new':'Friends chat',"go('messages')",'bubble')}
   ${menuRow('Relationship',rels.length+' active','openRelationship()','heart')}
   ${menuRow('Celebrity Gift','2000','makeCelebrity()','gift')}
   ${menuRow('Report Issue','Send','reportIssue()','flag')}
@@ -1223,8 +1360,12 @@ async function renderProfile(){
    :`<div class="myroom-row"><span>${avatarHtml(meD,'avatar mini-av')} <b>${esc(meD.name)}</b></span><span class="profile-menu-pill">${Math.floor(((me.giftSent||0)+(me.giftReceived||0))/1000).toLocaleString()} pts</span></div>
      <button style="width:100%" onclick="openRelationship()">Add Relationship / CP</button>`}
   <h3 class="shine">Friends — follow</h3>
-  ${lb.top.filter(u=>u.id!==me.id).slice(0,8).map(u=>`<p class="lb-row">${avatarHtml(u,'avatar mini-av')} ${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)}
-   <button class="small" onclick="followUser('${u.id}')">${(me.following||[]).includes(u.id)?'Following':'Follow'}</button></p>`).join('')||'<p class="hint">No members yet</p>'}
+  ${lb.top.filter(u=>u.id!==me.id).slice(0,8).map(u=>{const iFollow=(me.following||[]).includes(u.id),theyFollow=(u.following||[]).includes(me.id);
+   return `<p class="lb-row">${dmAvatar(u,'avatar mini-av')} ${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)}
+   <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${u.online?'● Online':'● Offline'}</small>
+   ${iFollow&&theyFollow?`<button class="small gold" onclick="openPrivateChat('${u.id}')">Chat</button>`
+    :theyFollow?`<button class="small gold" onclick="followUser('${u.id}')">Follow back</button>`
+    :`<button class="small" onclick="followUser('${u.id}')">${iFollow?'Following':'Follow'}</button>`}</p>`;}).join('')||'<p class="hint">No members yet</p>'}
  </section>
  <section class="card notif-card"><h3>Notifications</h3>
   ${notifs.map(n=>`<button class="notif-row" onclick="go('wallet')">${n}</button>`).join('')}</section>
@@ -1242,17 +1383,15 @@ async function renderProfile(){
   :`<button style="width:100%" onclick="claimOwner()">${icon('crown')} Owner claim (first time only)</button>`}
   <button style="width:100%;margin-top:8px" onclick="logout()">Logout</button>
  </section>
- <section class="card moments-wall"><h2>${icon('gift')} Moments gift</h2>
-  <p class="hint dark-hint">${gifts.length} gifts • who gifted what to whom — tap any gift for full detail</p>
+ <section class="card moments-wall">
+  <p class="hint dark-hint">${filtered.length} gift records • kisne kisko kya gift kiya — card par tap karein, poori detail khulegi</p>
   <div class="tabs">${[['all','All gifts'],['received','Received'],['sent','Sent']].map(x=>
    `<button class="${momFilter===x[0]?'on':''}" onclick="momFilter='${x[0]}';renderProfile()">${x[1]}</button>`).join('')}</div>
-  <div class="moments-grid">${cards.slice(0,36).map(c=>`<button class="moment-card" onclick="giftBio(${c.idx})">
-   ${art(c.gift)}<b class="moment-count">${c.count}</b><span class="moment-name">${esc(c.gift)}</span>
-   ${avatarHtml({name:c.fromName,role:c.fromName==='Sahil Khan'?'owner':'member'},'avatar hex-av')}
-   <small>${esc(c.fromName)}<br>→ ${esc(c.toName)}</small></button>`).join('')||'<p class="hint dark-hint">No gifts yet</p>'}</div>
+  ${giftWallSection('room','Room gift',roomCards,totalTypes)}
+  ${giftWallSection('moments','Moments gift',momCards,totalTypes)}
   <h3 class="full-record">FULL RECORD • ${filtered.length} GIFTS</h3>
   <div class="gift-record">${filtered.slice(0,66).map(g=>`<button class="gift-record-row" onclick="giftBio(${gifts.indexOf(g)})">
-   ${art(g.gift)}<span class="gift-record-txt"><b>${esc(g.gift)}</b>
+   ${giftArtHD(g.gift)}${avatarHtml(giftSender(g),'avatar mini-av')}<span class="gift-record-txt"><b>${esc(g.gift)} ×${g.qty||1}</b>
    <small>${esc(g.fromName)} → ${esc(g.toName)}<br>${g.at?new Date(g.at).toLocaleString():''}</small></span>
    <span class="gift-record-coins">${Number(g.cost||0).toLocaleString()} coins</span></button>`).join('')||'<p class="hint dark-hint">No record yet</p>'}</div>
  </section>
@@ -1298,7 +1437,7 @@ window.openCustomDp=(focus)=>{const owned=me.ownedBgs||['royal'];
    <span class="dp-bg-swatch"><img src="${esc(dp)}" alt=""></span><b>${b[1]}</b>
    <small>${on?'Wearing ✓':has?'Wear free':coinIc()+' '+b[2].toLocaleString()+' coins'}</small></button>`;}).join('')}</div>`);
  if(focus==='bg')setTimeout(()=>{const h=$('dp-bg-head');if(h)h.scrollIntoView({behavior:'smooth',block:'center'});},60);};
-window.uploadDp=input=>{const file=input.files&&input.files[0];if(!file)return;
+window.uploadDp=(input,after)=>{const file=input.files&&input.files[0];if(!file)return;
  if(!file.type.startsWith('image/'))return toast('Photo file chunein');
  toast('Photo upload ho rahi hai…');
  const rd=new FileReader();
@@ -1308,7 +1447,7 @@ window.uploadDp=input=>{const file=input.files&&input.files[0];if(!file)return;
    cv.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,512,512);
    const data=cv.toDataURL('image/jpeg',0.85);
    me=(await post('/api/profile/picture',{picture:data})).user;
-   toast('Custom DP set — shining! ✨');showFx('Crown','Custom DP set');openCustomDp();
+   toast('Custom DP set — shining! ✨');showFx('Crown','Custom DP set');if(after==='edit')openEditProfile();else openCustomDp();
   }catch(e){toast(e.message)}};
   img.onerror=()=>toast('Photo read nahi hui, dusri try karein');img.src=rd.result;};
  rd.readAsDataURL(file);};
@@ -1317,6 +1456,47 @@ window.removeDp=async()=>{try{me=(await post('/api/profile/picture',{picture:''}
 window.buyProfileBg=async(bg)=>{try{const d=await post('/api/profile/background',{bg});me=d.user;
  toast(d.bought?'Background purchased & wearing ✨':'Background wearing ✨');
  if(d.bought)showFx('Crown','New shining background');openCustomDp('bg');}catch(e){toast(e.message)}};
+
+/* ===== v36 Edit profile: name, bio, small DP, 3-4 background photos ===== */
+window.openEditProfile=()=>{const photos=me.profilePhotos||[];
+ const dp=(me.customDp&&me.picture)?me.picture:(me.role==='owner'?OWNER_DP:(me.picture||'assets/sahil-logo.jpg'));
+ sheet(`<h2>✏️ Edit Profile</h2>
+ <div class="edit-dp-row"><span class="royal-dp small-dp edit-dp"><img src="${esc(dp)}" alt=""><i></i></span>
+ <label class="gallery-btn edit-gallery">📷 DP Change
+  <input type="file" accept="image/*" hidden onchange="uploadDp(this,'edit')"></label></div>
+ <label class="edit-label">Name</label>
+ <input id="e-name" maxlength="40" value="${esc(me.name||'')}" placeholder="Your name">
+ <label class="edit-label">Bio</label>
+ <textarea id="e-bio" rows="3" maxlength="160" placeholder="Apne baare mein kuch likhein…">${esc(me.bio||'')}</textarea>
+ <label class="edit-label">Country</label>
+ <input id="e-country" maxlength="40" value="${esc(me.country||'Pakistan')}" placeholder="Country">
+ <h3 class="shine">🖼️ Profile Background Photos (${photos.length}/4)</h3>
+ <p class="hint">3-4 photos lagayein — profile ke upar background mein dikhengi.</p>
+ <div class="edit-photo-grid">${photos.map((p,i)=>`<span class="edit-photo"><img src="${esc(p)}" alt="">
+  <button onclick="removeCoverPhoto(${i})" aria-label="Remove photo">✕</button></span>`).join('')}
+ ${photos.length<4?`<label class="edit-photo add-photo">＋<small>Add photo</small>
+  <input type="file" accept="image/*" multiple hidden onchange="uploadCoverPhotos(this)"></label>`:''}</div>
+ <button class="gold" style="width:100%;margin-top:12px" onclick="saveEditProfile()">Save Profile</button>`);};
+window.saveEditProfile=async()=>{if(!$('e-name').value.trim())return toast('Write your name');
+ try{me=(await post('/api/profile/update',{name:$('e-name').value,bio:$('e-bio').value,country:$('e-country').value})).user;
+  toast('Profile saved ✓');closeSheet();renderProfile();}catch(e){toast(e.message)}};
+window.removeCoverPhoto=async i=>{try{me=(await post('/api/profile/photos',{action:'remove',index:i})).user;
+ toast('Photo removed');openEditProfile();}catch(e){toast(e.message)}};
+window.uploadCoverPhotos=input=>{const files=[...(input.files||[])].slice(0,4-(me.profilePhotos||[]).length);
+ if(!files.length)return toast('Maximum 4 photos — pehle ek remove karein');
+ toast('Photos upload ho rahi hain…');let done=0;
+ files.forEach(file=>{if(!file.type.startsWith('image/'))return;
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image();
+   img.onload=async()=>{try{const w=Math.min(900,img.width),h=Math.round(img.height*w/img.width);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    cv.getContext('2d').drawImage(img,0,0,w,h);
+    me=(await post('/api/profile/photos',{photo:cv.toDataURL('image/jpeg',0.72)})).user;
+    if(++done>=files.length){toast('Background photos set ✓');openEditProfile();}
+   }catch(e){toast(e.message);if(++done>=files.length)openEditProfile();}};
+   img.onerror=()=>{if(++done>=files.length)openEditProfile();};img.src=rd.result;};
+  rd.readAsDataURL(file);});};
+
 window.openTribe=async()=>{const d=await api('/api/tribe');
  sheet(`<h2>Tribe</h2>${d.tribes.map(t=>`<p>${esc(t.name)} • ${t.members.length} members <button class="small gold" onclick="joinTribe('${t.id}')">Join</button></p>`).join('')||'<p class="hint">No tribes yet</p>'}
  <input id="tribe-name" placeholder="New tribe name"><button class="gold" style="width:100%" onclick="createTribe()">Create Tribe</button>`);};
@@ -1329,9 +1509,9 @@ window.openRelationship=async()=>{const d=await api('/api/relationship/mine').ca
 window.sendRelationship=async()=>{try{await post('/api/relationship',{displayId:$('rel-id').value,kind:$('rel-kind').value});toast('Sent');openRelationship();}catch(e){toast(e.message)}};
 window.reportIssue=async()=>{const text=await askSheet({title:'Report Issue',icon:'flag',hint:'Tell the Owner what went wrong. Your report goes straight to Sahil Khan.',label:'Describe the issue',placeholder:'Write the problem here…',multiline:true,okText:'Send Report'});if(!text||!text.trim())return;
  try{await post('/api/report',{text:text.trim()});toast('Report sent to Owner');}catch(e){toast(e.message)}};
-window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
+window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value,bio:$('p-bio')?$('p-bio').value:me.bio})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
 window.followUser=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;renderProfile();}catch(e){toast(e.message)}};
-window.logout=async()=>{try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;view='home';render();};
+window.logout=async()=>{try{await post('/api/presence',{online:false});}catch(_){}stopPresence();try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;dmUnread=0;view='home';render();};
 window.claimOwner=async()=>{const pin=await askSheet({title:'Owner Claim',icon:'crown',hint:'Only if you are Sahil Khan and no owner exists yet.',label:'Create your Owner PIN (4+ digits)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Claim Owner'});
  if(!pin)return;try{const d=await post('/api/owner/claim',{pin});me=d.user;localStorage.setItem('sk_owner',d.token);
  toast('You are Owner — ID 1111');render();}catch(e){toast(e.message)}};
@@ -1351,13 +1531,16 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <input id="o-ep-t" placeholder="Easypaisa account name" value="${esc(s.payments.easypaisa.title)}">
  <input id="o-jc-n" placeholder="JazzCash number" value="${esc(s.payments.jazzcash.number)}">
  <input id="o-jc-t" placeholder="JazzCash account name" value="${esc(s.payments.jazzcash.title)}">
- <input id="o-bk-n" placeholder="Bank name" value="${esc(s.payments.bank.name)}">
+ <input id="o-bk-n" placeholder="Bank name (Bank Islami)" value="${esc(s.payments.bank.name)}">
  <input id="o-bk-t" placeholder="Bank account name" value="${esc(s.payments.bank.title)}">
  <input id="o-bk-i" placeholder="IBAN / account number" value="${esc(s.payments.bank.iban)}">
  <h3 class="shine">Diamond exchange (your decision)</h3>
  <label><input type="checkbox" id="o-dia-on" style="width:auto" ${s.diamond.enabled?'checked':''}> ON</label>
  <div class="row"><input id="o-dia-r" type="number" step="0.1" value="${s.diamond.ratio}" title="ratio">
  <input id="o-dia-m" type="number" value="${s.diamond.min}" title="min"></div>
+ <p class="hint">🎯 Target exchange — diamonds aur amount (Rs) aap set karein:</p>
+ ${diaTargets(s).map((t,i)=>`<div class="row"><input id="o-dia-t${i}-d" type="number" value="${t.diamonds}" title="Target ${i+1} diamonds">
+ <input id="o-dia-t${i}-a" type="number" value="${t.amount||0}" title="Target ${i+1} Rs amount" placeholder="Rs amount"></div>`).join('')}
  <h3 class="shine">Targets / Maintenance / Login keys</h3>
  <div class="row"><input id="o-t-daily" type="number" value="${(s.targets||{}).dailyGift||0}" title="daily target">
  <input id="o-t-host" type="number" value="${(s.targets||{}).host||0}" title="host target"></div>
@@ -1379,6 +1562,10 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
   ${coinIc()} ${r.coins.toLocaleString()} • Rs ${r.price} • txn ${esc(r.txn)} • <b>${esc(r.status)}</b>
   ${r.status==='pending'?`<button class="small gold" onclick="decideRecharge('${r.id}',true)">Approve</button>
   <button class="small" onclick="decideRecharge('${r.id}',false)">Reject</button>`:''}</p>`).join('')||'<p class="hint">None</p>'}
+ <h3 class="shine">🎯 Diamond exchange requests</h3>${(d.exchangeRequests||[]).map(r=>`<p class="hint">${esc(r.name)} <span class="gold-id">${esc(r.displayId)}</span> •
+  💎 ${r.diamonds.toLocaleString()} • ${r.amount?'Rs '+r.amount.toLocaleString():'amount set nahi'} • ${esc(r.method)} • ${esc(r.accountTitle)} • ${esc(r.accountNumber)} • <b>${esc(r.status)}</b>
+  ${r.status==='pending'?`<button class="small gold" onclick="decideExchange('${r.id}',true)">Approve — paisay bhej diye</button>
+  <button class="small" onclick="decideExchange('${r.id}',false)">Reject — diamonds wapas</button>`:''}</p>`).join('')||'<p class="hint">None yet</p>'}
  <h3 class="shine">Users (block / coins)</h3>${d.users.map(u=>`<p class="hint">${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span>
   ${u.blocked?icon('lock','ic sm'):''} <button class="small" onclick="ownerUser('${u.id}','${u.blocked?'unblock':'block'}')">${u.blocked?'Unblock':'Block'}</button>
   <button class="small" onclick="ownerUser('${u.id}','coins')">+10k coins</button></p>`).join('')}
@@ -1391,13 +1578,14 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.payments={easypaisa:{number:$('o-ep-n').value,title:$('o-ep-t').value},
   jazzcash:{number:$('o-jc-n').value,title:$('o-jc-t').value},
   bank:{name:$('o-bk-n').value,title:$('o-bk-t').value,iban:$('o-bk-i').value}};
- s.diamond={enabled:$('o-dia-on').checked,ratio:+$('o-dia-r').value||1,min:+$('o-dia-m').value||100,target:(s.diamond||{}).target||0};
+ s.diamond={enabled:$('o-dia-on').checked,ratio:+$('o-dia-r').value||1,min:+$('o-dia-m').value||100,target:(s.diamond||{}).target||0,targets:diaTargets(s).map((t,i)=>({diamonds:+$('o-dia-t'+i+'-d').value||t.diamonds,amount:+$('o-dia-t'+i+'-a').value||0}))};
  s.targets={...(s.targets||{}),dailyGift:+$('o-t-daily').value,host:+$('o-t-host').value};
  s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value,google:$('o-go').value,x:$('o-x').value};
  s.games={greedy:$('o-g-greedy').checked,supercar:$('o-g-super').checked,football:$('o-g-foot').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
  toast('Settings saved — applied in the app!');closeSheet();render();}catch(e){toast(e.message)}};
 window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{roomId:id},window._oh);toast(action==='delete'?'Room deleted':'Room featured');openOwner();}catch(e){toast(e.message)}};
+window.decideExchange=async(id,ok)=>{try{await post('/api/owner/exchange/decide',{id,approve:ok},window._oh);toast(ok?'Exchange approved':'Exchange rejected — diamonds wapas');openOwner();}catch(e){toast(e.message)}};
 window.decideRecharge=async(id,ok)=>{try{await post('/api/owner/recharge/decide',{id,approve:ok},window._oh);toast(ok?'Recharge approved — coins sent':'Recharge rejected');openOwner();}catch(e){toast(e.message)}};
 window.ownerUser=async(id,action)=>{try{await post('/api/owner/user',{userId:id,action,amount:10000},window._oh);toast('Done');openOwner();}catch(e){toast(e.message)}};
 window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
@@ -1416,9 +1604,235 @@ window.openEvents=()=>{const st=(cat&&cat.settings)||{};const pct=room?Math.min(
  <p class="hint center">Treasure Box ${pct}% — send gifts to fill it faster.</p>
  <div class="row"><button class="gold" style="flex:1" onclick="${room?'closeSheet();openGifts()':"closeSheet();go('home')"}">${room?'Send Gift':'Join a Room & Gift'}</button>
  <button style="flex:1" onclick="${room?'openTopGifters()':'openRanking()'}">${room?'Top Gifters':'Ranking'}</button></div>`);};
-window.openInbox=()=>sheet(`<h2>${icon('bubble','ic gold-ic')} Inbox</h2>
- <p class="hint">Gift and follow notifications show in your Profile — Moments gift wall and Leaderboard.</p>
- <button class="gold" style="width:100%" onclick="closeSheet();go('profile')">Open Profile</button>`);
+/* ===== v35 Private chat: follow-back friends, presence, voice/image/gift ===== */
+let dmPeople=[],dmSuggestions=[],dmUnread=0,dmOther=null,dmRelation=null,dmMessages=[],dmIntimacy=0;
+let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,dmAudio=null,dmPlayingId='';
+let presenceTimer=null,dmRec=null;
+function dmBadgeHtml(){return `<span id="dm-nav-badge" class="dm-nav-badge" ${dmUnread?'':'hidden'}>${dmUnread>99?'99+':dmUnread}</span>`;}
+function updateDmBadge(){const b=$('dm-nav-badge');if(b){b.hidden=!dmUnread;b.textContent=dmUnread>99?'99+':dmUnread;}}
+async function dmHeartbeat(){if(!me)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();}catch(_){}}
+function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(dmHeartbeat,15000);}
+function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dmHeartbeat();});
+async function refreshDmSummary(){if(!me)return null;try{const d=await api('/api/dm/inbox');
+ dmPeople=d.people||[];dmSuggestions=d.suggestions||[];dmUnread=d.unread||0;updateDmBadge();return d;}catch(_){return null;}}
+function presenceDot(u){return `<i class="presence-dot ${u&&u.online?'online':'offline'}" title="${u&&u.online?'Online':'Offline'}"></i>`;}
+function lastSeenText(u){if(!u)return'Offline';if(u.online)return'Online';const t=u.lastSeen||0;if(!t)return'Offline';
+ const mins=Math.floor((Date.now()-t)/60000);if(mins<1)return'Offline • just now';if(mins<60)return'Offline • '+mins+'m ago';
+ const hrs=Math.floor(mins/60);if(hrs<24)return'Offline • '+hrs+'h ago';
+ return'Offline • '+new Date(t).toLocaleDateString([],{day:'numeric',month:'short'});}
+function dmAvatar(u,cls){return `<span class="dm-av-wrap">${avatarHtml(u,cls||'avatar dm-av')}${presenceDot(u)}</span>`;}
+function dmTime(at){return at?new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';}
+function dmDay(at){const d=new Date(at),nowD=new Date();
+ if(d.toDateString()===nowD.toDateString())return'Today';
+ const y=new Date(nowD);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return'Yesterday';
+ return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});}
+window.openInbox=()=>go('messages');
+window.openPrivateChat=id=>{closeSheet();view='chat';room=null;window._roomKept=false;dmOther={id};dmMessages=[];dmRelation=null;window.scrollTo(0,0);renderChat();};
+function dmPersonRow(p){const u=displayUser(p.user),r=p.relation||{},last=p.lastMessage;
+ const action=r.friend?`<button class="dm-row-btn gold" onclick="event.stopPropagation();openPrivateChat('${u.id}')">Chat</button>`
+  :r.follower?`<button class="dm-row-btn gold" onclick="event.stopPropagation();followUser('${u.id}','messages')">Follow back</button>`
+  :r.following?`<span class="dm-waiting">Waiting…</span>`
+  :`<button class="dm-row-btn" onclick="event.stopPropagation();followUser('${u.id}','messages')">Follow</button>`;
+ return `<div class="dm-person" onclick="openPrivateChat('${u.id}')" role="button" tabindex="0">
+  ${dmAvatar(u)}
+  <span class="dm-person-main"><b>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
+   <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)}${r.friend?' • Friend ✓':r.follower?' • Followed you':r.following?' • Follow request sent':''}</small>
+   ${last?`<small class="dm-preview">${last.fromId===me.id?'You: ':''}${esc(last.text)}</small>`:''}</span>
+  <span class="dm-person-side">${last?`<small>${dmTime(last.at)}</small>`:''}
+   ${p.unread?`<b class="dm-unread">${p.unread>99?'99+':p.unread}</b>`:''}${action}</span></div>`;}
+function dmInboxListHtml(){const q=dmSearch.trim().toLowerCase();
+ const match=p=>!q||String(p.user.name||'').toLowerCase().includes(q)||String(p.user.displayId||'').includes(q);
+ const people=dmPeople.filter(match),sug=dmSuggestions.filter(match);
+ const friends=people.filter(p=>p.relation.friend||p.lastMessage);
+ const requests=people.filter(p=>!p.relation.friend&&p.relation.follower&&!p.lastMessage);
+ const waiting=people.filter(p=>!p.relation.friend&&!p.relation.follower&&p.relation.following&&!p.lastMessage);
+ const sec=(title,list)=>list.length?`<h3 class="dm-sec">${title}</h3>${list.map(dmPersonRow).join('')}`:'';
+ const html=sec('Friends — chat karein 💬',friends)+sec('Follow back karein — phir chat hogi',requests)
+  +sec('Follow kiya — follow back ka wait',waiting)+sec('People — follow karein',sug);
+ return html||`<div class="dm-empty"><div>💬</div><b>${q?'No member found':'No friends yet'}</b>
+  <p>Member ko Follow karein. Jab woh Follow back karega, dono Friend ban jayenge aur private chat khul jayegi.</p></div>`;}
+async function renderInbox(){if(!me)return render();
+ $('app').innerHTML=`<div class="dm-page"><header class="dm-head">
+  <button class="dm-back" onclick="go('home')" aria-label="Back">‹</button>
+  <div class="dm-head-main"><b>Messages</b><small>Friends • follow back = chat</small></div>
+  <button class="dm-head-btn" onclick="renderInbox()" aria-label="Refresh">↻</button></header>
+  <div class="dm-search"><span>🔍</span><input id="dm-search" placeholder="Search friend by name or ID" value="${esc(dmSearch)}"
+   oninput="dmSearch=this.value;document.getElementById('dm-list').innerHTML=dmInboxListHtml()"></div>
+  <main id="dm-list" class="dm-list"><p class="dm-loading">Loading friends…</p></main></div>${nav()}`;
+ await refreshDmSummary();if(view!=='messages')return;
+ const list=$('dm-list');if(list)list.innerHTML=dmInboxListHtml();
+ clearInterval(dmTimer);dmTimer=setInterval(async()=>{if(view!=='messages'){clearInterval(dmTimer);return;}
+  await refreshDmSummary();const l=$('dm-list');if(l&&document.activeElement!==$('dm-search'))l.innerHTML=dmInboxListHtml();},5000);}
+function dmTierBadge(u){const x=displayUser(u)||{};if(x.svip)return`<i class="dm-tier svip">S${x.svip}</i>`;
+ if(x.vip)return`<i class="dm-tier">${x.vip}</i>`;if(x.role==='owner')return`<i class="dm-tier">👑</i>`;return'';}
+function dmWave(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%997;
+ return Array.from({length:12},(_,i)=>`<i style="height:${7+((h>>i)%14)}px"></i>`).join('');}
+function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):displayUser(dmOther);
+ let body='';
+ if(m.type==='voice')body=`<button class="dm-voice" style="--vw:${Math.min(230,110+(m.duration||1)*4)}px" onclick="playDmVoice('${m.id}',this)" aria-label="Play voice message">
+   <span class="dm-play">${dmPlayingId===m.id?'❚❚':'▶'}</span><span class="dm-wave">${dmWave(m.id)}</span><b>${m.duration||1}"</b></button>`;
+ else if(m.type==='image')body=`<button class="dm-photo" onclick="openDmPhoto('${m.id}')"><img src="${esc(m.data)}" alt="Photo"></button>`;
+ else if(m.type==='gift')body=`<div class="dm-gift">${art(m.giftName||'Gift','gift')}<span><b>${esc(m.giftName||'Gift')}</b>
+   <small>${mine?'You sent':'Gift received'}${m.qty>1?' ×'+m.qty:''} • 🪙 ${Number(m.cost||0).toLocaleString()}</small></span></div>`;
+ else body=`<div class="dm-text">${esc(m.text||'')}</div>`;
+ return `<div class="dm-row ${mine?'mine':'theirs'}">
+  ${mine?'':dmAvatar(u,'avatar dm-msg-av')}
+  <div class="dm-bubble ${m.type}">${body}${dmTierBadge(u)}
+   <small class="dm-meta">${dmTime(m.at)}${mine?(m.readAt?' <span class="dm-read">✓✓</span>':' ✓'):''}</small></div>
+  ${mine?dmAvatar(u,'avatar dm-msg-av'):''}</div>`;}
+function dmMessagesHtml(){if(!dmMessages.length)return`<div class="dm-empty chat-empty"><div>💬</div>
+  <b>${dmRelation&&dmRelation.friend?'Chat shuru karein':'Friend banein, phir chat hogi'}</b>
+  <p>${dmRelation&&dmRelation.friend?'Message, voice, photo ya gift bhejein ❤️':'Dono ek dusre ko follow karein — follow back hote hi chat khul jayegi.'}</p></div>`;
+ let lastDay='',lastAt=0,out='';
+ for(const m of dmMessages){const day=dmDay(m.at);
+  if(day!==lastDay){out+=`<div class="dm-day">${day}</div>`;lastDay=day;lastAt=0;}
+  else if(m.at-lastAt>30*60000)out+=`<div class="dm-clock">${dmTime(m.at)}</div>`;
+  out+=dmMsgHtml(m);lastAt=m.at;}
+ return out;}
+function dmComposerHtml(){const r=dmRelation||{};
+ if(!r.friend)return`<div class="dm-follow-bar">
+   ${r.follower?`<span><b>${esc(displayUser(dmOther).name)}</b> ne aapko follow kiya hai</span>
+     <button class="gold" onclick="followUser('${dmOther.id}','chat')">Follow back — chat khulegi</button>`
+    :r.following?`<span>Follow request bhej di hai — <b>${esc(displayUser(dmOther).name)}</b> ke follow back ka wait karein</span>
+     <button onclick="followUser('${dmOther.id}','chat')">Unfollow</button>`
+    :`<span>Chat ke liye dono ka follow zaroori hai</span>
+     <button class="gold" onclick="followUser('${dmOther.id}','chat')">Follow karein</button>`}</div>`;
+ if(dmRec)return`<div class="dm-rec-bar"><span class="dm-rec-dot"></span><b>Recording… <span id="dm-rec-time">0"</span></b>
+   <button onclick="cancelDmVoice()">Cancel</button><button class="gold" onclick="sendDmVoice()">Send voice ➤</button></div>`;
+ return `<div id="dm-emoji-row" class="dm-emoji-row" hidden>${['❤️','😍','😂','🥰','😘','👍','🙏','🔥','🌹','🎁','😊','😢','👑','💎','🎤','✨']
+   .map(e=>`<button onclick="dmEmoji('${e}')">${e}</button>`).join('')}</div>
+  <div id="dm-plus-row" class="dm-plus-row" hidden>
+   <label>📷 Photo<input type="file" accept="image/*" hidden onchange="dmImagePicked(this)"></label>
+   <label>📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="dmImagePicked(this)"></label>
+   <label>🎤 Voice file<input type="file" accept="audio/*" hidden onchange="dmAudioPicked(this)"></label></div>
+  <div class="dm-composer">
+   <button class="dm-comp-btn" onclick="startDmVoice()" aria-label="Voice message">🎙️</button>
+   <input id="dm-input" placeholder="Enter something..." maxlength="1000" autocomplete="off"
+    onkeydown="if(event.key==='Enter')sendDmText()" oninput="dmSendToggle()">
+   <button class="dm-comp-btn" onclick="toggleDmRow('dm-emoji-row')" aria-label="Emoji">☺</button>
+   <button class="dm-comp-btn" onclick="toggleDmRow('dm-plus-row')" aria-label="Photo">＋</button>
+   <button id="dm-send" class="dm-send" onclick="sendDmText()" aria-label="Send" hidden>➤</button>
+   <button class="dm-gift-btn" onclick="openDmGifts()" aria-label="Send gift">🎁</button></div>`;}
+function paintChat(scrollBottom){if(view!=='chat'||!dmOther)return;
+ const oldBox=$('dm-messages'),draft=$('dm-input')?$('dm-input').value:'';
+ const wasBottom=!oldBox||oldBox.scrollHeight-oldBox.scrollTop-oldBox.clientHeight<90;
+ const oldScroll=oldBox?oldBox.scrollTop:0,u=displayUser(dmOther);
+ $('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head chat-head">
+  <button class="dm-back" onclick="go('messages')" aria-label="Back">‹</button>
+  ${dmAvatar(u,'avatar dm-head-av')}
+  <div class="dm-head-main"><b><span class="presence-dot inline ${u.online?'online':'offline'}"></span>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
+   <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')}</small></div>
+  <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span>
+  <button class="dm-head-btn" onclick="openDmMenu()" aria-label="Chat options">⋮</button></header>
+  <main id="dm-messages" class="dm-messages">${dmMessagesHtml()}</main>
+  <footer id="dm-composer-wrap">${dmComposerHtml()}</footer></div>`;
+ const inp=$('dm-input');if(inp&&draft){inp.value=draft;dmSendToggle();}
+ const box=$('dm-messages');if(box)box.scrollTop=(scrollBottom||wasBottom)?box.scrollHeight:oldScroll;}
+async function loadDmThread(since){const d=await api('/api/dm/'+dmOther.id+(since?'?since='+since:''));
+ dmOther=d.user;dmRelation=d.relation;dmIntimacy=d.intimacy||0;if(d.me)me=d.me;
+ if(since){const ids=new Set(dmMessages.map(m=>m.id));
+  for(const m of d.messages||[])if(!ids.has(m.id))dmMessages.push(m);
+  dmMessages.sort((a,b)=>a.at-b.at);}
+ else dmMessages=d.messages||[];
+ dmUnread=Math.max(0,dmUnread-(d.messages||[]).filter(m=>m.toId===me.id).length);updateDmBadge();return d;}
+async function renderChat(){if(!me)return render();
+ $('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head">
+  <button class="dm-back" onclick="go('messages')">‹</button><div class="dm-head-main"><b>Chat</b><small>Loading…</small></div></header>
+  <main class="dm-messages"><p class="dm-loading">Loading chat…</p></main></div>`;
+ try{await loadDmThread(0);}catch(e){toast(e.message);}
+ if(view!=='chat')return;paintChat(true);
+ clearInterval(dmTimer);dmTimer=setInterval(async()=>{if(view!=='chat'){clearInterval(dmTimer);return;}
+  if(dmPollBusy||dmRec)return;dmPollBusy=true;
+  try{const since=dmMessages.length?dmMessages[dmMessages.length-1].at:0;
+   const before=dmMessages.length,wasOnline=dmOther&&dmOther.online;
+   await loadDmThread(since);
+   if(view==='chat'&&(dmMessages.length!==before||(dmOther&&dmOther.online)!==wasOnline))paintChat(dmMessages.length!==before);
+  }catch(_){}finally{dmPollBusy=false;}},3000);}
+window.toggleDmRow=id=>{const e=$(id);if(!e)return;const show=e.hidden;
+ ['dm-emoji-row','dm-plus-row'].forEach(x=>{const n=$(x);if(n)n.hidden=true;});e.hidden=!show;};
+window.dmEmoji=e=>{const i=$('dm-input');if(i){i.value+=e;i.focus();dmSendToggle();}};
+window.dmSendToggle=()=>{const i=$('dm-input'),b=$('dm-send');if(b)b.hidden=!(i&&i.value.trim());};
+async function postDm(payload){try{const d=await post('/api/dm/'+dmOther.id,{...payload,
+   cid:'dm'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)});
+  if(d.message&&!dmMessages.some(m=>m.id===d.message.id))dmMessages.push(d.message);
+  if(d.user)me=d.user;if(d.relation)dmRelation=d.relation;if(d.intimacy!=null)dmIntimacy=d.intimacy;
+  paintChat(true);return d;}catch(e){toast(e.message);
+   try{await loadDmThread(0);paintChat(false);}catch(_){}return null;}}
+window.sendDmText=async()=>{const i=$('dm-input');if(!i||!i.value.trim())return;
+ const text=i.value.trim();i.value='';dmSendToggle();await postDm({type:'text',text});};
+function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();
+ r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+async function compressImage(file){const url=URL.createObjectURL(file);
+ try{const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url;});
+  const scale=Math.min(1,900/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));
+  c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.78);}finally{URL.revokeObjectURL(url);}}
+window.dmImagePicked=async input=>{const f=input.files&&input.files[0];input.value='';if(!f)return;
+ try{toast('Photo bhej raha hoon…');const data=await compressImage(f);await postDm({type:'image',data});}
+ catch(e){toast('Photo nahi gayi — dobara try karein');}};
+window.dmAudioPicked=async input=>{const f=input.files&&input.files[0];input.value='';if(!f)return;
+ if(f.size>650000)return toast('Voice file bada hai — chhota record karein');
+ try{const data=await fileToDataUrl(f);
+  const dur=await new Promise(res=>{const a=new Audio(data);a.onloadedmetadata=()=>res(Math.min(60,Math.max(1,Math.round(a.duration||1))));a.onerror=()=>res(1);});
+  await postDm({type:'voice',data,duration:dur});}catch(e){toast('Voice nahi gaya — dobara try karein');}};
+window.startDmVoice=async()=>{if(dmRec)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Voice record is phone/browser mein nahi — ＋ se voice file bhejein');
+  const r=$('dm-plus-row');if(r)r.hidden=false;return;}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const opts={};try{opts.audioBitsPerSecond=24000;}catch(_){}
+  const rec=new MediaRecorder(stream,opts),chunks=[];
+  dmRec={rec,stream,chunks,started:Date.now(),send:false,timer:null};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onstop=async()=>{const state=dmRec;dmRec=null;clearInterval(state&&state.timer);
+   if(state)state.stream.getTracks().forEach(t=>t.stop());
+   if(!state||!state.send){paintChat(false);return;}
+   const dur=Math.min(60,Math.max(1,Math.round((Date.now()-state.started)/1000)));
+   const blob=new Blob(state.chunks,{type:rec.mimeType||'audio/webm'});
+   if(blob.size>650000){toast('Voice bada ho gaya — chhota record karein');paintChat(false);return;}
+   try{const data=await fileToDataUrl(blob);await postDm({type:'voice',data,duration:dur});}
+    catch(e){toast('Voice nahi gaya — dobara try karein');paintChat(false);}};
+  rec.start();paintChat(false);
+  dmRec.timer=setInterval(()=>{const el=$('dm-rec-time'),sec=Math.floor((Date.now()-dmRec.started)/1000);
+   if(el)el.textContent=sec+'"';if(sec>=60)sendDmVoice();},250);
+ }catch(e){toast('Mic permission dein, phir voice record hoga');}};
+window.cancelDmVoice=()=>{if(dmRec){dmRec.send=false;try{dmRec.rec.stop();}catch(_){dmRec=null;paintChat(false);}}};
+window.sendDmVoice=()=>{if(dmRec){dmRec.send=true;try{dmRec.rec.stop();}catch(_){dmRec=null;paintChat(false);}}};
+window.playDmVoice=(id,btn)=>{const m=dmMessages.find(x=>x.id===id);if(!m)return;
+ if(dmAudio&&dmPlayingId===id){dmAudio.pause();dmAudio=null;dmPlayingId='';paintChat(false);return;}
+ if(dmAudio)dmAudio.pause();dmAudio=new Audio(m.data);dmPlayingId=id;
+ dmAudio.onended=()=>{dmAudio=null;dmPlayingId='';if(view==='chat')paintChat(false);};
+ dmAudio.play().catch(()=>toast('Voice play nahi hua'));paintChat(false);};
+window.openDmPhoto=id=>{const m=dmMessages.find(x=>x.id===id);if(!m)return;
+ sheet(`<div class="dm-photo-full"><img src="${esc(m.data)}" alt="Photo"><p class="hint center">${dmDay(m.at)} • ${dmTime(m.at)}</p></div>`);};
+window.openDmMenu=()=>{const u=displayUser(dmOther),r=dmRelation||{};
+ sheet(`<h2>${esc(u.name)}</h2><p class="hint">${lastSeenText(u)} • ID ${esc(u.displayId||'')} • 💙 Intimacy ${dmIntimacy}</p>
+  <p class="hint">${r.friend?'Friend ✓ — private chat open hai':r.follower?'Unhone follow kiya hai — follow back karein':r.following?'Follow request sent — follow back ka wait':'Abhi friend nahi'}</p>
+  ${r.following?`<button style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">Unfollow</button>`
+   :`<button class="gold" style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">${r.follower?'Follow back':'Follow'}</button>`}
+  <button style="width:100%;margin-top:8px" onclick="closeSheet();reportIssue()">Report issue</button>`);};
+window.openDmGifts=()=>{const cats=['Recommend','Relation','Lucky','Event','Fun','SVIP','Celebrity'];
+ const list=(cat.gifts||[]).filter(g=>g.cat===dmGiftTab);
+ sheet(`<h2>${icon('gift','ic gold-ic')} Gift — ${esc(displayUser(dmOther).name)}</h2>
+  <p class="hint">Balance ${coinIc()} ${coins()} • gift seedha private chat mein jayega</p>
+  <div class="row"><select onchange="dmGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}" ${dmGiftQty===q?'selected':''}>×${q}</option>`).join('')}</select></div>
+  <div class="chips">${cats.map(c=>`<button class="chipbtn ${dmGiftTab===c?'on':''}" onclick="dmGiftTab='${c}';openDmGifts()">${c}</button>`).join('')}</div>
+  <div class="grid">${list.map(g=>`<button class="item" onclick="sendDmGift('${g.id}')">${art(g.name,g.cat)}
+   <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
+   ||'<p class="hint">Nothing here yet</p>'}</div>`);};
+window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty});
+ if(d){toast('Gift sent 🎁');const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name);}};
+window.followUser=async(id,after)=>{try{const d=await post('/api/follow',{userId:id});me=d.user;
+  await refreshDmSummary();
+  if(d.relation&&d.relation.friend)toast('Friend ban gaya ✓ — chat khul gayi 💬');
+  else if(d.relation&&d.relation.following)toast('Follow kiya — follow back hote hi chat hogi');
+  else toast('Unfollow kar diya');
+  if(after==='ranking')return openRanking();
+  if(after==='messages'||view==='messages')return renderInbox();
+  if(after==='chat'||view==='chat'){try{await loadDmThread(0);}catch(_){}return paintChat(false);}
+  if(view==='profile')return renderProfile();render();
+ }catch(e){toast(e.message)}};
 window.partyInfo=name=>sheet(`<h2>${icon('spark','ic gold-ic')} ${esc(name)}</h2>
  <p class="hint">${esc(name)} is a Party tool — it plays inside a voice room with everyone sitting there.</p>
  <button class="gold" style="width:100%" onclick="closeSheet();go('home')">Go to Rooms</button>`);
@@ -1435,7 +1849,10 @@ window.equipTitle=async(title,lv)=>{if(me.level<lv)return toast('Locked — Leve
 window.openRanking=async()=>{try{const d=await api('/api/leaderboard');
  sheet(`<h2>${icon('trophy','ic gold-ic')} Ranking</h2><h3 class="shine">Top Members</h3>
  ${d.top.map((u,i)=>`<p class="lb-row">${i+1}. ${avatarHtml(u,'avatar mini-av')} ${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)} — ${(u.points||0).toLocaleString()} pts
- ${u.id!==me.id?`<button class="small" onclick="followUser('${u.id}');openRanking()">${(me.following||[]).includes(u.id)?'Following':'Follow'}</button>`:''}</p>`).join('')||'<p class="hint">No members yet</p>'}
+ ${u.id!==me.id?((me.following||[]).includes(u.id)&&(u.following||[]).includes(me.id)
+    ?`<button class="small gold" onclick="openPrivateChat('${u.id}')">Chat</button>`
+    :(u.following||[]).includes(me.id)?`<button class="small gold" onclick="followUser('${u.id}','ranking')">Follow back</button>`
+    :`<button class="small" onclick="followUser('${u.id}','ranking')">${(me.following||[]).includes(u.id)?'Following':'Follow'}</button>`):''}</p>`).join('')||'<p class="hint">No members yet</p>'}
  <h3 class="shine">Top Rooms</h3>
  ${(d.rooms||[]).map((r,i)=>`<div class="myroom-row"><span><b>TOP${i+1} ${esc(r.name)}</b> <small>${esc(r.ownerName)} • 🔥 ${Number(r.giftTotal||0).toLocaleString()}</small></span>
  <button class="gold small" onclick="closeSheet();joinRoom('${r.id}')">Join</button></div>`).join('')||'<p class="hint">No rooms yet</p>'}`);
@@ -1455,4 +1872,4 @@ window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toas
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
  if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
 (async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
- cat=await api('/api/catalog');me=(await api('/api/me')).user;render();})();
+ cat=await api('/api/catalog');me=(await api('/api/me')).user;if(me){startPresence();refreshDmSummary();}render();})();
