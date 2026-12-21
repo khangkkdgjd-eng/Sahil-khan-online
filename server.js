@@ -47,9 +47,16 @@ const sign=v=>crypto.createHmac('sha256',SECRET).update(v).digest('hex');
 const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2592000}; SameSite=Lax`;
 const sessionToken=uid=>uid+'.'+sign(uid);
 function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return db.users.find(u=>u.id===uid)||null;}
-const presence=new Map(); // userId -> last heartbeat (ms); online = seen in last 45s
-function touchPresence(u,persist){if(!u)return;const t=now();presence.set(u.id,t);u.lastSeen=t;if(persist)save();}
-function isOnline(u){if(!u||!presence.has(u.id))return false;return now()-presence.get(u.id)<45000;}
+const presence=new Map(); // userId -> last heartbeat (ms)
+/* GRACE PERIOD (Koni): zara sa idhar-udhar (WhatsApp/call/minimize) ho jaye to
+   banda foran offline/room-leave nahi hota — 5 minute tak online dikhta hai,
+   room mein baitha nazar aata hai, mic seat bhi usi ki rehti hai. Wapas aaye
+   to wahi room/seat milta hai. 5 minute se zyada gayab rahe tab hi offline +
+   room se leave (ghost cleanup). Explicit Exit/Logout phir bhi foran hai. */
+const ONLINE_GRACE_MS=5*60*1000;
+const explicitOffline=new Set(); /* Exit/Logout = foran offline, grace nahi */
+function touchPresence(u,persist){if(!u)return;const t=now();explicitOffline.delete(u.id);presence.set(u.id,t);u.lastSeen=t;if(persist)save();}
+function isOnline(u){if(!u||explicitOffline.has(u.id))return false;const ts=presence.get(u.id)||u.lastSeen||0;return !!ts&&now()-ts<ONLINE_GRACE_MS;}
 function send(res,code,body,type){res.writeHead(code,{'Content-Type':type||'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(type?body:JSON.stringify(body));}
 function readBody(req){return new Promise(r=>{let s='',big=false;req.on('data',c=>{if(big)return;s+=c;if(s.length>3e6){big=true;s='';}});req.on('end',()=>{if(big)return r({__tooBig:true});try{r(JSON.parse(s||'{}'))}catch(_){r({})}});req.on('error',()=>r({}));});}
 // VIP/SVIP by points (recharge+gifting)
@@ -115,13 +122,12 @@ function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.fi
   toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp),toLevel:to?(levels(to),to.level):0};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
-/* Ghost cleanup: app kill / net band ho jaye to banda mic seat par atka na
-   rahe — 90s se heartbeat na aaye to room se leave + seat khaali.
-   (Minimize par client khud foran leave bhejta hai; ye sirf safety net hai.
-   Room khud saved rehta hai, sirf member/seat saaf hota hai.) */
+/* Ghost cleanup: grace period (5 minute) se zyada heartbeat na aaye to hi
+   room se leave + seat khaali + offline. Us se pehle banda room mein baitha
+   online nazar aata hai. Room khud saved rehta hai. */
 setInterval(()=>{let changed=false;for(const room of db.rooms||[]){
   const stale=(room.members||[]).filter(m=>{const usr=db.users.find(x=>x.id===m.userId);
-   const ts=presence.get(m.userId)||(usr&&usr.lastSeen)||0;return now()-ts>90000;});
+   const ts=presence.get(m.userId)||(usr&&usr.lastSeen)||0;return now()-ts>ONLINE_GRACE_MS;});
   if(!stale.length)continue;const ids=new Set(stale.map(m=>m.userId));
   room.members=room.members.filter(m=>!ids.has(m.userId));
   room.seats.forEach(s=>{if(ids.has(s.userId)){s.userId=null;s.name=null;s.mic=false;}});
@@ -313,11 +319,13 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
     if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
     touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
-   if(p.endsWith('/logout')){const lu=currentUser(req);if(lu){presence.delete(lu.id);lu.lastSeen=now();save();}res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
+   if(p.endsWith('/logout')){const lu=currentUser(req);if(lu){presence.delete(lu.id);explicitOffline.add(lu.id);lu.lastSeen=now();
+     for(const r of db.rooms||[]){if((r.members||[]).some(m=>m.userId===lu.id)){r.members=r.members.filter(m=>m.userId!==lu.id);r.seats.forEach(x=>{if(x.userId===lu.id){x.userId=null;x.name=null;x.mic=false;}});try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
+     saveNow();}res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
   if(p==='/api/me'){const mu=currentUser(req);touchPresence(mu,false);return send(res,200,{user:pub(mu)});}
   const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false);
   if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   if(b.online===false){presence.delete(u.id);u.lastSeen=now();save();}else touchPresence(u,true);
+   if(b.online===false){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();save();}else touchPresence(u,true); /* away:true = minimize, grace yahin se shuru */
    return send(res,200,{ok:true,online:isOnline(u),unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length});}
   if(p==='/api/rtc/config'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
    const iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun.relay.metered.ca:80']}];
@@ -534,7 +542,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{ok:true});}
    if(action==='leave'){room.members=room.members.filter(m=>m.userId!==u.id);
     room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
-    if(b.offline){presence.delete(u.id);u.lastSeen=now();} /* minimize = offline bhi */
+    if(b.offline){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();} /* explicit offline (grace khatam / purana client) */
     saveNow();broadcast(room.id,'room',roomView(room));return send(res,200,{ok:true,kept:true});}
    if(action==='role'){/* sirf room Owner (ya app Owner) Admin/Super Admin bana sakta hai */
     if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Sirf room Owner Admin bana sakta hai'});
