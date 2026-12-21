@@ -246,10 +246,32 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};
  if(u.vip)return{color:VIP_FRAME_COLS[Math.min(7,u.vip)-1],name:'VIP'+u.vip+' Frame',bought:false,kind:'VIP',lv:Math.min(7,u.vip)};
  if(u.role==='owner')return{color:'#ffd700',name:'Owner Frame',bought:false};
  return null;}
+
+/* Big aristocrat VIP/SVIP frame: layered feather wings + crown + banner.
+   Original artwork in the screenshot style; DP stays clear in the centre. */
+function vipFrameArt(kind,lv,color){
+ const c=color||'#ffd700',uid=kind+lv;
+ const feather=(x,y,r,len,fill,op)=>`<path d="M0 0 Q ${len*.55} ${-len*.30} ${len} 0 Q ${len*.55} ${len*.22} 0 0Z" transform="translate(${x} ${y}) rotate(${r})" fill="${fill}" opacity="${op}" stroke="#fff3c4" stroke-width="1.1"/>`;
+ const wing=(side)=>{const rows=[[58,66,-38,52],[56,78,-22,58],[55,90,-6,60],[56,102,10,56],[59,112,26,48],[64,58,-52,42],[63,96,22,44],[66,74,-30,46]];
+  return `<g class="vipf-wing vipf-${side}">${rows.map((f,i)=>feather(side==='l'?100-f[0]:100+f[0],f[1],side==='l'?180-f[2]:f[2],f[3],i%3===0?'#fff7cc':i%3===1?c:'#f59e0b',.96-i*.035)).join('')}</g>`;};
+ const sparks=[[34,34],[166,30],[24,96],[176,100],[52,132],[148,134]].map((p,i)=>`<path class="vipf-spark" style="animation-delay:${i*.28}s" d="M${p[0]} ${p[1]-7} L${p[0]+2.4} ${p[1]-2.4} L${p[0]+7} ${p[1]} L${p[0]+2.4} ${p[1]+2.4} L${p[0]} ${p[1]+7} L${p[0]-2.4} ${p[1]+2.4} L${p[0]-7} ${p[1]} L${p[0]-2.4} ${p[1]-2.4}Z" fill="#fff"/>`).join('');
+ return `<svg class="vip-frame-svg" viewBox="0 0 200 160" aria-hidden="true"><defs>
+ <linearGradient id="vfg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".32" stop-color="#fbbf24"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+ ${wing('l')}${wing('r')}
+ <circle cx="100" cy="80" r="47" fill="none" stroke="url(#vfg${uid})" stroke-width="6"/>
+ <circle class="vipf-shine" cx="100" cy="80" r="47" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="26 70" stroke-linecap="round"/>
+ <circle cx="100" cy="80" r="41.5" fill="none" stroke="#fff7cc" stroke-width="1.6" opacity=".9"/>
+ <g class="vipf-crown"><path d="M76 40 L84 18 L96 32 L100 12 L104 32 L116 18 L124 40 L118 48 L82 48Z" fill="url(#vfg${uid})" stroke="#fff3c4" stroke-width="1.8"/>
+ <circle cx="84" cy="16" r="4" fill="#fff"/><circle cx="100" cy="10" r="4.6" fill="${c}" stroke="#fff"/><circle cx="116" cy="16" r="4" fill="#fff"/>
+ <path d="M100 30 l6 8 -6 8 -6 -8Z" fill="${c}" stroke="#fff" stroke-width="1.4"/></g>
+ <g class="vipf-banner"><path d="M58 122 Q100 140 142 122 L136 142 Q100 154 64 142Z" fill="url(#vfg${uid})" stroke="#fff3c4" stroke-width="1.8"/>
+ <text x="100" y="139" text-anchor="middle" font-size="15" font-weight="900" fill="#451a03" letter-spacing="1">${kind}${lv}</text></g>
+ ${sparks}</svg>`;}
+
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
- const fc=fr?` worn-frame${fr.bought?' bought-frame':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
+ const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
  const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true)
-  :fr.kind?`<i class="vip-wing wl"></i><i class="vip-wing wr"></i><i class="frame-gem-live"></i><span class="vip-lv-tag">${fr.kind}${fr.lv}</span><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>`
+  :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan">${deco}</span>`;
  if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="">${deco}</span>`;
@@ -662,8 +684,8 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
-   <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="Search video in YouTube" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()">Search</button></div></div>
-   <div class="row yt-controls"><button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button>
+   <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="Search song" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()">Search</button></div></div>
+   <div class="row yt-controls"><button class="gold yt-ctl-btn" onclick="ytPlay(true)">▶ Play</button><button class="yt-ctl-btn" onclick="ytStop()">⏹ Stop</button>
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
@@ -690,6 +712,7 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
    ${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
  const items=[
+  ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`]]:[]),
   [s.locked?'🔓':'🔒',s.locked?'Unlock mic':'Lock mic',"seatMenuDo('lock')"],
   [allLocked?'🔓':'🔐',allLocked?'Unlock all':'Lock all',"seatMenuDo('lockall')"],
   ['⬆️','Up mic',"seatMenuDo('up')"],
@@ -800,10 +823,12 @@ window.ytSearch=async()=>{const q=(($('yt-input')||{}).value||'').trim();window.
  const box=$('yt-results');if(!q)return toast('Write a song name first');
  if(box)box.innerHTML='<p class="hint">Searching YouTube…</p>';
  try{const d=await api('/api/youtube/search?q='+encodeURIComponent(q));
-  window._ytResults=(d.results||[]).map(r=>`<button class="yt-result" onclick="ytPick('${r.videoId}')"><img src="${esc(r.thumb)}" alt="" loading="lazy"><span>${esc(r.title)}</span></button>`).join('')||'<p class="hint">No results — paste a YouTube link and press Play.</p>';
+  const cards=(d.results||[]).map(r=>`<button class="yt-result" onclick="ytPick('${r.videoId}')" title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt="" loading="lazy"><span>${esc(r.title)}</span></button>`).join('');
+  window._ytResults=cards?`<div class="yt-results-head"><span>🎵 Tap a song to play</span><button class="yt-results-close" onclick="ytClearResults()" aria-label="Close results">✕</button></div><div class="yt-results-strip">${cards}</div>`:'<p class="hint yt-no-results">No results — paste a YouTube link and press Play.</p>';
  }catch(e){window._ytResults='<p class="hint">Search failed — paste a YouTube link and press Play.</p>';}
  const b2=$('yt-results');if(b2)b2.innerHTML=window._ytResults;};
-window.ytPick=async(vid)=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true})).room;renderRoom(true);}catch(e){toast(e.message)}};
+window.ytClearResults=()=>{window._ytResults='';const b=$('yt-results');if(b)b.innerHTML='';};
+window.ytPick=async(vid)=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true})).room;window._ytResults='';renderRoom(true);}catch(e){toast(e.message)}};
 window.ytStop=async()=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:'',playing:false})).room;renderRoom(true);}catch(e){toast(e.message)}};
 window.ytPlay=async(play)=>{const v=(($('yt-input')||{}).value||'').trim();window._ytQ=v;
  let vid=ytIdFrom(v)||(room.yt&&room.yt.videoId)||'';
@@ -884,7 +909,7 @@ function tierRow(kind,i){const lv=i+1,isVip=kind==='vip',mine=isVip?me.vip:me.sv
   :(cat.svipT[lv]+' points'+(unlocked?' • Active ✓':' • locked'));
  const dp=(displayUser(me).role==='owner')?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
  return `<button class="vip-row ${unlocked?'tier-on':''}" style="--vc:${col}" onclick="openVip('${kind}',${lv})">
-  <span class="vip-frame-mini"><img src="${dp}" alt=""><i class="vip-wing wl"></i><i class="vip-wing wr"></i></span>
+  <span class="vip-frame-mini"><img src="${dp}" alt="">${vipFrameArt(isVip?'VIP':'SVIP',lv,col)}</span>
   <span class="vip-badge-pill" style="background:${col}">${isVip?'VIP'+lv:'SVIP'+lv}</span>
   <span class="vip-row-txt"><b>${esc(name)}</b><small>${sub}</small></span>
   <span class="vip-chev">›</span></button>`;}
@@ -901,7 +926,7 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
   <div class="vip-topbar"><button onclick="closeSheet()" aria-label="Back">‹</button>
    <div class="vip-tabs">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===L?'on':''}" onclick="openVip('vip',${i})">VIP${i}</button>`).join('')}</div>
    <button onclick="openVip('svip')" aria-label="SVIP">SVIP</button></div>
-  <div class="vip-card"><div class="vip-card-dp"><i class="vip-wing wl big"></i><img src="${dp}" alt=""><i class="vip-wing wr big"></i></div>
+  <div class="vip-card"><div class="vip-card-dp"><img src="${dp}" alt="">${vipFrameArt('VIP',L,col)}</div>
    <p class="vip-card-name">${esc(meD.name)}</p>
    <div class="vip-card-row"><div><h2>VIP${L}</h2><span class="vip-state">${active?'Active ✓'+(until?' • till '+until:''):'Not activated yet'}</span></div>
    <div class="vip-crest"><i class="vip-wing wl"></i><b>${L}</b><small>VIP</small><i class="vip-wing wr"></i></div></div></div>
@@ -1130,8 +1155,7 @@ function greedyBoard(){return `<div class="greedy-frame"><div class="greedy-top"
  <div id="g-live-dps" class="live-dps" hidden></div>
  <div class="betrow" id="g-opts"></div><div id="g-chips"></div>
  <div class="history-strip" id="g-history"></div>
- <button class="scoreboard-btn" onclick="document.getElementById('g-scoreboard').scrollIntoView({behavior:'smooth',block:'start'})">🏆 Greedy Scoreboard — Date • Time • Winners</button>
- </div><section class="card greedy-scoreboard" id="g-scoreboard"><h3 class="shine">🏆 Greedy Scoreboard</h3><p class="hint">Loading winners…</p></section>`;}
+ </div>`;}
 const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100];
 const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','entry/blue-supercar','entry/red-supercar','themes/fire-supercar','entry/pink-car','themes/blue-supercar'],
  football:Array(10).fill('football-center')};
@@ -1154,7 +1178,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div class="wheel-rim">${lights}</div>
  <div class="wheel-hub"><img class="wheel-center-img" src="/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
  <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div></div>
- <div id="g-result"></div><div class="wheel-opts" id="g-opts"></div><div id="g-chips"></div>
+ <div id="g-result"></div><div id="g-live-dps" class="live-dps" hidden></div><div class="wheel-opts" id="g-opts"></div><div id="g-chips"></div>
  <div class="history-strip" id="g-history"></div></div>`;}
 function setWheelAngle(deg){gState.wheelAngle=deg;
  const w=$('g-wheel'),l=$('g-wheel-labels');if(!w)return;
@@ -1177,22 +1201,23 @@ function winnersPodium(d){const w=d.winners||[];if(!w.length)return `<div class=
 
 function pkDate(ts){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',year:'numeric'}).format(new Date(ts));}catch(e){return new Date(ts).toLocaleDateString();}}
 function pkTime(ts){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(ts));}catch(e){return new Date(ts).toLocaleTimeString();}}
-function scoreboardHtml(d){const rows=d.scoreboard||[];
- if(!rows.length)return `<h3 class="shine">🏆 Greedy Scoreboard</h3><p class="hint center">Abhi koi round finish nahi hua — pehla winner yahan date aur time ke saath aayega.</p>`;
- return `<h3 class="shine">🏆 Greedy Scoreboard</h3>
- <p class="hint center">Har round ke winners — sab se zyada coins wala #1, phir #2, phir #3 • Pakistan time</p>
- ${rows.map(h=>`<div class="sb-round">
-  <div class="sb-head"><span>${h.result.key==='bar'?barHtml('bar-small'):(FRUIT[h.result.key]||'🍎')} <b>${esc(h.result.label)} x${h.result.mult}</b></span>
-  <span class="sb-when">📅 ${pkDate(h.at)}<br>🕐 ${pkTime(h.at)}</span></div>
+const GAME_META={greedy:{title:'Greedy',icon:'🍎'},supercar:{title:'Supercar',icon:'🏎️'},football:{title:'Bounty Football',icon:'⚽'}};
+function scoreboardHtml(d,g){const meta=GAME_META[g]||GAME_META.greedy,rows=d.scoreboard||[];
+ const head=`<h3 class="shine">🏆 ${meta.title} Scoreboard</h3>
+ <p class="hint center">Every round — biggest winner #1 on top, then #2, #3… • Date &amp; time (Pakistan)</p>`;
+ if(!rows.length)return head+`<p class="hint center">No round has finished yet — the first winners will appear here with date and time.</p>`;
+ return head+rows.map(h=>`<div class="sb-round">
+  <div class="sb-head"><span>${g==='greedy'?(h.result.key==='bar'?barHtml('bar-small'):(FRUIT[h.result.key]||'🍎')):meta.icon} <b>${esc(h.result.label)} x${h.result.mult}</b></span>
+  <span class="sb-when">📅 ${esc(h.datePk||pkDate(h.at))}<br>🕐 ${esc(h.timePk||pkTime(h.at))}</span></div>
   <div class="sb-meta">Players ${h.players||0} • Total bet ${Number(h.totalBet||0).toLocaleString()} • Total win ${Number(h.totalPay||0).toLocaleString()} coins</div>
   ${(h.winners||[]).length?`<div class="sb-table">${h.winners.map(x=>`<div class="sb-row rank-${x.rank}">
     <span class="sb-rank">${x.rank===1?'🥇 1':x.rank===2?'🥈 2':x.rank===3?'🥉 3':'#'+x.rank}</span>
     ${avatarHtml(x,'avatar sb-av')}
     <span class="sb-who"><b>${esc(x.name)}</b><small>ID ${esc(x.displayId||'')} • Lv${x.level||0}${x.vip?' • VIP'+x.vip:''}${x.svip?' • SVIP'+x.svip:''}</small>
-    <small>📅 ${pkDate(h.at)} • 🕐 ${pkTime(h.at)}</small></span>
-    <span class="sb-coins"><b>+${Number(x.pay).toLocaleString()}</b><small>Bet ${Number(x.bet||x.amount||0).toLocaleString()} • Net ${x.net>=0?'+':''}${Number(x.net||0).toLocaleString()}</small></span>
-   </div>`).join('')}</div>`:'<p class="hint center">Is round mein koi winner nahi tha</p>'}
- </div>`).join('')}`;}
+    <small>📅 ${esc(h.datePk||pkDate(h.at))} • 🕐 ${esc(h.timePk||pkTime(h.at))}</small></span>
+    <span class="sb-coins"><b>Win +${Number(x.pay).toLocaleString()}</b><small>Bet ${Number(x.bet||x.amount||0).toLocaleString()} • Net ${x.net>=0?'+':''}${Number(x.net||0).toLocaleString()} coins</small></span>
+   </div>`).join('')}</div>`:'<p class="hint center">No winner in this round</p>'}
+ </div>`).join('');}
 function liveDpsHtml(d,left){const agg={};
  (d.bets||[]).forEach(b=>{const k=b.userId||b.displayId||b.name;const x=agg[k]||(agg[k]={...b,total:0});x.total+=b.amount||0;});
  const list=Object.values(agg).sort((a,b)=>b.total-a.total);
@@ -1204,7 +1229,9 @@ async function renderGames(){const g=game||'greedy';game=g;
  $('app').innerHTML=`<div class="wrap games-wrap">${header()}
  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
  .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
+ <button class="scoreboard-btn scoreboard-top-btn" onclick="document.getElementById('g-scoreboard').scrollIntoView({behavior:'smooth',block:'start'})">🏆 ${GAME_META[g].title} Scoreboard — Winners • Date • Time</button>
  ${g==='greedy'?greedyBoard():wheelBoard(g)}
+ <section class="card game-scoreboard" id="g-scoreboard"><h3 class="shine">🏆 ${GAME_META[g].title} Scoreboard</h3><p class="hint center">Loading winners…</p></section>
  <section class="card"><h3 class="shine">Popular Games (11)</h3><div class="grid">${(cat.gamesMeta.popular||[]).map(n=>
  `<button class="item" onclick="playMini('${esc(n)}')">${art(n,'game')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div>
  <h3 class="shine">Battle Games (12)</h3><div class="grid">${(cat.gamesMeta.battle||[]).map(n=>
@@ -1229,15 +1256,15 @@ async function renderGames(){const g=game||'greedy';game=g;
   paintStaged();
   $('g-history').innerHTML='<span class="hist-latest">latest</span>'+d.history.slice(0,8).map(h=>
    `<span class="hist-tile" title="${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?(h.result.key==='bar'?'BAR':(FRUIT[h.result.key]||'🍎')):icon(g==='football'?'trophy':'car','ic')}<small>x${h.result.mult}</small></span>`).join('');
-  const sb=$('g-scoreboard');if(sb&&g==='greedy')sb.innerHTML=scoreboardHtml(d);
+  const sb=$('g-scoreboard');if(sb)sb.innerHTML=scoreboardHtml(d,g);
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const idx=TILES.findIndex(t=>t[0]===d.result.key&&!t[1]);gState.spinTarget=idx<0?0:idx;gState.spinUntil=Date.now()+2400;}
    else{const i=d.options.findIndex(o=>o.key===d.result.key);if(i>=0)spinWheelTo(i);}
    setTimeout(()=>{if(view!=='games')return;const r=$('g-result');if(!r)return;
-    r.innerHTML=winnersPodium(d);gState.podiumUntil=Date.now()+(g==='greedy'?5000:3000);
+    r.innerHTML=winnersPodium(d);gState.podiumUntil=Date.now()+5000;
     setTimeout(()=>{if(view!=='games')return;const r2=$('g-result');if(r2)r2.innerHTML=
      `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>📅 ${pkDate(d.result.at||Date.now())} • 🕐 ${pkTime(d.result.at||Date.now())}<br>${
-      (d.winners||[]).map(p=>`${p.rank}. ${esc(p.name)} WIN +${Number(p.pay).toLocaleString()}`).join('<br>')||'No winner this round'}</div>`;},g==='greedy'?5000:3000);},
+      (d.winners||[]).map(p=>`${p.rank}. ${esc(p.name)} WIN +${Number(p.pay).toLocaleString()}`).join('<br>')||'No winner this round'}</div>`;},5000);},
     g==='greedy'?2500:3450);if(g!=='greedy')setTimeout(()=>gameVoice(g,d.result.label+' wins, times '+d.result.mult+'!'),3450);}
   if(!d.result&&$('g-result')&&Date.now()>=gState.podiumUntil)$('g-result').innerHTML='';
  }catch(e){}}
@@ -1250,7 +1277,7 @@ async function renderGames(){const g=game||'greedy';game=g;
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',(msLeft/300).toFixed(1)+'%');}
    if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;tickSnd(left===1);}
    const s=$('g-stage');if(s)s.textContent=data.result?'— Result —':'— Select stage —';
-   const ld=$('g-live-dps');if(ld&&g==='greedy'){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show)ld.innerHTML=liveDpsHtml(data,left);}
+   const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show)ld.innerHTML=liveDpsHtml(data,left);}
    if(g==='greedy'){if(Date.now()<gState.spinUntil){gState.light=(gState.light+1)%16;paintLight();}
     else if(data.result&&gState.spinTarget>=0){gState.light=gState.spinTarget;paintLight();}
     else if(left<=5){gState.light=(gState.light+1)%16;paintLight();}}}
@@ -1357,12 +1384,14 @@ async function renderProfile(){
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
  <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.45),rgba(10,5,30,.78)),url(/assets/${MALL_IMG[_pfx.id]||'gifts/palace'}.webp);background-size:cover;background-position:center"`:''}>
-  ${(me.profilePhotos||[]).length?`<div class="profile-cover">${me.profilePhotos.map(p=>`<img src="${esc(p)}" alt="">`).join('')}</div>`:''}
+  ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img src="${esc(p)}" alt="">`).join('')}<span class="profile-cover-edit">📷 ${(me.profilePhotos||[]).length}/3 photos — tap to change</span></button>`
+   :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${_pfx?`<p class="profile-fx-tag">✨ ${esc(_pfx.name)} profile effect</p>`:''}
   <p class="royal-kicker">${esc(meD.name.toUpperCase())} • ROYAL PROFILE</p>
-  <button class="royal-dp small-dp${_fr&&_fr.bought?' bought-frame':''}" style="--vc:${frameCol};--fc:${frameCol}" title="${esc((_fr&&_fr.name)||'My frame')}" onclick="vipFramePreview('${me.svip?'svip':'vip'}',${me.svip||me.vip||1})" aria-label="My frame">
-   <img src="${dp}" alt="${esc(meD.name)}"><i></i><span class="frame-spark f1"></span><span class="frame-spark f2"></span></button>
-  <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openEditProfile()">✏️ Edit Profile</button>
+  <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
+   <img src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.kind?vipFrameArt(_fr.kind,_fr.lv,_fr.color):''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
+  <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openEditProfile('photos')">🖼️ Profile Photos (${(me.profilePhotos||[]).length}/3)</button>
+  <button class="custom-dp-btn" onclick="openEditProfile()">✏️ Edit Profile</button>
   <button class="custom-dp-btn" onclick="openCustomDp()">📷 Custom DP</button>
   <button class="dp-bg-btn" onclick="openCustomDp('bg')">✨ Background</button></div>
   <h2 class="royal-name">${esc(meD.name)}</h2>
@@ -1414,7 +1443,7 @@ async function renderProfile(){
      <button style="width:100%" onclick="openRelationship()">Add Relationship / CP</button>`}
   <h3 class="shine">Friends — follow</h3>
   ${lb.top.filter(u=>u.id!==me.id).slice(0,8).map(u=>{const iFollow=(me.following||[]).includes(u.id),theyFollow=(u.following||[]).includes(me.id);
-   return `<p class="lb-row">${dmAvatar(u,'avatar mini-av')} ${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)}
+   return `<p class="lb-row"><button class="lb-profile-btn" onclick="openUserProfile('${u.id}')" title="View profile">${dmAvatar(u,'avatar mini-av')} ${esc(u.name)}</button> <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)}
    <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${u.online?'● Online':'● Offline'}</small>
    ${iFollow&&theyFollow?`<button class="small gold" onclick="openPrivateChat('${u.id}')">Chat</button>`
     :theyFollow?`<button class="small gold" onclick="followUser('${u.id}')">Follow back</button>`
@@ -1449,7 +1478,7 @@ async function renderProfile(){
    <span class="gift-record-coins">${Number(g.cost||0).toLocaleString()} coins</span></button>`).join('')||'<p class="hint dark-hint">No record yet</p>'}</div>
  </section>
  <section class="card"><h2>${icon('trophy','ic gold-ic')} Leaderboard</h2>
-  ${lb.top.map((u,i)=>`<p class="lb-row">${i+1}. ${avatarHtml(u,'avatar mini-av')} ${esc(u.name)}
+  ${lb.top.map((u,i)=>`<p class="lb-row">${i+1}. <button class="lb-profile-btn" onclick="openUserProfile('${u.id}')" title="View profile">${avatarHtml(u,'avatar mini-av')} ${esc(u.name)}</button>
   <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)} — ${(u.points||0).toLocaleString()} pts
   ${u.id!==me.id?`<button class="small" onclick="followUser('${u.id}')">${(me.following||[]).includes(u.id)?'Following':'Follow'}</button>`:''}</p>`).join('')}</section>
  </div>${nav()}`;}
@@ -1510,45 +1539,108 @@ window.buyProfileBg=async(bg)=>{try{const d=await post('/api/profile/background'
  toast(d.bought?'Background purchased & wearing ✨':'Background wearing ✨');
  if(d.bought)showFx('Crown','New shining background');openCustomDp('bg');}catch(e){toast(e.message)}};
 
-/* ===== v36 Edit profile: name, bio, small DP, 3-4 background photos ===== */
-window.openEditProfile=()=>{const photos=me.profilePhotos||[];
+/* ===== Profile photos: DP + 3 pictures behind the profile (v43) =====
+   Phone photos are compressed in steps until they fit the server limit, so a
+   big gallery photo no longer fails silently; uploads run one by one. */
+async function photoToDataUrl(file){
+ if(!file||!/^image\//.test(file.type||''))throw new Error('Please choose a photo from your gallery');
+ let bmp=null,url='';
+ try{ if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch(_){bmp=await createImageBitmap(file);}} }catch(_){bmp=null;}
+ if(!bmp){ url=URL.createObjectURL(file);
+  bmp=await new Promise((res,rej)=>{const img=new Image();
+   img.onload=()=>res(img);img.onerror=()=>rej(new Error('This photo could not be read — please choose a JPG or PNG photo'));img.src=url;}); }
+ const iw=bmp.width,ih=bmp.height;
+ try{
+  for(const maxW of [900,720,560,440,340]){
+   const w=Math.min(maxW,iw),h=Math.max(1,Math.round(ih*w/iw));
+   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+   cv.getContext('2d').drawImage(bmp,0,0,w,h);
+   for(const q of [0.8,0.68,0.56,0.45]){
+    const data=cv.toDataURL('image/jpeg',q);
+    if(data.length<=520000)return data;
+   }
+  }
+  throw new Error('Photo is too big — please choose a smaller photo');
+ }finally{ if(bmp&&bmp.close)bmp.close(); if(url)URL.revokeObjectURL(url); }}
+window.openEditProfile=(focus)=>{const photos=(me.profilePhotos||[]).slice(0,3);
  const dp=(me.customDp&&me.picture)?me.picture:(me.role==='owner'?OWNER_DP:(me.picture||'assets/sahil-logo.jpg'));
+ const slots=[0,1,2].map(i=>photos[i]
+  ?`<span class="edit-photo"><img src="${esc(photos[i])}" alt="Profile photo ${i+1}">
+    <label class="edit-photo-change">Change<input type="file" accept="image/*" hidden onchange="uploadCoverPhotos(this,${i})"></label>
+    <button class="edit-photo-remove" onclick="removeCoverPhoto(${i})" aria-label="Remove photo ${i+1}">✕</button>
+    <small class="edit-photo-num">${i+1}</small></span>`
+  :`<label class="edit-photo add-photo">＋<small>Add photo ${i+1}</small>
+    <input type="file" accept="image/*" hidden onchange="uploadCoverPhotos(this,${i})"></label>`).join('');
  sheet(`<h2>✏️ Edit Profile</h2>
  <div class="edit-dp-row"><span class="royal-dp small-dp edit-dp"><img src="${esc(dp)}" alt=""><i></i></span>
  <label class="gallery-btn edit-gallery">📷 DP Change
   <input type="file" accept="image/*" hidden onchange="uploadDp(this,'edit')"></label></div>
+ <h3 class="shine" id="edit-photos-head">🖼️ Profile Photos (${photos.length}/3)</h3>
+ <p class="hint">Set 3 pictures — they show behind your profile, and everyone who opens your profile can see them. Tap a photo to change it, ✕ to remove it.</p>
+ <div class="edit-photo-grid edit-photo-grid-3">${slots}</div>
+ ${photos.length<3?`<label class="gallery-btn edit-add-all">📷 Choose ${3-photos.length} photo${3-photos.length>1?'s':''} from gallery
+  <input type="file" accept="image/*" multiple hidden onchange="uploadCoverPhotos(this)"></label>`:''}
+ ${photos.length?`<button class="dp-remove-btn" onclick="clearCoverPhotos()">Remove all profile photos</button>`:''}
  <label class="edit-label">Name</label>
  <input id="e-name" maxlength="40" value="${esc(me.name||'')}" placeholder="Your name">
  <label class="edit-label">Bio</label>
- <textarea id="e-bio" rows="3" maxlength="160" placeholder="Apne baare mein kuch likhein…">${esc(me.bio||'')}</textarea>
+ <textarea id="e-bio" rows="3" maxlength="160" placeholder="Write something about yourself…">${esc(me.bio||'')}</textarea>
  <label class="edit-label">Country</label>
  <input id="e-country" maxlength="40" value="${esc(me.country||'Pakistan')}" placeholder="Country">
- <h3 class="shine">🖼️ Profile Background Photos (${photos.length}/4)</h3>
- <p class="hint">3-4 photos lagayein — profile ke upar background mein dikhengi.</p>
- <div class="edit-photo-grid">${photos.map((p,i)=>`<span class="edit-photo"><img src="${esc(p)}" alt="">
-  <button onclick="removeCoverPhoto(${i})" aria-label="Remove photo">✕</button></span>`).join('')}
- ${photos.length<4?`<label class="edit-photo add-photo">＋<small>Add photo</small>
-  <input type="file" accept="image/*" multiple hidden onchange="uploadCoverPhotos(this)"></label>`:''}</div>
- <button class="gold" style="width:100%;margin-top:12px" onclick="saveEditProfile()">Save Profile</button>`);};
+ <button class="gold" style="width:100%;margin-top:12px" onclick="saveEditProfile()">Save Profile</button>`);
+ if(focus==='photos')setTimeout(()=>{const h=$('edit-photos-head');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});},60);};
 window.saveEditProfile=async()=>{if(!$('e-name').value.trim())return toast('Write your name');
  try{me=(await post('/api/profile/update',{name:$('e-name').value,bio:$('e-bio').value,country:$('e-country').value})).user;
   toast('Profile saved ✓');closeSheet();renderProfile();}catch(e){toast(e.message)}};
 window.removeCoverPhoto=async i=>{try{me=(await post('/api/profile/photos',{action:'remove',index:i})).user;
- toast('Photo removed');openEditProfile();}catch(e){toast(e.message)}};
-window.uploadCoverPhotos=input=>{const files=[...(input.files||[])].slice(0,4-(me.profilePhotos||[]).length);
- if(!files.length)return toast('Maximum 4 photos — pehle ek remove karein');
- toast('Photos upload ho rahi hain…');let done=0;
- files.forEach(file=>{if(!file.type.startsWith('image/'))return;
-  const rd=new FileReader();
-  rd.onload=()=>{const img=new Image();
-   img.onload=async()=>{try{const w=Math.min(900,img.width),h=Math.round(img.height*w/img.width);
-    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-    cv.getContext('2d').drawImage(img,0,0,w,h);
-    me=(await post('/api/profile/photos',{photo:cv.toDataURL('image/jpeg',0.72)})).user;
-    if(++done>=files.length){toast('Background photos set ✓');openEditProfile();}
-   }catch(e){toast(e.message);if(++done>=files.length)openEditProfile();}};
-   img.onerror=()=>{if(++done>=files.length)openEditProfile();};img.src=rd.result;};
-  rd.readAsDataURL(file);});};
+ toast('Photo removed');openEditProfile('photos');}catch(e){toast(e.message)}};
+window.clearCoverPhotos=async()=>{try{me=(await post('/api/profile/photos',{action:'clear'})).user;
+ toast('All profile photos removed');openEditProfile('photos');}catch(e){toast(e.message)}};
+window.uploadCoverPhotos=async(input,slot)=>{
+ const room=slot!=null?1:3-(me.profilePhotos||[]).length;
+ const files=[...(input.files||[])].slice(0,Math.max(0,room));
+ input.value='';
+ if(!files.length)return toast('Your 3 profile photos are full — tap a photo to change it, or remove one first');
+ let ok=0;
+ for(let k=0;k<files.length;k++){
+  toast('Photo '+(k+1)+' of '+files.length+' uploading…');
+  try{const data=await photoToDataUrl(files[k]);
+   const payload=slot!=null?{action:'set',index:slot,photo:data}:{photo:data};
+   me=(await post('/api/profile/photos',payload)).user;ok++;
+  }catch(e){toast(e.message);}
+ }
+ if(ok)toast(ok===1?'Profile photo set ✓':'Profile photos set ✓ ('+(me.profilePhotos||[]).length+'/3)');
+ openEditProfile('photos');};
+
+/* ===== View another member's profile — 3 photos behind the profile ===== */
+window.openUserProfile=async(id)=>{
+ if(me&&id===me.id){go('profile');return;}
+ sheet('<h2>👤 Profile</h2><p class="hint center">Loading profile…</p>');
+ try{const d=await api('/api/users/'+encodeURIComponent(id)+'/profile');
+  const u=displayUser(d.user),photos=(u.profilePhotos||[]).slice(0,3);
+  const iFollow=(me.following||[]).includes(u.id);
+  const friend=d.relation&&d.relation.friend;
+  sheet(`<div class="user-profile">
+  ${photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img src="${esc(p)}" alt="">`).join('')}</div>`
+   :'<div class="profile-cover profile-cover-empty user-profile-cover">🖼️ No profile photos yet</div>'}
+  <div class="user-profile-dp">${avatarHtml(u,'avatar user-profile-av')}</div>
+  <h2 class="royal-name">${esc(u.name)}</h2>
+  <p class="royal-tag">${u.bio?esc(u.bio):'🎤 Sahil Khan Voice Club member'}</p>
+  <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
+   <span>Level ${u.level||0}</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
+   ${u.role==='owner'?'<span class="pill-gold">👑 Owner</span>':''}
+   ${u.vip?`<span class="pill-gold">VIP${u.vip}</span>`:''}
+   ${u.svip?`<span class="pill-ice">💎 SVIP${u.svip}</span>`:''}
+   <span>${u.online?'● Online':'● Offline'}</span></p>
+  <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received<br>
+  ${u.followersCount||0} followers • ${u.followingCount||0} following</p>
+  <div class="row user-profile-btns">
+   ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
+   <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
+  </div></div>`);
+ }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">'+esc(e.message)+'</p>');}};
+window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
+ toast('Done ✓');openUserProfile(id);}catch(e){toast(e.message)}};
 
 window.openTribe=async()=>{const d=await api('/api/tribe');
  sheet(`<h2>Tribe</h2>${d.tribes.map(t=>`<p>${esc(t.name)} • ${t.members.length} members <button class="small gold" onclick="joinTribe('${t.id}')">Join</button></p>`).join('')||'<p class="hint">No tribes yet</p>'}
@@ -1913,7 +2005,7 @@ window.equipTitle=async(title,lv)=>{if(me.level<lv)return toast('Locked — Leve
  try{me=(await post('/api/profile/title',{title})).user;toast('Title equipped: '+title);openTitle();}catch(e){toast(e.message)}};
 window.openRanking=async()=>{try{const d=await api('/api/leaderboard');
  sheet(`<h2>${icon('trophy','ic gold-ic')} Ranking</h2><h3 class="shine">Top Members</h3>
- ${d.top.map((u,i)=>`<p class="lb-row">${i+1}. ${avatarHtml(u,'avatar mini-av')} ${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)} — ${(u.points||0).toLocaleString()} pts
+ ${d.top.map((u,i)=>`<p class="lb-row">${i+1}. <button class="lb-profile-btn" onclick="openUserProfile('${u.id}')" title="View profile">${avatarHtml(u,'avatar mini-av')} ${esc(u.name)}</button> <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)} — ${(u.points||0).toLocaleString()} pts
  ${u.id!==me.id?((me.following||[]).includes(u.id)&&(u.following||[]).includes(me.id)
     ?`<button class="small gold" onclick="openPrivateChat('${u.id}')">Chat</button>`
     :(u.following||[]).includes(me.id)?`<button class="small gold" onclick="followUser('${u.id}','ranking')">Follow back</button>`
