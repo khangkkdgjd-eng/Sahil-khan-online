@@ -198,13 +198,27 @@ function displayUser(u){if(!u)return u;const uid=u.userId||u.id;
     saved at claim) his seat still shows his DP + OWNER/VIP7/SVIP8 instead of
     a bare Guest initial. Visual only; server permissions unchanged. */
  if(me&&uid===me.id&&(me.role==='owner'||localStorage.getItem('sk_owner')))
-  return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111',picture:(me.customDp&&me.picture)?me.picture:(u.customDp?u.picture:''),customDp:!!(me.customDp||u.customDp)};
+  return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111',equipped:{...(u.equipped||{}),...(me.equipped||{})},picture:(me.customDp&&me.picture)?me.picture:(u.customDp?u.picture:''),customDp:!!(me.customDp||u.customDp)};
  return u;}
-function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);
- if(u&&u.role==='owner')return `<span class="${cls} dp-frame"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan"></span>`;
- if(u&&u.picture)return `<span class="${cls} dp-frame"><img src="${esc(u.picture)}" alt=""></span>`;
+const VIP_FRAME_COLS=['#cbd5e1','#38bdf8','#22c55e','#a855f7','#ec4899','#f59e0b','#ffd700'];
+const SVIP_FRAME_COLS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
+function frameInfo(u){if(!u)return null;const eq=u.equipped||{};
+ /* Purchased Mall frame wins — it must be seen everywhere. */
+ if(eq.Frame){const item=cat&&cat.mall?cat.mall.find(x=>x.id===eq.Frame):null;
+  return{color:(item&&item.color)||'#ffd700',name:(item&&item.name)||'Premium Frame',bought:true};}
+ const vf=String(eq['VIP Frame']||'');const m=/^(VIP|SVIP)([1-8])$/.exec(vf);
+ if(m)return{color:m[1]==='VIP'?VIP_FRAME_COLS[+m[2]-1]:SVIP_FRAME_COLS[+m[2]-1],name:m[1]+m[2]+' Frame',bought:false};
+ if(u.svip)return{color:SVIP_FRAME_COLS[Math.min(8,u.svip)-1],name:'SVIP'+u.svip+' Frame',bought:false};
+ if(u.vip)return{color:VIP_FRAME_COLS[Math.min(7,u.vip)-1],name:'VIP'+u.vip+' Frame',bought:false};
+ if(u.role==='owner')return{color:'#ffd700',name:'Owner Frame',bought:false};
+ return null;}
+function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
+ const fc=fr?` worn-frame${fr.bought?' bought-frame':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
+ const deco=fr?'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>':'';
+ if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan">${deco}</span>`;
+ if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="">${deco}</span>`;
  const ch=esc(String((u&&u.name)||'S').trim().charAt(0).toUpperCase()||'S');
- return `<span class="${cls} initial-av">${ch}</span>`;}
+ return `<span class="${cls} initial-av${fc}">${ch}${deco}</span>`;}
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
 function badges(u0){const u=displayUser(u0)||{};return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
@@ -698,7 +712,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();return;}}
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
- d.innerHTML=`<b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span>: ${m.sticker?icon('paw','ic sm')+' ':''}${esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span>: ${m.sticker?icon('paw','ic sm')+' ':''}${esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    b.innerHTML=`<img class="sticker-img" src="assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
@@ -713,7 +727,7 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
 window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
- addChat({cid,name:me.name,displayId:me.displayId,role:me.role,text:v,pending:true,at:Date.now()});
+ addChat({cid,name:me.name,displayId:me.displayId,role:me.role,picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,text:v,pending:true,at:Date.now()});
  deliverChat(cid,v);};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
@@ -793,7 +807,7 @@ window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
  <p class="hint">${x.cat==='Frame'?'This frame shines around your DP on profile, mic seat and chat.':x.cat==='Car'||x.cat==='Entrance'?'Plays with real video + sound when you join a room.':x.cat==='Chat Bubbles'?'Styles your room chat messages.':x.cat==='Profile Effects'?'Decorates your profile.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
-window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped!');if(d.item.cat==='Car'||d.item.cat==='Entrance')showFx(d.item.name,'Preview — entry effect');openMall();}
+window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')showFx(d.item.name,'Preview — entry effect');if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}openMall();}
  catch(e){toast(e.message)}};
 const VIP_ROWS=[['Silver badge + car entry','#cbd5e1'],['Blue frame + name colour in chat','#38bdf8'],['Green frame + sports car entry','#22c55e'],['Purple frame + faster entry effect','#a855f7'],['Pink frame + sparkle entry','#ec4899'],['Gold frame + crown entry','#f59e0b'],['Royal gold frame + grand entry, top badge','#ffd700']];
 const SVIP_COLORS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
@@ -920,6 +934,7 @@ const TILES=[ // clockwise perimeter: [key,x2,gridRow,gridCol]
  ['apple',1,2,5],['lucky',0,3,5],['banana',0,4,5],['apple',0,5,5],['watermelon',1,5,4],
  ['watermelon',0,5,3],['banana',0,5,2],['apple',0,5,1],['lemon',0,4,1],['lucky',0,3,1],['banana',1,2,1]];
 const BET_ORDER=['bar','watermelon','lemon','banana','apple'];
+const barHtml=cls=>`<span class="bar-premium ${cls||''}"><i>BAR</i><i>BAR</i><i>BAR</i></span>`;
 let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
 function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
 function chipRow(g){return `<div class="chiprow">${[100,500,1000,3000,5000].map(c=>
@@ -933,7 +948,7 @@ function greedyBoard(){return `<div class="greedy-frame"><div class="greedy-top"
  <span>Balance <b class="g-pill">${coinIc()} <span id="g-balance">${coins()}</span> »</b></span>
  <span>Betting <b class="g-pill" id="g-betting">Coins 0</b></span></div>
  <div class="greedy-grid">${TILES.map((t,i)=>`<div class="tile ${t[0]==='lucky'?'lucky':''}" id="tile-${i}"
-   style="grid-row:${t[2]};grid-column:${t[3]}"><span class="${t[0]==='bar'?'bartext':''}">${FRUIT[t[0]]}</span>${t[1]?'<small>x2</small>':''}</div>`).join('')}
+   style="grid-row:${t[2]};grid-column:${t[3]}">${t[0]==='bar'?barHtml():`<span>${FRUIT[t[0]]}</span>`}${t[1]?'<small>x2</small>':''}</div>`).join('')}
  <div class="greedy-center"><div class="lf-title">Lucky Fruits</div>
  <div class="lf-stage" id="g-stage">— Select stage —</div>
  <div class="lf-clock" id="g-clock">30</div><div id="g-result"></div></div></div>
@@ -952,6 +967,12 @@ function wheelBoard(g){const cols=g==='football'?['#16a34a','#facc15','#2563eb',
  </div><div class="wheel-hub"><img class="wheel-center-img" src="assets/${g==='football'?'football':'supercar'}-center.webp" alt="" loading="lazy"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div>
  <div id="g-result"></div><div class="wheel-opts" id="g-opts"></div><div id="g-chips"></div>
  <div class="history-strip" id="g-history"></div></div>`;}
+function winnersPodium(d){const w=d.winners||[];if(!w.length)return `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>No winner this round</div>`;
+ return `<div class="winner-podium"><div class="podium-title">🏆 ${esc(d.result.label)} x${d.result.mult}</div><div class="podium-row">${w.map(x=>`
+  <div class="podium-card rank-${x.rank}"><div class="podium-rank">${x.rank===1?'🥇 1':x.rank===2?'🥈 2':'🥉 3'}</div>
+  ${avatarHtml(x,'avatar podium-av')}<b>${esc(x.name)}</b><small>ID ${esc(x.displayId||'')} • Lv${x.level||0}</small>
+  <span class="podium-coins">+${Number(x.pay).toLocaleString()} coins</span></div>`).join('')}</div>
+  <small class="anticheat-ok">🛡 Anti-Cheat ON • Result verified ✓</small></div>`;}
 async function renderGames(){const g=game||'greedy';game=g;
  gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
  $('app').innerHTML=`<div class="wrap games-wrap">${header()}
@@ -964,31 +985,33 @@ async function renderGames(){const g=game||'greedy';game=g;
  `<button class="item" onclick="playMini('${esc(n)}')">${art(n,'game')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div>
  <h3 class="shine">Party (9)</h3><div class="grid">${(cat.gamesMeta.party||[]).map(n=>
  `<button class="item" onclick="partyInfo('${esc(n)}')">${art(n,'party')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div></section>
- <p class="hint center">Server decides result &amp; payout (anti-cheat) • Tap a chip, tap fruit/car, then Bet</p>
+ <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result • Tap chip, fruit/car, then Bet</p>
  </div>${nav()}`;
  $('g-chips').innerHTML=chipRow(g);
  let data=null,ticks=0;
  function paintLight(){document.querySelectorAll('.tile').forEach((e,i)=>e.classList.toggle('lit',i===gState.light));}
- async function load(){try{const d=await api('/api/games/'+g);if(view!=='games'||game!==g)return;data=d;
+ async function load(){try{const d=await api('/api/games/'+g);if(view!=='games'||game!==g)return;data=d;const ac=$('g-anticheat');if(ac&&d.antiCheat)ac.textContent='🛡 Anti-Cheat ON • Locked #'+String(d.antiCheat.commit||'').slice(0,8)+(d.result?' • Verified ✓':'')+' • Server payout';
   const rk=d.endsAt+'';if(gState.roundKey&&gState.roundKey!==rk&&!d.result){gState.staged={};gState.confirmed=0;gState.resultShown='';gState.spinTarget=-1;}
   gState.roundKey=rk;
   if($('g-balance'))$('g-balance').textContent=coins();
   const opts=g==='greedy'?BET_ORDER.map(k=>d.options.find(o=>o.key===k)):d.options;
   $('g-opts').innerHTML=opts.map(o=>g==='greedy'
    ?`<div class="betcol"><div class="bet-mult">x${o.mult}</div>
-     <button class="betfruit" onclick="stageBet('${o.key}')"><span class="${o.key==='bar'?'bartext small-bar':''}">${FRUIT[o.key]}</span></button>
+     <button class="betfruit" onclick="stageBet('${o.key}')">${o.key==='bar'?barHtml('bar-small'):FRUIT[o.key]}</button>
      <div class="bet-amt" data-amt="${o.key}">0</div></div>`
    :`<button class="wheel-opt" onclick="stageBet('${o.key}')">${esc(o.label)}<span data-amt="${o.key}">0</span></button>`).join('');
   paintStaged();
   $('g-history').innerHTML='<span class="hist-latest">latest</span>'+d.history.slice(0,8).map(h=>
-   `<span class="hist-tile" title="${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?(FRUIT[h.result.key]||'🍎'):icon(g==='football'?'trophy':'car','ic')}<small>x${h.result.mult}</small></span>`).join('');
+   `<span class="hist-tile" title="${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?(h.result.key==='bar'?'BAR':(FRUIT[h.result.key]||'🍎')):icon(g==='football'?'trophy':'car','ic')}<small>x${h.result.mult}</small></span>`).join('');
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const idx=TILES.findIndex(t=>t[0]===d.result.key&&!t[1]);gState.spinTarget=idx<0?0:idx;gState.spinUntil=Date.now()+2400;}
    else{const w=$('g-wheel');if(w){const i=d.options.findIndex(o=>o.key===d.result.key);
      w.style.transform=`rotate(${1440-(i*36+18)}deg)`;}}
-   setTimeout(()=>{if(view!=='games')return;const r=$('g-result');if(r)r.innerHTML=
-    `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>${
-     d.payouts.map(p=>`${esc(p.name)}: ${p.won?'WIN +'+p.pay.toLocaleString():'LOSE -'+p.amount.toLocaleString()}`).join('<br>')||'No bets this round'}</div>`;},
+   setTimeout(()=>{if(view!=='games')return;const r=$('g-result');if(!r)return;
+    r.innerHTML=winnersPodium(d);
+    setTimeout(()=>{if(view!=='games')return;const r2=$('g-result');if(r2)r2.innerHTML=
+     `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>${
+      (d.winners||[]).map(p=>`${p.rank}. ${esc(p.name)} WIN +${Number(p.pay).toLocaleString()}`).join('<br>')||'No winner this round'}</div>`;},3000);},
     g==='greedy'?2500:600);}
   if(!d.result&&$('g-result'))$('g-result').innerHTML='';
  }catch(e){}}
@@ -1007,7 +1030,7 @@ window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',l
  toast(name+': roll '+d.roll+(d.pay?' WIN +'+d.pay.toLocaleString():' LOSE'));renderGames();}catch(e){toast(e.message)}};
 window.betGame=async(g)=>{const entries=Object.entries(gState.staged).filter(([,a])=>a>0);
  if(!entries.length)return toast('Pehle fruit/car par tap karke bet lagao');
- try{for(const [choice,amount] of entries){const d=await post('/api/games/'+g+'/bet',{choice,amount});me=d.user;gState.confirmed+=amount;}
+ try{for(const [choice,amount] of entries){const d=await post('/api/games/'+g+'/bet',{choice,amount,cid:Date.now().toString(36)+Math.random().toString(36).slice(2)+choice});me=d.user;gState.confirmed+=amount;}
   gState.staged={};paintStaged();if($('g-balance'))$('g-balance').textContent=coins();
   toast('Bet placed — good luck!');if(window.loadGame)loadGame();
  }catch(e){toast(e.message);if(window.loadGame)loadGame();}};
@@ -1050,7 +1073,7 @@ async function renderProfile(){
  const cards=Object.values(grouped).sort((a,b)=>b.count-a.count);
  const provider=me.provider?('SIGNED IN WITH '+String(me.provider).toUpperCase()+(me.provider==='x'?' (X)':'')):me.guest?'GUEST ACCOUNT':'EMAIL ACCOUNT';
  const dp=(me.customDp&&me.picture)?me.picture:isOwner?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
- const frameCol=me.svip>=8?'#38bdf8':me.vip>=7?'#ffd700':'#a855f7';
+ const _fr=frameInfo(displayUser(me));const frameCol=(_fr&&_fr.color)||(me.svip>=8?'#38bdf8':me.vip>=7?'#ffd700':'#a855f7');
  const medals=[['Gift',(me.giftSent||0)>0],['Host',myRooms.length>0],['VIP',me.vip>0],['SVIP',me.svip>0],['Friend',(me.following||[]).length>0],['Moment',posts.some(p=>p.userId===me.id)],['Level',me.level>=5],['Charm',(me.giftReceived||0)>0]];
  const medalCount=medals.filter(m=>m[1]).length;
  const notifs=[
@@ -1063,7 +1086,7 @@ async function renderProfile(){
  $('app').innerHTML=`<div class="wrap profile-wrap">
  <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}">
   <p class="royal-kicker">${esc(meD.name.toUpperCase())} • ROYAL PROFILE</p>
-  <button class="royal-dp" style="--vc:${frameCol}" onclick="vipFramePreview('${me.svip?'svip':'vip'}',${me.svip||me.vip||1})" aria-label="My frame">
+  <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}" style="--vc:${frameCol};--fc:${frameCol}" title="${esc((_fr&&_fr.name)||'My frame')}" onclick="vipFramePreview('${me.svip?'svip':'vip'}',${me.svip||me.vip||1})" aria-label="My frame">
    <img src="${dp}" alt="${esc(meD.name)}"><i></i><span class="frame-spark f1"></span><span class="frame-spark f2"></span></button>
   <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openCustomDp()">📷 Custom DP</button>
   <button class="dp-bg-btn" onclick="openCustomDp('bg')">✨ Background</button></div>
