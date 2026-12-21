@@ -54,6 +54,7 @@ spark:'M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z',
 rose:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 13v8M12 17c-3 0-5-1.5-5-4 3 0 5 1.5 5 4zM12 15c3 0 5-1.5 5-4-3 0-5 1.5-5 4z',
 wolf:'M5 4l4 3h6l4-3-1 7-3 6h-6L6 11zM9 11h.01M15 11h.01M10 17h4',
 check:'M5 12l5 5 9-11',
+flag:'M5 21V4h11l-2 4 2 4H5',
 lion:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2M9.5 11h.01M14.5 11h.01M10 15c.7.6 3.3.6 4 0'};
 const PALETTES=[['#f59e0b','#7c2d12'],['#38bdf8','#1e3a8a'],['#f472b6','#831843'],['#a78bfa','#4c1d95'],['#34d399','#064e3b'],['#facc15','#713f12'],['#fb7185','#7f1d1d'],['#22d3ee','#164e63']];
 function icon(name,cls='ic'){return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]||ICONS.star}"/></svg>`;}
@@ -375,42 +376,61 @@ window.joinRoom=async(id)=>{try{room=(await post(`/api/rooms/${id}/join`)).room;
  }catch(e){toast(e.message)}};
 function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('chat').innerHTML:'';
  const theme=cat.themes.find(x=>x.id===room.theme);
+ const host0=room.members.find(m=>m.userId===room.ownerId)||{userId:room.ownerId,name:room.ownerName,displayId:'',role:room.ownerName==='Sahil Khan'?'owner':'member',vip:room.ownerName==='Sahil Khan'?7:0,svip:room.ownerName==='Sahil Khan'?8:0};
+ const host=displayUser(host0);
+ const shownMembers=room.members.slice(0,8),extraMembers=room.members.length-shownMembers.length;
+ const mySeat=room.seats.find(s=>s.userId===me.id);
+ const heat=room.giftTotal?room.giftTotal:863277;
+ const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
  $('app').innerHTML=`<div class="wrap room-wrap">
- <section class="card room-stage">${themeImgTag(theme)}<div class="room-content"><div class="row noflex" style="justify-content:space-between">
-  <div><h2 style="margin:0">${esc(room.name)}</h2><span class="hint">${esc(room.type)} • ${icon('globe','ic sm')} ${esc(room.country)} •
-  host ${esc(room.ownerName)} • ${icon('gift','ic sm')} ${room.giftTotal.toLocaleString()} • theme ${esc(theme?theme.name:'')}</span></div>
-  <button onclick="leaveRoom()">${t('leave')}</button></div>
-  <div class="room-top"><div class="members-left">${room.members.map(m0=>{const m=displayUser(m0);return `<span class="member-chip">${avatarHtml(m,'avatar mini-av')}${esc(m.name)} <span class="gold-id">${esc(m.displayId)}</span></span>`;}).join('')||'—'}</div>
-  <div class="host-card">${room.ownerName==='Sahil Khan'?avatarHtml({role:'owner'},'avatar mini-av'):''}<div><b>${esc(room.ownerName)}</b><div class="hint">Host • ${room.members.length} in room</div></div></div></div>
-  <div class="banner">${esc(room.notice||'Welcome')} ${room.ownerId===me.id||me.role==='owner'?`<button class="small" onclick="editNotice()">Edit notice</button>`:''}</div>
- <p class="hint">Top gifters: ${(room.topGifters||[]).map((x,i)=>'👑'+(i+1)+' '+esc(x.name)+' '+x.coins.toLocaleString()).join(' • ')||'—'} • Audience ${room.members.length} • Treasure Box ${Math.min(100,Math.floor(room.giftTotal/1000))}%</p>
- <div id="gift-banner" class="banner" hidden></div>
+ <section class="card room-stage demo-room">${themeImgTag(theme)}<div class="room-content">
+  <div class="demo-room-head"><button class="round-btn" onclick="leaveRoom()" aria-label="Back">‹</button><h2>${esc(room.name)}</h2><button class="round-btn" onclick="openEntertainment()" aria-label="More">•••</button></div>
+  <div class="demo-host-card">
+    <div class="demo-host-dp">${avatarHtml(host,'avatar demo-host-av')}<span class="demo-lv">Lv${host.level||105}</span></div>
+    <div class="demo-host-info"><div class="demo-host-name">${esc(host.name||room.ownerName)} ${icon('crown','ic gold-ic')}</div>
+    <div class="demo-host-id">ID:${esc(host.displayId||'1111')} <span class="demo-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></div>
+    <div class="demo-host-badges"><span class="badge owner-badge">Owner</span>${host.vip?`<span class="badge vip-badge">VIP${host.vip}</span>`:''}${host.svip?`<span class="badge svip-badge">SUPER SVIP${host.svip}</span>`:''}</div></div>
+    <div class="demo-no1">${icon('crown','ic')}<b>NO.1</b></div>
+  </div>
+  <div class="demo-members-row">
+    ${shownMembers.map(m0=>{const m=displayUser(m0);return `<span class="demo-member" title="${esc(m.name)} ID ${esc(m.displayId||'')}">${avatarHtml(m,'avatar demo-member-av')}</span>`;}).join('')}
+    <span class="demo-count">${icon('users','ic sm')} ${room.members.length}</span>
+    <button class="demo-circle" onclick="openMall('Relationship')" aria-label="Relationship">${icon('gem','ic')}</button>
+    <span class="demo-member demo-top-av">${avatarHtml(host,'avatar demo-member-av')}<i>${icon('crown','ic sm gold-ic')}</i></span>
+    <button class="demo-top-btn" onclick="toast('Top gifters: ${(room.topGifters||[]).map(x=>esc(x.name)).join(', ')||'—'}')">TOP</button>
+    <button class="demo-circle" onclick="editNotice()" aria-label="Notice">${icon('flag','ic')}</button>
+    ${extraMembers>0?`<span class="member-more">+${extraMembers}</span>`:''}
+  </div>
+  <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box">${room.yt&&room.yt.videoId?`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="yt-empty">Search a song below, tap a result — it plays here for the whole room.</div>`}
    <div class="row"><input id="yt-input" placeholder="Search song or paste YouTube link" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()">
    <button onclick="ytSearch()">Search</button>
    <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
-  <div class="seats">${room.seats.map(s=>{const m=room.members.find(x=>x.userId===s.userId);
+  <div class="seats-wrap"><div class="seats">${room.seats.map(s=>{const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
     return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
-    <div class="face">${s.userId?avatarHtml(m||{name:s.name},'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}</div>
-    <div class="seat-name">${m?esc(displayUser(m).name):(s.name?esc(s.name):'Seat '+s.n)}</div>
-    ${m?`<div class="seat-badges">${badges(m)}</div>`:''}
-    ${s.userId?`<div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'● MIC ON':'MIC OFF'}</div>`:''}</div>`;}).join('')}</div>
+    <div class="face">${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
+    <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
+    ${m?`<div class="seat-badges">${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
+    ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:`<button class="unlock-btn" onclick="event.stopPropagation();seatTap(${s.n})">${s.locked?'Unlock':'Take'}</button>`}
+    </div>`;}).join('')}</div>
+    <div class="treasure-box" title="Treasure Box"><img src="assets/svip8-ice-dragon-crest.webp" alt=""><div class="treasure-chest">${icon('gift','ic')}</div><span>${treasure}%</span></div>
+  </div>
+  <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div></div>
+  <div class="row seat-actions"><button class="mute-btn" onclick="toggleMic()">${icon('mic')} ${mySeat&&mySeat.mic?'Mute':'Unmute'}</button>
+   <button class="leave-seat-btn" onclick="leaveSeat()">Leave seat</button></div>
   <div class="row room-toolbar"><button onclick="document.getElementById('chat-input').focus()">Chat</button>
    <button onclick="toast('Inbox: gift & follow notifications in Profile')">Mail</button>
    <button onclick="openEntertainment()">Apps</button><button onclick="seatTap((room.seats.find(s=>!s.userId)||{}).n||1)">Seat</button>
-   <button onclick="toggleMic()">Mute Mic</button><button onclick="openStickers()">Emoji</button>
-   <button onclick="toggleMic()">Voice</button></div>
-  <div class="row"><button class="gold big-gift" onclick="openGifts()">${icon('gift')} ${t('gift')}</button>
-   <button onclick="openStickers()">${icon('paw')} Stickers</button><button onclick="openThemes()">${icon('palette')} Theme</button>
-   <button onclick="go('games')">${icon('game')} Games</button>
-   <button onclick="openEntertainment()">${icon('spark')} Party</button></div>
-  <div class="chips">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
+   <button onclick="openStickers()">Emoji</button><button class="gold" onclick="openGifts()">${icon('gift')} ${t('gift')}</button>
+   <button onclick="openThemes()">${icon('palette')} Theme</button></div>
+  <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
   <div class="row"><input id="chat-input" placeholder="Type a message…" maxlength="500"
     onkeydown="if(event.key==='Enter')sendChat()"><button class="gold" onclick="sendChat()">${t('send')}</button></div>
-  <p class="hint">Mic seat state is live for everyone. Real voice streaming needs RTC server (next phase).</p>
  </div></section></div>${nav()}`;}
+window.leaveSeat=async()=>{const mine=room.seats.find(s=>s.userId===me.id);if(!mine)return toast('You are not on a seat');
+ try{room=(await post(`/api/rooms/${room.id}/seat`,{seat:mine.n,action:'leave'})).room;renderRoom(true);}catch(e){toast(e.message)}};
 window.editNotice=async()=>{const text=prompt('Room notice',room.notice||'');if(text==null)return;
  try{room=(await post(`/api/rooms/${room.id}/notice`,{text})).room;renderRoom(true);}catch(e){toast(e.message)}};
 let micStream=null;
