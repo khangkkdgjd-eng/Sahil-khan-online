@@ -54,7 +54,7 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:1,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
-  if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,picture:u.picture||'',equipped:u.equipped||{}};});
+  if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}};});
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
  seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:Object.entries(db.gifts.filter(g=>g.roomId===r.id).reduce((a,g)=>(a[g.fromName]=(a[g.fromName]||0)+g.cost,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>({name:x[0],coins:x[1]}))};}
 // ---- games (server decides result; bets locked before result) ----
