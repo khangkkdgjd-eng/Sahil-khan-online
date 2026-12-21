@@ -110,7 +110,7 @@ function levels(u){const gt=giftTotals();const mine=gt[u.id]||gt[u.displayId]||{
  u.level=Math.min(LEVEL_MAX,Math.max(storedLv,levelFromXp(u.xp)));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,friendsCount:db.users.filter(x=>(x.following||[]).includes(u.id)&&(u.following||[]).includes(x.id)).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,friendsCount:db.users.filter(x=>(x.following||[]).includes(u.id)&&(u.following||[]).includes(x.id)).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0};}
 function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
@@ -634,12 +634,28 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(action==='theme'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Theme sirf Owner ya Super Admin badal sakta hai'});
     const t=THEMES.find(x=>x.id===b.themeId);if(!t)return send(res,400,{error:'Unknown theme'});
     u.inventory=u.inventory||[];
-    if(t.price>0&&!u.inventory.includes(t.id)&&u.role!=='owner'){
-     if(t.currency==='diamond'){if((u.diamonds||0)<t.price)return send(res,402,{error:'Not enough diamonds'});u.diamonds-=t.price;}
-     else{if(u.coins<t.price)return send(res,402,{error:'Not enough coins'});u.coins-=t.price;}
-     u.inventory.push(t.id);}
-    room.theme=t.id;if(b.photo&&String(b.photo).length<900000)room.customTheme=String(b.photo);save();broadcast(room.id,'room',roomView(room));
-    return send(res,200,{room:roomView(room),user:pub(u)});}
+    const isCustom=t.id==='theme37';
+    let photo=isCustom&&typeof b.photo==='string'?b.photo:'';
+    if(isCustom){
+     /* Photo ke baghair purchase NAHI — pehle coins kat jate the aur
+        background blank reh jata tha (owner free tha, is liye usko pata nahi chala). */
+     const validPhoto=/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo)&&photo.length<700000;
+     if(photo&&!validPhoto)return send(res,400,{error:'Photo sahi nahi aayi — gallery se dobara chunein, coins nahi kate'});
+     if(!photo){
+      if(u.customThemeUntil&&u.customThemeUntil>now()&&u.customThemePhoto)photo=u.customThemePhoto;
+      else if(room.customTheme&&u.inventory.includes(t.id))photo=room.customTheme;
+      else return send(res,400,{error:'Pehle gallery se apni photo chunein — photo ke baghair coins nahi katega'});}}
+    const customActive=isCustom&&u.customThemeUntil&&u.customThemeUntil>now();
+    const legacyCustom=isCustom&&!customActive&&u.inventory.includes(t.id);
+    if(t.price>0&&u.role!=='owner'&&!customActive&&!legacyCustom&&!(!isCustom&&u.inventory.includes(t.id))){
+     if(t.currency==='diamond'){if((u.diamonds||0)<t.price)return send(res,402,{error:'Diamonds kam hain — '+t.price+' diamonds chahiye'});u.diamonds-=t.price;}
+     else{if(u.coins<t.price)return send(res,402,{error:'Coins kam hain — '+t.price.toLocaleString()+' coins chahiye, balance '+u.coins.toLocaleString()+' hai'});u.coins-=t.price;}}
+    if(t.price>0&&!u.inventory.includes(t.id))u.inventory.push(t.id);
+    room.theme=t.id;
+    if(isCustom){room.customTheme=photo;u.customThemePhoto=photo;
+     if(u.role!=='owner'&&!customActive)u.customThemeUntil=now()+3*24*3600e3;}
+    saveNow();broadcast(room.id,'room',roomView(room));
+    return send(res,200,{room:roomView(room),user:pub(u),customThemeUntil:u.customThemeUntil||0});}
    if(action==='youtube'){if(roomRankOf(room,u)<2)return send(res,403,{error:'YouTube sirf Owner ya Super Admin change kar sakta hai'});
     if(room.type!=='youtube')return send(res,400,{error:'YouTube room only'});
     const vid=clean(b.videoId,20).replace(/[^A-Za-z0-9_-]/g,'');
