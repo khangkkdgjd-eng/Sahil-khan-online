@@ -1942,3 +1942,9 @@ input.file-overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;cu
 @media(max-width:420px){.dm-comp-btn{width:40px;height:40px}.dm-mic-btn{width:50px;height:50px}
  .global-back{padding:7px 13px 7px 10px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.global-back,.setup-banner,.dm-mic-btn,.dm-rec-wave i{animation:none}}
+
+/* ===== Smooth / anti-lag (v53) ===== */
+.grid .item,.room-card,.lb-row{content-visibility:auto;contain-intrinsic-size:auto 120px}
+img{decoding:async}
+.profile-gift-btn{background:linear-gradient(135deg,#f59e0b,#ec4899)!important;color:#fff!important;box-shadow:0 4px 16px rgba(236,72,153,.45)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

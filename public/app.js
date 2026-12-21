@@ -679,8 +679,10 @@ function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.u
  ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
  </div>`;}).join('');}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
+let _seatsSig='';
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
- const html=seatsHtml();if(box.innerHTML!==html)box.innerHTML=html;
+ const sig=room.seats.map(s=>s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)).join('|')+'#'+room.members.length;
+ if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();}
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');if(mb)mb.innerHTML=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;
  const track=document.querySelector('.mic-track i');if(track)track.style.width=(mySeat&&mySeat.mic?42:8)+'%';
@@ -848,7 +850,7 @@ function analyserLevel(an){if(!an)return 0;const buf=new Uint8Array(an.frequency
  let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}
  return Math.min(1,Math.sqrt(sum/buf.length)*3.2);}
 function startRtcLevels(){if(rtcLevelTimer)return;
- rtcLevelTimer=setInterval(()=>{if(!room){return;}
+ rtcLevelTimer=setInterval(()=>{if(!room||document.hidden){return;}
   const track=document.querySelector('.mic-track i');
   if(micStream&&myMicOn()){if(!window._localAnalyser)window._localAnalyser=rtcAnalyser(micStream);
    const lv=analyserLevel(window._localAnalyser);
@@ -856,21 +858,39 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const mine=room.seats.find(s=>s.userId===me.id);
    const el=mine&&document.querySelector(`[data-seat="${mine.n}"]`);if(el)el.classList.toggle('speaking-live',lv>.14);}
   else if(track)track.style.width='8%';
-  for(const[pid,e]of rtcPeers){const seat=room.seats.find(s=>s.userId===pid);
+  for(const[pid,e]of rtcPeers){if(e.pc&&e.pc.connectionState!=='connected')rtcNudge(pid,e);
+   const seat=room.seats.find(s=>s.userId===pid);
    const el=seat&&document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
    el.classList.toggle('speaking-live',!!(seat.mic&&analyserLevel(e.analyser)>.14));}
- },130);}
-async function rtcMakeOffer(pid,e,restart){if(e.makingOffer||e.pc.signalingState!=='stable')return;
+ },220);}
+async function rtcMakeOffer(pid,e,restart){if(!e.pc||e.makingOffer||e.pc.signalingState!=='stable')return;
  e.makingOffer=true;try{const offer=await e.pc.createOffer(restart?{iceRestart:true}:undefined);
   offer.sdp=tuneOpusSdp(offer.sdp);await e.pc.setLocalDescription(offer);
+  e.lastOfferAt=Date.now();
   await rtcSignal(pid,'offer',{type:e.pc.localDescription.type,sdp:e.pc.localDescription.sdp});
  }catch(_){}finally{e.makingOffer=false;}}
-async function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e;
- const pc=new RTCPeerConnection({iceServers:await rtcIceServers(),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:4});
- const audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.volume=1;
- rtcAudioBox().appendChild(audio);
- e={pc,audio,analyser:null,makingOffer:false,pendingIce:[],polite:me.id>pid,initiator:me.id<pid,restartTimer:null};
+/* Offer dobara bhejo jab tak voice connect na ho — pehla offer dusre phone
+   ke sunne se pehle gaya ho to bhi voice jud jayegi, khamoshi nahi rahegi. */
+async function rtcNudge(pid,e){if(!e.pc||e.pc.connectionState==='connected')return;
+ const t=Date.now();if(t-(e.lastNudgeAt||0)<3500)return;e.lastNudgeAt=t;
+ if(e.initiator){
+  if(!e.pc.localDescription)return rtcMakeOffer(pid,e);
+  if(e.pc.signalingState==='have-local-offer'&&t-(e.lastOfferAt||0)>3500){
+   e.lastOfferAt=t;return rtcSignal(pid,'offer',{type:e.pc.localDescription.type,sdp:e.pc.localDescription.sdp});}
+  if(e.pc.signalingState==='stable'&&(e.pc.connectionState==='failed'||e.pc.connectionState==='disconnected'))
+   return rtcMakeOffer(pid,e,true);
+ }else if(!e.pc.remoteDescription||e.pc.connectionState==='failed'||e.pc.connectionState==='disconnected'){
+  return rtcSignal(pid,'hello',null);}}
+function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
+ /* Entry pehle map mein daalo — syncRtc aur offer ek saath aayein to do
+    alag connections ban kar voice adhoori reh jati thi. */
+ e={pc:null,audio:null,analyser:null,makingOffer:false,pendingIce:[],polite:me.id>pid,initiator:me.id<pid,restartTimer:null,lastOfferAt:0,lastNudgeAt:0,lastRemoteOfferSdp:null,lastAnswer:null,connectedToast:false,ready:null};
  rtcPeers.set(pid,e);
+ e.ready=(async()=>{
+ const pc=new RTCPeerConnection({iceServers:await rtcIceServers(),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:4});
+ const audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.volume=1;audio.muted=false;
+ rtcAudioBox().appendChild(audio);
+ e.pc=pc;e.audio=audio;
  const tr=pc.addTransceiver('audio',{direction:'sendrecv'});e.sender=tr.sender;
  try{const p=e.sender.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
   p.encodings[0].maxBitrate=128000;p.encodings[0].priority='high';await e.sender.setParameters(p);}catch(_){}
@@ -882,14 +902,17 @@ async function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e;
  pc.onicecandidate=ev=>{if(ev.candidate)rtcSignal(pid,'ice',ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate);};
  pc.onnegotiationneeded=()=>{if(e.initiator)rtcMakeOffer(pid,e);};
  pc.onconnectionstatechange=()=>{const st=pc.connectionState;
-  if(st==='failed'){if(e.initiator)rtcMakeOffer(pid,e,true);}
+  if(st==='failed'){rtcNudge(pid,e);}
   else if(st==='disconnected'){clearTimeout(e.restartTimer);
-   e.restartTimer=setTimeout(()=>{if(pc.connectionState==='disconnected'&&e.initiator)rtcMakeOffer(pid,e,true);},3500);}
-  else if(st==='connected'){clearTimeout(e.restartTimer);}};
- return e;}
+   e.restartTimer=setTimeout(()=>rtcNudge(pid,e),3000);}
+  else if(st==='connected'){clearTimeout(e.restartTimer);
+   if(audio.srcObject)audio.play().catch(()=>{});
+   if(!e.connectedToast){e.connectedToast=true;toast('Voice connect ho gayi — ab bol sakte hain 🔊');}}};
+ return e;})();
+ return e.ready;}
 function rtcClosePeer(pid,sendBye){const e=rtcPeers.get(pid);if(!e)return;rtcPeers.delete(pid);
- clearTimeout(e.restartTimer);try{e.pc.close();}catch(_){}
- try{e.audio.pause();e.audio.srcObject=null;e.audio.remove();}catch(_){}
+ clearTimeout(e.restartTimer);try{if(e.pc)e.pc.close();}catch(_){}
+ try{if(e.audio){e.audio.pause();e.audio.srcObject=null;e.audio.remove();}}catch(_){}
  if(sendBye)rtcSignal(pid,'bye',null);}
 async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')return;
  if(rtcSyncBusy){rtcSyncAgain=true;return;}rtcSyncBusy=true;
@@ -903,13 +926,18 @@ async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')r
   for(const pid of others){const e=await rtcPeer(pid);
    const localTrack=micStream&&micStream.getAudioTracks()[0];
    if(e.sender&&e.sender.track!==localTrack){try{await e.sender.replaceTrack(localTrack||null);}catch(_){}}
-   if(e.initiator&&e.pc.signalingState==='stable'&&!e.pc.localDescription)rtcMakeOffer(pid,e);}
+   if(e.initiator&&e.pc.signalingState==='stable'&&!e.pc.localDescription)rtcMakeOffer(pid,e);
+   else rtcNudge(pid,e);}
   startRtcLevels();
  }catch(_){}finally{rtcSyncBusy=false;if(rtcSyncAgain){rtcSyncAgain=false;syncRtc();}}}
 async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)return;
  if(d.kind==='bye'){rtcClosePeer(d.from,false);return;}
  const e=await rtcPeer(d.from),pc=e.pc;
- try{if(d.kind==='offer'){
+ try{if(d.kind==='hello'){e.lastNudgeAt=0;await rtcNudge(d.from,e);}
+  else if(d.kind==='offer'&&d.data&&d.data.sdp&&d.data.sdp===e.lastRemoteOfferSdp&&pc.remoteDescription){
+   /* wahi offer dobara aaya (replay/retry) — jawab dobara bhej do, connection mat todo */
+   if(e.lastAnswer)await rtcSignal(d.from,'answer',e.lastAnswer);}
+  else if(d.kind==='offer'){e.lastRemoteOfferSdp=d.data&&d.data.sdp;
    const collision=e.makingOffer||pc.signalingState!=='stable';
    if(collision&&!e.polite)return; /* impolite side ignores colliding offer */
    if(collision)await pc.setLocalDescription({type:'rollback'});
@@ -917,7 +945,8 @@ async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)retu
    for(const c of e.pendingIce.splice(0)){try{await pc.addIceCandidate(c);}catch(_){}}
    const answer=await pc.createAnswer();answer.sdp=tuneOpusSdp(answer.sdp);
    await pc.setLocalDescription(answer);
-   await rtcSignal(d.from,'answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});
+   e.lastAnswer={type:pc.localDescription.type,sdp:pc.localDescription.sdp};
+   await rtcSignal(d.from,'answer',e.lastAnswer);
   }else if(d.kind==='answer'){
    if(pc.signalingState!=='stable'){await pc.setRemoteDescription(d.data);
     for(const c of e.pendingIce.splice(0)){try{await pc.addIceCandidate(c);}catch(_){}}}}
@@ -998,10 +1027,10 @@ window.ytPlay=async(play)=>{const v=(($('yt-input')||{}).value||'').trim();windo
 function sheet(html,noClose){const s=$('sheet');s.innerHTML=html+(noClose?'':`<button style="width:100%;margin-top:12px" onclick="closeSheet()">Close</button>`);s.hidden=false;syncBackBtn();}
 window.closeSheet=()=>{if(_askResolve){const r=_askResolve;_askResolve=null;r(null);}$('sheet').hidden=true;syncBackBtn();};
 let giftTab='Recommend';window.setGiftTab=c=>{giftTab=c;openGifts(true);};
-window.openGifts=(keep)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];if(!keep){giftQty=1;giftTo='';}
+window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];if(!keep){giftQty=1;giftTo=presetTo||'';}
  sheet(`<h2>${icon('gift')} Gifts — ${coinIc()} ${coins()}</h2><div class="gift-receivers">${room.members.map(m=>`<span class="member-chip">${avatarHtml(m,'avatar mini-av')}${esc(m.name)}</span>`).join('')}</div><div class="level-bar"><span>Lv${me.level}</span><i style="width:${Math.min(100,((me.points||0)%100))}%"></i><span>Lv${me.level+1}</span></div>
  <div class="row"><select onchange="giftTo=this.value"><option value="">Send to: Host</option>
- ${room.members.filter(m=>m.userId!==me.id).map(m=>`<option value="${m.userId}">${esc(m.name)} (${esc(m.displayId)})</option>`).join('')}</select>
+ ${room.members.filter(m=>m.userId!==me.id).map(m=>`<option value="${m.userId}" ${giftTo===m.userId?'selected':''}>${esc(m.name)} (${esc(m.displayId)})</option>`).join('')}</select>
  <select onchange="giftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
  <div class="chips">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
  <div class="grid">${(()=>{let list=cat.gifts.filter(g=>g.cat===giftTab);
@@ -1834,12 +1863,28 @@ window.openUserProfile=async(id)=>{
   <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received<br>
   ${u.followersCount||0} followers • ${u.followingCount||0} following</p>
   <div class="row user-profile-btns">
+   <button class="gold profile-gift-btn" onclick="giftFromProfile('${u.id}','${esc(u.name).replace(/'/g,"\\'")}')">🎁 Send Gift</button>
    ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
   </div></div>`);
  }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">'+esc(e.message)+'</p>');}};
 window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
  toast('Done ✓');openUserProfile(id);}catch(e){toast(e.message)}};
+/* Profile sheet se gift: room mein saath ho to room gift (effect sab ko dikhe),
+   warna direct gift — coins katega, usko diamonds + gift wall par record milega. */
+let directGiftTo='',directGiftQty=1;
+window.giftFromProfile=(id,name)=>{
+ if(room&&(room.members||[]).some(m=>m.userId===id)){giftTab='Recommend';openGifts(false,id);return;}
+ directGiftTo=id;directGiftQty=1;
+ const list=(cat&&cat.gifts?cat.gifts:[]).filter(g=>['Recommend','Relation','Lucky'].includes(g.cat)).slice(0,24);
+ sheet(`<h2>${icon('gift')} Gift for ${esc(name)} — ${coinIc()} ${coins()}</h2>
+ <div class="row"><span class="hint" style="flex:1">Gift chunein, seedha ${esc(name)} ko jayega 🎁</span>
+ <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
+ <div class="grid">${list.map(g=>`<button class="item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Gifts loading…</p>'}</div>
+ <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
+window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo});
+ me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));if(view==='room')renderRoom(true);else render();}
+ catch(e){toast(e.message)}};
 
 window.openTribe=async()=>{const d=await api('/api/tribe');
  sheet(`<h2>Tribe</h2>${d.tribes.map(t=>`<p>${esc(t.name)} • ${t.members.length} members <button class="small gold" onclick="joinTribe('${t.id}')">Join</button></p>`).join('')||'<p class="hint">No tribes yet</p>'}
