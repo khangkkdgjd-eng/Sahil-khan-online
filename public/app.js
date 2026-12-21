@@ -299,6 +299,24 @@ window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${labe
  <h3 class="shine">Animation Settings (5)</h3>
  ${tog('sk_anim','Floating')}${tog('sk_giftanim','Gift')}${tog('sk_caranim','Car')}
  ${tog('sk_frameanim','Frame')}${tog('sk_gifavatar','Gif Avatar')}`);};
+
+window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id);
+ const tile=(ic,label,fn,col)=>`<button class="opt-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><span>${label}</span></button>`;
+ sheet(`<div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Gift • Theme • Emoji • Apps — sab ek jagah</p></div></div>
+ <div class="opt-grid">
+ ${tile('gift','Gift','openGifts()','#f59e0b')}
+ ${tile('palette','Theme','openThemes()','#a855f7')}
+ ${tile('paw','Emoji','openStickers()','#ec4899')}
+ ${tile('game','Apps / Party','openEntertainment()','#38bdf8')}
+ ${tile('bubble','Chat',"closeSheet();setTimeout(()=>document.getElementById('chat-input')?.focus(),60)",'#22c55e')}
+ ${tile('flag','Notice','editNotice()','#f97316')}
+ ${tile('bag','Mall',"openMall('Frame')",'#fb7185')}
+ ${tile('ring','Mic Ring',"openMall('Mic Seat Effects')",'#eab308')}
+ ${tile('trophy','Events','openEvents()','#ef4444')}
+ ${tile('users','Share','shareRoom()','#06b6d4')}
+ ${tile('mic',mine&&mine.mic?'Mute Mic':'Unmute Mic','closeSheet();toggleMic()','#10b981')}
+ ${tile('lock','Leave Seat','closeSheet();leaveSeat()','#94a3b8')}
+ </div>`);};
 window.partyTool=async(tool)=>{let text='';
  if(tool==='Vote'){text=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'})||'';if(!text)return;}
  if(tool==='Dare')text=['Sing a song','Tell a joke','Say a shayari','Dance 10 seconds'][Math.floor(Math.random()*4)];
@@ -534,17 +552,9 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   <div class="seats-wrap"><div class="seats" id="seats">${seatsHtml()}</div></div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
-  <div class="row seat-actions"><button class="mute-btn" onclick="toggleMic()">${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}</button>
-   <button class="leave-seat-btn" onclick="leaveSeat()">Leave seat</button></div>
-  <div class="row room-toolbar"><button onclick="document.getElementById('chat-input').focus()">Chat</button>
-   <button onclick="openInbox()">Mail</button>
-   <button onclick="openEntertainment()">Apps</button><button onclick="seatTap((room.seats.find(s=>!s.userId)||{}).n||1)">Seat</button>
-   <button onclick="openStickers()">Emoji</button><button class="gold" onclick="openGifts()">${icon('gift')} ${t('gift')}</button>
-   <button onclick="openThemes()">${icon('palette')} Theme</button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
-  <div class="row"><input id="chat-input" placeholder="Type a message…" maxlength="500"
-    onkeydown="if(event.key==='Enter')sendChat()"><button class="gold" onclick="sendChat()">${t('send')}</button></div>
+  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-options" onclick="openRoomOptions()"><span class="dock-grid"><i></i><i></i><i></i><i></i></span>Options</button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
  </div>${seatMenuHtml()}</section></div>${nav()}`;
  if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
   const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
@@ -693,7 +703,7 @@ let themeTab='Free';window.setThemeTab=c=>{themeTab=c;openThemes();};
 window.openThemes=()=>sheet(`<h2>${icon('palette')} Room Themes</h2>
  <div class="tabs">${['Free','Pay','Custom','Get'].map(c=>`<button class="${themeTab===c?'on':''}" onclick="setThemeTab('${c}')">${c}</button>`).join('')}</div>
  ${themeTab==='Custom'?`<p class="hint">Upload your photo, then Purchase Custom Photo (2,800 coins / 3 days). Photo shows for whole room.</p>
- <input type="file" accept="image/*" onchange="customThemePhoto(this)">`:''}
+ <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" hidden onchange="customThemePhoto(this)"></label>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
  `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}" loading="lazy">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
