@@ -1792,6 +1792,14 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
 window.giftPreview=name=>{const g=(window._momGifts||[]).find(x=>x.gift===name);
  if(g)return giftBio((window._momGifts||[]).indexOf(g));
  showFx(name,'Gift effect');};
+/* v65: compact VIP strip — chhota badge, badi tasveer nahi (lag khatam) */
+function vipStrip(u,click){
+ const vipImg=u.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp';
+ const svipImg=SVIP_CREST[Math.min(8,u.svip||1)-1];
+ const cell=(kind,on,img,label,sub)=>click
+  ?`<button class="vip-mini ${on?'on':'locked'}" onclick="openVip('${kind}')">${on?`<img src="${img}" alt="" loading="lazy">`:'<span class="vip-mini-lock">🔒</span>'}<span class="vip-mini-txt"><b>${label}</b><small>${sub}</small></span><span class="vip-chev">›</span></button>`
+  :`<span class="vip-mini ${on?'on':'locked'}">${on?`<img src="${img}" alt="" loading="lazy">`:'<span class="vip-mini-lock">🔒</span>'}<span class="vip-mini-txt"><b>${label}</b><small>${sub}</small></span></span>`;
+ return `<div class="vip-strip">${cell('vip',u.vip>0,vipImg,u.vip?'VIP'+u.vip:'No VIP',u.vip?'Activated ✓':'Locked')}${cell('svip',u.svip>0,svipImg,u.svip?'SVIP'+u.svip:'No SVIP',u.svip?'Activated ✓':'Locked')}</div>`;}
 async function renderProfile(){
  const [meD0,lb,mom,roomsD,relD]=await Promise.all([
   api('/api/me').catch(()=>null), /* profile hamesha server se fresh — level/gifted/received purane zero par nahi atke ga */
@@ -1850,19 +1858,12 @@ async function renderProfile(){
    ${me.vip?`<span class="pill-gold">VIP${me.vip} FULL</span>`:''}
    ${me.svip?`<span class="pill-ice">💎 SUPER SVIP${me.svip} FULL</span>`:''}
    <span class="gold-id">ID ${esc(meD.displayId)}</span></p>
-  <div class="row royal-emblems">
-   ${me.svip?`<button class="emblem-btn" onclick="openVip('svip')"><img class="emblem-img shine-float" src="${SVIP_CREST[Math.min(8,me.svip)-1]}" alt="SUPER SVIP${me.svip}"><b class="svip-name">SUPER SVIP${me.svip}</b></button>`
-    :`<button class="emblem-btn emblem-locked" onclick="openVip('svip')"><span class="emblem-lock">🔒</span><b class="svip-name">No SVIP yet</b><small>Tap to join SVIP ›</small></button>`}
-   ${me.vip?`<button class="emblem-btn" onclick="openVip('vip')"><img class="emblem-img shine-float delay" src="${me.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp'}" alt="VIP${me.vip}"><b class="vip-name">VIP${me.vip}</b></button>`
-    :`<button class="emblem-btn emblem-locked" onclick="openVip('vip')"><span class="emblem-lock">🔒</span><b class="vip-name">No VIP yet</b><small>Tap to join VIP ›</small></button>`}</div>
+  ${vipStrip(me,true)}
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
  <button class="celebration-card" onclick="openEvents()"><b>${esc(cat.settings.banner||'Sahil Khan Celebration')}</b><span>Grand celebration — gift, sing and shine ✨</span></button>
  <button class="wallet-row" onclick="go('wallet')"><span>Wallet</span><b>${coinIc()} ${coins()} ›</b></button>
- <div class="row vip-big-cards">
-  <button class="vip-big gold-card${me.vip?'':' vip-big-locked'}" onclick="openVip('vip')">${me.vip?`<img class="emblem-img shine-float" src="${me.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp'}" alt="">`:'<span class="emblem-lock">🔒</span>'}<b>${me.vip?'VIP'+me.vip:'VIP'}</b><span>${me.vip?'Activated ✓ ›':'🔒 Locked — Join VIP ›'}</span></button>
-  <button class="vip-big ice-card${me.svip?'':' vip-big-locked'}" onclick="openVip('svip')">${me.svip?`<img class="emblem-img shine-float delay" src="${SVIP_CREST[Math.min(8,me.svip)-1]}" alt="">`:'<span class="emblem-lock">🔒</span>'}<b>${me.svip?'SUPER SVIP'+me.svip:'SUPER SVIP'}</b><span>${me.svip?'Activated ✓ ›':'🔒 Locked — Join SVIP ›'}</span></button></div>
- <section class="card"><div class="profile-icon-row">${iconRow}</div>
+  <section class="card"><div class="profile-icon-row">${iconRow}</div>
   ${menuRow('Task','Reward',"claimDaily('task')",'check')}
   ${menuRow('Title',esc(me.title||'Equip'),'openTitle()','crown')}
   ${menuRow('Medal',medalCount+'/8','openMedals()','trophy')}
@@ -1872,15 +1873,10 @@ async function renderProfile(){
   ${menuRow('Celebrity Gift','2000','makeCelebrity()','gift')}
   ${menuRow('Report Issue','Send','reportIssue()','flag')}
  </section>
- <section class="card"><h3 class="shine">👑 VIP Levels</h3>
-  <div class="row vip-center-btns"><button class="gold" onclick="openVip('vip')">VIP Center</button>
-  <button class="ice-btn" onclick="openVip('svip')">SVIP Center</button>
-  <button class="pink-btn" onclick="openMall('Frame')">${icon('bag')} Mall</button></div>
-  <p class="hint">Your own level: <b class="gold-id">${me.vip?'VIP'+me.vip:'No VIP'} • ${me.svip?'SVIP S'+me.svip:'No SVIP'}</b> — baaki sab 🔒 Locked hain jab tak aap khud na lein. • ${(me.giftSent||0).toLocaleString('en-IN')} coins gifted. Gift more coins to climb VIP1 → VIP7, then SVIP S1 → S8.</p>
-  <div class="vip-rows">${VIP_ROWS.map((_,i)=>tierRow('vip',i)).join('')}</div>
-  <h3 class="shine">SVIP Beast Levels</h3>
-  <div class="vip-rows">${cat.svipNames.slice(1).map((_,i)=>tierRow('svip',i)).join('')}</div>
- </section>
+ <section class="card vip-compact-card"><div class="vip-compact-head"><b>👑 VIP / SVIP</b><span>${me.vip?'VIP'+me.vip:'No VIP'} • ${me.svip?'SVIP'+me.svip:'No SVIP'}</span></div>
+  <div class="row vip-center-btns"><button class="gold small" onclick="openVip('vip')">VIP Center</button>
+  <button class="ice-btn small" onclick="openVip('svip')">SVIP Center</button>
+  <button class="pink-btn small" onclick="openMall('Frame')">${icon('bag')} Mall</button></div></section>
  <section class="card"><h3 class="shine">My rooms</h3>
   ${myRooms.map(r=>`<div class="myroom-row"><span>${icon('mic','ic')} <b>${esc(r.name)}</b> <small>${esc(r.type)} • 🔥 ${Number(r.giftTotal||0).toLocaleString()}</small></span>
    <button class="gold small" onclick="joinRoom('${r.id}')">Open</button>
@@ -2092,11 +2088,7 @@ window.openUserProfile=async(id)=>{
    <span>${u.online?'● Online':'● Offline'}</span></p>
   <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received</p>
   <p class="profile-social"><span><b>${u.followersCount||0}</b> Followers</span><span><b>${u.followingCount||0}</b> Following</span><span><b>${u.friendsCount||0}</b> Friends</span></p>
-  <div class="row royal-emblems">
-   ${u.svip?`<span class="emblem-btn"><img class="emblem-img shine-float" src="${SVIP_CREST[Math.min(8,u.svip)-1]}" alt="SUPER SVIP${u.svip}"><b class="svip-name">SUPER SVIP${u.svip}</b></span>`
-    :'<span class="emblem-btn emblem-locked"><span class="emblem-lock">🔒</span><b class="svip-name">No SVIP yet</b></span>'}
-   ${u.vip?`<span class="emblem-btn"><img class="emblem-img shine-float delay" src="${u.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp'}" alt="VIP${u.vip}"><b class="vip-name">VIP${u.vip}</b></span>`
-    :'<span class="emblem-btn emblem-locked"><span class="emblem-lock">🔒</span><b class="vip-name">No VIP yet</b></span>'}</div>
+  ${vipStrip(u,false)}
   <div class="row user-profile-btns">
    <button class="gold profile-gift-btn" onclick="giftFromProfile('${u.id}','${esc(u.name).replace(/'/g,"\\'")}')">🎁 Send Gift</button>
    ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
