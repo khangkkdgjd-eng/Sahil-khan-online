@@ -422,7 +422,7 @@ function syncSongOwnerMute(){if(!songAudio)return;
  if(ownerMutedMe()){if(!songAudio.paused){songWasPlaying=true;songAudio.pause();toast('Owner ne mute kiya — song band 🔇');}songUi();}
  else if(songWasPlaying&&songIdx>=0){songWasPlaying=false;songAudio.play().catch(()=>{});toast('Owner ne unmute kiya — song phir chala 🎵');songUi();}}
 window.openAudioPlayer=()=>{sheet(`<div class="opt-head"><span class="opt-head-logo">🎵</span><div><h2>Music / Radio Player</h2><p>Gallery ke downloaded gaane room mein bajao</p></div></div>
- <label class="song-pick">📁 Gallery se gaane chunein<input id="song-files" type="file" accept="audio/*" multiple hidden onchange="songPick(this)"></label>
+ <label class="song-pick">📁 Gallery se gaane chunein<input id="song-files" type="file" accept="audio/*" multiple class="file-overlay" onchange="songPick(this)"></label>
  <p class="hint">Mic mute karne se gaana nahi rukega. Lekin room owner mute kare to gaana band ho jayega.</p>
  <div id="song-now" class="song-now">${songIdx>=0?esc(songList[songIdx].name):'Koi gaana select nahi'}</div>
  <input id="song-seek" type="range" min="0" max="100" value="0" oninput="songSeek(this.value)">
@@ -865,7 +865,7 @@ let themeTab='Free';window.setThemeTab=c=>{themeTab=c;openThemes();};
 window.openThemes=()=>sheet(`<h2>${icon('palette')} Room Themes</h2>
  <div class="tabs">${['Free','Pay','Custom','Get'].map(c=>`<button class="${themeTab===c?'on':''}" onclick="setThemeTab('${c}')">${c}</button>`).join('')}</div>
  ${themeTab==='Custom'?`<p class="hint">Upload your photo, then Purchase Custom Photo (2,800 coins / 3 days). Photo shows for whole room.</p>
- <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" hidden onchange="customThemePhoto(this)"></label>`:''}
+ <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" class="file-overlay" onchange="customThemePhoto(this)"></label>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
  `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}" loading="lazy">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
@@ -902,7 +902,8 @@ window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});m
  catch(e){toast(e.message)}};
 const VIP_ROWS=[['Aristocrat frame + entrance effect','#b45309'],['Blue aristocrat frame + name card','#2563eb'],['Bronze aristocrat frame + ranking priority','#92400e'],['Purple aristocrat frame + grand entrance','#9333ea'],['Royal blue frame + shining entrance','#1d4ed8'],['Emerald aristocrat frame + royal entrance','#16a34a'],['Royal gold frame + grand entry, top badge','#b91c1c']];
 const SVIP_COLORS=['#38bdf8','#22c55e','#7dd3fc','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
-const SVIP_BEAST=['🐍','🦅','🐺','🐘','🐻','🐯','🦁','🐉'];
+const SVIP_CREST=['/assets/gifts/cobra.webp','/assets/gifts/falcon.webp','/assets/gifts/silver-wolf.webp','/assets/gifts/giant-elephant.webp','/assets/gifts/brown-bear.webp','/assets/gifts/white-tiger.webp','/assets/svip7-lion-crest.webp','/assets/svip8-ice-dragon-crest.webp'];
+const PRIV_IMG={'SVIP Label':'/assets/gifts/crown.webp','SVIP Medal':'/assets/gifts/diamond.webp','SVIP Mall Props':'/assets/gifts/palace.webp','Beast avatar frame':'/assets/gifts/golden-lion.webp','Aristocrat avatar frame':'/assets/gifts/golden-tiger.webp','Colorful user name':'/assets/gifts/golden-rose.webp','Exclusive message frame':'/assets/gifts/diamond-ring.webp','Entrance effect':'/assets/entry/lion.webp','Mic ring glow':'/assets/themes/blue-stage.webp','Ranking priority':'/assets/wheel/football-trophy.webp','VIP name card':'/assets/gifts/emerald-jewelry.webp','Customized inbox theme':'/assets/themes/blue-butterfly.webp','Room decoration':'/assets/themes/golden-palace.webp','Anti-kick shield':'/assets/gifts/boxing.webp','Exclusive stickers':'/assets/gifts/bunny.webp','Profile background':'/assets/themes/couple-heart-sky.webp','Chat bubble frame':'/assets/gifts/heart.webp','Entrance banner':'/assets/gifts/rocket.webp','Seat priority':'/assets/entry/king-throne.webp','Celebrity gifts':'/assets/gifts/grand-wedding.webp','Celebrity gift access':'/assets/gifts/grand-wedding.webp','All privileges':'/assets/gifts/emperor-dragon.webp','VIP identity':'/assets/gifts/crown.webp','Gift discount':'/assets/gifts/gold-fountain.webp','Private room lock':'/assets/gifts/palace.webp'};
 const VIP_PRIV=['Customized inbox theme','VIP identity','Entrance effect','Aristocrat avatar frame','Colorful user name','Exclusive message frame','golds/day','VIP name card','Ranking priority','Mic ring glow','Room decoration','Gift discount','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Private room lock','Celebrity gift access','All privileges'];
 const VIP_PRIV_N=[7,9,12,16,19,21,21],SVIP_PRIV_N=[9,10,12,13,14,17,18,20];
 const vipPrice=lv=>(cat.vipPrices||[])[lv]||0,vipRenew=lv=>(cat.vipRenew||[])[lv]||0,vipDaily=lv=>(cat.vipDaily||[])[lv]||0;
@@ -921,7 +922,7 @@ function privGrid(kind,lv,col){const n=kind==='vip'?VIP_PRIV_N[lv-1]:SVIP_PRIV_N
  const list=kind==='vip'?VIP_PRIV:['SVIP Label','SVIP Medal','SVIP Mall Props','Beast avatar frame','Colorful user name','Exclusive message frame','Entrance effect','Mic ring glow','Ranking priority','VIP name card','Customized inbox theme','Room decoration','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Celebrity gifts','All privileges'];
  return `<div class="vip-priv-head">✦ Exclusive Privileges ✦<small>(${n}/${list.length})</small></div>
  <div class="vip-priv-grid">${list.map((x,i)=>`<button class="vip-priv ${i<n?'':'locked'}" style="--vc:${col}" onclick="vipPrivilege('${esc(x==='golds/day'?vipDaily(lv)+' golds/day':x).replace(/'/g,"\\'")}')">
-  <span>${i<n?'✦':'🔒'}</span><b>${x==='golds/day'?vipDaily(lv)+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
+  <img class="priv-3d" src="${PRIV_IMG[x]||'/assets/gifts/gold-fountain.webp'}" alt="" loading="lazy">${i<n?'':'<span class="priv-lock">🔒</span>'}<b>${x==='golds/day'?vipDaily(lv)+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
 window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=window._vipTab;
  const meD=displayUser(me),dp=meD.role==='owner'?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
  if(tabNow==='vip'){const L=Math.min(7,Math.max(1,lv||window._vipLv||Math.max(1,me.vip||1)));window._vipLv=L;
@@ -948,7 +949,7 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
   <div class="vip-topbar"><button onclick="openVip('vip')" aria-label="VIP">‹ VIP</button>
    <div class="vip-tabs">${[1,2,3,4,5,6,7,8].map(i=>`<button class="${i===L?'on':''}" onclick="openVip('svip',${i})">SVIP${i}</button>`).join('')}</div></div>
   <p class="svip-congrats">🎉 Congratulations to honorable SVIP members of Sahil Khan</p>
-  <div class="svip-crest-big"><span>${SVIP_BEAST[L-1]}</span><b>SVIP${L}</b></div>
+  <div class="svip-crest-big"><img src="${SVIP_CREST[L-1]}" alt="SVIP${L} ${esc(cat.svipNames[L]||'')}"><b>SVIP${L}</b><small>${esc(cat.svipNames[L]||'')}</small></div>
   <p class="svip-threshold">${cat.svipT[L]}</p>
   <p class="svip-settle">SVIP Points Pending Settlement<br><b>Settlement countdown</b></p>
   <div class="svip-count">${[[dd,'Day'],[hh,'Hour'],[mm,'Minute'],[ss,'Second']].map(x=>`<span><b>${String(x[0]).padStart(2,'0')}</b><small>${x[1]}</small></span>`).join('<i>:</i>')}</div>
@@ -963,7 +964,7 @@ window.buyVip=async(lv,toId)=>{try{const d=await post('/api/vip/purchase',{level
  catch(e){toast(e.message);if(/Coins kam/.test(e.message)){closeSheet();go('wallet');}}};
 window.sendVip=lv=>{const id=prompt('Friend ki ID likhein — VIP'+lv+' ('+vipPrice(lv)+' golds/30 days) gift bhejna hai');if(id)buyVip(lv,id.trim());};
 window.vipPrivilege=name=>{const acts={'Entrance effect':"openMall('Entrance')",'Aristocrat avatar frame':"openMall('Frame')",'Beast avatar frame':"openMall('Frame')",'Exclusive message frame':"openMall('Chat Bubbles')",'Mic ring glow':"openMall('Mic Seat Effects')",'Customized inbox theme':"openMall('Profile Effects')"};
- sheet(`<div class="center"><h2>${esc(name)}</h2><div class="mall-detail-art">${art(name)}</div>
+ sheet(`<div class="center"><h2>${esc(name)}</h2><div class="mall-detail-art">${PRIV_IMG[name]?`<span class="art art-img"><img src="${PRIV_IMG[name]}" alt=""></span>`:art(name)}</div>
  <p class="hint">VIP${me.vip} • SVIP${me.svip} — ${me.vip||me.svip?'this privilege is active on your ID in rooms, chat and gifting.':'purchase VIP to unlock privileges.'}</p>
  <button class="gold" style="width:100%" onclick="${acts[name]||'openVip()'}">${acts[name]?'Open it now':'Back to VIP Center'}</button>
  <button style="width:100%;margin-top:8px" onclick="openVip()">Back</button></div>`);};
@@ -1549,7 +1550,7 @@ window.openCustomDp=(focus)=>{const owned=me.ownedBgs||['royal'];
   <span class="frame-spark f1"></span><span class="frame-spark f2"></span></span>
   <b>${esc(displayUser(me).name)}</b><small>${me.customDp?'Your gallery photo is live ✓':'Tap Gallery to set your own photo'}</small></div>
  <label class="gallery-btn">🖼️ Gallery se Photo Chunein
-  <input type="file" accept="image/*" hidden onchange="uploadDp(this)"></label>
+  <input type="file" accept="image/*" class="file-overlay" onchange="uploadDp(this)"></label>
  ${me.customDp?`<button class="dp-remove-btn" onclick="removeDp()">Remove custom DP</button>`:''}
  <h3 class="shine" ${focus==='bg'?'id="dp-bg-head"':''}>✨ Shining Background — purchase & wear</h3>
  <p class="hint">${coinIc()} ${coins()} coins • tap a background to buy / wear it on your profile.</p>
@@ -1605,20 +1606,20 @@ window.openEditProfile=(focus)=>{const photos=(me.profilePhotos||[]).slice(0,3);
  const dp=(me.customDp&&me.picture)?me.picture:(me.role==='owner'?OWNER_DP:(me.picture||'assets/sahil-logo.jpg'));
  const slots=[0,1,2].map(i=>photos[i]
   ?`<span class="edit-photo"><img src="${esc(photos[i])}" alt="Profile photo ${i+1}">
-    <label class="edit-photo-change">Change<input type="file" accept="image/*" hidden onchange="uploadCoverPhotos(this,${i})"></label>
+    <label class="edit-photo-change">Change<input type="file" accept="image/*" class="file-overlay" onchange="uploadCoverPhotos(this,${i})"></label>
     <button class="edit-photo-remove" onclick="removeCoverPhoto(${i})" aria-label="Remove photo ${i+1}">✕</button>
     <small class="edit-photo-num">${i+1}</small></span>`
   :`<label class="edit-photo add-photo">＋<small>Add photo ${i+1}</small>
-    <input type="file" accept="image/*" hidden onchange="uploadCoverPhotos(this,${i})"></label>`).join('');
+    <input type="file" accept="image/*" class="file-overlay" onchange="uploadCoverPhotos(this,${i})"></label>`).join('');
  sheet(`<h2>✏️ Edit Profile</h2>
  <div class="edit-dp-row"><span class="royal-dp small-dp edit-dp"><img src="${esc(dp)}" alt=""><i></i></span>
  <label class="gallery-btn edit-gallery">📷 DP Change
-  <input type="file" accept="image/*" hidden onchange="uploadDp(this,'edit')"></label></div>
+  <input type="file" accept="image/*" class="file-overlay" onchange="uploadDp(this,'edit')"></label></div>
  <h3 class="shine" id="edit-photos-head">🖼️ Profile Photos (${photos.length}/3)</h3>
  <p class="hint">Set 3 pictures — they show behind your profile, and everyone who opens your profile can see them. Tap a photo to change it, ✕ to remove it.</p>
  <div class="edit-photo-grid edit-photo-grid-3">${slots}</div>
  ${photos.length<3?`<label class="gallery-btn edit-add-all">📷 Choose ${3-photos.length} photo${3-photos.length>1?'s':''} from gallery
-  <input type="file" accept="image/*" multiple hidden onchange="uploadCoverPhotos(this)"></label>`:''}
+  <input type="file" accept="image/*" multiple class="file-overlay" onchange="uploadCoverPhotos(this)"></label>`:''}
  ${photos.length?`<button class="dp-remove-btn" onclick="clearCoverPhotos()">Remove all profile photos</button>`:''}
  <label class="edit-label">Name</label>
  <input id="e-name" maxlength="40" value="${esc(me.name||'')}" placeholder="Your name">
@@ -1910,9 +1911,9 @@ function dmComposerHtml(){const r=dmRelation||{};
  return `<div id="dm-emoji-row" class="dm-emoji-row" hidden>${['❤️','😍','😂','🥰','😘','👍','🙏','🔥','🌹','🎁','😊','😢','👑','💎','🎤','✨']
    .map(e=>`<button onclick="dmEmoji('${e}')">${e}</button>`).join('')}</div>
   <div id="dm-plus-row" class="dm-plus-row" hidden>
-   <label>📷 Photo<input type="file" accept="image/*" hidden onchange="dmImagePicked(this)"></label>
-   <label>📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="dmImagePicked(this)"></label>
-   <label>🎤 Voice file<input type="file" accept="audio/*" hidden onchange="dmAudioPicked(this)"></label></div>
+   <label>📷 Photo<input type="file" accept="image/*" class="file-overlay" onchange="dmImagePicked(this)"></label>
+   <label>📸 Camera<input type="file" accept="image/*" capture="environment" class="file-overlay" onchange="dmImagePicked(this)"></label>
+   <label>🎤 Voice file<input type="file" accept="audio/*" class="file-overlay" onchange="dmAudioPicked(this)"></label></div>
   <div class="dm-composer">
    <button class="dm-comp-btn" onclick="startDmVoice()" aria-label="Voice message">🎙️</button>
    <input id="dm-input" placeholder="Enter something..." maxlength="1000" autocomplete="off"
