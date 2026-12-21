@@ -388,15 +388,6 @@ window.toggleFav=id=>{let f=JSON.parse(localStorage.getItem('sk_favs')||'[]');
 window.setRoomFilter=(k,v)=>{roomFilter[k]=v;renderHome();};
 window.homeMall=tab=>{openMall(tab);const sh=$('sheet');if(sh)sh.scrollTop=0;toast(tab==='Frame'?'Frames — tap a frame to buy & wear':'Mall open — Frame, Car, Effects');};
 window.homeRecharge=()=>{go('wallet');toast('Recharge — choose a coin pack');};
-window.homePill=async(k,label)=>{if(k==='greedy'){go('games');toast('Greedy games open');return;}
- roomFilter.type=k;roomFilter.create=false;
- document.querySelectorAll('.home-pills button').forEach(b=>b.classList.toggle('on',b.textContent.includes(label)));
- toast(label==='All rooms'?'All rooms showing':label+' rooms showing');
- let n=0;try{n=await renderHome();}catch(e){toast(e.message);return;}
- if(!n){roomFilter.create=true;roomFilter.preset=k==='All'?'big':k;await renderHome();
-  toast('No '+label+' room yet — create yours below');}
- const target=document.querySelector('.home-create')||document.querySelector('.home-live')||document.querySelector('.home-pastel-list');
- if(target)target.scrollIntoView({behavior:'smooth',block:'start'});};
 window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${label} <input type="checkbox" style="width:auto" ${localStorage.getItem(k)!=='off'?'checked':''} onchange="localStorage.setItem('${k}',this.checked?'on':'off')"></label>`;
  const party=['Lucky Winner','PK','Vote','Dare','Lucky Bags','Rank','Dice','Box','Draw Lots'];
  sheet(`<h2>${icon('spark')} Party</h2><div class="grid">${party.map(x=>
@@ -418,9 +409,11 @@ window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${labe
 
 window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id);
  const tile=(ic,label,fn,col)=>`<button class="opt-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><span>${label}</span></button>`;
- sheet(`<div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Gift • Theme • Emoji • Apps — sab ek jagah</p></div></div>
+ sheet(`<div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
  <div class="opt-grid">
  ${tile('gift','Gift','openGifts()','#f59e0b')}
+ ${tile('game','Greedy',"openRoomGame('greedy')",'#f97316')}
+ ${tile('spark','Room Settings','openRoomSettings()','#facc15')}
  ${tile('guitar','Music / Radio','openAudioPlayer()','#db2777')}
  ${tile('palette','Theme','openThemes()','#a855f7')}
  ${tile('paw','Emoji','openStickers()','#ec4899')}
@@ -434,6 +427,20 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  ${tile('mic',mine&&mine.mic?'Mute Mic':'Unmute Mic','closeSheet();toggleMic()','#10b981')}
  ${tile('lock','Leave Seat','closeSheet();leaveSeat()','#94a3b8')}
  </div>`);};
+
+
+/* One room, modes inside settings: Normal/Family/Sweet/Couple/YouTube/Chat/Meeting */
+const ROOM_MODES_UI=[['room','🏠 Normal','10 mic'],['family','🕌 Family','8 mic'],['sweet','💗 Sweet','10 mic'],['couple','💞 Couple','2 mic'],['youtube','▶️ YouTube','8 mic'],['chat','💬 Chat','8 mic'],['meeting','🤝 Meeting','4 mic']];
+window.openRoomSettings=()=>{if(!room)return;const isHost=room.ownerId===me.id||me.role==='owner';
+ sheet(`<div class="opt-head"><span class="opt-head-logo">⚙️</span><div><h2>Room Settings</h2><p>Ek hi room — mode yahin se badlo, naya room nahi banana</p></div></div>
+ <div class="mode-grid">${ROOM_MODES_UI.map(([k,label,sub])=>`<button class="mode-btn ${room.type===k||(k==='room'&&!ROOM_MODES_UI.some(x=>x[0]===room.type))?'on':''}" ${isHost?`onclick="setRoomMode('${k}')"`:'disabled'}><b>${label}</b><small>${sub}</small>${room.type===k?'<em>✓ Current</em>':''}</button>`).join('')}</div>
+ <button class="gold mode-greedy" onclick="openRoomGame('greedy')">🍎 Play Greedy in this room</button>
+ <p class="hint">${isHost?'Mode badalne par mic seats usi hisaab se ho jayengi. Couple (2 mic) mein extra log audience mein chale jayenge.':'Sirf room host mode badal sakta hai.'}</p>`);};
+window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;window._modeBusy=true;
+ try{const d=await post(`/api/rooms/${room.id}/mode`,{mode});room=d.room;closeSheet();renderRoom(true);
+  toast('Room mode: '+mode+' ✓');}catch(e){toast(e.message)}finally{window._modeBusy=false;}};
+window.openRoomGame=(g)=>{closeSheet();window._roomKept=true;game=g||'greedy';view='games';render();
+ toast('Greedy — room Keep hai, upar se wapas room mein jayein');};
 
 /* ===== Room Audio Player — gallery/downloaded songs, separate from mic ===== */
 let songAudio=null,songList=[],songIdx=-1,songWasPlaying=false;
@@ -556,7 +563,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
  const tag=r=>'#'+String(r.type||'Chat').replace(/^./,c=>c.toUpperCase());
  const mine=r=>r.ownerId===me.id||(r.members||[]).some(m=>m.userId===me.id);
  const myRooms=rooms.filter(mine),myRoom=rooms.find(r=>r.ownerId===me.id)||myRooms[0];
- const typeOk=r=>roomFilter.type==='All'||String(r.type).toLowerCase()===roomFilter.type.toLowerCase();
+ const typeOk=r=>true;
  const qOk=r=>!roomFilter.q||(r.name+' '+r.ownerName).toLowerCase().includes(roomFilter.q.toLowerCase());
  const countryOk=r=>roomFilter.country==='All'||roomFilter.country==='Hot'||r.country===roomFilter.country;
  const live=rooms.filter(r=>typeOk(r)&&qOk(r)&&countryOk(r));
@@ -573,17 +580,9 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
   <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img src="/assets/sahil-logo.jpg" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
- const cats=[['All','🌍 All rooms'],['chat','💬 Chat'],['youtube','▶️ YouTube'],['singing','🎤 Singing'],['party','🎉 Party'],['game','🎮 Game'],['greedy','🍎 Greedy'],['poetry','🌹 Poetry'],['family','🕌 Family'],['sweet','💗 Sweet'],['couple','💞 Couple'],['meeting','🤝 Meeting'],['big','👑 Big Room']];
- const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="homePill('${k}','${l.replace(/^[^ ]+ /,'')}')">${l}</button>`).join('')}</div>`;
- const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="${roomFilter.preset==='game'?'':'on'}" onclick="createTab('ent',this)">Entertainment Room</button><button class="${roomFilter.preset==='game'?'on':''}" onclick="createTab('game',this)">Game Room</button></div>
-  <h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p>
-  <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type" onchange="roomTypeChange(this)">
-  <option value="big" ${roomFilter.preset==='big'?'selected':''}>Big Room (1–20 seats)</option><option value="chat" ${roomFilter.preset==='chat'?'selected':''}>Chat Room (8)</option><option value="youtube" ${roomFilter.preset==='youtube'?'selected':''}>YouTube Room (8)</option>
-  <option value="couple" ${roomFilter.preset==='couple'?'selected':''}>Couple Room (2)</option><option value="meeting" ${roomFilter.preset==='meeting'?'selected':''}>Meeting (4)</option><option value="family" ${roomFilter.preset==='family'?'selected':''}>Family (8)</option>
-  <option value="sweet" ${roomFilter.preset==='sweet'?'selected':''}>Sweet (10)</option><option value="party" ${roomFilter.preset==='party'?'selected':''}>Party (15)</option><option value="singing" ${roomFilter.preset==='singing'?'selected':''}>Singing (10)</option>
-  <option value="poetry" ${roomFilter.preset==='poetry'?'selected':''}>Poetry (10)</option><option value="video" ${roomFilter.preset==='video'?'selected':''}>Video (8)</option><option value="game" ${roomFilter.preset==='game'?'selected':''}>Game Room (10)</option></select>
-  <select id="room-seats" ${roomFilter.preset&&roomFilter.preset!=='big'?'disabled':''}>${Array.from({length:20},(_,i)=>`<option ${i+1===({big:20,chat:8,youtube:8,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||20)?'selected':''}>${i+1}</option>`).join('')}</select></div>
-  <div class="seat-preview" id="seat-preview">${Array.from({length:({big:20,chat:8,youtube:8,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||10)},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
+ const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
+  <p class="hint">Ek hi simple room. Family, Sweet, Couple, YouTube ya Greedy — sab room ke andar Settings se hoga.</p>
+  <input id="room-name" placeholder="Room name">
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
  const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
   <p class="home-create-note">Your room cover photo (DP) shows big outside. The room with the most gifting comes on top 👑</p>${createForm}`;
@@ -618,7 +617,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <button class="home-myroom-btn" onclick="${myRoom?`joinRoom('${myRoom.id}')`:"roomFilter.create=true;renderHome()"}">🏠 My room</button>
    <p>Welcome to voice chat</p><p class="home-badges">${isOwner?'<span class="official-badge">Official Owner</span>':''}
    ${meD.vip?`<span class="vip-home-badge">VIP${meD.vip}</span>`:''}${meD.svip?`<span class="svip-home-badge">SUPER SVIP${meD.svip}</span>`:''}<span class="home-lv">Lv ${meD.level||0}</span></p></div></section>
-   ${mallRow}${pills}
+   ${mallRow}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
    <span class="home-charm-top">${charmName==='Sahil Khan'?'<img src="/assets/sahil-logo.jpg" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
@@ -641,7 +640,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    ${myRoom?`<button class="myroom-saved" onclick="joinRoom('${myRoom.id}')">🏠 <span><b>My Room — ${esc(myRoom.name)}</b><small>Saved hai ✓ — dobara banana nahi padega, tap karke seedha andar jao</small></span><b>›</b></button>`:''}
    ${createBtn}
    <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
-   ${mallRow}${pills}
+   ${mallRow}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
  $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room Keep hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${body}</div>${nav()}`;
@@ -653,13 +652,8 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  if(/game/.test(t))return'assets/cover-game.webp';
  if(/poetry/.test(t))return'assets/cover-poetry.webp';
  return'assets/cover-party.webp';}
-window.createTab=(kind,btn)=>{const sel=$('room-type');if(sel){sel.value=kind==='game'?'game':'big';roomTypeChange(sel);}
- if(btn&&btn.parentElement)[...btn.parentElement.children].forEach(b=>b.classList.toggle('on',b===btn));};
-window.roomTypeChange=sel=>{const seats={big:20,chat:8,youtube:8,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
- const ss=$('room-seats');if(ss){ss.value=seats[sel.value]||10;ss.disabled=sel.value!=='big';}const pv=$('seat-preview');if(pv)pv.innerHTML=Array.from({length:seats[sel.value]||10},(_,i)=>`<span>${i+1}</span>`).join('');};
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
- try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,type:$('room-type').value,
- seats:+$('room-seats').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
+ try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
 window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;view='room';window._pendingEntry=jd.entry||null;
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
@@ -1660,18 +1654,12 @@ function liveDpsHtml(d,left){const agg={};
   <span class="live-dp">${avatarHtml(x,'avatar live-dp-av')}<small>${esc(x.name)}</small><small>${Number(x.total).toLocaleString()} coins</small></span>`).join('')}</div>`;}
 async function renderGames(){const g=game||'greedy';game=g;
  gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0};
- $('app').innerHTML=`<div class="wrap games-wrap">${header()}
+ $('app').innerHTML=`<div class="wrap games-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room mein wapas — <b>${esc(room.name)}</b> ›</button>`:''}${header()}
  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
  .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
  <div class="sb-wrap"><button class="scoreboard-btn scoreboard-top-btn" onclick="toggleScoreboard()">🏆 ${GAME_META[g].title} Scoreboard — Winners • Date • Time</button>
  <section class="sb-panel" id="g-scoreboard" hidden><p class="sb-empty">Loading winners…</p></section></div>
  ${g==='greedy'?greedyBoard():wheelBoard(g)}
- <section class="card"><h3 class="shine">Popular Games (11)</h3><div class="grid">${(cat.gamesMeta.popular||[]).map(n=>
- `<button class="item" onclick="playMini('${esc(n)}')">${art(n,'game')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div>
- <h3 class="shine">Battle Games (12)</h3><div class="grid">${(cat.gamesMeta.battle||[]).map(n=>
- `<button class="item" onclick="playMini('${esc(n)}')">${art(n,'game')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div>
- <h3 class="shine">Party (9)</h3><div class="grid">${(cat.gamesMeta.party||[]).map(n=>
- `<button class="item" onclick="partyInfo('${esc(n)}')">${art(n,'party')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div></section>
  <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result • Tap chip, fruit/car, then Bet</p>
  </div>${nav()}`;
  $('g-chips').innerHTML=chipRow(g);
