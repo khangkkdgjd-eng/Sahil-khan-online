@@ -379,9 +379,9 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <button onclick="roomFilter.search=!roomFilter.search;roomFilter._searchFocus=roomFilter.search;renderHome()" aria-label="Search rooms">${icon('search','ic')}</button></span></div></div>
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;roomFilter._searchFocus=true;renderHome()">`:''}`;
  const mallRow=`<div class="home-mallrow">
-  <button class="home-mall pink" onclick="homeMall()"><b>🛍️ Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><b>🖼️ Frames</b><span>Buy &amp; wear</span></button>
-  <button class="home-mall goldcard" onclick="homeRecharge()"><b>🪙 Recharge</b><span>Coins for Mall</span></button></div>`;
+  <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img src="assets/sahil-logo.jpg" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const cats=[['All','🌍 All rooms'],['chat','💬 Chat'],['youtube','▶️ YouTube'],['singing','🎤 Singing'],['party','🎉 Party'],['game','🎮 Game'],['greedy','🍎 Greedy'],['poetry','🌹 Poetry'],['family','🕌 Family'],['sweet','💗 Sweet'],['couple','💞 Couple'],['meeting','🤝 Meeting'],['big','👑 Big Room']];
  const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="homePill('${k}','${l.replace(/^[^ ]+ /,'')}')">${l}</button>`).join('')}</div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="${roomFilter.preset==='game'?'':'on'}" onclick="createTab('ent',this)">Entertainment Room</button><button class="${roomFilter.preset==='game'?'on':''}" onclick="createTab('game',this)">Game Room</button></div>
@@ -439,7 +439,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   const countries=['Hot','Pakistan','India','Bangladesh'];
   body=`<button class="home-celebration" onclick="go('wallet')" aria-label="Sahil Khan Celebration — open wallet">
    <img src="assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
-   <span class="home-celebration-text"><b>👑 ${esc(s.banner||'Sahil Khan Celebration')}</b><small>Grand celebration — gift, sing and shine</small></span></button>
+   <span class="home-celebration-text"><b>${esc(s.banner||'Sahil Khan Celebration')}</b><small>Grand celebration — gift, sing and shine</small></span></button>
    <section class="home-ticker"><span class="ticker-av">${esc(ticker.charAt(0).toUpperCase())}</span><span>${esc(ticker)}</span></section>
    ${mallRow}${pills}
    <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
