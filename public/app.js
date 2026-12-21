@@ -837,6 +837,7 @@ async function ensureMic(){
   micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());return micStream;}
  if(micPromise)return micPromise;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Mic is browser mein available nahi');
+ window._micAskAt=Date.now(); /* permission popup minimize nahi hai */
  micPromise=(async()=>{
  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{
   echoCancellation:true,noiseSuppression:true,autoGainControl:true,
@@ -2158,10 +2159,36 @@ let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){return `<span id="dm-nav-badge" class="dm-nav-badge" ${dmUnread?'':'hidden'}>${dmUnread>99?'99+':dmUnread}</span>`;}
 function updateDmBadge(){const b=$('dm-nav-badge');if(b){b.hidden=!dmUnread;b.textContent=dmUnread>99?'99+':dmUnread;}}
-async function dmHeartbeat(){if(!me)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();}catch(_){}}
+async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();}catch(_){}}
 function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(dmHeartbeat,15000);}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dmHeartbeat();});
+/* ===== Minimize = room leave + offline (Koni 2026-12-21) =====
+   App minimize / screen band / dusri app par jate hi ID room se leave ho
+   jati hai, mic seat khaali ho jati hai aur banda offline dikhta hai.
+   Wapas aane par Home khulta hai — room dobara join karna padta hai.
+   Gallery/camera picker khulne par leave NAHI hota (file choose karna
+   minimize nahi hai). */
+let _filePickAt=0,_minLeaveAt=0,_leftOnMinimize=false;
+document.addEventListener('click',e=>{if(e.target&&e.target.matches&&e.target.matches('input[type=file]'))_filePickAt=Date.now();},true);
+function beaconPost(p,b){try{const tok=localStorage.getItem('sk_token');
+ fetch(p,{method:'POST',keepalive:true,credentials:'same-origin',
+  headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},
+  body:JSON.stringify(b||{})}).catch(()=>{});}catch(_){}}
+function minimizeLeave(){if(!me)return;
+ if(Date.now()-_filePickAt<180000)return; /* gallery/camera picker khula hai */
+ if(Date.now()-(window._micAskAt||0)<8000)return; /* mic permission popup */
+ if(Date.now()-_minLeaveAt<2000)return;_minLeaveAt=Date.now();
+ if(room){const rid=room.id;try{stopSong();}catch(_){}try{stopRtc(false);}catch(_){}
+  if(events)events.close();events=null;room=null;window._roomKept=false;
+  window._seatMenu=null;window._seatInvite=false;view='home';_leftOnMinimize=true;
+  beaconPost(`/api/rooms/${rid}/leave`,{offline:true});}
+ else beaconPost('/api/presence',{online:false});}
+function backFromMinimize(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500);dmHeartbeat();
+ if(_leftOnMinimize){_leftOnMinimize=false;
+  toast('App minimize hua tha — room se leave ho gaye. Dobara join karein 🏠');render();}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)minimizeLeave();else backFromMinimize();});
+window.addEventListener('pagehide',()=>minimizeLeave());
+window.addEventListener('pageshow',e=>{if(e.persisted)backFromMinimize();});
 async function refreshDmSummary(){if(!me)return null;try{const d=await api('/api/dm/inbox');
  dmPeople=d.people||[];dmSuggestions=d.suggestions||[];dmUnread=d.unread||0;updateDmBadge();return d;}catch(_){return null;}}
 function presenceDot(u){return `<i class="presence-dot ${u&&u.online?'online':'offline'}" title="${u&&u.online?'Online':'Offline'}"></i>`;}
