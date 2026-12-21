@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let me=null,cat=null,view='home',homeTab='Party',room=null,events=null,game=null,gameTimer=null,lang=localStorage.getItem('sk_lang')||'en';
+let me=null,cat=null,cpIncoming=[],view='home',homeTab='Party',room=null,events=null,game=null,gameTimer=null,lang=localStorage.getItem('sk_lang')||'en';
 const L={en:{home:'Home',games:'Games',wallet:'Wallet',profile:'Profile',create:'Create my room',join:'Join',send:'Send',gift:'Gift',leave:'Leave'},
 ur:{home:'ہوم',games:'گیمز',wallet:'والٹ',profile:'پروفائل',create:'میرا روم بنائیں',join:'شامل ہوں',send:'بھیجیں',gift:'تحفہ',leave:'چھوڑیں'},
 ar:{home:'الرئيسية',games:'الألعاب',wallet:'المحفظة',profile:'الملف',create:'إنشاء غرفتي',join:'انضم',send:'إرسال',gift:'هدية',leave:'مغادرة'},
@@ -715,6 +715,19 @@ window.openRoomMembers=()=>{if(!room)return;
 function onlineInsideHtml(r,compact){const o=roomOnline(r);const list=distinctMembers({members:r.onlineMembers||(r.members||[]).filter(m=>m.online)}).slice(0,5);
  const stack=list.length?`<span class="member-stack">${list.map(m=>`<span class="member-stack-av" title="${esc(m.name)} — Online">${avatarHtml(m,'avatar stack-av')}<i class="presence-dot online"></i></span>`).join('')}${o.online>list.length?`<span class="member-stack-more">+${o.online-list.length}</span>`:''}</span>`:'';
  return `<span class="online-inside ${compact?'compact':''}"><span class="online-dot-live"></span><b>${o.online} online</b><span>inside${o.total!==o.online?' • '+o.total+' members':''}</span>${stack}</span>`;}
+/* CP proposal banner: partner ko Home par sab se upar shining card —
+   PM mein proposal miss ho hi nahi sakta (Koni/Muskan fix). */
+function cpBannerHtml(){if(!cpIncoming||!cpIncoming.length)return'';
+ return cpIncoming.map(r=>`<section class="cp-banner" onclick="openPrivateChat('${r.from.id}')" role="button" tabindex="0">
+  ${cpHeartSvg(5,54)}${avatarHtml(r.from,'avatar cp-banner-av')}
+  <span class="cp-banner-txt"><b>💞 CP Proposal — ${esc(r.from.name)}</b>
+  <small>ID ${esc(r.from.displayId)} • Lv${r.from.level||0} — aapko CP partner banana chahta hai. Tap karein, PM mein Accept karein</small></span>
+  <button class="gold cp-banner-btn" onclick="event.stopPropagation();openPrivateChat('${r.from.id}')">Accept 💞</button></section>`).join('');}
+window.resendCp=async(id)=>{try{await post('/api/cp/resend',{id});
+ toast('💞 Proposal dobara bhej diya — partner ko PM + Home banner par show hoga');
+ if(view==='chat'&&dmOther){try{await loadDmThread(0);paintChat(true);}catch(_){}}
+ else if($('sheet')&&!$('sheet').hidden)openRelationship();else if(view==='profile')renderProfile();}
+ catch(e){toast(e.message)}};
 async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
  roomFilter.type=roomFilter.type||'All';roomFilter.list=roomFilter.list||'Joined';
  const meD=displayUser(me),isOwner=meD.role==='owner';
@@ -804,7 +817,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    ${mallRow}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
- $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room Keep hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${body}</div>${nav()}`;
+ $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room Keep hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${cpBannerHtml()}${body}</div>${nav()}`;
  if(roomFilter.search&&roomFilter._searchFocus){const i=document.querySelector('.home-search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}}
  return live.length;}
 
@@ -2169,7 +2182,8 @@ function cpCardHtml(cpState,own){const cp=cpState&&cpState.cp;
     <button class="gold small" onclick="respondCp('${r.id}',true)">Accept 💞</button>
     <button class="small" onclick="respondCp('${r.id}',false)">Reject</button></div>`).join('')}
   ${outgoing.map(r=>`<div class="cp-req-row">${avatarHtml(r.to,'avatar mini-av')}
-    <span><b>${esc(r.to.name)}</b> <small>ID ${esc(r.to.displayId)}</small><br><small>Proposal bheja — jawab ka wait hai</small></span>
+    <span><b>${esc(r.to.name)}</b> <small>ID ${esc(r.to.displayId)}</small><br><small>⏳ Pending — ${esc(r.to.name)} ke PM Accept ka wait hai</small></span>
+    <button class="gold small" onclick="resendCp('${r.id}')">Resend 💞</button>
     <button class="small" onclick="cancelCp('${r.id}')">Cancel</button></div>`).join('')}
   <button class="gold" style="width:100%" onclick="openRelationship()">💞 Make CP — Member ID se</button>
  </section>`;}
@@ -2177,7 +2191,7 @@ window.proposeCp=async(id)=>{try{const d=await post('/api/cp/propose',{userId:id
  toast('💞 CP proposal bhej diya — partner ko PM (Chat) mein show hoga, woh Accept kare to CP ban jayega');closeSheet();
  if(view==='profile')renderProfile();}catch(e){toast(e.message)}};
 window.respondCp=async(id,accept)=>{try{const d=await post('/api/cp/respond',{id,accept});
- if(d.user)me=d.user;
+ if(d.user)me=d.user;cpIncoming=(d.cpState&&d.cpState.incoming)||[];updateDmBadge();
  toast(accept?'💞 Mubarak! CP partner ban gaya — CP Lv1, dil seats ke beech shining karega':'Proposal reject kar diya');
  if(view==='chat'&&dmOther){try{await loadDmThread(0);paintChat(true);}catch(_){}}
  else{closeSheet();if(view==='profile')renderProfile();else if(view==='room')renderRoom(true);else render();}
@@ -2508,7 +2522,8 @@ window.openUserProfile=async(id)=>{
    if(r.incoming)return `<div class="cp-req-row"><span>💞 <b>${esc(u.name)}</b> ne CP proposal bheja hai</span>
      <button class="gold small" onclick="respondCp('${r.incoming.id}',true)">Accept 💞</button>
      <button class="small" onclick="respondCp('${r.incoming.id}',false)">Reject</button></div>`;
-   if(r.outgoing)return `<div class="cp-req-row"><span>💞 CP proposal bheja — jawab ka wait hai</span>
+   if(r.outgoing)return `<div class="cp-req-row"><span>⏳ Pending — ${esc(u.name)} ke PM Accept ka wait hai</span>
+     <button class="gold small" onclick="resendCp('${r.outgoing.id}')">Resend 💞</button>
      <button class="small" onclick="cancelCp('${r.outgoing.id}');setTimeout(()=>openUserProfile('${u.id}'),350)">Cancel</button></div>`;
    if(r.iHaveCp)return `<p class="hint center">💞 Aapka CP pehle se hai — ek banda, ek hi CP</p>`;
    if(r.theyHaveCp)return `<p class="hint center">💞 ${esc(u.name)} ka CP pehle se hai</p>`;
@@ -2645,6 +2660,13 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <div class="row"><input id="o-grant-days" type="number" min="1" value="30" title="days (permanent off ho to)">
  <button class="small gold" onclick="ownerVipGrant('grant')">Grant free 👑</button>
  <button class="small" onclick="ownerVipGrant('remove')">Remove grant</button></div>
+ <h3 class="shine">💞 Direct CP (Owner)</h3>
+ <p class="hint">Do ID ke beech seedha CP lagao — Accept ki zaroorat nahi. Level chunein, Lv10 = full MAX shining dil.</p>
+ <div class="row"><input id="o-cp-a" placeholder="Pehli ID (e.g. 1111)" inputmode="numeric" value="1111">
+ <input id="o-cp-b" placeholder="Doosri ID (e.g. 1003)" inputmode="numeric" value="1003">
+ <select id="o-cp-lv">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}"${i===10?' selected':''}>CP Lv${i}${i===10?' MAX':''}</option>`).join('')}</select></div>
+ <div class="row"><button class="small gold" onclick="ownerCpDirect('set')">💞 Direct CP lagao</button>
+ <button class="small" onclick="ownerCpDirect('remove')">CP hatao</button></div>
  <h3 class="shine">Users (block / coins)</h3>${d.users.map(u=>`<p class="hint">${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span>${u.vip?` <b>VIP${u.vip}</b>`:''}${u.svip?` <b>SVIP${u.svip}</b>`:''}${(u.vipGrant&&u.vipGrant.permanent)||(u.svipGrant&&u.svipGrant.permanent)?' 👑 Permanent':''}
   ${u.blocked?icon('lock','ic sm'):''} <button class="small" onclick="ownerUser('${u.id}','${u.blocked?'unblock':'block'}')">${u.blocked?'Unblock':'Block'}</button>
   <button class="small" onclick="ownerUser('${u.id}','coins')">+10k coins</button></p>`).join('')}
@@ -2675,6 +2697,11 @@ window.ownerVipGrant=async(action)=>{const displayId=($('o-grant-id').value||'')
   permanent:$('o-grant-perm').checked,days:+$('o-grant-days').value||30},window._oh);
   toast(action==='remove'?('Grant removed — ID '+displayId):('👑 ID '+displayId+' ko VIP'+d.target.vip+' + SVIP'+d.target.svip+' free lag gaya'));
   openOwner();}catch(e){toast(e.message)}};
+window.ownerCpDirect=async(action)=>{const aDisplayId=($('o-cp-a').value||'').trim(),bDisplayId=($('o-cp-b').value||'').trim();
+ if(!aDisplayId||!bDisplayId)return toast('Dono ID likhein');
+ try{const d=await post('/api/owner/cp-direct',{action,aDisplayId,bDisplayId,level:+$('o-cp-lv').value||10},window._oh);
+  toast(action==='remove'?'CP hata diya':'💞 Direct CP lag gaya — Lv'+d.level+(d.level>=10?' MAX 👑':''));openOwner();}
+ catch(e){toast(e.message)}};
 window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
 
 window.openTopGifters=(period)=>{period=['daily','weekly','monthly'].includes(period)?period:'daily';
@@ -2707,9 +2734,11 @@ window.openEvents=()=>{const st=(cat&&cat.settings)||{};const pct=room?Math.min(
 let dmPeople=[],dmSuggestions=[],dmUnread=0,dmOther=null,dmRelation=null,dmMessages=[],dmIntimacy=0;
 let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,dmAudio=null,dmPlayingId='';
 let presenceTimer=null,dmRec=null;
-function dmBadgeHtml(){return `<span id="dm-nav-badge" class="dm-nav-badge" ${dmUnread?'':'hidden'}>${dmUnread>99?'99+':dmUnread}</span>`;}
-function updateDmBadge(){const b=$('dm-nav-badge');if(b){b.hidden=!dmUnread;b.textContent=dmUnread>99?'99+':dmUnread;}}
-async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();
+function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
+function updateDmBadge(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);const b=$('dm-nav-badge');if(b){b.hidden=!total;b.textContent=total>99?'99+':total;}}
+async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;
+ cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();
+ if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
   toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Chat (PM) mein Accept karein');}}catch(_){}}
 function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(dmHeartbeat,15000);}
@@ -2757,7 +2786,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)goAway();el
 window.addEventListener('pagehide',()=>goAway());
 window.addEventListener('pageshow',e=>{if(e.persisted)backFromAway();});
 async function refreshDmSummary(){if(!me)return null;try{const d=await api('/api/dm/inbox');
- dmPeople=d.people||[];dmSuggestions=d.suggestions||[];dmUnread=d.unread||0;updateDmBadge();return d;}catch(_){return null;}}
+ dmPeople=d.people||[];dmSuggestions=d.suggestions||[];dmUnread=d.unread||0;cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();return d;}catch(_){return null;}}
 function presenceDot(u){return `<i class="presence-dot ${u&&u.online?'online':'offline'}" title="${u&&u.online?'Online':'Offline'}"></i>`;}
 function lastSeenText(u){if(!u)return'Offline';if(u.online)return'Online';const t=u.lastSeen||0;if(!t)return'Offline';
  const mins=Math.floor((Date.now()-t)/60000);if(mins<1)return'Offline • just now';if(mins<60)return'Offline • '+mins+'m ago';
@@ -2791,7 +2820,11 @@ function dmInboxListHtml(){const q=dmSearch.trim().toLowerCase();
  const requests=people.filter(p=>!p.relation.friend&&p.relation.follower&&!p.lastMessage);
  const waiting=people.filter(p=>!p.relation.friend&&!p.relation.follower&&p.relation.following&&!p.lastMessage);
  const sec=(title,list)=>list.length?`<h3 class="dm-sec">${title}</h3>${list.map(dmPersonRow).join('')}`:'';
- const html=sec('Friends — chat karein 💬',friends)+sec('Follow back karein — phir chat hogi',requests)
+ const cpPinned=(cpIncoming||[]).map(r=>`<div class="dm-person cp-pinned" onclick="openPrivateChat('${r.from.id}')" role="button" tabindex="0">
+   ${dmAvatar(r.from)}<span class="dm-person-main"><b>💞 CP Proposal — ${esc(r.from.name)}</b>
+   <small>ID ${esc(r.from.displayId)} • Lv${r.from.level||0} — tap karein, PM mein Accept karein</small></span>
+   <span class="dm-person-side"><b class="dm-unread">💞</b><button class="dm-row-btn gold cp-inbox-btn" onclick="event.stopPropagation();openPrivateChat('${r.from.id}')">Accept 💞</button></span></div>`).join('');
+ const html=cpPinned+sec('Friends — chat karein 💬',friends)+sec('Follow back karein — phir chat hogi',requests)
   +sec('Follow kiya — follow back ka wait',waiting)+sec('People — follow karein',sug);
  return html||`<div class="dm-empty"><div>💬</div><b>${q?'No member found':'No friends yet'}</b>
   <p>Member ko Follow karein. Jab woh Follow back karega, dono Friend ban jayenge aur private chat khul jayegi.</p></div>`;}
@@ -2825,13 +2858,13 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
    acts=`<div class="cp-pm-acts"><button class="gold" onclick="respondCp('${m.cpRequestId}',true)">Accept 💞</button>
     <button onclick="respondCp('${m.cpRequestId}',false)">Reject</button></div>`;
   else if(m.cpKind==='proposal'&&st==='pending'&&mine)
-   acts=`<div class="cp-pm-state">⏳ Waiting… partner ke Accept ka wait hai</div>
-    <div class="cp-pm-acts"><button onclick="cancelCp('${m.cpRequestId}')">Cancel proposal</button></div>`;
-  else if(st==='accepted')acts=`<div class="cp-pm-state ok">💞 CP lag gaya — CP Lv1</div>`;
+   acts=`<div class="cp-pm-state">⏳ Pending — partner ke PM Accept ka wait hai</div>
+    <div class="cp-pm-acts"><button class="gold" onclick="resendCp('${m.cpRequestId}')">Resend 💞</button><button onclick="cancelCp('${m.cpRequestId}')">Cancel proposal</button></div>`;
+  else if(st==='accepted')acts=`<div class="cp-pm-state ok">${esc(m.text||'💞 CP lag gaya')}</div>`;
   else if(st==='rejected')acts=`<div class="cp-pm-state">💔 Proposal reject ho gaya</div>`;
   else if(st==='cancelled')acts=`<div class="cp-pm-state">Proposal cancel ho gaya</div>`;
   body=`<div class="cp-pm-card">
-   <div class="cp-pm-head">${cpHeartSvg(st==='accepted'?5:3,44)}<b>${m.cpKind==='proposal'?'💞 CP Proposal':esc(m.text||'💞 CP')}</b></div>
+   <div class="cp-pm-head">${cpHeartSvg(st==='accepted'?(me.cp?me.cp.level:10):3,44)}<b>${m.cpKind==='proposal'?'💞 CP Proposal':esc(m.text||'💞 CP')}</b></div>
    ${m.cpKind==='proposal'?`<div class="cp-pm-from">${avatarHtml(sender,'avatar mini-av')}
     <span><b>${esc(sender.name)}</b><small>ID ${esc(sender.displayId||'')} • Lv${sender.level||0}</small></span></div>
     <p>${mine?'Aapne CP proposal bheja hai. Partner yahin PM mein Accept karega to dono ki CP lag jayegi.':'Aapko CP partner banana chahta hai. Accept karte hi dono ki CP lag jayegi — dil seats ke beech shining karega.'}</p>`:''}
@@ -3037,4 +3070,4 @@ window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toas
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
  if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
 (async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
- cat=await api('/api/catalog');me=(await api('/api/me')).user;if(me){startPresence();refreshDmSummary();}render();})();
+ cat=await api('/api/catalog');const _meD=await api('/api/me');me=_meD.user;cpIncoming=(_meD.cpState&&_meD.cpState.incoming)||[];if(me){startPresence();refreshDmSummary();}render();})();

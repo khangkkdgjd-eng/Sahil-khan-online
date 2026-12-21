@@ -2651,3 +2651,15 @@ img{decoding:async}
  .bottomnav button,.bottomnav .nav-ic{transition:none}}
 .room-dock{bottom:78px}
 .toast{bottom:96px}
+
+/* v84 CP proposal banner + pinned inbox row — miss ho hi nahi sakta */
+.cp-banner{display:flex;align-items:center;gap:10px;margin:10px 12px;padding:12px;border-radius:20px;cursor:pointer;color:#fff;
+ background:linear-gradient(120deg,#831843,#be185d 45%,#b45309);border:2px solid #fbbf24;
+ box-shadow:0 0 22px rgba(236,72,153,.65),inset 0 1px 0 rgba(255,255,255,.45);animation:cpBannerPulse 1.6s ease-in-out infinite}
+@keyframes cpBannerPulse{0%,100%{box-shadow:0 0 14px rgba(236,72,153,.5)}50%{box-shadow:0 0 30px rgba(251,191,36,.85)}}
+.cp-banner-av{width:52px;height:52px;flex:none}
+.cp-banner-txt{flex:1;min-width:0}.cp-banner-txt b{display:block;font-size:16px}
+.cp-banner-txt small{display:block;color:#ffe4e6;font-size:12.5px;line-height:1.35;margin-top:2px}
+.cp-banner-btn{flex:none;white-space:nowrap}
+.dm-person.cp-pinned{background:linear-gradient(120deg,rgba(131,24,67,.85),rgba(180,83,9,.75));border:2px solid #fbbf24;border-radius:18px;margin:8px}
+@media (prefers-reduced-motion:reduce){.cp-banner{animation:none}}
