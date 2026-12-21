@@ -57,3 +57,14 @@ Custom domain can be added later in Render → Settings → Custom Domains.
 - `POST /api/rooms/:id/join|leave|seat|chat|gift`
 - `GET /api/rooms/:id/events` (SSE), `GET /api/rooms/:id/messages?since=`
 - `GET /api/owner/stats` (owner only)
+
+## Update 2026-12-21 — full features port
+Premium shining home (Me/Party/Discover, TOP golden room cards), 20-seat rooms,
+profile/leaderboard/Moments, wallet manual Easypaisa/JazzCash/bank recharge with
+owner approval, Owner panel + PIN (first email account claims Owner ID 1111 if
+OWNER_EMAIL unset — claim immediately!), gifts catalog+banner, Greedy/Supercar/
+Bounty Football server anti-cheat, VIP/SVIP, Mall, themes, stickers, YouTube
+room (10 seats), EN/UR/AR/HI. Upload server.js + public/* to GitHub repo root
+(public files into public/ folder) — Render auto-deploys.
+Limits: no real voice (RTC), no social OAuth keys yet, emoji artwork (no real
+entry/gift videos in standalone yet), JSON persistence (free tier data resets).
