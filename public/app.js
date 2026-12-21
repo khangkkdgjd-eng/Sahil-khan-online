@@ -164,38 +164,95 @@ window.submitRecharge=async()=>{if(!selPackId)return toast('Choose a coin pack f
  toast('✅ Submitted — Owner will approve');renderWallet();}catch(e){toast(e.message)}};
 window.diaExchange=async()=>{try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;renderWallet();}
  catch(e){toast(e.message)}};
+// ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
+const FRUIT={apple:'🍎',banana:'🍌',lemon:'🍋',watermelon:'🍉',bar:'BAR',lucky:'Lucky'};
+const TILES=[ // clockwise perimeter: [key,x2,gridRow,gridCol]
+ ['apple',0,1,1],['lemon',1,1,2],['bar',0,1,3],['lemon',0,1,4],['apple',0,1,5],
+ ['apple',1,2,5],['lucky',0,3,5],['banana',0,4,5],['apple',0,5,5],['watermelon',1,5,4],
+ ['watermelon',0,5,3],['banana',0,5,2],['apple',0,5,1],['lemon',0,4,1],['lucky',0,3,1],['banana',1,2,1]];
+const BET_ORDER=['bar','watermelon','lemon','banana','apple'];
+let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
+function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
+function chipRow(g){return `<div class="chiprow">${[100,500,1000,3000,5000].map(c=>
+ `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})">${c>=1000?c/1000+'k':c}</button>`).join('')}
+ <button class="betbtn" onclick="betGame('${g}')">Bet</button></div>`;}
+window.setChip=c=>{gState.chip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===(c>=1000?c/1000+'k':''+c)));};
+window.stageBet=key=>{gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();};
+function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{e.textContent=(gState.staged[e.dataset.amt]||0).toLocaleString();});
+ const b=$('g-betting');if(b)b.textContent='🪙 '+(gState.confirmed+stagedTotal()).toLocaleString();}
+function greedyBoard(){return `<div class="greedy-frame"><div class="greedy-top">
+ <span>Balance <b class="g-pill">🪙 <span id="g-balance">${coins()}</span> »</b></span>
+ <span>Betting <b class="g-pill" id="g-betting">🪙 0</b></span></div>
+ <div class="greedy-grid">${TILES.map((t,i)=>`<div class="tile ${t[0]==='lucky'?'lucky':''}" id="tile-${i}"
+   style="grid-row:${t[2]};grid-column:${t[3]}"><span class="${t[0]==='bar'?'bartext':''}">${FRUIT[t[0]]}</span>${t[1]?'<small>x2</small>':''}</div>`).join('')}
+ <div class="greedy-center"><div class="lf-title">Lucky Fruits</div>
+ <div class="lf-stage" id="g-stage">— Select stage —</div>
+ <div class="lf-clock" id="g-clock">30</div><div id="g-result"></div></div></div>
+ <div class="betrow" id="g-opts"></div><div id="g-chips"></div>
+ <div class="history-strip" id="g-history"></div></div>`;}
+function wheelBoard(g){const cols=g==='football'?['#16a34a','#facc15','#2563eb','#dc2626','#16a34a','#f59e0b','#0ea5e9','#16a34a','#7c3aed','#dc2626']
+ :['#1d4ed8','#7c3aed','#db2777','#f59e0b','#2563eb','#0ea5e9','#7c3aed','#dc2626','#facc15','#1d4ed8'];
+ const grad=cols.map((c,i)=>`${c} ${i*36}deg ${(i+1)*36}deg`).join(',');
+ return `<div class="greedy-frame ${g}"><div class="greedy-top">
+ <span>Balance <b class="g-pill">🪙 <span id="g-balance">${coins()}</span> »</b></span>
+ <span>Betting <b class="g-pill" id="g-betting">🪙 0</b></span></div>
+ <h2 class="wheel-title">${g==='football'?'⚽ Bounty Football':'🏎️ Supercar'}</h2>
+ <div class="wheel-wrap"><div class="wheel-pointer">▼</div>
+ <div class="bigwheel" id="g-wheel" style="background:conic-gradient(${grad})">
+ ${[2,5,8,18,20,30,50,66,88,100].map((m,i)=>`<span class="wheel-label" style="transform:rotate(${i*36+18}deg) translateY(calc(min(38vw,160px)*-1)) rotate(${-i*36-18}deg)">${g==='football'?'⚽':'🏎️'}<br>x${m}</span>`).join('')}
+ </div><div class="wheel-hub"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div>
+ <div id="g-result"></div><div class="wheel-opts" id="g-opts"></div><div id="g-chips"></div>
+ <div class="history-strip" id="g-history"></div></div>`;}
 async function renderGames(){const g=game||'greedy';game=g;
+ gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
  $('app').innerHTML=`<div class="wrap">${header()}
  <div class="tabs">${[['greedy','🍎 Greedy'],['supercar','🏎️ Supercar'],['football','⚽ Bounty Football']]
  .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
- <section class="card center"><h2 id="g-name">Loading…</h2><div id="g-wheel" class="wheel">🎡</div>
- <p class="big" id="g-timer"></p><div id="g-result"></div><div id="g-opts" class="fruitgrid"></div>
- <div class="row">${[100,500,1000,3000,5000].map(c=>`<button onclick="document.getElementById('g-amt').value=${c}">${c>=1000?c/1000+'k':c}</button>`).join('')}</div>
- <input id="g-amt" type="number" value="100" placeholder="Bet coins">
- <p class="hint">Server decides result & payout (anti-cheat). Balance 🪙 ${coins()}</p>
- <div id="g-history" style="text-align:left"></div></section></div>${nav()}`;
- let choice=null;window._choice=null;
- async function load(){try{const d=await api('/api/games/'+g);if(view!=='games')return;
-  $('g-name').textContent=d.name;
-  const left=Math.max(0,Math.ceil((d.endsAt-Date.now())/1000));
-  $('g-timer').textContent=d.result?'Result! Next round soon…':'⏱ '+left+'s';
-  $('g-wheel').style.background=g==='football'
-   ?'conic-gradient(#16a34a,#facc15,#16a34a,#2563eb,#16a34a,#dc2626,#16a34a,#facc15)'
-   :'conic-gradient(#7c3aed,#f59e0b,#db2777,#2563eb,#7c3aed,#f59e0b,#16a34a,#db2777)';
-  $('g-wheel').textContent=d.result?d.result.label:'🎡';
-  $('g-result').innerHTML=d.result?`<div class="banner">${esc(d.result.label)} wins x${d.result.mult}!<br>
-   ${d.payouts.map(p=>`${esc(p.name)}: ${p.won?'WIN +'+p.pay.toLocaleString():'LOSE -'+p.amount.toLocaleString()}`).join('<br>')||'No bets'}</div>`:'';
-  $('g-opts').innerHTML=d.options.map(o=>`<button class="fruit ${window._choice===o.key?'on':''}"
-   onclick="window._choice='${o.key}';loadGame()">${esc(o.label)}<br><small>x${o.mult}</small></button>`).join('')
-   +`<button class="gold" style="grid-column:span 5" onclick="betGame('${g}')">🎲 BET</button>`;
-  $('g-history').innerHTML='<h3>Latest results</h3>'+d.history.map(h=>
-   `<p class="hint">${esc(h.result.label)} x${h.result.mult} • ${new Date(h.at).toLocaleTimeString()}</p>`).join('');
+ ${g==='greedy'?greedyBoard():wheelBoard(g)}
+ <p class="hint center">Server decides result &amp; payout (anti-cheat) • Tap a chip, tap fruit/car, then Bet</p>
+ </div>${nav()}`;
+ $('g-chips').innerHTML=chipRow(g);
+ let data=null,ticks=0;
+ function paintLight(){document.querySelectorAll('.tile').forEach((e,i)=>e.classList.toggle('lit',i===gState.light));}
+ async function load(){try{const d=await api('/api/games/'+g);if(view!=='games'||game!==g)return;data=d;
+  const rk=d.endsAt+'';if(gState.roundKey&&gState.roundKey!==rk&&!d.result){gState.staged={};gState.confirmed=0;gState.resultShown='';gState.spinTarget=-1;}
+  gState.roundKey=rk;
+  if($('g-balance'))$('g-balance').textContent=coins();
+  const opts=g==='greedy'?BET_ORDER.map(k=>d.options.find(o=>o.key===k)):d.options;
+  $('g-opts').innerHTML=opts.map(o=>g==='greedy'
+   ?`<div class="betcol"><div class="bet-mult">x${o.mult}</div>
+     <button class="betfruit" onclick="stageBet('${o.key}')"><span class="${o.key==='bar'?'bartext small-bar':''}">${FRUIT[o.key]}</span></button>
+     <div class="bet-amt" data-amt="${o.key}">0</div></div>`
+   :`<button class="wheel-opt" onclick="stageBet('${o.key}')">${esc(o.label)}<span data-amt="${o.key}">0</span></button>`).join('');
+  paintStaged();
+  $('g-history').innerHTML='<span class="hist-latest">latest</span>'+d.history.slice(0,8).map(h=>
+   `<span class="hist-tile" title="${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?(FRUIT[h.result.key]||'🍎'):(g==='football'?'⚽':'🏎️')}<small>x${h.result.mult}</small></span>`).join('');
+  if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
+   if(g==='greedy'){const idx=TILES.findIndex(t=>t[0]===d.result.key&&!t[1]);gState.spinTarget=idx<0?0:idx;gState.spinUntil=Date.now()+2400;}
+   else{const w=$('g-wheel');if(w){const i=d.options.findIndex(o=>o.key===d.result.key);
+     w.style.transform=`rotate(${1440-(i*36+18)}deg)`;}}
+   setTimeout(()=>{if(view!=='games')return;const r=$('g-result');if(r)r.innerHTML=
+    `<div class="win-banner">🎉 ${esc(d.result.label)} wins x${d.result.mult}!<br>${
+     d.payouts.map(p=>`${esc(p.name)}: ${p.won?'WIN +'+p.pay.toLocaleString():'LOSE -'+p.amount.toLocaleString()}`).join('<br>')||'No bets this round'}</div>`;},
+    g==='greedy'?2500:600);}
+  if(!d.result&&$('g-result'))$('g-result').innerHTML='';
  }catch(e){}}
- window.loadGame=load;load();clearInterval(gameTimer);gameTimer=setInterval(load,1000);}
+ window.loadGame=load;load();clearInterval(gameTimer);
+ gameTimer=setInterval(()=>{if(view!=='games')return;ticks++;
+  if(data){const left=Math.max(0,Math.ceil((data.endsAt-Date.now())/1000));
+   const c=$('g-clock');if(c)c.textContent=data.result?'★':left;
+   const s=$('g-stage');if(s)s.textContent=data.result?'— Result —':'— Select stage —';
+   if(g==='greedy'){if(Date.now()<gState.spinUntil){gState.light=(gState.light+1)%16;paintLight();}
+    else if(data.result&&gState.spinTarget>=0){gState.light=gState.spinTarget;paintLight();}
+    else if(left<=5&&ticks%2===0){gState.light=(gState.light+1)%16;paintLight();}}}
+  if(ticks%5===0)load();},200);}
 window.renderGames=renderGames;
-window.betGame=async(g)=>{if(!window._choice)return toast('Choose an option first');
- try{const d=await post('/api/games/'+g+'/bet',{choice:window._choice,amount:+$('g-amt').value});
- me=d.user;toast('✅ Bet placed');}catch(e){toast(e.message)}};
+window.betGame=async(g)=>{const entries=Object.entries(gState.staged).filter(([,a])=>a>0);
+ if(!entries.length)return toast('Pehle fruit/car par tap karke bet lagao');
+ try{for(const [choice,amount] of entries){const d=await post('/api/games/'+g+'/bet',{choice,amount});me=d.user;gState.confirmed+=amount;}
+  gState.staged={};paintStaged();if($('g-balance'))$('g-balance').textContent=coins();
+  toast('✅ Bet placed — good luck!');if(window.loadGame)loadGame();
+ }catch(e){toast(e.message);if(window.loadGame)loadGame();}};
 async function renderProfile(){const [lb,mom]=await Promise.all([api('/api/leaderboard'),api('/api/moments')]);
  $('app').innerHTML=`<div class="wrap">${header()}<section class="card center">
  <div class="avatar" style="margin:auto;width:92px;height:92px;font-size:44px">👑</div>
