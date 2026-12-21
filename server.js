@@ -15,12 +15,12 @@ let db={users:[],rooms:[],messages:[],gifts:[],recharges:[],reports:[],gameHisto
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
   payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},bank:{name:'',title:'',iban:''}},
-  diamond:{enabled:false,ratio:1,min:100,target:100000},loginKeys:{facebook:'',google:'',x:''},
+  diamond:{enabled:false,ratio:1,min:100,target:100000},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
  games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000},
  vipDaily:[0,100,300,700,1500,4000,8000,15000]},audit:[],celebrity:[],tribes:[],relationships:[]};
-try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];}catch(_){}
+try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];}catch(_){}
 let st=null;function save(){clearTimeout(st);st=setTimeout(()=>{try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});fs.writeFileSync(DATA_FILE,JSON.stringify(db));}catch(e){console.error(e.message)}},100);}
 const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n)=>String(s||'').trim().slice(0,n);
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
@@ -77,6 +77,28 @@ function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)ret
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
   if(p==='/api/health')return send(res,200,{ok:true,app:'sahil-khan-online',time:now()});
+  if(p==='/auth/google/callback'&&req.method==='GET'){
+   const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
+   const code=url.searchParams.get('code');if(!code)return fail('google-no-code');
+   const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};
+   const clientId=process.env.GOOGLE_CLIENT_ID||lk.google;
+   const clientSecret=process.env.GOOGLE_CLIENT_SECRET||ls.google||lk.googleSecret;
+   if(!clientId||!clientSecret)return fail('google-not-configured');
+   const proto=req.headers['x-forwarded-proto']||'https';
+   const redirectUri=proto+'://'+req.headers.host+'/auth/google/callback';
+   try{
+    const tr=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:new URLSearchParams({code,client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,grant_type:'authorization_code'})});
+    const tok=await tr.json();if(!tr.ok||!tok.access_token)return fail('google-token-failed');
+    const ur=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tok.access_token}});
+    const prof=await ur.json();if(!ur.ok||!prof.email)return fail('google-profile-failed');
+    const email=String(prof.email).toLowerCase();
+    let gu=db.users.find(x=>x.googleId===prof.sub)||db.users.find(x=>x.email===email);
+    if(gu&&gu.blocked)return fail('blocked');
+    if(!gu)gu=makeUser({name:prof.name||email.split('@')[0],email});
+    gu.googleId=prof.sub;gu.provider='google';if(prof.picture)gu.picture=prof.picture;save();
+    res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(gu.id)});return res.end();
+   }catch(e){console.error('google oauth',e.message);return fail('google-error');}}
   if(p==='/api/catalog'){const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
    return send(res,200,{gifts:[...GIFTS.map(g=>({...g,price:gp[g.id]!=null?gp[g.id]:g.price})),...celeb],
