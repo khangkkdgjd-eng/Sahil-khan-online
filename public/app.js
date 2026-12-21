@@ -1534,7 +1534,7 @@ window.closeEmojiPanel=closeEmojiPanel;
 /* ===== v80 MIC EMOJI (Koni): typing emoji KHATAM. 😊 button wahi jagah,
    ab panel se emoji mic seat par BIG shining dikhta hai — khud ko ya
    seat par baithe doosre member ko, poora room live dekhta hai. ===== */
-/* ===== v88 CAT STICKERS (Koni screenshots): bekar unicode emoji KHATAM.
+/* ===== v88/v89 CAT STICKERS (Koni screenshots): bekar unicode emoji KHATAM.
    Screenshot wale saare naam, original orange-white cat artwork (SVG,
    kisi app se copy nahi), panel mein bhi movement, seat par bhi. ===== */
 const CAT_STICKERS=['Welcome','Half for you','Too hot','Panic','Break the phone','Hammer','Goodbye','Celebrate','No','Victory','Red Card','Come on','Laugh','Startle','Funny Face','Shy','Masked Man','Press light','Shaking','Cheering','Good night',"I don't know",'BiuBiu','Disco','Sing songs','Guitar','Bass','Fitness','Oud','Tambourine','Hug','Burger','Sway','Drink','Run','Ouch!','Be touched','Like','High-five','Cool','Got you','Clap','Angry','Dance','Shisha','RightKiss','LeftKiss','LaughCry','Trick','Speechless','Heart','Ignore','Dizzy'];
@@ -1559,48 +1559,11 @@ const CAT_CFG={
 'Trick':['wink','tongue','★','spin'],'Speechless':['open','flat','…','sway'],'Heart':['love','kiss','♥','kiss'],
 'Ignore':['closed','flat','—','sway'],'Dizzy':['dizzy','o','✦','spin']};
 function stickerAnim(n){return (CAT_CFG[n]||[])[3]||'bounce';}
+function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+/* v89 REAL glossy cat sticker images (original generated sheets, sliced
+   transparent) — fake SVG cat KHATAM, Koni ne reject kar diya tha. */
 function catStickerSvg(name){
- const c=CAT_CFG[name]||['happy','smile','♥','bounce'];const eyes=c[0],mouth=c[1],prop=c[2];
- const eye=(x)=>eyes==='happy'||eyes==='closed'?`<path d="M${x-6} 52 Q${x} 45 ${x+6} 52" stroke="#3a2410" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
-  :eyes==='love'?`<path d="M${x} 57 C${x-9} 48 ${x-4} 42 ${x} 48 C${x+4} 42 ${x+9} 48 ${x} 57Z" fill="#e11d48"/>`
-  :eyes==='dizzy'?`<text x="${x}" y="57" font-size="15" font-weight="900" fill="#3a2410" text-anchor="middle">@</text>`
-  :eyes==='cool'?`<rect x="${x-9}" y="44" width="18" height="11" rx="5" fill="#1f2937"/>`
-  :eyes==='shy'?`<path d="M${x-6} 50 Q${x} 55 ${x+6} 50" stroke="#3a2410" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
-  :`<circle cx="${x}" cy="50" r="${eyes==='wide'?5.4:4.2}" fill="#2b1a08"/><circle cx="${x+1.6}" cy="48.4" r="1.5" fill="#fff"/>`;
- const brows=eyes==='angry'?'<path d="M28 40 L44 46 M72 40 L56 46" stroke="#7c2d12" stroke-width="4" stroke-linecap="round"/>':'';
- const mo=mouth==='open'?'<ellipse cx="50" cy="68" rx="8" ry="9" fill="#9a3412"/><ellipse cx="50" cy="72" rx="5.4" ry="3.6" fill="#fb7185"/>'
-  :mouth==='kiss'?'<path d="M50 66 C44 60 40 66 46 69 C42 72 47 76 50 71 C53 76 58 72 54 69 C60 66 56 60 50 66Z" fill="#e11d48"/>'
-  :mouth==='tongue'?'<path d="M40 64 Q50 71 60 64" stroke="#3a2410" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M46 68 h9 v8 a4.5 4.5 0 0 1 -9 0Z" fill="#fb7185"/>'
-  :mouth==='flat'?'<path d="M43 68 H57" stroke="#3a2410" stroke-width="3.4" stroke-linecap="round"/>'
-  :mouth==='o'?'<circle cx="50" cy="68" r="5.6" fill="#9a3412"/>'
-  :mouth==='grin'?'<path d="M38 63 Q50 74 62 63 Q50 68 38 63Z" fill="#fff" stroke="#3a2410" stroke-width="2.6"/>'
-  :'<path d="M41 64 Q50 72 59 64" stroke="#3a2410" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
- const hood=name==='Masked Man'?'<path d="M22 92 V48 a28 30 0 0 1 56 0 V92 h-14 V52 a14 15 0 0 0 -28 0 V92Z" fill="#dc2626"/>':'';
- const sign=name==='Welcome'?'<g><rect x="18" y="80" width="64" height="17" rx="4" fill="#fff" stroke="#e11d48" stroke-width="2.4"/><text x="50" y="92.5" font-size="11.5" font-weight="900" fill="#e11d48" text-anchor="middle">Welcome</text></g>'
-  :name==='Burger'?'<g><path d="M32 84 a18 10 0 0 1 36 0Z" fill="#f59e0b"/><rect x="31" y="84" width="38" height="5" rx="2.5" fill="#65a30d"/><rect x="32" y="89" width="36" height="6" rx="3" fill="#b45309"/></g>'
-  :(name==='Guitar'||name==='Bass'||name==='Oud')?'<g transform="rotate(-24 72 78)"><ellipse cx="70" cy="82" rx="15" ry="12" fill="#d97706"/><circle cx="70" cy="82" r="5" fill="#451a03"/><rect x="80" y="66" width="20" height="5" rx="2" fill="#92400e"/></g>'
-  :name==='Sing songs'?'<g transform="rotate(18 76 74)"><rect x="72" y="66" width="7" height="24" rx="3.5" fill="#374151"/><circle cx="75.5" cy="62" r="9" fill="#e11d48"/></g>'
-  :name==='Red Card'?'<rect x="70" y="52" width="17" height="26" rx="2" fill="#dc2626" transform="rotate(10 78 65)"/>'
-  :name==='Break the phone'?'<g transform="rotate(-14 76 72)"><rect x="66" y="54" width="19" height="34" rx="3" fill="#111827"/><path d="M68 58 L80 70 L72 76 L84 86" stroke="#facc15" stroke-width="2" fill="none"/></g>'
-  :name==='Press light'?'<g><ellipse cx="74" cy="34" rx="15" ry="8" fill="#f59e0b"/><ellipse cx="74" cy="29" rx="11" ry="6" fill="#fde68a"/><path d="M58 40 l-5 6 M90 40 l5 6 M74 44 v8" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>'
-  :name==='Drink'?'<g><path d="M66 62 h22 l-3 28 h-16Z" fill="#f8fafc" stroke="#94a3b8"/><path d="M68 70 h18 l-1.6 18 h-14.8Z" fill="#f59e0b"/><path d="M80 62 l6-14" stroke="#e11d48" stroke-width="3.4" stroke-linecap="round"/></g>'
-  :name==='Shisha'?'<g><path d="M14 92 h14 l-3-18 h-8Z" fill="#b91c1c"/><rect x="19" y="52" width="4" height="24" fill="#374151"/><circle cx="21" cy="48" r="5" fill="#f59e0b"/></g>'
-  :`<text x="82" y="34" font-size="${String(prop).length>3?12:19}" font-weight="900" fill="#f472b6" text-anchor="middle" stroke="#fff" stroke-width=".7">${prop}</text>`;
- return `<svg class="cat-svg" viewBox="0 0 100 100" role="img" aria-label="${esc(name)} sticker">
- <path d="M78 84 q20 2 15-16 q-3-10-13-8 q8 8 3 15 q-4 6-11 5Z" fill="#f59e0b"/>
- <ellipse cx="50" cy="86" rx="25" ry="13" fill="#fff7ed"/><ellipse cx="50" cy="84" rx="14" ry="10" fill="#ffedd5"/>
- <path d="M27 38 L22 13 L45 27Z" fill="#f59e0b"/><path d="M73 38 L78 13 L55 27Z" fill="#f59e0b"/>
- <path d="M29 33 L26 20 L39 28Z" fill="#fda4af"/><path d="M71 33 L74 20 L61 28Z" fill="#fda4af"/>
- <circle cx="50" cy="52" r="31" fill="#fff7ed"/>
- <path d="M21 46 a31 31 0 0 1 20-24 q4 12-4 19 q-8 7-16 5Z" fill="#f59e0b"/>
- <path d="M79 46 a31 31 0 0 0-14-21 q-2 11 4 17 q5 5 10 4Z" fill="#fbbf24"/>
- <path d="M42 24 v8 M50 22 v9 M58 24 v8" stroke="#d97706" stroke-width="3.4" stroke-linecap="round"/>
- ${hood}${brows}${eye(37)}${eye(63)}
- <ellipse cx="29" cy="62" rx="6.5" ry="4" fill="#fda4af" opacity=".75"/><ellipse cx="71" cy="62" rx="6.5" ry="4" fill="#fda4af" opacity=".75"/>
- <path d="M46 60 h8 l-4 4.6Z" fill="#f472b6"/>${mo}
- <path d="M12 58 h16 M14 66 l15-3 M88 58 H72 M86 66 l-15-3" stroke="#d6c7b2" stroke-width="2" stroke-linecap="round"/>
- <ellipse cx="33" cy="92" rx="9" ry="6" fill="#fff" stroke="#fed7aa"/><ellipse cx="67" cy="92" rx="9" ry="6" fill="#fff" stroke="#fed7aa"/>
- ${sign}</svg>`;}
+ return `<img class="cat-img" src="/assets/stickers/${stickerSlug(name)}.webp?v=89" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
  return room.seats.filter(x=>x.userId).map(x=>({seat:x.n,member:room.members.find(m=>m.userId===x.userId)})).filter(x=>x.member);}
