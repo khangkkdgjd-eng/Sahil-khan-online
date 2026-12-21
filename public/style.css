@@ -3110,3 +3110,29 @@ body:has(.room-wrap) .toast{bottom:132px}
 .live-dp-first .live-dp-av{width:58px!important;height:58px!important;border-color:#ffe27a;box-shadow:0 0 22px #ffd700}
 .live-dp-coins{color:#fde047}
 @media(max-width:420px){.mini-sb{max-height:150px;padding:6px 5px}.mini-sb-row{gap:4px}.mini-sb-av{width:26px!important;height:26px!important;margin-right:6px}.mini-sb-who b{font-size:11px}.mini-sb-amt b{font-size:11px}.mini-sb-when{font-size:8.5px}.mini-sb-when small{font-size:8.5px}}
+/* v100 prominent Total Coins + Bet Coins top bar; player total in scoreboard/last-5 */
+.greedy-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
+.g-top-box{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.g-top-box small{font-size:12px;font-weight:1000;letter-spacing:.4px;text-transform:uppercase;color:#4a1d00;white-space:nowrap}
+.g-pill.g-big{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;padding:6px 8px;border-radius:11px;font-size:clamp(19px,6vw,26px);font-weight:1000;line-height:1.1;color:#ffe27a;text-shadow:0 2px 4px #000}
+.g-betbox .g-pill.g-big{color:#4ade80}
+.g-pill.g-big #g-balance{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-sb-total{color:#fde047!important;font-weight:900}
+.live-dp-total{color:#fde047;font-weight:900}
+.live-dp{max-width:92px}.live-dp small{max-width:92px}
+@media(max-width:380px){.g-top-box small{font-size:10.5px}.g-pill.g-big{font-size:18px;padding:5px 4px}}
+/* v100 board-tap betting: no bottom bet grid, no hand; compact chips */
+.tile-bet{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tile-bet:active{transform:scale(.94)}
+.tile-bet.selected{box-shadow:0 0 0 2.5px #ffe27a,0 0 18px 4px rgba(250,204,21,.85),inset 0 3px 6px rgba(255,255,255,.55),inset 0 -8px 12px rgba(0,0,0,.45)}
+.tile-mult{position:absolute;left:2px;bottom:2px;z-index:4;font-size:10px;font-weight:1000;color:#fff;background:rgba(46,16,101,.82);border:1px solid rgba(253,230,138,.85);border-radius:99px;padding:0 6px;line-height:1.5;text-shadow:0 1px 2px #000}
+.tile-amt{position:absolute;right:2px;bottom:2px;z-index:4;font-size:10.5px;font-weight:1000;color:#1e1b4b;background:linear-gradient(180deg,#fff3c4,#facc15);border:1px solid #fff7ed;border-radius:99px;padding:0 7px;line-height:1.5;box-shadow:0 2px 6px rgba(0,0,0,.5);display:none}
+.tile-amt.has{display:block}
+.wheel-wrap.wheel-tap{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wheel-label.selected .wheel-label-in b{box-shadow:0 0 0 2.5px #fff,0 0 18px 5px rgba(250,204,21,.95)}
+.seg-amt{display:none}.seg-amt.has{display:inline-block}
+#g-chips{margin-top:8px}
+.chiprow{gap:5px}
+.chip{max-width:46px;font-size:12.5px}
+.betbtn{height:42px;font-size:16px;border-radius:12px}
+.hand-hint{display:none!important}
