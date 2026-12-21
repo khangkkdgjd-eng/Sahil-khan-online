@@ -837,8 +837,9 @@ async function ensureMic(){
  micStream=await navigator.mediaDevices.getUserMedia({audio:{
   echoCancellation:true,noiseSuppression:true,autoGainControl:true,
   sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:0.01}},video:false});
- micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';});
- startRtcLevels();return micStream;}
+ micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';
+  tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())syncRtc();}};});
+ startRtcLevels();if(myMicOn())startRelayCapture();return micStream;}
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
   const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr)=/.test(x));
@@ -859,7 +860,9 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const mine=room.seats.find(s=>s.userId===me.id);
    const el=mine&&document.querySelector(`[data-seat="${mine.n}"]`);if(el)el.classList.toggle('speaking-live',lv>.14);}
   else if(track)track.style.width='8%';
-  if(myMicOn()&&micStream)startRelayCapture();else stopRelayCapture();
+  if(myMicOn()&&micStream){if(relayNode&&relayStream!==micStream)stopRelayCapture();startRelayCapture();}
+  else stopRelayCapture();
+  if(myMicOn()&&!micStream&&Date.now()-(window._micRetryAt||0)>5000){window._micRetryAt=Date.now();syncRtc();}
   updateVoiceStatus();
   for(const[pid,e]of rtcPeers){
    if(e.pc&&e.pc.connectionState!=='connected'&&Date.now()-(e.createdAt||0)>14000){
@@ -867,6 +870,15 @@ function startRtcLevels(){if(rtcLevelTimer)return;
     window._rtcAttempt=window._rtcAttempt||{};window._rtcAttempt[pid]=(window._rtcAttempt[pid]||0)+1;
     rtcClosePeer(pid,false);syncRtc();continue;}
    if(e.pc&&e.pc.connectionState!=='connected')rtcNudge(pid,e);
+   /* WebRTC se asal awaz aa rahi hai ya nahi — inbound bytes se pata chalta hai.
+      Sirf 'connected' dekh kar relay band karne se one-way voice hoti thi:
+      connection juda hota tha magar ek taraf ka track khamosh rehta tha. */
+   if(e.pc&&e.pc.connectionState==='connected'&&Date.now()-(e.statsAt||0)>900){e.statsAt=Date.now();
+    e.pc.getStats().then(st=>{st.forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){
+     if(r.bytesReceived>(e.inboundBytes||0)){e.inboundBytes=r.bytesReceived;e.inboundAt=Date.now();}}});}).catch(()=>{});
+    if(e.audio&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
+   const _lt=micStream&&micStream.getAudioTracks()[0];
+   if(myMicOn()&&_lt&&e.sender&&e.sender.track!==_lt&&Date.now()-(window._trackHealAt||0)>3000){window._trackHealAt=Date.now();syncRtc();}
    const seat=room.seats.find(s=>s.userId===pid);
    const el=seat&&document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
    el.classList.toggle('speaking-live',!!(seat.mic&&analyserLevel(e.analyser)>.14));}
@@ -973,7 +985,7 @@ function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)
    server ke through (HTTPS POST + SSE) jati hai — chat/entry jis raaste
    se chal raha hai, voice bhi usi se chalegi. WebRTC jud jaye to relay
    khud band ho jata hai (double awaz nahi aati). */
-let relayNode=null,relaySrc=null,relayBuf=[],relaySeq=0,relayLastSend=0,relaySending=false;
+let relayNode=null,relaySrc=null,relayStream=null,relayBuf=[],relaySeq=0,relayLastSend=0,relaySending=false,relayPeak=0;
 const relayPlay={}; // fromId -> {next:AudioContext time}
 function mulawEncode(sample){const BIAS=132,CLIP=32635;let sign=sample<0?0x80:0;sample=Math.min(Math.abs(sample),CLIP)+BIAS;
  let exp=7;for(let m=0x4000;!(sample&m)&&exp>0;m>>=1)exp--;
@@ -981,40 +993,47 @@ function mulawEncode(sample){const BIAS=132,CLIP=32635;let sign=sample<0?0x80:0;
 function mulawDecode(u){u=~u&0xFF;const sign=u&0x80,exp=(u>>4)&7,man=u&0x0F;
  let sample=(((man<<3)+132)<<exp)-132;return (sign?-sample:sample)/32768;}
 function anyPeerConnected(){for(const e of rtcPeers.values())if(e.pc&&e.pc.connectionState==='connected')return true;return false;}
-function relayNeeded(){ /* koi dusra member hai aur WebRTC nahi juda */
+function relayNeeded(){ /* mic on + koi dusra member = relay hamesha bhejo.
+   Pehle WebRTC 'connected' hote hi relay band ho jata tha — connection juda
+   hota tha magar Owner ka track dusri taraf khamosh rehta tha, isliye
+   Owner ko awaz aati thi magar uski awaz nahi jati thi (one-way).
+   Ab receiver asal inbound audio dekh kar duplicate rokta hai. */
  if(!room||!me)return false;
- const others=(room.members||[]).some(m=>m.userId&&m.userId!==me.id);
- return others&&!anyPeerConnected();}
+ return (room.members||[]).some(m=>m.userId&&m.userId!==me.id);}
+function relayFlush(){
+ if(relaySending||!relayBuf.length||!room)return;
+ const chunk=relayBuf.splice(0,12800); /* 0.8s tak ek saath — slow net par bhi awaz nahi kategi */
+ relaySending=true;relayLastSend=Date.now();
+ let bin='';for(let i=0;i<chunk.length;i+=1024)bin+=String.fromCharCode.apply(null,chunk.slice(i,i+1024));
+ post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,data:btoa(bin)})
+  .catch(()=>{}).finally(()=>{relaySending=false;relayFlush();});}
 function startRelayCapture(){
  if(relayNode||!micStream)return;
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
+  relayStream=micStream;
   relaySrc=rtcCtx.createMediaStreamSource(micStream);
   relayNode=rtcCtx.createScriptProcessor(4096,1,1);
   const inRate=rtcCtx.sampleRate,ratio=inRate/16000;
   relayNode.onaudioprocess=ev=>{
-   if(!myMicOn()||!relayNeeded()){relayBuf=[];return;}
+   if(!myMicOn()||!relayNeeded()){relayBuf=[];relayPeak=0;return;}
    const ch=ev.inputBuffer.getChannelData(0);
-   let peak=0;for(let i=0;i<ch.length;i+=16)peak=Math.max(peak,Math.abs(ch[i]));
+   for(let i=0;i<ch.length;i+=16)relayPeak=Math.max(relayPeak,Math.abs(ch[i]));
    const outLen=Math.floor(ch.length/ratio);
    for(let i=0;i<outLen;i++){const v=ch[Math.floor(i*ratio)]||0;
     relayBuf.push(mulawEncode(Math.max(-1,Math.min(1,v))*32767));}
-   const nowMs=Date.now();
-   if(relayBuf.length>=3200){ /* ~200ms chunk */
-    const chunk=relayBuf.splice(0,3200);
-    if(peak<0.008&&nowMs-relayLastSend<900)return; /* khamoshi skip, bandwidth bache */
-    if(relaySending)return;relaySending=true;relayLastSend=nowMs;
-    let bin='';for(let i=0;i<chunk.length;i+=1024)bin+=String.fromCharCode.apply(null,chunk.slice(i,i+1024));
-    post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,data:btoa(bin)})
-     .catch(()=>{}).finally(()=>{relaySending=false;});}};
+   if(relayBuf.length>32000)relayBuf.splice(0,relayBuf.length-32000); /* 2s se purani awaz chhodo */
+   if(relayBuf.length>=3200){ /* ~200ms chunk ready */
+    if(relayPeak<0.004&&Date.now()-relayLastSend<1500){relayBuf.splice(0,3200);relayPeak=0;return;} /* khamoshi skip */
+    relayPeak=0;relayFlush();}};
   relaySrc.connect(relayNode);relayNode.connect(rtcCtx.destination);
  }catch(_){relayNode=null;}}
 function stopRelayCapture(){try{if(relayNode){relayNode.onaudioprocess=null;relayNode.disconnect();}}catch(_){}
- try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayBuf=[];}
+ try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayStream=null;relayBuf=[];relayPeak=0;}
 function playRelayVoice(d){
  if(!room||!me||!d||d.from===me.id||!d.data)return;
  const peer=rtcPeers.get(d.from);
- if(peer&&peer.pc&&peer.pc.connectionState==='connected')return; /* WebRTC awaz already aa rahi */
+ if(peer&&peer.inboundAt&&Date.now()-peer.inboundAt<2500)return; /* WebRTC awaz asal mein aa rahi — duplicate roko */
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   const bin=atob(d.data),n=bin.length;
@@ -1035,9 +1054,9 @@ function updateVoiceStatus(){
  if(!others){b.hidden=true;return;}
  b.hidden=false;
  let _t,_c;
- if(anyPeerConnected()){_t='🔊 Voice connect hai — bol sakte hain';_c='voice-status ok';}
- else if(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000){_t='🔊 Voice chal rahi hai (server relay)';_c='voice-status ok';}
- else if(myMicOn()&&!micStream){_t='🎤 Mic permission ke liye screen tap karein';_c='voice-status warn';}
+ if(myMicOn()&&!micStream){_t='🎤 Mic permission ke liye screen tap karein';_c='voice-status warn';}
+ else if(myMicOn()&&micStream){_t='🔊 Mic live hai — aapki voice ja rahi hai, bol sakte hain';_c='voice-status ok';}
+ else if(anyPeerConnected()||(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000)){_t='🔊 Voice connect hai — sun sakte hain';_c='voice-status ok';}
  else{_t='⏳ Voice connect ho rahi hai…';_c='voice-status';}
  if(b.textContent!==_t)b.textContent=_t;if(b.className!==_c)b.className=_c;}
 
