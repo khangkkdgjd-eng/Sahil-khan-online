@@ -713,6 +713,11 @@ async function render(){syncBackBtn();const a=$('app');
  if(view==='profile')return renderProfile();
  return renderHome();}
 window.setLang=v=>{lang=v;localStorage.setItem('sk_lang',v);document.dir=(v==='ur'||v==='ar')?'rtl':'ltr';render();};
+/* v93: OAuth fail redirect (?auth=x-not-configured waghera) par saaf message */
+(()=>{const a=new URLSearchParams(location.search).get('auth');if(!a)return;
+ const msgs={'x-not-configured':'X login abhi on nahi — Owner ko Owner panel mein X Client Secret daalna hai.','google-not-configured':'Google login abhi on nahi — Owner ko Owner panel mein Google Client Secret daalna hai.','x-denied':'X login cancel ho gaya.','blocked':'Ye account blocked hai.'};
+ setTimeout(()=>toast(msgs[a]||('Login nahi hua ('+a+') — dobara try karo.')),600);
+ history.replaceState(null,'',location.pathname);})();
 window.oauthLogin=provider=>{
  const names={facebook:'Facebook',google:'Google',x:'X'};
  const key=(((cat||{}).settings||{}).loginKeys||{})[provider];
@@ -2717,7 +2722,10 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <label class="setrow">Maintenance mode <input type="checkbox" id="o-maint" style="width:auto" ${s.maintenance?'checked':''}></label>
  <input id="o-fb" placeholder="Facebook App ID" value="${esc((s.loginKeys||{}).facebook||'')}">
  <input id="o-go" placeholder="Google Client ID" value="${esc((s.loginKeys||{}).google||'')}">
+ <input id="o-go-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).google==='saved'?'Google Client Secret — saved hai (khaali chhodo, wahi rahega)':'Google Client Secret'}">
  <input id="o-x" placeholder="X Client ID" value="${esc((s.loginKeys||{}).x||'')}">
+ <input id="o-x-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).x==='saved'?'X Client Secret — saved hai (khaali chhodo, wahi rahega)':'X Client Secret'}">
+ <p class="hint">🔐 Client Secret sirf Owner ke liye hai — members ko kabhi nahi dikhta. Naya secret likh kar Save karo; khaali chhoda to purana saved secret hi rahega.</p>
  <h3 class="shine">🎮 Games Control — Winning % + Timing (Owner)</h3>
  <p class="hint">Winning % = players ko average kitna % wapas milega. Baaki % Owner saving. Misal: Winning 80% rakho to Owner saving 20%. Result round shuru hote hi lock ho jata hai (Anti-Cheat), setting next round se apply hogi — khaali round par foran.</p>
  ${[['greedy','🍎 Greedy — Lucky Fruits'],['supercar','🏎️ Supercar'],['football','⚽ Bounty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
@@ -2776,7 +2784,8 @@ window.saveOwner=async()=>{const s=window._osettings;
   upaisa:{number:$('o-up-n').value,title:$('o-up-t').value}};
  s.diamond={enabled:$('o-dia-on').checked,ratio:+$('o-dia-r').value||1,min:+$('o-dia-m').value||100,target:(s.diamond||{}).target||0,targets:diaTargets(s).map((t,i)=>({diamonds:+$('o-dia-t'+i+'-d').value||t.diamonds,amount:+$('o-dia-t'+i+'-a').value||0}))};
  s.targets={...(s.targets||{}),dailyGift:+$('o-t-daily').value,host:+$('o-t-host').value};
- s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value,google:$('o-go').value,x:$('o-x').value};
+ s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value.trim(),google:$('o-go').value.trim()||(s.loginKeys||{}).google||'',x:$('o-x').value.trim()||(s.loginKeys||{}).x||''};
+ s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||''};
  s.games={greedy:$('o-g-greedy-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
   controls:Object.fromEntries(['greedy','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
