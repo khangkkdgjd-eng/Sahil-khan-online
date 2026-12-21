@@ -2898,3 +2898,24 @@ body:has(.room-wrap) .toast{bottom:132px}
 .seat-name,.seat.taken .seat-name,.demo-room .seat-name,.sweet-room .seat-name,.family-room .seat-name,.chat-room .seat-name,.yt-room .seat-name{font-size:12.5px;font-weight:700;line-height:1.2;margin-top:12px;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .seat:not(.taken) .seat-name{margin-top:5px;font-size:11px;color:rgba(255,255,255,.85)}
 .seat-flame{font-size:11px}
+
+/* ===== v95 Koni: Sweet dil upar + shining pankh hilte hue, box neeche ===== */
+/* har room: seats ke peeche upar wala translucent box khatam, jagah saaf */
+.room-content>.seats-wrap{background:none!important;box-shadow:none!important;border:none!important}
+.sweet-seats-wrap{padding-top:2px}
+.sweet-heart{top:-16px;width:min(322px,80%);opacity:.96;overflow:visible;
+ animation:sweetHeartFloat 2.6s ease-in-out infinite}
+.sweet-heart svg{position:relative;z-index:2}
+.sweet-wing{position:absolute;top:4%;width:62%;z-index:1;pointer-events:none;
+ filter:drop-shadow(0 6px 14px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(255,215,0,.65)) brightness(1.12)}
+.sweet-wing.wl{right:64%;transform-origin:96% 80%;animation:cpFlapL 1.35s ease-in-out infinite}
+.sweet-wing.wr{left:64%;transform-origin:4% 80%;animation:cpFlapR 1.35s ease-in-out infinite}
+@keyframes sweetHeartFloat{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
+ 50%{transform:translateX(-50%) translateY(-7px) scale(1.025)}}
+/* mic level + tabs + chat box bilkul neeche (input ke upar), upar khaali saaf */
+.room-content>.mic-level{margin-top:auto}
+.room-content>.chat{flex:0 1 auto;height:auto;max-height:30dvh;min-height:58px;
+ margin:3px 0 2px}
+@media(max-height:700px){.room-content>.chat{max-height:24dvh;min-height:44px}
+ .sweet-heart{width:min(280px,76%);top:-12px}}
+@media(prefers-reduced-motion:reduce){.sweet-heart,.sweet-wing{animation:none}}
