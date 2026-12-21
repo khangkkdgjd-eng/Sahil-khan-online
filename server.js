@@ -476,6 +476,10 @@ function gameOpen(c){if(c.startTime===c.endTime)return true;
  const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;};const a=toMin(c.startTime),b=toMin(c.endTime);
  return a<b?cur>=a&&cur<b:cur>=a||cur<b;}
 const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+(r.secretTile==null?'':r.secretTile)+':'+r.salt+':'+r.control.winPercent).digest('hex');
+/* v100: public game balance — har player ke total coins scoreboard/last-5 mein dikhte hain (Owner = ∞) */
+const gameBalance=(userId,fallback)=>{const u=db.users.find(x=>x.id===userId);
+ return u?(u.role==='owner'?'∞':u.coins):(fallback!=null?fallback:null);};
+const withBalance=x=>({...x,balance:gameBalance(x.userId,x.balance)});
 function pickWeighted(g){const opts=GAMES[g].options,weights=opts.map(o=>1/o[2]),total=weights.reduce((a,b)=>a+b,0);
  let x=(crypto.randomInt(1000000000)/1000000000)*total;
  for(let i=0;i<opts.length;i++){x-=weights[i];if(x<0)return opts[i];}return opts[opts.length-1];}
@@ -501,6 +505,7 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
   const u=db.users.find(x=>x.id===b.userId);if(u&&pay&&u.role!=='owner')u.coins+=pay;if(u&&pay)u.xp=(u.xp||0)+pay;
   if(u)levels(u);
   return{userId:b.userId,name:b.name,displayId:b.displayId||(u&&u.displayId)||'',picture:b.picture||(u&&u.picture)||'',role:b.role||(u&&u.role)||'member',level:u?u.level:0,vip:u?u.vip:0,svip:u?u.svip:0,equipped:(u&&u.equipped)||b.equipped||{},customDp:!!(u&&u.customDp),choice:b.choice,amount:b.amount,won,pay,at:b.at};});
+ for(const x of r.payouts)x.balance=gameBalance(x.userId);
  const agg={};for(const x of r.payouts){const a=agg[x.userId]||(agg[x.userId]={...x,bet:0,pay:0,net:0});a.bet+=x.amount;a.pay+=x.pay;a.net=a.pay-a.bet;}
  r.allWinners=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).map((x,i)=>({...x,rank:i+1}));
  r.winners=r.allWinners.slice(0,3);
@@ -514,7 +519,7 @@ function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30
   let wins=h.allWinners;
   if(!wins){const agg={};for(const x of (h.payouts||[])){const a=agg[x.userId||x.name]||(agg[x.userId||x.name]={...x,bet:0,pay:0,net:0});a.bet+=x.amount||0;a.pay+=x.pay||0;a.net=a.pay-a.bet;}
    wins=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).map((x,i)=>({...x,rank:i+1}));}
-   wins=[...wins].sort((a,b)=>(b.pay||0)-(a.pay||0)||(b.net||0)-(a.net||0)).map((x,i)=>({...x,rank:i+1,bet:x.bet!=null?x.bet:(x.amount||0),net:x.net!=null?x.net:(x.pay||0)-(x.bet!=null?x.bet:(x.amount||0))}));
+   wins=[...wins].sort((a,b)=>(b.pay||0)-(a.pay||0)||(b.net||0)-(a.net||0)).map((x,i)=>({...withBalance(x),rank:i+1,bet:x.bet!=null?x.bet:(x.amount||0),net:x.net!=null?x.net:(x.pay||0)-(x.bet!=null?x.bet:(x.amount||0))}));
    return{game:g,gameName:GAMES[g].name,roundId:h.roundId,at:h.at,
     datePk:pkFmt(h.at,{day:'2-digit',month:'short',year:'numeric'}),
     timePk:pkFmt(h.at,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}),
@@ -527,9 +532,10 @@ function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt
  return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
  options:GAMES[g].options.map(o=>{const m=g==='greedy'?Math.round(effectiveMult(g,o[2],ctl.winPercent)/greedyX2Factor(o[0])*100)/100:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
- startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],winners:r.winners||[],allWinners:r.allWinners||r.winners||[],losers:r.losers||[],
- bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,at:b.at||null})),
- history:db.gameHistory.filter(h=>h.game===g).slice(0,10),scoreboard:scoreboardFor(g)};}
+ startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
+ bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,balance:gameBalance(b.userId,b.balance),at:b.at||null})),
+ history:db.gameHistory.filter(h=>h.game===g).slice(0,10).map(h=>({...h,payouts:(h.payouts||[]).map(withBalance),winners:(h.winners||[]).map(withBalance),allWinners:(h.allWinners||h.winners||[]).map(withBalance)})),
+ scoreboard:scoreboardFor(g)};}
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
 // ---- private chat (mutual follow = friends) ----
@@ -1147,7 +1153,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g)});
    if(u.role!=='owner'&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
    if(u.role!=='owner')u.coins-=amount;
-   levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,at:now()});save();
+   levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,balance:u.role==='owner'?'∞':u.coins,at:now()});save();
    return send(res,200,{ok:true,user:pub(u),round:roundView(g)});}
   if(p==='/api/minigame'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const amount=Math.min(100000,Math.max(10,Math.floor(Number(b.amount)||100)));
