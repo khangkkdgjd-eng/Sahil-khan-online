@@ -419,7 +419,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice))?$/.exec(p);
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -452,6 +452,15 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const sig={from:u.id,fromName:u.name,to,kind,data,at:now()};
     if(kind!=='bye'&&kind!=='hello')storeRtcSignal(room.id,sig);
     broadcast(room.id,'rtc',sig);
+    return send(res,200,{ok:true});}
+   if(action==='voice'){ /* Server-relay voice fallback: mic audio chunks via HTTPS+SSE.
+      WebRTC direct na jude (mobile CGNAT / TURN fail) to bhi voice isi server se jati hai. */
+    if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Join the room first'});
+    const seat=room.seats.find(x=>x.userId===u.id);
+    if(!seat||!seat.mic)return send(res,403,{error:'Mic seat par mic on karein'});
+    const data=typeof b.data==='string'?b.data:'';
+    if(!data||data.length>40000)return send(res,400,{error:'Bad voice chunk'});
+    broadcast(room.id,'voice',{from:u.id,seq:parseInt(b.seq,10)||0,rate:16000,data,at:now()});
     return send(res,200,{ok:true});}
    if(action==='delete'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
     db.rooms=db.rooms.filter(r=>r.id!==room.id);save();broadcast(room.id,'room',roomView(room));
