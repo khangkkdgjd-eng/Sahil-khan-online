@@ -2574,3 +2574,30 @@ img{decoding:async}
  .seat-mic-emoji{width:80px}.sme-emoji{font-size:56px}}
 @media(prefers-reduced-motion:reduce){.mic-emoji-cell::after,.mic-emoji-cell span,
  .seat-mic-emoji,.sme-glow,.sme-spark{animation:none}}
+
+/* v81 room members list (count tap) — audience bhi saaf dikhe */
+.room-member-row{cursor:pointer;margin-bottom:8px}
+.room-member-row:active{transform:scale(.99)}
+.rm-av{position:relative;display:inline-flex;flex:none}
+.rm-av .presence-dot{width:11px;height:11px;border-width:2px;right:0;bottom:0}
+.rm-where{flex:none;font-size:11px;font-weight:900;color:#cbd5e1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:4px 9px;border-radius:999px}
+.rm-where.on-mic{color:#451a03;background:linear-gradient(135deg,#fde68a,#f59e0b);border-color:#fbbf24;box-shadow:0 0 10px rgba(245,158,11,.55)}
+.pro-audience:active{transform:scale(.97)}
+
+/* v81 CP proposal PM card */
+.cp-pm-card{min-width:220px;max-width:280px;padding:10px 12px;border-radius:16px;color:#fff;
+ background:linear-gradient(150deg,rgba(190,24,93,.92),rgba(124,58,237,.92));border:1.5px solid #fbbf24;
+ box-shadow:0 0 18px rgba(236,72,153,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.cp-pm-head{display:flex;align-items:center;gap:8px;font-size:16px}
+.cp-pm-from{display:flex;align-items:center;gap:9px;margin:8px 0 4px}
+.cp-pm-from span{display:flex;flex-direction:column;line-height:1.2}
+.cp-pm-from small{color:#fde68a;font-weight:800}
+.cp-pm-card p{margin:6px 0;font-size:12.5px;line-height:1.45;color:#fff7ed}
+.cp-pm-acts{display:flex;gap:8px;margin-top:9px}
+.cp-pm-acts button{flex:1;padding:10px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.5);
+ background:rgba(255,255,255,.14);color:#fff;font-weight:900;cursor:pointer}
+.cp-pm-acts button.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;border-color:#fbbf24;
+ box-shadow:0 0 14px rgba(245,158,11,.7)}
+.cp-pm-state{margin-top:8px;font-weight:900;font-size:12.5px;color:#fde68a}
+.cp-pm-state.ok{color:#bbf7d0}
+.cp-inbox-btn{white-space:nowrap}

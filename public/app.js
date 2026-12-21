@@ -373,7 +373,7 @@ function patchRoomMeta(){if(!room)return;const set=(id,v)=>{const e=$(id);if(e)e
  const heat=$('room-heat');if(heat)heat.innerHTML=icon('flame','ic sm')+' '+(room.giftTotal||0).toLocaleString();
  set('room-no','NO.'+(room.giftTotal?'1':'30+'));
  set('room-online-count',roomOnline(room).online+' online');
- set('room-inside-count','• '+room.members.length+' inside');}
+ set('room-inside-count','• '+roomOnline(room).total+' inside');}
 let audioCtx=null;
 function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -656,8 +656,28 @@ window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').val
  window._authBusy=true;try{const d=await post('/api/auth/'+kind,b);if(d.token)localStorage.setItem('sk_token',d.token);me=d.user;room=null;view='home';homeTab='Party';startPresence();refreshDmSummary();await render();toast(kind==='guest'?'Welcome Guest':'Welcome '+me.name+' — ID '+me.displayId+' • Lv'+me.level);
   if(me.role!=='owner'&&!me.picture&&!localStorage.getItem('sk_setup_'+me.id)){localStorage.setItem('sk_setup_'+me.id,'1');
    setTimeout(()=>{if(me&&me.role!=='owner'&&!me.picture)openEditProfile('photos');},900);}}catch(e){toast(e.message==='Email already registered'?'Email already registered — press Login':e.message)}finally{window._authBusy=false}};
-function roomOnline(r){const ms=r.members||[];return{online:r.onlineCount!=null?r.onlineCount:ms.filter(m=>m.online).length,total:r.memberCount!=null?r.memberCount:ms.length};}
-function onlineInsideHtml(r,compact){const o=roomOnline(r);const list=(r.onlineMembers||(r.members||[]).filter(m=>m.online)).slice(0,5);
+function distinctMembers(r){const seen=new Set(),out=[];for(const m of (r&&r.members)||[]){if(!m||!m.userId||seen.has(m.userId))continue;seen.add(m.userId);out.push(m);}return out;}
+function roomOnline(r){const ms=distinctMembers(r);
+ if(ms.length||(r&&r.members))return{online:ms.filter(m=>m.online).length,total:ms.length};
+ return{online:(r&&r.onlineCount)||0,total:(r&&r.memberCount)||0};}
+/* Count par tap = room ke saare bande saaf dikhen (mic seat / audience),
+   taake count kabhi fake na lage — Koni glitch fix. */
+window.openRoomMembers=()=>{if(!room)return;
+ const seatOf={};(room.seats||[]).forEach(s=>{if(s.userId&&seatOf[s.userId]==null)seatOf[s.userId]=s.n;});
+ const ms=distinctMembers(room).slice().sort((x,y)=>
+  ((seatOf[x.userId]?0:1)-(seatOf[y.userId]?0:1))||((y.online?1:0)-(x.online?1:0)));
+ const o=roomOnline(room);
+ const rows=ms.map(m=>{const sn=seatOf[m.userId]||m.seat||null;
+  return `<div class="admin-row room-member-row" onclick="openUserProfile('${m.userId}')">
+   <span class="rm-av">${avatarHtml(m,'avatar mini-av')}<i class="presence-dot ${m.online?'online':'offline'}"></i></span>
+   <span class="admin-row-txt"><b>${esc(m.name)}${me&&m.userId===me.id?' (You)':''}</b>
+   <small>ID ${esc(m.displayId||'')} • Lv${m.level||0} • ${m.online?'● Online':'○ Offline'}</small></span>
+   ${roomRoleBadge(m.userId)||''}
+   <span class="rm-where ${sn?'on-mic':''}">${sn?'🎤 Mic '+sn:'👀 Audience'}</span></div>`;}).join('');
+ sheet(`<div class="opt-head"><span class="opt-head-logo">👥</span><div><h2>Room Members</h2>
+  <p>${o.online} online • ${o.total} inside</p></div></div>
+  ${rows||'<p class="hint center">Room abhi khaali hai</p>'}`);};
+function onlineInsideHtml(r,compact){const o=roomOnline(r);const list=distinctMembers({members:r.onlineMembers||(r.members||[]).filter(m=>m.online)}).slice(0,5);
  const stack=list.length?`<span class="member-stack">${list.map(m=>`<span class="member-stack-av" title="${esc(m.name)} — Online">${avatarHtml(m,'avatar stack-av')}<i class="presence-dot online"></i></span>`).join('')}${o.online>list.length?`<span class="member-stack-more">+${o.online-list.length}</span>`:''}</span>`:'';
  return `<span class="online-inside ${compact?'compact':''}"><span class="online-dot-live"></span><b>${o.online} online</b><span>inside${o.total!==o.online?' • '+o.total+' members':''}</span>${stack}</span>`;}
 async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
@@ -848,7 +868,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   </div>
   <div class="pro-room-sub">
     <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">NO.${room.giftTotal?'1':'30+'}</span></span>
-    <span class="pro-audience" title="Members online inside this room"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${room.members.length} inside</small></span>
+    <span class="pro-audience" title="Tap to see room members" onclick="openRoomMembers()" style="cursor:pointer"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${roomOnline(room).total} inside</small></span>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
@@ -2119,15 +2139,17 @@ function cpCardHtml(cpState,own){const cp=cpState&&cpState.cp;
   <button class="gold" style="width:100%" onclick="openRelationship()">💞 Make CP — Member ID se</button>
  </section>`;}
 window.proposeCp=async(id)=>{try{const d=await post('/api/cp/propose',{userId:id});
- toast('💞 CP proposal bhej diya — woh Accept kare to CP ban jayega');closeSheet();
+ toast('💞 CP proposal bhej diya — partner ko PM (Chat) mein show hoga, woh Accept kare to CP ban jayega');closeSheet();
  if(view==='profile')renderProfile();}catch(e){toast(e.message)}};
 window.respondCp=async(id,accept)=>{try{const d=await post('/api/cp/respond',{id,accept});
  if(d.user)me=d.user;
  toast(accept?'💞 Mubarak! CP partner ban gaya — CP Lv1, dil seats ke beech shining karega':'Proposal reject kar diya');
- closeSheet();if(view==='profile')renderProfile();else if(view==='room')renderRoom(true);else render();
+ if(view==='chat'&&dmOther){try{await loadDmThread(0);paintChat(true);}catch(_){}}
+ else{closeSheet();if(view==='profile')renderProfile();else if(view==='room')renderRoom(true);else render();}
  }catch(e){toast(e.message)}};
 window.cancelCp=async(id)=>{try{await post('/api/cp/cancel',{id});toast('Proposal cancel ho gaya');
- if($('sheet')&&!$('sheet').hidden)openRelationship();else if(view==='profile')renderProfile();}catch(e){toast(e.message)}};
+ if(view==='chat'&&dmOther){try{await loadDmThread(0);paintChat(true);}catch(_){}}
+ else if($('sheet')&&!$('sheet').hidden)openRelationship();else if(view==='profile')renderProfile();}catch(e){toast(e.message)}};
 window.breakCp=async()=>{const ok=await askSheet({title:'Break CP?',icon:'heart',
   hint:'CP partner, CP level aur dil khatam ho jayega. Ye wapas nahi aayega.',label:'Confirm karne ke liye BREAK likhein',placeholder:'BREAK',okText:'Break CP'});
  if(!ok||String(ok).trim().toUpperCase()!=='BREAK')return;
@@ -2508,7 +2530,7 @@ window.openRelationship=async()=>{
  <button style="width:100%" onclick="sendRelationship()">Send relationship</button>`);};
 window.proposeCpById=async()=>{const v=($('cp-id')&&$('cp-id').value||'').trim();
  if(!v)return toast('Member ID likhein');
- try{await post('/api/cp/propose',{displayId:v});toast('💞 CP proposal bhej diya — woh Accept kare to CP ban jayega');openRelationship();}
+ try{await post('/api/cp/propose',{displayId:v});toast('💞 CP proposal bhej diya — partner ko PM (Chat) mein show hoga, woh Accept kare to CP ban jayega');openRelationship();}
  catch(e){toast(e.message)}};
 window.sendRelationship=async()=>{try{await post('/api/relationship',{displayId:$('rel-id').value,kind:$('rel-kind').value});toast('Sent');openRelationship();}catch(e){toast(e.message)}};
 window.reportIssue=async()=>{const text=await askSheet({title:'Report Issue',icon:'flag',hint:'Tell the Owner what went wrong. Your report goes straight to Sahil Khan.',label:'Describe the issue',placeholder:'Write the problem here…',multiline:true,okText:'Send Report'});if(!text||!text.trim())return;
@@ -2638,7 +2660,7 @@ function dmBadgeHtml(){return `<span id="dm-nav-badge" class="dm-nav-badge" ${dm
 function updateDmBadge(){const b=$('dm-nav-badge');if(b){b.hidden=!dmUnread;b.textContent=dmUnread>99?'99+':dmUnread;}}
 async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
-  toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Profile mein Accept karein');}}catch(_){}}
+  toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Chat (PM) mein Accept karein');}}catch(_){}}
 function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(dmHeartbeat,15000);}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
 /* ===== Grace period: minimize = foran leave/offline NAHI (Koni) =====
@@ -2699,7 +2721,8 @@ function dmDay(at){const d=new Date(at),nowD=new Date();
 window.openInbox=()=>go('messages');
 window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';room=null;window._roomKept=false;dmOther={id};dmMessages=[];dmRelation=null;window.scrollTo(0,0);renderChat();};
 function dmPersonRow(p){const u=displayUser(p.user),r=p.relation||{},last=p.lastMessage;
- const action=r.friend?`<button class="dm-row-btn gold" onclick="event.stopPropagation();openPrivateChat('${u.id}')">Chat</button>`
+ const action=p.cpProposal?`<button class="dm-row-btn gold cp-inbox-btn" onclick="event.stopPropagation();openPrivateChat('${u.id}')">💞 CP Proposal</button>`
+  :r.friend?`<button class="dm-row-btn gold" onclick="event.stopPropagation();openPrivateChat('${u.id}')">Chat</button>`
   :r.follower?`<button class="dm-row-btn gold" onclick="event.stopPropagation();followUser('${u.id}','messages')">Follow back</button>`
   :r.following?`<span class="dm-waiting">Waiting…</span>`
   :`<button class="dm-row-btn" onclick="event.stopPropagation();followUser('${u.id}','messages')">Follow</button>`;
@@ -2744,6 +2767,24 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
  else if(m.type==='image')body=`<button class="dm-photo" onclick="openDmPhoto('${m.id}')"><img src="${esc(m.data)}" alt="Photo"></button>`;
  else if(m.type==='gift')body=`<div class="dm-gift">${art(m.giftName||'Gift','gift')}<span><b>${esc(m.giftName||'Gift')}</b>
    <small>${mine?'You sent':'Gift received'}${m.qty>1?' ×'+m.qty:''} • 🪙 ${Number(m.cost||0).toLocaleString()}</small></span></div>`;
+ else if(m.type==='cp'){const st=m.cpStatus||m.cpKind||'pending';
+  const sender=mine?displayUser(me):displayUser(dmOther);
+  let acts='';
+  if(m.cpKind==='proposal'&&st==='pending'&&!mine)
+   acts=`<div class="cp-pm-acts"><button class="gold" onclick="respondCp('${m.cpRequestId}',true)">Accept 💞</button>
+    <button onclick="respondCp('${m.cpRequestId}',false)">Reject</button></div>`;
+  else if(m.cpKind==='proposal'&&st==='pending'&&mine)
+   acts=`<div class="cp-pm-state">⏳ Waiting… partner ke Accept ka wait hai</div>
+    <div class="cp-pm-acts"><button onclick="cancelCp('${m.cpRequestId}')">Cancel proposal</button></div>`;
+  else if(st==='accepted')acts=`<div class="cp-pm-state ok">💞 CP lag gaya — CP Lv1</div>`;
+  else if(st==='rejected')acts=`<div class="cp-pm-state">💔 Proposal reject ho gaya</div>`;
+  else if(st==='cancelled')acts=`<div class="cp-pm-state">Proposal cancel ho gaya</div>`;
+  body=`<div class="cp-pm-card">
+   <div class="cp-pm-head">${cpHeartSvg(st==='accepted'?5:3,44)}<b>${m.cpKind==='proposal'?'💞 CP Proposal':esc(m.text||'💞 CP')}</b></div>
+   ${m.cpKind==='proposal'?`<div class="cp-pm-from">${avatarHtml(sender,'avatar mini-av')}
+    <span><b>${esc(sender.name)}</b><small>ID ${esc(sender.displayId||'')} • Lv${sender.level||0}</small></span></div>
+    <p>${mine?'Aapne CP proposal bheja hai. Partner yahin PM mein Accept karega to dono ki CP lag jayegi.':'Aapko CP partner banana chahta hai. Accept karte hi dono ki CP lag jayegi — dil seats ke beech shining karega.'}</p>`:''}
+   ${acts}</div>`;}
  else body=`<div class="dm-text${isEmojiOnly(m.text||'')?' dm-emoji-big':''}">${esc(m.text||'')}</div>`;
  return `<div class="dm-row ${mine?'mine':'theirs'}">
   ${mine?'':dmAvatar(u,'avatar dm-msg-av')}
@@ -2760,7 +2801,7 @@ function dmMessagesHtml(){if(!dmMessages.length)return`<div class="dm-empty chat
   out+=dmMsgHtml(m);lastAt=m.at;}
  return out;}
 function dmComposerHtml(){const r=dmRelation||{};
- if(!r.friend)return`<div class="dm-follow-bar">
+ if(!r.friend&&!r.cpThread)return`<div class="dm-follow-bar">
    ${r.follower?`<span><b>${esc(displayUser(dmOther).name)}</b> ne aapko follow kiya hai</span>
      <button class="gold" onclick="followUser('${dmOther.id}','chat')">Follow back — chat khulegi</button>`
     :r.following?`<span>Follow request bhej di hai — <b>${esc(displayUser(dmOther).name)}</b> ke follow back ka wait karein</span>
@@ -2800,8 +2841,9 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
  const box=$('dm-messages');if(box)box.scrollTop=(scrollBottom||wasBottom)?box.scrollHeight:oldScroll;}
 async function loadDmThread(since){const d=await api('/api/dm/'+dmOther.id+(since?'?since='+since:''));
  dmOther=d.user;dmRelation=d.relation;dmIntimacy=d.intimacy||0;if(d.me)me=d.me;
- if(since){const ids=new Set(dmMessages.map(m=>m.id));
-  for(const m of d.messages||[])if(!ids.has(m.id))dmMessages.push(m);
+ if(since){const byId=new Map(dmMessages.map(m=>[m.id,m]));
+  for(const m of d.messages||[]){const old=byId.get(m.id);
+   if(old)Object.assign(old,m);else dmMessages.push(m);}
   dmMessages.sort((a,b)=>a.at-b.at);}
  else dmMessages=d.messages||[];
  dmUnread=Math.max(0,dmUnread-(d.messages||[]).filter(m=>m.toId===me.id).length);updateDmBadge();return d;}
@@ -2815,8 +2857,10 @@ async function renderChat(){if(!me)return render();
   if(dmPollBusy||dmRec)return;dmPollBusy=true;
   try{const since=dmMessages.length?dmMessages[dmMessages.length-1].at:0;
    const before=dmMessages.length,wasOnline=dmOther&&dmOther.online;
+   const cpSig=dmMessages.filter(m=>m.type==='cp').map(m=>m.id+':'+(m.cpStatus||'')).join(',');
    await loadDmThread(since);
-   if(view==='chat'&&(dmMessages.length!==before||(dmOther&&dmOther.online)!==wasOnline))paintChat(dmMessages.length!==before);
+   const cpSig2=dmMessages.filter(m=>m.type==='cp').map(m=>m.id+':'+(m.cpStatus||'')).join(',');
+   if(view==='chat'&&(dmMessages.length!==before||cpSig!==cpSig2||(dmOther&&dmOther.online)!==wasOnline))paintChat(dmMessages.length!==before);
   }catch(_){}finally{dmPollBusy=false;}},3000);}
 window.toggleDmRow=id=>{const e=$(id);if(!e)return;const show=e.hidden;
  ['dm-emoji-row','dm-plus-row'].forEach(x=>{const n=$(x);if(n)n.hidden=true;});e.hidden=!show;};
