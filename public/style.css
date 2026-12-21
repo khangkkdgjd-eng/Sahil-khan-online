@@ -1465,19 +1465,10 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:520px){.chat-room .seat .face,.chat-room .seat-av{width:58px;height:58px}.yt-room .seat .face,.yt-room .seat-av{width:52px;height:52px}.yt-searchbar input{width:140px}.gen-img,.gen-empty-av{width:62px;height:62px}.gen-1 .gen-img,.gen-1 .gen-empty-av{width:76px;height:76px}}
 @media(prefers-reduced-motion:reduce){.chat-room .seat .face,.yt-room .seat .face{animation:none}}
 
-/* ===== VIP/SVIP screenshot pages + wing frame movement (v40) ===== */
-.vip-wing{position:absolute;top:50%;width:46%;height:34%;pointer-events:none;z-index:2;
- background:linear-gradient(100deg,transparent,#fff7cc 30%,var(--fc,var(--vc,#ffd700)) 62%,#fff 85%,transparent);
- clip-path:polygon(100% 42%,62% 8%,78% 40%,38% 2%,52% 38%,12% 14%,30% 46%,0 52%,34% 62%,14% 92%,52% 66%,40% 100%,72% 64%,62% 96%,100% 60%);
- filter:drop-shadow(0 0 5px var(--fc,var(--vc,#ffd700)))}
-.vip-wing.wl{right:82%;transform-origin:100% 50%;animation:wingFlapL 1.6s ease-in-out infinite}
-.vip-wing.wr{left:82%;transform-origin:0 50%;scale:-1 1;animation:wingFlapR 1.6s ease-in-out infinite}
-@keyframes wingFlapL{0%,100%{transform:translateY(-50%) rotate(4deg)}50%{transform:translateY(-62%) rotate(-9deg)}}
-@keyframes wingFlapR{0%,100%{transform:translateY(-50%) rotate(-4deg)}50%{transform:translateY(-62%) rotate(9deg)}}
+/* ===== VIP/SVIP screenshot pages (v40; frame v76 real gold) ===== */
 .vip-lv-tag{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);z-index:3;font-size:8px;font-weight:900;
  padding:1px 5px;border-radius:99px;color:#fff;background:linear-gradient(180deg,var(--fc,#ffd700),#92400e);
  box-shadow:0 0 8px var(--fc,#ffd700);white-space:nowrap}
-.seat .speaking .vip-wing,.seat .face:has(.speaking) .vip-wing{animation-duration:.55s}
 .vip-page{--vc:#b45309}
 .vip-topbar{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .vip-topbar>button{flex:none;padding:7px 10px;border-radius:99px;font-weight:800}
@@ -1491,7 +1482,6 @@ html,body{max-width:100%;overflow-x:hidden}
 .vip-card-dp img{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:center 18%;
  border:4px solid #ffe27a;box-shadow:0 0 26px #facc15;animation:vipDpPulse 2.2s ease-in-out infinite}
 @keyframes vipDpPulse{0%,100%{box-shadow:0 0 16px #facc15}50%{box-shadow:0 0 34px #fff3b0}}
-.vip-card-dp .vip-wing{width:120%;height:56%}
 .vip-card-name{font-weight:800;margin:6px 0 2px;text-shadow:0 2px 6px #0008}
 .vip-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
 .vip-card-row h2{font-size:44px;margin:0;font-style:italic;text-shadow:0 3px 0 #0006,0 0 22px #fff8}
@@ -1501,7 +1491,6 @@ html,body{max-width:100%;overflow-x:hidden}
  border:3px solid #ffe27a;box-shadow:0 0 24px var(--vc)}
 .vip-crest b{font-size:38px;line-height:1;text-shadow:0 2px 6px #000}
 .vip-crest small{font-size:10px;font-weight:900;letter-spacing:2px}
-.vip-crest .vip-wing{width:64%;height:46%}
 .vip-priv-head{text-align:center;font-weight:900;margin:18px 0 10px;color:#fde68a}
 .vip-priv-head small{display:block;color:#fff}
 .vip-priv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -1549,7 +1538,6 @@ html,body{max-width:100%;overflow-x:hidden}
 .home-moments-strip button:nth-child(2){margin-left:36px}.home-moments-strip button:nth-child(3){margin-left:72px}
 @media(max-width:520px){.vip-card-row h2{font-size:36px}.vip-crest{width:78px;height:78px}
  .home-moments-strip button:nth-child(3){margin-left:36px}.svip-crest-big{width:168px;height:168px}}
-@media(prefers-reduced-motion:reduce){.vip-wing,.vip-card-dp img,.svip-crest-big{animation:none}}
 
 /* v41 Greedy scoreboard + last-5-seconds player DPs + 5s winner podium */
 .podium-when{text-align:center;font-weight:900;font-size:10.5px;color:#7c2d12;margin-top:2px}
@@ -1641,9 +1629,6 @@ button.profile-cover{width:100%;padding:0;border:none;background:none;cursor:poi
  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
  animation:ringSpin 2.2s linear infinite reverse;filter:drop-shadow(0 0 7px var(--fc,#ffd700))}
-.vip-wing{width:58%;height:46%;z-index:2}
-.vip-wing.wl{right:79%}
-.vip-wing.wr{left:79%}
 .frame-gem-live{width:16px;height:16px;top:-12px}
 .vip-lv-tag{font-size:9.5px;padding:2px 8px;bottom:-10px;border:1.5px solid #fff8}
 /* room seats: frame room to breathe, never clipped */
@@ -1663,15 +1648,11 @@ button.profile-cover{width:100%;padding:0;border:none;background:none;cursor:poi
 /* profile DP: big again, wings + shining ring */
 .royal-dp{width:152px;height:152px;margin-top:8px;overflow:visible}
 .royal-dp img{inset:13px;width:calc(100% - 26px);height:calc(100% - 26px)}
-.royal-dp .vip-wing{--fc:var(--vc,#ffd700);width:56%;height:42%}
-.royal-dp .vip-wing.wl{right:82%}
-.royal-dp .vip-wing.wr{left:82%}
 .royal-dp.small-dp.edit-dp{width:104px;height:104px;margin-top:0}
 .royal-dp.small-dp.edit-dp img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 /* lists: frame space so wings are not cut by the next name */
 .lb-row .vip-frame-live,.gift-record-row .vip-frame-live{margin:6px 14px 6px 6px}
 .mini-av{width:34px;height:34px}
-.chat-av .vip-wing,.chat-av .vip-shine-ring{display:none}
 .vip-card-dp{width:124px;height:124px}
 .vip-card-dp img{width:124px;height:124px}
 @media(max-width:420px){.pro-host-dp,.pro-host-av{width:56px;height:56px}.royal-dp{width:138px;height:138px}}
@@ -1714,20 +1695,14 @@ button.profile-cover{width:100%;padding:0;border:none;background:none;cursor:poi
  .yt-controls .yt-ctl-btn{padding:7px 11px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.vip-shine-ring,.scoreboard-top-btn{animation:none}}
 
-/* v43b big aristocrat VIP/SVIP SVG frame (feather wings, crown, banner) */
+/* v43b VIP/SVIP SVG frame (v76: real gold frame, see end of file) */
 .vip-frame-svg{position:absolute;left:50%;top:50%;width:196%;height:157%;transform:translate(-50%,-50%);
  z-index:4;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45)) drop-shadow(0 0 9px var(--fc,#ffd700))}
-.vipf-wing{transform-box:fill-box}
-.vipf-l{transform-origin:100% 55%;animation:vipfFlapL 1.7s ease-in-out infinite}
-.vipf-r{transform-origin:0 55%;animation:vipfFlapR 1.7s ease-in-out infinite}
-@keyframes vipfFlapL{0%,100%{transform:rotate(2.5deg)}50%{transform:rotate(-5deg)}}
-@keyframes vipfFlapR{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(5deg)}}
 .vipf-shine{transform-origin:100px 80px;animation:frameOrbit 3s linear infinite;filter:drop-shadow(0 0 4px #fff)}
 .vipf-crown{transform-origin:100px 34px;animation:vipfBob 2.2s ease-in-out infinite}
 @keyframes vipfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 .vipf-spark{transform-box:fill-box;transform-origin:center;animation:vipfTwinkle 1.5s ease-in-out infinite alternate}
 @keyframes vipfTwinkle{from{opacity:.25;transform:scale(.65) rotate(0deg)}to{opacity:1;transform:scale(1.15) rotate(25deg)}}
-.seat .face:has(.speaking) .vipf-l,.seat .face:has(.speaking) .vipf-r{animation-duration:.55s}
 .vip-frame-worn,.vip-frame-live{border-color:transparent!important}
 .vip-frame-live::before,.vip-frame-live::after{display:none!important}
 .chat-av .vip-frame-svg{width:158%;height:126%}
@@ -1738,7 +1713,7 @@ button.profile-cover{width:100%;padding:0;border:none;background:none;cursor:poi
 .vip-frame-mini{position:relative;overflow:visible}
 .vip-frame-mini .vip-frame-svg{width:190%;height:152%}
 .pro-host-card{overflow:visible}
-@media(prefers-reduced-motion:reduce){.vipf-l,.vipf-r,.vipf-shine,.vipf-crown,.vipf-spark{animation:none}}
+@media(prefers-reduced-motion:reduce){.vipf-shine,.vipf-crown,.vipf-spark{animation:none}}
 
 /* v43c frame breathing room in scoreboard/podium rows */
 .sb-av{margin:5px 17px 5px 8px}
@@ -2305,3 +2280,123 @@ img{decoding:async}
  .demo-room .seat .face,.demo-room .seat-av{width:36px;height:36px}
  .demo-room .seat-name{font-size:10.5px}
 }
+
+/* ===== v76: occupied mic DP badi + REAL gold frame (patte/leaf frame khatam) ===== */
+/* purani wing CSS kahin reh gayi ho to render hi na ho */
+/* naya frame square hai (200x200): har surface par centre, full frame */
+.vip-frame-svg{width:158%;height:158%}
+.seat-av .vip-frame-svg{width:152%;height:152%}
+.chat-av .vip-frame-svg{width:142%;height:142%}
+.mini-av .vip-frame-svg{width:150%;height:150%}
+.royal-dp .vip-frame-svg{width:148%;height:148%}
+.vip-card-dp .vip-frame-svg{width:158%;height:158%}
+.vip-frame-mini .vip-frame-svg{width:156%;height:156%}
+.pro-host-av .vip-frame-svg{width:138%;height:138%}
+.vipf-shine{transform-origin:100px 100px;animation:frameOrbit 3s linear infinite}
+.vipf-crown{transform-origin:100px 26px}
+.vipf-halo{animation:vipfHalo 1.8s ease-in-out infinite alternate}
+@keyframes vipfHalo{from{opacity:.55}to{opacity:1}}
+.vipf-ember{animation:vipfEmber 2.4s ease-in infinite;opacity:0}
+@keyframes vipfEmber{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+.vip-crest-spark{position:absolute;top:16%;width:14px;height:14px;background:#fff;
+ clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+ filter:drop-shadow(0 0 6px #ffd700);animation:vipfTwinkle 1.5s ease-in-out infinite alternate}
+.vip-crest-spark.sl{left:8%}.vip-crest-spark.sr{right:8%;animation-delay:.7s}
+/* occupied seat: DP saaf badi dikhe; khaali mic chhote pyare waisay hi */
+.demo-room .seat.taken .face,.demo-room .seat.taken .seat-av{width:50px;height:50px}
+.sweet-room .seat.taken .face,.family-room .seat.taken .face,
+.sweet-room .seat.taken .seat-av,.family-room .seat.taken .seat-av{width:52px;height:52px}
+.chat-room .seat.taken .face,.chat-room .seat.taken .seat-av{width:52px;height:52px}
+.yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:46px;height:46px}
+.couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:64px;height:64px}
+.meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:52px;height:52px}
+.seat.taken .seat-mic-ic{width:20px;height:20px}
+@media(max-width:520px){
+ .demo-room .seat.taken .face,.demo-room .seat.taken .seat-av{width:48px;height:48px}
+ .sweet-room .seat.taken .face,.family-room .seat.taken .face,
+ .sweet-room .seat.taken .seat-av,.family-room .seat.taken .seat-av{width:50px;height:50px}
+ .chat-room .seat.taken .face,.chat-room .seat.taken .seat-av{width:50px;height:50px}
+ .yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:44px;height:44px}
+ .couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:60px;height:60px}
+ .meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:50px;height:50px}
+}
+@media(max-width:360px){
+ .demo-room .seat.taken .face,.demo-room .seat.taken .seat-av{width:45px;height:45px}
+}
+@media(prefers-reduced-motion:reduce){.vipf-shine,.vipf-halo,.vipf-ember,.vip-crest-spark{animation:none}}
+
+/* ===== CP (Couple Partner) v77 — shining dil, level ke saath bada/rich/wings ===== */
+.cp-badge{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff!important;border:1px solid #fbcfe8;
+ box-shadow:0 0 8px rgba(244,114,182,.75);font-weight:800}
+.cp-heart{position:relative;display:inline-block;flex:none;vertical-align:middle;
+ animation:cpPulse 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 10px rgba(225,29,72,.55))}
+.cp-heart svg{width:100%;height:100%;display:block;overflow:visible}
+.cp-heart.lv7,.cp-heart.lv8{filter:drop-shadow(0 4px 14px rgba(217,70,239,.65))}
+.cp-heart.lv9,.cp-heart.lv10{filter:drop-shadow(0 5px 18px rgba(245,158,11,.85))}
+@keyframes cpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.cp-heart-spark{position:absolute;width:9px;height:9px;background:#fff;pointer-events:none;
+ clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+ filter:drop-shadow(0 0 5px #fbbf24);animation:cpSpark 1.4s ease-in-out infinite alternate}
+.cp-heart-spark.s1{top:2%;left:12%}.cp-heart-spark.s2{top:14%;right:8%;animation-delay:.45s}
+.cp-heart-spark.s3{bottom:16%;left:44%;animation-delay:.9s;width:7px;height:7px}
+@keyframes cpSpark{from{opacity:.25;transform:scale(.6) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(40deg)}}
+/* seats ke beech dil + connecting shine line */
+#cp-hearts{position:absolute;inset:0;pointer-events:none;z-index:6}
+.cp-seat-heart{position:absolute;transform:translate(-50%,-58%);display:flex;flex-direction:column;
+ align-items:center;gap:0;pointer-events:none}
+.cp-heart-line{position:absolute;left:50%;height:3px;border-radius:3px;transform-origin:center;
+ background:linear-gradient(90deg,transparent,#f9a8d4,#fff,#f43f5e,#f9a8d4,transparent);
+ box-shadow:0 0 10px rgba(244,114,182,.9);opacity:.85;animation:cpLine 1.8s ease-in-out infinite}
+@keyframes cpLine{0%,100%{opacity:.45}50%{opacity:1}}
+.cp-seat-lv{margin-top:-4px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:900;color:#fff;
+ background:linear-gradient(135deg,#db2777,#7c2d12);border:1px solid #fbcfe8;
+ box-shadow:0 2px 10px rgba(219,39,119,.65);white-space:nowrap}
+/* CP card / page */
+.cp-card{background:linear-gradient(160deg,rgba(80,7,36,.94),rgba(49,10,60,.94) 55%,rgba(69,26,3,.94))!important;
+ border:1.5px solid rgba(249,168,212,.65)!important;box-shadow:0 10px 34px rgba(219,39,119,.35)}
+.cp-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.cp-card-head b{font-size:17px;color:#fff}
+.cp-lv-pill{padding:3px 11px;border-radius:999px;font-size:12px;font-weight:900;color:#500724;
+ background:linear-gradient(135deg,#fbcfe8,#f59e0b);box-shadow:0 0 12px rgba(245,158,11,.6);white-space:nowrap}
+.cp-pair{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cp-person{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;
+ flex:1;min-width:0;padding:4px;cursor:pointer}
+.cp-person b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-person small{color:#fbcfe8;font-size:11px}
+.cp-av{width:62px;height:62px}
+.cp-mid{display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;flex:none}
+.cp-mid b{font-size:13px;color:#fde68a;text-shadow:0 0 10px rgba(245,158,11,.8)}
+.cp-mid small{color:#fbcfe8;font-size:11px}
+.cp-progress{height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin:10px 0 4px;
+ border:1px solid rgba(249,168,212,.5)}
+.cp-progress i{display:block;height:100%;border-radius:999px;
+ background:linear-gradient(90deg,#f472b6,#e11d48,#f59e0b);box-shadow:0 0 12px rgba(244,114,182,.9);
+ transition:width .6s ease}
+.cp-break-btn{background:rgba(255,255,255,.1);color:#fda4af;border:1px solid rgba(253,164,175,.55);border-radius:14px;padding:0 16px}
+.cp-empty-heart{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0}
+.cp-arrow{color:#f9a8d4;font-weight:900;font-size:18px}
+.cp-req-row{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border-radius:16px;
+ background:rgba(255,255,255,.09);border:1px solid rgba(249,168,212,.5);color:#fff}
+.cp-req-row>span{flex:1;min-width:0}.cp-req-row small{color:#fbcfe8}
+.cp-level-row{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px 0}
+.cp-level-cell{display:flex;flex-direction:column;align-items:center;gap:1px;color:#fbcfe8}
+.cp-level-cell small{font-size:11px;font-weight:800}
+.cp-public{display:flex;align-items:center;gap:10px;margin:10px auto;padding:10px 14px;max-width:430px;
+ border-radius:18px;background:linear-gradient(135deg,rgba(131,24,67,.9),rgba(69,26,3,.9));
+ border:1.5px solid rgba(249,168,212,.65);color:#fff;text-align:left}
+.cp-public>span{flex:1;min-width:0}.cp-public small{display:block;color:#fbcfe8;margin-top:2px}
+.cp-make-btn{background:linear-gradient(135deg,#f472b6,#e11d48 55%,#f59e0b)!important;color:#fff!important;
+ box-shadow:0 6px 20px rgba(225,29,72,.55)}
+.cp-gift-item{border:1px solid rgba(249,168,212,.7)!important}
+.cp-dm{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff!important}
+/* CP gift fx: dilon ki baarish + bada dil */
+.fx-hearts{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.fx-hearts span{position:absolute;bottom:-8%;animation:cpRise linear infinite;opacity:0;
+ filter:drop-shadow(0 0 8px rgba(244,114,182,.9))}
+@keyframes cpRise{0%{transform:translateY(0) scale(.7);opacity:0}
+ 12%{opacity:1}100%{transform:translateY(-112vh) scale(1.15) rotate(14deg);opacity:0}}
+.fx-cp-heart{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:4;
+ display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.fx-cp-heart b{color:#fff;font-size:20px;font-weight:900;letter-spacing:.5px;
+ text-shadow:0 2px 14px rgba(219,39,119,.95),0 0 26px rgba(245,158,11,.8)}
+@media(prefers-reduced-motion:reduce){.cp-heart,.cp-heart-spark,.cp-heart-line,.fx-hearts span{animation:none}}

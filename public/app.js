@@ -109,8 +109,8 @@ function artKind(n){n=String(n||'').toLowerCase();
  if(/gift|bag|vault|money|gold|coin|tycoon/.test(n))return'gift';
  if(/frame/.test(n))return'gem';
  return'star';}
-const GIFT_THEME_IMG={'CP Couple':'couple-taj','CP Wedding Suits':'couple-heart-sky','Bride & Groom Suits':'couple-taj','Royal Couple Suit':'couple-heart-sky','Pink Couple':'purple-forest-couple','Couple Heart Sky':'couple-heart-sky','Dancing Couple':'neon-dancing-couple'};
-const GIFT_IMG={'Golden CP Rings':'diamond-ring','Rose':'rose','Pink Dragon Pet':'pink-dragon-pet','Pink Dragon in Flight':'pink-dragon-flight','Call of the Dragon':'call-of-dragon','Wild Speed':'wild-speed','Confession Magic':'confession-magic','Emerald Jewelry':'emerald-jewelry','Golden Lion':'golden-lion','Billion-Dollar Vault':'vault',"I'm a Tycoon":'tycoon','Supercar and Beauty':'supercar-beauty','Gold Fountain':'gold-fountain','Handsome Camel':'camel','Ud Player':'oud','Master Falconer':'falconer','Magic Carpet':'magic-carpet','Palace':'palace','Rocket':'rocket','Emperor Dragon S8':'emperor-dragon','Lion King S7':'lion-king','White Tiger S6':'white-tiger','Brown Bear S5':'brown-bear','Giant Elephant S4':'giant-elephant','Silver Wolf S3':'silver-wolf','Falcon S2':'falcon','Cobra S1':'cobra','Grand Wedding':'grand-wedding','Meet':'meet','Dating':'dating-hearts','Passionate Love':'passionate-love','Banquet':'banquet','Marriage Proposal':'proposal','Marriage':'marriage','White Wedding Dress':'wedding-dress','Pure White Suit':'white-suit','Romantic Date':'romantic-date','Diamond Ring':'diamond-ring','Love Flowers':'love-flowers','Money Storm':'money-storm','Sahil Bubu':'bunny','Golden Tiger':'golden-tiger','Golden Rose':'golden-rose','Heart':'heart','Cake':'cake','Strawberry Cake':'cake','Diamond':'diamond','Crown':'crown','Hammer':'hammer','Boxing':'boxing','Surprise':'surprise','Bomb':'bomb','Eagle':'eagle','Golden Sahil Bubu':'bunny','CP Bear':'brown-bear','Power Battle':'golden-tiger','Best Blessing':'gold-fountain',
+const GIFT_THEME_IMG={'CP Couple':'couple-taj','CP Wedding Suits':'couple-heart-sky','Bride & Groom Suits':'couple-taj','Royal Couple Suit':'couple-heart-sky','Pink Couple':'purple-forest-couple','Couple Heart Sky':'couple-heart-sky','Dancing Couple':'neon-dancing-couple','CP Royal Wedding':'couple-heart-sky','CP Rose Rain':'purple-forest-couple'};
+const GIFT_IMG={'CP Love Heart':'heart','CP Rose Rain':'love-flowers','CP Diamond Heart':'diamond','CP Royal Wedding':'grand-wedding','Golden CP Rings':'diamond-ring','Rose':'rose','Pink Dragon Pet':'pink-dragon-pet','Pink Dragon in Flight':'pink-dragon-flight','Call of the Dragon':'call-of-dragon','Wild Speed':'wild-speed','Confession Magic':'confession-magic','Emerald Jewelry':'emerald-jewelry','Golden Lion':'golden-lion','Billion-Dollar Vault':'vault',"I'm a Tycoon":'tycoon','Supercar and Beauty':'supercar-beauty','Gold Fountain':'gold-fountain','Handsome Camel':'camel','Ud Player':'oud','Master Falconer':'falconer','Magic Carpet':'magic-carpet','Palace':'palace','Rocket':'rocket','Emperor Dragon S8':'emperor-dragon','Lion King S7':'lion-king','White Tiger S6':'white-tiger','Brown Bear S5':'brown-bear','Giant Elephant S4':'giant-elephant','Silver Wolf S3':'silver-wolf','Falcon S2':'falcon','Cobra S1':'cobra','Grand Wedding':'grand-wedding','Meet':'meet','Dating':'dating-hearts','Passionate Love':'passionate-love','Banquet':'banquet','Marriage Proposal':'proposal','Marriage':'marriage','White Wedding Dress':'wedding-dress','Pure White Suit':'white-suit','Romantic Date':'romantic-date','Diamond Ring':'diamond-ring','Love Flowers':'love-flowers','Money Storm':'money-storm','Sahil Bubu':'bunny','Golden Tiger':'golden-tiger','Golden Rose':'golden-rose','Heart':'heart','Cake':'cake','Strawberry Cake':'cake','Diamond':'diamond','Crown':'crown','Hammer':'hammer','Boxing':'boxing','Surprise':'surprise','Bomb':'bomb','Eagle':'eagle','Golden Sahil Bubu':'bunny','CP Bear':'brown-bear','Power Battle':'golden-tiger','Best Blessing':'gold-fountain',
 'Prince and Princess':'grand-wedding','Patang':'surprise','Teel ke Laddu':'cake','Makar Sankranti':'surprise',
 'Good Morning':'gold-fountain','Good Night':'palace','Black Gold Card':'vault','Full of Love':'love-flowers',
 'Queen':'crown','Modern War':'golden-tiger','King of Beasts':'lion-king','Cleopatra':'emerald-jewelry',
@@ -184,7 +184,7 @@ function frameMotif(id,name){const n=(id+' '+name).toLowerCase();
  if(/game|console|player|dj|cool/.test(n))return'game';if(/duck|chicken|cat|rabbit|bunny|crab/.test(n))return'cute';
  if(/butterfly|flower|rose|jasmine|elf|bride|lady|girl|veil/.test(n))return'floral';
  if(/turban|headpiece|knight|magician|masked|mask|hero|captain|armor|thunder/.test(n))return'hat';
- if(/wolf|phoenix|bird|dolphin|angel|wing/.test(n))return'wing';
+ if(/wolf|phoenix|bird|dolphin|angel|wing/.test(n))return'gem'; /* v76: leaf/wing frame khatam — Koni ko fake lage */
  if(/carriage|carousel/.test(n))return'carousel';if(/heart|love/.test(n))return'heart';
  if(/diamond|star|magic|lucky/.test(n))return'gem';if(/christmas|summer|ocean|sea|peace/.test(n))return'nature';
  return'royal';}
@@ -192,15 +192,14 @@ function frameArt(id,name,color,worn=false){const c=color||'#a855f7',m=frameMoti
  const petals=Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,x=60+Math.cos(a)*45,y=60+Math.sin(a)*45;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%2?3.2:4.6}" fill="${i%2?'#fbbf24':c}" stroke="#fff7cc" stroke-width="1"/>`}).join('');
  const decor={
  royal:`<path d="M38 25l7-13 9 10 6-15 6 15 9-10 7 13-5 8H43z" fill="#f59e0b" stroke="#fff3c4" stroke-width="2"/><circle cx="60" cy="23" r="5" fill="${c}" stroke="#fff"/><path d="M25 88q35 18 70 0l-6 13H31z" fill="${c}" stroke="#fbbf24" stroke-width="2"/>`,
- wing:`<path d="M18 72C5 58 8 38 24 28c-2 14 3 25 13 34zM102 72c13-14 10-34-6-44 2 14-3 25-13 34z" fill="${c}" stroke="#fde68a" stroke-width="2"/><path d="M42 22l18-14 18 14-7 9H49z" fill="#f59e0b" stroke="#fff"/>`,
  game:`<path d="M28 34l-8-18 22 10M92 34l8-18-22 10" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><rect x="34" y="88" width="52" height="22" rx="11" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="48" cy="99" r="4" fill="#fff"/><path d="M70 93v12M64 99h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
  cute:`<circle cx="31" cy="91" r="13" fill="#fde68a" stroke="${c}" stroke-width="3"/><circle cx="89" cy="91" r="13" fill="#fde68a" stroke="${c}" stroke-width="3"/><circle cx="27" cy="89" r="2" fill="#111"/><circle cx="85" cy="89" r="2" fill="#111"/><path d="M34 94q-5 4 0 7M86 94q5 4 0 7" fill="none" stroke="#f97316" stroke-width="3"/>`,
- floral:`<g fill="${c}" stroke="#fff"><circle cx="31" cy="34" r="9"/><circle cx="89" cy="82" r="10"/><circle cx="91" cy="35" r="7"/></g><g fill="#fbbf24"><circle cx="31" cy="34" r="3"/><circle cx="89" cy="82" r="3.5"/><circle cx="91" cy="35" r="2.5"/></g><path d="M20 82q18-20 34-8M100 38q-18 20-34 8" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>`,
- hat:`<path d="M27 38q33-34 66 0l-8 13q-25-13-50 0z" fill="${c}" stroke="#fbbf24" stroke-width="3"/><path d="M82 18q18-12 22 3-14 8-24 5z" fill="#ec4899"/><circle cx="60" cy="31" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2"/><path d="M31 91q29 15 58 0" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>`,
+ floral:`<g fill="${c}" stroke="#fff"><circle cx="31" cy="34" r="9"/><circle cx="89" cy="82" r="10"/><circle cx="91" cy="35" r="7"/></g><g fill="#fbbf24"><circle cx="31" cy="34" r="3"/><circle cx="89" cy="82" r="3.5"/><circle cx="91" cy="35" r="2.5"/></g><path d="M60 12l3.5 7 7.5 1-5.5 5 1.5 7.5L60 29l-7 3.5L54.5 25 49 20l7.5-1z" fill="#fbbf24" stroke="#fff3c4"/>`,
+ hat:`<path d="M27 38q33-34 66 0l-8 13q-25-13-50 0z" fill="${c}" stroke="#fbbf24" stroke-width="3"/><circle cx="88" cy="24" r="5" fill="#f59e0b" stroke="#fff"/><circle cx="60" cy="31" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2"/><path d="M31 91q29 15 58 0" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>`,
  carousel:`<path d="M22 38q38-34 76 0l-10 8q-28-16-56 0z" fill="${c}" stroke="#fbbf24" stroke-width="3"/><circle cx="60" cy="18" r="6" fill="#f59e0b" stroke="#fff"/><circle cx="34" cy="94" r="10" fill="none" stroke="#f59e0b" stroke-width="5"/><circle cx="86" cy="94" r="10" fill="none" stroke="#f59e0b" stroke-width="5"/>`,
  heart:`<path d="M60 104C35 84 25 70 31 56c5-12 23-11 29 2 6-13 24-14 29-2 6 14-4 28-29 48z" fill="${c}" opacity=".92" stroke="#fff" stroke-width="2"/><circle cx="60" cy="20" r="7" fill="#f472b6" stroke="#fff"/>`,
  gem:`<path d="M60 8l5 10 11 1.5-8 7.5 2 11-10-5.5L50 38l2-11-8-7.5L55 18z" fill="url(#fg${uid})" stroke="#fff3c4" stroke-width="1.6"/><path d="M47 92h26l-13 15z" fill="${c}" stroke="#fff3c4" stroke-width="1.6"/>`,
- nature:`<path d="M18 88q14-14 28 0t28 0 28 0" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="28" r="11" fill="#fbbf24" stroke="#fff"/><path d="M25 35q12-18 28-8-14 12-28 8z" fill="#22c55e"/>`}[m];
+ nature:`<path d="M18 88q14-14 28 0t28 0 28 0" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="28" r="11" fill="#fbbf24" stroke="#fff"/><path d="M28 24l3 6.5 7 1-5 4.8 1.2 7L28 40l-6.2 3.3L23 36.3 18 31.5l7-1z" fill="#fbbf24" stroke="#fff3c4"/>`}[m];
  return `<svg class="frame-svg${worn?' worn-frame-svg':''}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="fg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7cc"/><stop offset=".35" stop-color="#f59e0b"/><stop offset=".65" stop-color="${c}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g class="frame-orbit">${petals}</g><circle cx="60" cy="60" r="43" fill="none" stroke="url(#fg${uid})" stroke-width="7"/><circle class="frame-shine-ring" cx="60" cy="60" r="43" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="18 58" stroke-linecap="round"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/>${decor}<path class="frame-spark-path" d="M18 58l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM102 48l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff"/></svg>`;}
 const BUBBLE_ICON={'Water Gun':'💦','Radio':'📻','Game Console':'🎮','Envelope':'💌','Birthday party':'🎂','Skateboard':'🛹','Sleepy Bear':'🧸','Flower love':'🌸','Cowboy':'🤠','Lipstick':'💄','Cat ears':'🐱','Astronaut':'🚀','Rainbow':'🌈','Cool':'😎','Balloon':'🎈'};
 function bubbleArt(name,color){return `<span class="bubble-plaque" style="--bc:${color||'#2563eb'}"><i class="bubble-motif">${BUBBLE_ICON[name]||'✨'}</i><b>Sahil Khan</b><i class="bubble-shine"></i></span>`;}
@@ -224,7 +223,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
 function crest(tier,label){const cols=[,'#94a3b8','#34d399','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
  const c=cols[tier]||'#facc15';
  return `<span class="crest" style="--cc:${c}"><svg viewBox="0 0 64 64" aria-hidden="true">
- <path d="M8 26C14 14 22 10 27 14 22 18 16 24 12 32zM56 26C50 14 42 10 37 14c5 4 11 10 15 18z" fill="${c}" opacity=".85"/>
+ <path d="M10 18l2.2 5 5.3.8-3.9 3.7 1 5.2L10 30.2l-4.6 2.5 1-5.2-3.9-3.7 5.3-.8zM54 18l2.2 5 5.3.8-3.9 3.7 1 5.2L54 30.2l-4.6 2.5 1-5.2-3.9-3.7 5.3-.8z" fill="${c}"/>
  <path d="M32 6l16 6v16c0 13-7 22-16 27C23 50 16 41 16 28V12z" fill="url(#cg${tier})" stroke="${c}" stroke-width="2.5"/>
  <defs><linearGradient id="cg${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b0764"/><stop offset="1" stop-color="#12081f"/></linearGradient></defs>
  <path d="M32 15l3 7 7 1-5 5 1.2 7L32 31.5 25.8 35 27 28l-5-5 7-1z" fill="${c}"/>
@@ -258,27 +257,58 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
  if(u.role==='owner')return{color:'#ffd700',name:'Owner Frame',bought:false};
  return null;}
 
-/* Big aristocrat VIP/SVIP frame: layered feather wings + crown + banner.
-   Original artwork in the screenshot style; DP stays clear in the centre. */
+/* v76 REAL royal gold frame — polished gold ring, faceted gemstones, golden
+   crown, shining banner. Leaf/wing (patte) frame Koni ne khatam karwaya:
+   fake lagta tha. Original artwork, DP centre mein saaf, full frame. */
 function vipFrameArt(kind,lv,color){
- const c=color||'#ffd700',uid=kind+lv;
- const feather=(x,y,r,len,fill,op)=>`<path d="M0 0 Q ${len*.55} ${-len*.30} ${len} 0 Q ${len*.55} ${len*.22} 0 0Z" transform="translate(${x} ${y}) rotate(${r})" fill="${fill}" opacity="${op}" stroke="#fff3c4" stroke-width="1.1"/>`;
- const wing=(side)=>{const rows=[[58,66,-38,52],[56,78,-22,58],[55,90,-6,60],[56,102,10,56],[59,112,26,48],[64,58,-52,42],[63,96,22,44],[66,74,-30,46]];
-  return `<g class="vipf-wing vipf-${side}">${rows.map((f,i)=>feather(side==='l'?100-f[0]:100+f[0],f[1],side==='l'?180-f[2]:f[2],f[3],i%3===0?'#fff7cc':i%3===1?c:'#f59e0b',.96-i*.035)).join('')}</g>`;};
- const sparks=[[34,34],[166,30],[24,96],[176,100],[52,132],[148,134]].map((p,i)=>`<path class="vipf-spark" style="animation-delay:${i*.28}s" d="M${p[0]} ${p[1]-7} L${p[0]+2.4} ${p[1]-2.4} L${p[0]+7} ${p[1]} L${p[0]+2.4} ${p[1]+2.4} L${p[0]} ${p[1]+7} L${p[0]-2.4} ${p[1]+2.4} L${p[0]-7} ${p[1]} L${p[0]-2.4} ${p[1]-2.4}Z" fill="#fff"/>`).join('');
- return `<svg class="vip-frame-svg" viewBox="0 0 200 160" aria-hidden="true"><defs>
- <linearGradient id="vfg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".32" stop-color="#fbbf24"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
- ${wing('l')}${wing('r')}
- <circle cx="100" cy="80" r="47" fill="none" stroke="url(#vfg${uid})" stroke-width="6"/>
- <circle class="vipf-shine" cx="100" cy="80" r="47" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="26 70" stroke-linecap="round"/>
- <circle cx="100" cy="80" r="41.5" fill="none" stroke="#fff7cc" stroke-width="1.6" opacity=".9"/>
- <g class="vipf-crown"><path d="M76 40 L84 18 L96 32 L100 12 L104 32 L116 18 L124 40 L118 48 L82 48Z" fill="url(#vfg${uid})" stroke="#fff3c4" stroke-width="1.8"/>
- <circle cx="84" cy="16" r="4" fill="#fff"/><circle cx="100" cy="10" r="4.6" fill="${c}" stroke="#fff"/><circle cx="116" cy="16" r="4" fill="#fff"/>
- <path d="M100 30 l6 8 -6 8 -6 -8Z" fill="${c}" stroke="#fff" stroke-width="1.4"/></g>
- <g class="vipf-banner"><path d="M58 122 Q100 140 142 122 L136 142 Q100 154 64 142Z" fill="url(#vfg${uid})" stroke="#fff3c4" stroke-width="1.8"/>
- <text x="100" y="139" text-anchor="middle" font-size="15" font-weight="900" fill="#451a03" letter-spacing="1">${kind}${lv}</text></g>
+ const c=color||'#ffd700',uid=kind+lv,svip=kind==='SVIP';
+ /* faceted gemstone on the ring */
+ const gem=(x,y,r,fill)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+  <polygon points="0,${-r} ${r*.78},${-r*.3} ${r*.5},${r*.85} ${-r*.5},${r*.85} ${-r*.78},${-r*.3}" fill="${fill}" stroke="#fff3c4" stroke-width="1.3"/>
+  <polygon points="0,${-r} ${r*.78},${-r*.3} 0,${r*.1} ${-r*.78},${-r*.3}" fill="#ffffff" opacity=".38"/>
+  <polygon points="0,${r*.1} ${r*.5},${r*.85} ${-r*.5},${r*.85}" fill="#000000" opacity=".22"/>
+  <circle cx="${-r*.28}" cy="${-r*.42}" r="${r*.2}" fill="#fff"/></g>`;
+ /* gems around the gold band (top/bottom left free for crown + banner) */
+ const gems=[35,65,95,125,155,205,235,265,295,325].map((deg,i)=>{
+  const a=deg*Math.PI/180,x=100+Math.cos(a)*71,y=100+Math.sin(a)*71;
+  return gem(x,y,i%2?6.4:8,i%2?'#fff7cc':c);}).join('');
+ /* small polished gold beads on outer edge, like real jewellery */
+ const beads=Array.from({length:36},(_,i)=>{const a=i*Math.PI/18;
+  return `<circle cx="${(100+Math.cos(a)*79.5).toFixed(1)}" cy="${(100+Math.sin(a)*79.5).toFixed(1)}" r="2.1" fill="${i%2?'#b45309':'#ffe27a'}" stroke="#7c2d12" stroke-width=".5"/>`;}).join('');
+ const sparks=[[26,42],[174,38],[18,118],[182,122],[40,168],[160,170]].map((p,i)=>
+  `<path class="vipf-spark" style="animation-delay:${i*.26}s" d="M${p[0]} ${p[1]-8} L${p[0]+2.6} ${p[1]-2.6} L${p[0]+8} ${p[1]} L${p[0]+2.6} ${p[1]+2.6} L${p[0]} ${p[1]+8} L${p[0]-2.6} ${p[1]+2.6} L${p[0]-8} ${p[1]} L${p[0]-2.6} ${p[1]-2.6}Z" fill="#fff"/>`).join('');
+ /* SVIP: warm flame-glow halo + rising embers (no cartoon flames) */
+ const halo=svip?`<circle class="vipf-halo" cx="100" cy="100" r="86" fill="url(#vfh${uid})"/>`+
+  [[44,150],[66,166],[134,166],[156,148],[100,176]].map((p,i)=>
+  `<circle class="vipf-ember" style="animation-delay:${i*.5}s" cx="${p[0]}" cy="${p[1]}" r="${2.6-(i%3)*.5}" fill="#ffb300"/>`).join(''):'';
+ return `<svg class="vip-frame-svg" viewBox="0 0 200 200" aria-hidden="true"><defs>
+ <linearGradient id="vfg${uid}" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#fffbe6"/><stop offset=".22" stop-color="#f6c453"/>
+  <stop offset=".45" stop-color="#b45309"/><stop offset=".62" stop-color="#ffd700"/>
+  <stop offset=".8" stop-color="#92400e"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>
+ <radialGradient id="vfh${uid}" cx=".5" cy=".5" r=".5">
+  <stop offset=".68" stop-color="${c}" stop-opacity="0"/>
+  <stop offset=".86" stop-color="#ff8a00" stop-opacity=".34"/>
+  <stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient></defs>
+ ${halo}
+ <circle cx="100" cy="100" r="71" fill="none" stroke="#5b2c02" stroke-width="13" opacity=".55"/>
+ <circle cx="100" cy="100" r="71" fill="none" stroke="url(#vfg${uid})" stroke-width="10.5"/>
+ <circle cx="100" cy="100" r="65.6" fill="none" stroke="#fff7cc" stroke-width="1.7"/>
+ <circle cx="100" cy="100" r="76.4" fill="none" stroke="#7c2d12" stroke-width="1.4" opacity=".8"/>
+ <path d="M42 62 A71 71 0 0 1 88 31" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity=".55"/>
+ <circle class="vipf-shine" cx="100" cy="100" r="71" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="30 96" stroke-linecap="round"/>
+ ${beads}${gems}
+ <g class="vipf-crown">
+  <path d="M70 34 L78 10 L92 24 L100 4 L108 24 L122 10 L130 34 L124 44 L76 44Z" fill="url(#vfg${uid})" stroke="#7c2d12" stroke-width="1.6"/>
+  <path d="M76 40 L124 40 L122 47 L78 47Z" fill="#92400e"/>
+  <circle cx="78" cy="8" r="4.4" fill="#ffe27a" stroke="#b45309"/><circle cx="122" cy="8" r="4.4" fill="#ffe27a" stroke="#b45309"/>
+  <circle cx="100" cy="3.5" r="5" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  ${gem(100,30,7.5,c)}${gem(82,33,5,'#fff7cc')}${gem(118,33,5,'#fff7cc')}</g>
+ <g class="vipf-banner">
+  <path d="M54 158 Q100 176 146 158 L140 182 Q100 194 60 182Z" fill="url(#vfg${uid})" stroke="#7c2d12" stroke-width="1.6"/>
+  <path d="M54 158 L42 150 L46 168 L58 170Z M146 158 L158 150 L154 168 L142 170Z" fill="#b45309" stroke="#7c2d12" stroke-width="1.2"/>
+  <text x="100" y="178" text-anchor="middle" font-size="16.5" font-weight="900" fill="#451a03" letter-spacing="1.2">${kind}${lv}</text></g>
  ${sparks}</svg>`;}
-
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
  const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true)
@@ -291,7 +321,47 @@ function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
 function lvBadge(u0){const u=displayUser(u0)||{};return `<span class="badge lv-badge" title="Level">Lv${u.level||0}</span> `;}
-function badges(u0){const u=displayUser(u0)||{};return `${lvBadge(u)}${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
+function badges(u0){const u=displayUser(u0)||{};return `${lvBadge(u)}${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}${cpBadge(u.cp)}`;}
+
+/* ===== CP (Couple Partner) — dil level ke saath evolve hota hai (Koni) =====
+   Lv1 chhota pink dil -> Lv3 red shining -> Lv5 gold kinari ->
+   Lv7 par (wings) wala dil -> Lv10 royal diamond/gold winged heart MAX.
+   Ye winged HEART hai, DP wala patta frame nahi (woh v76 mein khatam). */
+const CP_HEART_TIERS=[null,
+ {c1:'#fbcfe8',c2:'#f472b6',c3:'#db2777',size:30,wings:0,trim:''},
+ {c1:'#fda4af',c2:'#fb7185',c3:'#e11d48',size:34,wings:0,trim:''},
+ {c1:'#fecdd3',c2:'#f43f5e',c3:'#be123c',size:38,wings:0,trim:'#fff1f2'},
+ {c1:'#fde68a',c2:'#f97316',c3:'#dc2626',size:42,wings:0,trim:'#fbbf24'},
+ {c1:'#fef3c7',c2:'#ef4444',c3:'#b91c1c',size:46,wings:1,trim:'#f59e0b'},
+ {c1:'#fae8ff',c2:'#d946ef',c3:'#a21caf',size:50,wings:1,trim:'#f0abfc'},
+ {c1:'#e0f2fe',c2:'#ec4899',c3:'#9d174d',size:54,wings:2,trim:'#7dd3fc'},
+ {c1:'#fef9c3',c2:'#eab308',c3:'#b45309',size:58,wings:2,trim:'#fde047'},
+ {c1:'#ffffff',c2:'#f43f5e',c3:'#881337',size:62,wings:3,trim:'#e2e8f0'},
+ {c1:'#ffffff',c2:'#f59e0b',c3:'#dc2626',size:68,wings:3,trim:'#67e8f9'}];
+function cpHeartSvg(lv,px){lv=Math.max(1,Math.min(10,lv||1));const t=CP_HEART_TIERS[lv];
+ const size=px||t.size,gid='cph'+lv+'_'+Math.random().toString(36).slice(2,7);
+ const wing=(side,scale,dy,col)=>`<path d="M100 ${96+dy} C ${side<0?58:142} ${70+dy} ${side<0?26:174} ${66+dy} ${side<0?8:192} ${44+dy} C ${side<0?34:166} ${52+dy} ${side<0?30:170} ${66+dy} ${side<0?16:184} ${72+dy} C ${side<0?44:156} ${78+dy} ${side<0?52:148} ${92+dy} 100 ${108+dy}Z" fill="${col}" opacity="${.55+.15*scale}"/>`;
+ let wings='';
+ if(t.wings>=1)wings+=wing(-1,1,0,t.trim||'#fbbf24')+wing(1,1,0,t.trim||'#fbbf24');
+ if(t.wings>=2)wings+=wing(-1,2,16,'#ffffff')+wing(1,2,16,'#ffffff');
+ if(t.wings>=3)wings+=wing(-1,3,32,t.c2)+wing(1,3,32,t.c2);
+ const gem=lv>=9?`<path d="M100 30 L116 52 L100 78 L84 52Z" fill="#a5f3fc" stroke="#ffffff" stroke-width="2.5"/><path d="M84 52 H116 M100 30 L94 52 L100 78 L106 52" stroke="#0891b2" stroke-width="1.6" fill="none"/>`:'';
+ const crown=lv>=10?`<path d="M74 26 L86 8 L100 22 L114 8 L126 26 L122 36 H78Z" fill="#fbbf24" stroke="#fff7ed" stroke-width="2"/>`:'';
+ return `<span class="cp-heart lv${lv}" style="width:${size}px;height:${Math.round(size*.92)}px" title="CP Lv${lv}${lv>=10?' MAX':''}">
+  <svg viewBox="0 0 200 184" aria-hidden="true"><defs>
+   <radialGradient id="${gid}" cx="36%" cy="24%" r="88%">
+    <stop offset="0" stop-color="${t.c1}"/><stop offset=".48" stop-color="${t.c2}"/><stop offset="1" stop-color="${t.c3}"/>
+   </radialGradient></defs>${wings}
+   <path d="M100 172 C72 140 34 112 34 74 C34 48 52 34 72 34 C87 34 97 43 100 54 C103 43 113 34 128 34 C148 34 166 48 166 74 C166 112 128 140 100 172Z"
+    fill="url(#${gid})" stroke="${t.trim||'#fff1f2'}" stroke-width="${lv>=5?5:3}"/>
+   <path d="M54 62 Q72 46 92 56" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+   ${gem}${crown}</svg><i class="cp-heart-spark s1"></i><i class="cp-heart-spark s2"></i><i class="cp-heart-spark s3"></i></span>`;}
+function cpBadge(cp){if(!cp)return'';
+ return `<span class="badge cp-badge" title="CP partner hai">💞 CP Lv${cp.level||1}${cp.level>=10?' MAX':''}</span> `;}
+function cpToast(d){const cp=d&&d.cp;if(!cp)return;
+ if(cp.partner&&cp.levelUp)setTimeout(()=>toast('💞 CP Level Up! Lv'+cp.levelUp.from+' → Lv'+cp.levelUp.to+(cp.levelUp.to>=10?' MAX 👑':'')+' — dil aur bada, aur shining!'),600);
+ else if(cp.partner)setTimeout(()=>toast('💞 CP intimacy badhi — CP Lv'+cp.level+' • '+Number(cp.points||0).toLocaleString()+' pts'),600);
+ else if(cp.cpGift)setTimeout(()=>toast('💞 CP gift gaya — CP level sirf apne CP partner ko gift karne se badhta hai'),600);}
 function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['messages',icon('bubble')+'Chat'+dmBadgeHtml()],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
  .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
 
@@ -384,7 +454,7 @@ function fxKey(name){const n=String(name).toLowerCase();
  [/cake|birthday/,'cake'],[/kiss|lipstick/,'kiss'],[/proposal|ring/,'ring'],
  [/cp|couple|suit|bride|groom/,'wedding'],[/wedding|marriage|dress|prince|princess|queen|cleopatra/,'wedding'],
  [/banquet|picnic|dating|date|meet|journey|love|heart|cupid|confession|chocolate|candy|hug|promise/,'couple'],
- [/rose/,'rose'],[/flower|petal/,'petals'],[/diamond|gem|jewel|emerald|crystal/,'diamond'],
+ [/rose rain/,'petals'],[/diamond heart|love heart/,'heart'],[/rose/,'rose'],[/flower|petal/,'petals'],[/diamond|gem|jewel|emerald|crystal/,'diamond'],
  [/vault|tycoon|money|storm|fountain|gold|pot|card|blessing|lucky/,'coins'],[/palace/,'palace'],[/crown|throne/,'crown'],
  [/angel|cloud/,'clouds'],[/planet/,'planet'],[/space|nebula|battleship/,'nebula'],[/airship|balloon/,'balloon'],
  [/tribe/,'tribe'],[/lightning/,'lightning'],[/oud|guitar|concert|music/,'guitar'],[/food|kunafa|baklava|rice|snack/,'food'],
@@ -392,7 +462,7 @@ function fxKey(name){const n=String(name).toLowerCase();
  for(const[r,k]of map)if(r.test(n))return k;return'magic';}
 /* v72: gift/entry effect poore room background par — real shining video,
    gold sparkles + rays, sender → receiver banner. Chhoti boxy card khatam. */
-function showFx(title,sub,ms){if(localStorage.getItem('sk_giftanim')==='off')return;
+function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off')return;
  let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
  const isEntry=/entered the room|entry/i.test(String(sub||''));
@@ -401,7 +471,7 @@ function showFx(title,sub,ms){if(localStorage.getItem('sk_giftanim')==='off')ret
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
   <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=72" autoplay playsinline preload="auto" ${dur>6000?'loop':''} ${snd?'':'muted'}></video>
-  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>
+  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div><div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel||1,110)}<b>CP Lv${opts.cpLevel||1}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
    <b>${esc(title)}</b><span class="fx-sub">${esc(sub)}</span>
@@ -744,7 +814,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200,g.cp&&g.cp.partner?{cp:true,cpLevel:g.cp.level}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
  events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
@@ -755,14 +825,40 @@ function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.u
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
  <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
- ${m?`<div class="seat-badges">${roomRoleBadge(s.userId)}${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
+ ${m?`<div class="seat-badges">${roomRoleBadge(s.userId)}${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}${cpBadge(m.cp)}</div>`:''}
  ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
  </div>`;}).join('');}
+
+/* Dono CP partner mic seats par hon to beech mein shining dil (level size/rang/wings) */
+function cpHeartsHtml(){if(!room)return'';const seated={};
+ room.seats.forEach(s=>{if(s.userId)seated[s.userId]=s.n;});
+ const done=new Set();let out='';
+ for(const m of room.members||[]){const cp=m.cp;if(!cp||!cp.partnerId)continue;
+  if(!seated[m.userId]||!seated[cp.partnerId])continue;
+  const key=[m.userId,cp.partnerId].sort().join('_');if(done.has(key))continue;done.add(key);
+  out+=`<div class="cp-seat-heart" data-seat-a="${seated[m.userId]}" data-seat-b="${seated[cp.partnerId]}">
+   <span class="cp-heart-line"></span>${cpHeartSvg(cp.level)}<b class="cp-seat-lv">CP Lv${cp.level}${cp.level>=10?' MAX':''}</b></div>`;}
+ return out;}
+function positionCpHearts(){const wrap=document.querySelector('.seats-wrap');if(!wrap)return;
+ wrap.querySelectorAll('.cp-seat-heart').forEach(h=>{
+  const a=wrap.querySelector(`[data-seat="${h.dataset.seatA}"] .face`),
+        b=wrap.querySelector(`[data-seat="${h.dataset.seatB}"] .face`);
+  if(!a||!b){h.style.display='none';return;}
+  const wr=wrap.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const ax=ra.left+ra.width/2-wr.left,ay=ra.top+ra.height/2-wr.top;
+  const bx=rb.left+rb.width/2-wr.left,by=rb.top+rb.height/2-wr.top;
+  const mx=(ax+bx)/2,my=(ay+by)/2,dist=Math.hypot(bx-ax,by-ay);
+  h.style.left=mx+'px';h.style.top=(my-Math.min(46,dist*.16))+'px';
+  const line=h.querySelector('.cp-heart-line');
+  if(line){line.style.width=dist+'px';
+   line.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(by-ay,bx-ax)}rad)`;
+   line.style.top=(Math.min(46,dist*.16))+'px';}});}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
 let _seatsSig='';
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
- const sig=room.seats.map(s=>{const mm=room.members.find(x=>x.userId===s.userId);return s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)+':'+(mm?mm.level||0:0)+':'+(roomRoleOfId(s.userId)||'');}).join('|')+'#'+room.members.length;
- if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();}
+ const sig=room.seats.map(s=>{const mm=room.members.find(x=>x.userId===s.userId);return s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)+':'+(mm?mm.level||0:0)+':'+(roomRoleOfId(s.userId)||'')+':'+(mm&&mm.cp?mm.cp.partnerId+'/'+mm.cp.level:'');}).join('|')+'#'+room.members.length;
+ if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();const hw=$('cp-hearts');if(hw)hw.innerHTML=cpHeartsHtml();}
+ requestAnimationFrame(positionCpHearts);
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
  const track=document.querySelector('.mic-track i');if(track&&!(mySeat&&mySeat.mic))track.style.width='8%';
@@ -806,7 +902,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
-  <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats" id="seats">${seatsHtml()}</div></div>
+  <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats" id="seats">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
@@ -841,7 +937,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
     _seatsSig='';
     if(window._ytPlayingState!==undefined&&window._ytPlayingState!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');
     _morphed=true;}}}catch(_){_morphed=false;}
- if(!_morphed)$('app').innerHTML=_html;
+ if(!_morphed)$('app').innerHTML=_html;requestAnimationFrame(positionCpHearts);
  window._ytPlayingState=room.yt?!!room.yt.playing:undefined;
  if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
   const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
@@ -1277,7 +1373,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker);
@@ -1295,7 +1391,7 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
 window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
- addChat({cid,name:me.name,displayId:me.displayId,role:me.role,roomRole:myRoomRole(),picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
+ addChat({cid,cp:me.cp?{partnerId:me.cp.partner&&me.cp.partner.id,level:me.cp.level}:null,name:me.name,displayId:me.displayId,role:me.role,roomRole:myRoomRole(),picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
  deliverChat(cid,v);};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
@@ -1341,9 +1437,9 @@ function giftIdCardsHtml(){
    <span class="gift-id-dp">${avatarHtml(m,'avatar gift-id-av')}${m.online?'<i class="gift-id-dot"></i>':''}</span>
    <span class="gift-id-name">${esc(d.name)}${isMe?' (You)':''}</span>
    <span class="gift-id-num">ID ${esc(m.displayId)} • Lv${d.level||0}</span>
-   <span class="gift-id-status">${status}${d.vip?' • VIP'+d.vip:''}${d.svip?' • SVIP'+d.svip:''}</span>
+   <span class="gift-id-status">${status}${d.vip?' • VIP'+d.vip:''}${d.svip?' • SVIP'+d.svip:''}${m.cp?' • 💞 CP Lv'+m.cp.level:''}</span>
    <span class="gift-id-check">✓</span></button>`;}).join('');}
-window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];
+window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','CP','Relation','Country','Celebrity','SVIP','Fun','Bag'];
  if(!keep){giftQty=1;giftTo=presetTo||(room.ownerId!==me.id?room.ownerId:'');}
  if(giftTo&&!(room.members||[]).some(m=>m.userId===giftTo))giftTo=room.ownerId!==me.id?room.ownerId:'';
  const sel=(room.members||[]).find(m=>m.userId===giftTo);
@@ -1364,7 +1460,7 @@ window.makeCelebrity=async()=>{try{await post('/api/celebrity',{});cat=await api
 function levelUpToast(d){if(d&&d.levelUp&&d.levelUp.to>d.levelUp.from)
  setTimeout(()=>toast('🎉 Level Up! Lv'+d.levelUp.from+' → Lv'+d.levelUp.to+' — ye level hamesha aapka rahega 👑'),400);}
 window.sendGift=async(gid)=>{try{const d=await post(`/api/rooms/${room.id}/gift`,{giftId:gid,qty:giftQty,toUserId:giftTo||undefined});
- me=d.user;const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]').filter(x=>x!==gid);r.unshift(gid);localStorage.setItem('sk_recent_gifts',JSON.stringify(r.slice(0,16)));closeSheet();renderRoom(true);toast('Gift sent!');levelUpToast(d);}catch(e){toast(e.message)}};
+ me=d.user;const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]').filter(x=>x!==gid);r.unshift(gid);localStorage.setItem('sk_recent_gifts',JSON.stringify(r.slice(0,16)));closeSheet();renderRoom(true);toast('Gift sent!');levelUpToast(d);cpToast(d);if(d.user)me=d.user;}catch(e){toast(e.message)}};
 /* Emoji stickers — chhota premium panel (bade card nahi, lag nahi) */
 const STICKER_IMG=['bunny','heart','rose','golden-rose','cake','crown','diamond','surprise','hammer','boxing','oud','falcon','golden-lion','golden-tiger','love-flowers','dating-hearts','bomb','eagle','camel','palace'];
 function stickerImg(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;
@@ -1471,7 +1567,7 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
   <div class="vip-card"><div class="vip-card-dp"><img src="${dp}" alt="">${vipFrameArt('VIP',L,col)}</div>
    <p class="vip-card-name">${esc(meD.name)}</p>
    <div class="vip-card-row"><div><h2>VIP${L}</h2><span class="vip-state">${active?'Active ✓'+(until?' • till '+until:''):'Not activated yet'}</span></div>
-   <div class="vip-crest"><i class="vip-wing wl"></i><b>${L}</b><small>VIP</small><i class="vip-wing wr"></i></div></div></div>
+   <div class="vip-crest"><i class="vip-crest-spark sl"></i><b>${L}</b><small>VIP</small><i class="vip-crest-spark sr"></i></div></div></div>
   ${privGrid('vip',L,col)}
   <div class="vip-buybar"><div><b>VIP${L}:${vipPrice(L)} golds /30 day(s)</b><small>Renew: ${vipRenew(L)} golds /30 day(s) • ${vipDaily(L)} golds/day</small></div>
    <button class="vip-send" onclick="sendVip(${L})">Send</button>
@@ -1952,13 +2048,70 @@ function vipStrip(u,click){
   ?`<button class="vip-mini ${on?'on':'locked'}" onclick="openVip('${kind}')">${on?`<img src="${img}" alt="" loading="lazy">`:'<span class="vip-mini-lock">🔒</span>'}<span class="vip-mini-txt"><b>${label}</b><small>${sub}</small></span><span class="vip-chev">›</span></button>`
   :`<span class="vip-mini ${on?'on':'locked'}">${on?`<img src="${img}" alt="" loading="lazy">`:'<span class="vip-mini-lock">🔒</span>'}<span class="vip-mini-txt"><b>${label}</b><small>${sub}</small></span></span>`;
  return `<div class="vip-strip">${cell('vip',u.vip>0,vipImg,u.vip?'VIP'+u.vip:'No VIP',u.vip?'Activated ✓':'Locked')}${cell('svip',u.svip>0,svipImg,u.svip?'SVIP'+u.svip:'No SVIP',u.svip?'Activated ✓':'Locked')}</div>`;}
+
+/* ===== CP page / card / actions ===== */
+function cpCardHtml(cpState,own){const cp=cpState&&cpState.cp;
+ const incoming=(cpState&&cpState.incoming)||[],outgoing=(cpState&&cpState.outgoing)||[];
+ if(cp&&cp.partner){const p=cp.partner;
+  return `<section class="card cp-card">
+   <div class="cp-card-head"><b>💞 My CP Partner</b><span class="cp-lv-pill">CP Lv${cp.level}${cp.level>=10?' MAX 👑':''}</span></div>
+   <div class="cp-pair">
+    <button class="cp-person" onclick="openUserProfile('${me.id}')">${avatarHtml(me,'avatar cp-av')}<b>${esc(displayUser(me).name)}</b><small>ID ${esc(displayUser(me).displayId)}</small></button>
+    <div class="cp-mid">${cpHeartSvg(cp.level,74)}<b>CP Lv${cp.level}${cp.level>=10?' MAX':''}</b>
+     <small>${cp.days} day${cp.days>1?'s':''} together</small></div>
+    <button class="cp-person" onclick="openUserProfile('${p.id}')">${avatarHtml(p,'avatar cp-av')}<b>${esc(p.name)}</b><small>ID ${esc(p.displayId)} • ${p.online?'● Online':'● Offline'}</small></button>
+   </div>
+   <div class="cp-progress"><i style="width:${cp.progress}%"></i></div>
+   <p class="hint center">💞 Intimacy ${Number(cp.points).toLocaleString()} pts${cp.level>=10?' — CP Lv10 MAX, sab se bada shining dil 👑':` • Lv${cp.level+1} ke liye ${(cp.nextLevelPoints-cp.points).toLocaleString()} pts aur (CP gift partner ko bhejein)`}</p>
+   <div class="row"><button class="gold" style="flex:1" onclick="sendCpGift('${p.id}','${esc(p.name).replace(/'/g,"\\'")}')">💞 Send CP Gift</button>
+   ${own?`<button class="cp-break-btn" onclick="breakCp()">Break CP</button>`:''}</div>
+  </section>`;}
+ return `<section class="card cp-card cp-empty">
+  <div class="cp-card-head"><b>💞 CP Partner</b><span class="cp-lv-pill">Lv1 → Lv10 MAX</span></div>
+  <div class="cp-empty-heart">${cpHeartSvg(1,54)}<span class="cp-arrow">→</span>${cpHeartSvg(5,62)}<span class="cp-arrow">→</span>${cpHeartSvg(10,74)}</div>
+  <p class="hint center">Abhi CP nahi hai. Kisi member ki profile kholo, <b>💞 Make CP</b> dabao — woh Accept kare to dono CP partner ban jaoge. CP gifts se dil ka level badhega: rang rich, dil bada, shining zyada, upar par (wings) — Lv10 par royal diamond dil MAX 👑</p>
+  ${incoming.map(r=>`<div class="cp-req-row">${avatarHtml(r.from,'avatar mini-av')}
+    <span><b>${esc(r.from.name)}</b> <small>ID ${esc(r.from.displayId)}</small><br><small>💞 CP proposal bheja hai</small></span>
+    <button class="gold small" onclick="respondCp('${r.id}',true)">Accept 💞</button>
+    <button class="small" onclick="respondCp('${r.id}',false)">Reject</button></div>`).join('')}
+  ${outgoing.map(r=>`<div class="cp-req-row">${avatarHtml(r.to,'avatar mini-av')}
+    <span><b>${esc(r.to.name)}</b> <small>ID ${esc(r.to.displayId)}</small><br><small>Proposal bheja — jawab ka wait hai</small></span>
+    <button class="small" onclick="cancelCp('${r.id}')">Cancel</button></div>`).join('')}
+  <button class="gold" style="width:100%" onclick="openRelationship()">💞 Make CP — Member ID se</button>
+ </section>`;}
+window.proposeCp=async(id)=>{try{const d=await post('/api/cp/propose',{userId:id});
+ toast('💞 CP proposal bhej diya — woh Accept kare to CP ban jayega');closeSheet();
+ if(view==='profile')renderProfile();}catch(e){toast(e.message)}};
+window.respondCp=async(id,accept)=>{try{const d=await post('/api/cp/respond',{id,accept});
+ if(d.user)me=d.user;
+ toast(accept?'💞 Mubarak! CP partner ban gaya — CP Lv1, dil seats ke beech shining karega':'Proposal reject kar diya');
+ closeSheet();if(view==='profile')renderProfile();else if(view==='room')renderRoom(true);else render();
+ }catch(e){toast(e.message)}};
+window.cancelCp=async(id)=>{try{await post('/api/cp/cancel',{id});toast('Proposal cancel ho gaya');
+ if($('sheet')&&!$('sheet').hidden)openRelationship();else if(view==='profile')renderProfile();}catch(e){toast(e.message)}};
+window.breakCp=async()=>{const ok=await askSheet({title:'Break CP?',icon:'heart',
+  hint:'CP partner, CP level aur dil khatam ho jayega. Ye wapas nahi aayega.',label:'Confirm karne ke liye BREAK likhein',placeholder:'BREAK',okText:'Break CP'});
+ if(!ok||String(ok).trim().toUpperCase()!=='BREAK')return;
+ try{const d=await post('/api/cp/break',{});if(d.user)me=d.user;toast(d.message||'CP break ho gaya');
+  closeSheet();if(view==='profile')renderProfile();else if(view==='room')renderRoom(true);else render();
+ }catch(e){toast(e.message)}};
+window.sendCpGift=(id,name)=>{giftTab='CP';
+ if(room&&(room.members||[]).some(m=>m.userId===id)){openGifts(false,id);return;}
+ directGiftTo=id;directGiftQty=1;
+ const list=(cat&&cat.gifts?cat.gifts:[]).filter(g=>g.cat==='CP');
+ sheet(`<h2>💞 CP Gifts — ${esc(name)}</h2>
+  <p class="hint">Balance ${coinIc()} ${coins()} • CP gift partner ko jayega, CP level + dil shining badhega 💞</p>
+  <div class="row"><span class="hint" style="flex:1">Quantity</span>
+  <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
+  <div class="grid">${list.map(g=>`<button class="item cp-gift-item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${coinIc()} ${g.price.toLocaleString()}</span></button>`).join('')}</div>`);};
 async function renderProfile(){
- const [meD0,lb,mom,roomsD,relD]=await Promise.all([
+ const [meD0,lb,mom,roomsD,relD,cpD]=await Promise.all([
   api('/api/me').catch(()=>null), /* profile hamesha server se fresh — level/gifted/received purane zero par nahi atke ga */
   api('/api/leaderboard').catch(()=>({top:[],rooms:[]})),
   api('/api/moments').catch(()=>({gifts:[],posts:[],reports:[]})),
   api('/api/rooms').catch(()=>({rooms:[]})),
-  api('/api/relationship/mine').catch(()=>({relationships:[]}))]);
+  api('/api/relationship/mine').catch(()=>({relationships:[]})),
+  api('/api/cp/mine').catch(()=>({cp:null,incoming:[],outgoing:[]}))]);
  if(meD0&&meD0.user)me=meD0.user;
  const meD=displayUser(me),isOwner=meD.role==='owner';
  const myRooms=(roomsD.rooms||[]).filter(r=>r.ownerId===me.id);
@@ -2014,6 +2167,7 @@ async function renderProfile(){
   ${vipStrip(me,true)}
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
+ ${cpCardHtml(cpD,true)}
  <button class="celebration-card" onclick="openEvents()"><b>${esc(cat.settings.banner||'Sahil Khan Celebration')}</b><span>Grand celebration — gift, sing and shine ✨</span></button>
  <button class="wallet-row" onclick="go('wallet')"><span>Wallet</span><b>${coinIc()} ${coins()} ›</b></button>
   <section class="card"><div class="profile-icon-row">${iconRow}</div>
@@ -2022,7 +2176,7 @@ async function renderProfile(){
   ${menuRow('Medal',medalCount+'/8','openMedals()','trophy')}
   ${menuRow('Invitation','Earn golds','openInvitation()','users')}
   ${menuRow('Messages',dmUnread?dmUnread+' new':'Friends chat',"go('messages')",'bubble')}
-  ${menuRow('Relationship',rels.length+' active','openRelationship()','heart')}
+  ${menuRow('CP Partner',cpD&&cpD.cp?'💞 Lv'+cpD.cp.level:((cpD&&cpD.incoming&&cpD.incoming.length)?cpD.incoming.length+' proposal!':'Make CP'),'openRelationship()','heart')}
   ${menuRow('Celebrity Gift','2000','makeCelebrity()','gift')}
   ${menuRow('Report Issue','Send','reportIssue()','flag')}
  </section>
@@ -2242,12 +2396,26 @@ window.openUserProfile=async(id)=>{
    <span>${u.online?'● Online':'● Offline'}</span></p>
   <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received</p>
   <p class="profile-social"><span><b>${u.followersCount||0}</b> Followers</span><span><b>${u.followingCount||0}</b> Following</span><span><b>${u.friendsCount||0}</b> Friends</span></p>
+  ${u.cp&&u.cp.partner?`<div class="cp-public">${cpHeartSvg(u.cp.level,52)}
+    <span><b>💞 CP Lv${u.cp.level}${u.cp.level>=10?' MAX':''}</b> with <b>${esc(u.cp.partner.name)}</b>
+    <small>ID ${esc(u.cp.partner.displayId)} • ${u.cp.days} days together • ${Number(u.cp.points).toLocaleString()} intimacy pts</small></span>
+    ${avatarHtml(u.cp.partner,'avatar mini-av')}</div>`:''}
   ${vipStrip(u,false)}
   <div class="row user-profile-btns">
    <button class="gold profile-gift-btn" onclick="giftFromProfile('${u.id}','${esc(u.name).replace(/'/g,"\\'")}')">🎁 Send Gift</button>
    ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
   </div>
+  ${(()=>{const r=d.cpRel||{};
+   if(r.isPartner)return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="sendCpGift('${u.id}','${esc(u.name).replace(/'/g,"\'")}')">💞 My CP Partner — Send CP Gift</button></div>`;
+   if(r.incoming)return `<div class="cp-req-row"><span>💞 <b>${esc(u.name)}</b> ne CP proposal bheja hai</span>
+     <button class="gold small" onclick="respondCp('${r.incoming.id}',true)">Accept 💞</button>
+     <button class="small" onclick="respondCp('${r.incoming.id}',false)">Reject</button></div>`;
+   if(r.outgoing)return `<div class="cp-req-row"><span>💞 CP proposal bheja — jawab ka wait hai</span>
+     <button class="small" onclick="cancelCp('${r.outgoing.id}');setTimeout(()=>openUserProfile('${u.id}'),350)">Cancel</button></div>`;
+   if(r.iHaveCp)return `<p class="hint center">💞 Aapka CP pehle se hai — ek banda, ek hi CP</p>`;
+   if(r.theyHaveCp)return `<p class="hint center">💞 ${esc(u.name)} ka CP pehle se hai</p>`;
+   return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="proposeCp('${u.id}')">💞 Make CP</button></div>`;})()}
   <section class="card moments-wall user-gift-wall">
    <h3 class="shine center">🎁 Gift Wall — ${esc(u.name)} ko mile gifts</h3>
    <p class="hint dark-hint center">${received.length} gift records received • ${sent.length} sent — card par tap karein, kisne kab kya gift kiya poori detail khulegi</p>
@@ -2265,14 +2433,15 @@ let directGiftTo='',directGiftQty=1;
 window.giftFromProfile=(id,name)=>{
  if(room&&(room.members||[]).some(m=>m.userId===id)){giftTab='Recommend';openGifts(false,id);return;}
  directGiftTo=id;directGiftQty=1;
- const list=(cat&&cat.gifts?cat.gifts:[]).filter(g=>['Recommend','Relation','Lucky'].includes(g.cat)).slice(0,24);
+ const list=(cat&&cat.gifts?cat.gifts:[]).filter(g=>['CP','Recommend','Relation','Lucky'].includes(g.cat)).slice(0,28);
  sheet(`<h2>${icon('gift')} Gift for ${esc(name)} — ${coinIc()} ${coins()}</h2>
  <div class="row"><span class="hint" style="flex:1">Gift chunein, seedha ${esc(name)} ko jayega 🎁</span>
  <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
  <div class="grid">${list.map(g=>`<button class="item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Gifts loading…</p>'}</div>
  <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
 window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo});
- me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);if(view==='room')renderRoom(true);else render();}
+ me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);cpToast(d);
+ if(d.cp&&d.cp.partner&&d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{cp:true,cpLevel:d.cp.level});if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
 
 window.openTribe=async()=>{const d=await api('/api/tribe');
@@ -2280,10 +2449,27 @@ window.openTribe=async()=>{const d=await api('/api/tribe');
  <input id="tribe-name" placeholder="New tribe name"><button class="gold" style="width:100%" onclick="createTribe()">Create Tribe</button>`);};
 window.createTribe=async()=>{if(!$('tribe-name').value.trim())return toast('Write a tribe name');try{await post('/api/tribe',{name:$('tribe-name').value});toast('Tribe created');openTribe();}catch(e){toast(e.message)}};
 window.joinTribe=async(id)=>{try{await post('/api/tribe',{action:'join',id});toast('Joined tribe');openTribe();}catch(e){toast(e.message)}};
-window.openRelationship=async()=>{const d=await api('/api/relationship/mine').catch(()=>({relationships:[]}));
- sheet(`<h2>Relationship / CP</h2>${d.relationships.map(r=>`<p class="hint">${esc(r.kind)}: ${esc(r.fromName)} → ${esc(r.toName)} • ${esc(r.status)}</p>`).join('')||'<p class="hint">None yet</p>'}
- <input id="rel-id" placeholder="Member ID"><select id="rel-kind"><option>Brother — 19996 coins</option><option>Sister — 19996 coins</option><option>Brother and Sister — 23996 coins</option><option>Close Friend — 4800 coins</option><option>Confidant — 8000 coins</option><option>Forever Friend — 15996 coins</option><option>CP Rings — 31996 coins</option></select>
- <button class="gold" style="width:100%" onclick="sendRelationship()">Send relationship</button>`);};
+window.openRelationship=async()=>{
+ const [cpD,relD]=await Promise.all([api('/api/cp/mine').catch(()=>({cp:null,incoming:[],outgoing:[]})),
+  api('/api/relationship/mine').catch(()=>({relationships:[]}))]);
+ const rels=(relD.relationships||[]).filter(r=>!/CP/i.test(r.kind||''));
+ sheet(`<h2>💞 CP Partner</h2>
+ ${cpCardHtml(cpD,true)}
+ ${!cpD.cp?`<h3 class="shine">Member ID se CP proposal bhejein</h3>
+  <input id="cp-id" placeholder="Member ID (e.g. 1002)" inputmode="numeric">
+  <button class="gold" style="width:100%" onclick="proposeCpById()">💞 Send CP Proposal</button>
+  <p class="hint">Ya room mein kisi ki DP / profile kholo aur wahan <b>💞 Make CP</b> dabao. Dono ki marzi zaroori hai — Accept ke baghair CP nahi banta. Ek banda, ek hi CP.</p>`:''}
+ <h3 class="shine">CP Level — dil ka safar</h3>
+ <div class="cp-level-row">${[1,3,5,7,10].map(l=>`<span class="cp-level-cell">${cpHeartSvg(l,44)}<small>Lv${l}${l===10?' MAX':''}</small></span>`).join('<span class="cp-arrow">→</span>')}</div>
+ <p class="hint center">Lv2 2,000 • Lv3 6,000 • Lv4 15,000 • Lv5 35,000 • Lv6 75,000 • Lv7 150,000 • Lv8 300,000 • Lv9 600,000 • Lv10 1,200,000 pts MAX. Upar ke level hard hain — zyada CP gifting lagegi.</p>
+ <h3 class="shine">Other Relationships</h3>
+ ${rels.map(r=>`<p class="hint">${esc(r.kind)}: ${esc(r.fromName)} → ${esc(r.toName)} • ${esc(r.status)}</p>`).join('')||'<p class="hint">None yet</p>'}
+ <input id="rel-id" placeholder="Member ID"><select id="rel-kind"><option>Brother — 19996 coins</option><option>Sister — 19996 coins</option><option>Brother and Sister — 23996 coins</option><option>Close Friend — 4800 coins</option><option>Confidant — 8000 coins</option><option>Forever Friend — 15996 coins</option></select>
+ <button style="width:100%" onclick="sendRelationship()">Send relationship</button>`);};
+window.proposeCpById=async()=>{const v=($('cp-id')&&$('cp-id').value||'').trim();
+ if(!v)return toast('Member ID likhein');
+ try{await post('/api/cp/propose',{displayId:v});toast('💞 CP proposal bhej diya — woh Accept kare to CP ban jayega');openRelationship();}
+ catch(e){toast(e.message)}};
 window.sendRelationship=async()=>{try{await post('/api/relationship',{displayId:$('rel-id').value,kind:$('rel-kind').value});toast('Sent');openRelationship();}catch(e){toast(e.message)}};
 window.reportIssue=async()=>{const text=await askSheet({title:'Report Issue',icon:'flag',hint:'Tell the Owner what went wrong. Your report goes straight to Sahil Khan.',label:'Describe the issue',placeholder:'Write the problem here…',multiline:true,okText:'Send Report'});if(!text||!text.trim())return;
  try{await post('/api/report',{text:text.trim()});toast('Report sent to Owner');}catch(e){toast(e.message)}};
@@ -2410,7 +2596,9 @@ let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){return `<span id="dm-nav-badge" class="dm-nav-badge" ${dmUnread?'':'hidden'}>${dmUnread>99?'99+':dmUnread}</span>`;}
 function updateDmBadge(){const b=$('dm-nav-badge');if(b){b.hidden=!dmUnread;b.textContent=dmUnread>99?'99+':dmUnread;}}
-async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();}catch(_){}}
+async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;updateDmBadge();
+ if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
+  toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Profile mein Accept karein');}}catch(_){}}
 function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(dmHeartbeat,15000);}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
 /* ===== Grace period: minimize = foran leave/offline NAHI (Koni) =====
@@ -2564,6 +2752,7 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
   ${dmAvatar(u,'avatar dm-head-av')}
   <div class="dm-head-main"><b><span class="presence-dot inline ${u.online?'online':'offline'}"></span>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
    <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')} • Lv${u.level||0}</small></div>
+  ${u.cp&&me.cp&&u.cp.partner&&u.cp.partner.id===me.id?`<span class="dm-intimacy cp-dm" title="CP Partner">💞 CP Lv${u.cp.level}</span>`:''}
   <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span>
   <button class="dm-head-btn" onclick="openDmMenu()" aria-label="Chat options">⋮</button></header>
   <main id="dm-messages" class="dm-messages">${dmMessagesHtml()}</main>
@@ -2654,7 +2843,7 @@ window.openDmMenu=()=>{const u=displayUser(dmOther),r=dmRelation||{};
   ${r.following?`<button style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">Unfollow</button>`
    :`<button class="gold" style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">${r.follower?'Follow back':'Follow'}</button>`}
   <button style="width:100%;margin-top:8px" onclick="closeSheet();reportIssue()">Report issue</button>`);};
-window.openDmGifts=()=>{const cats=['Recommend','Relation','Lucky','Event','Fun','SVIP','Celebrity'];
+window.openDmGifts=()=>{const cats=['CP','Recommend','Relation','Lucky','Event','Fun','SVIP','Celebrity'];
  const list=(cat.gifts||[]).filter(g=>g.cat===dmGiftTab);
  sheet(`<h2>${icon('gift','ic gold-ic')} Gift — ${esc(displayUser(dmOther).name)}</h2>
   <p class="hint">Balance ${coinIc()} ${coins()} • gift seedha private chat mein jayega</p>
@@ -2664,7 +2853,7 @@ window.openDmGifts=()=>{const cats=['Recommend','Relation','Lucky','Event','Fun'
    <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
    ||'<p class="hint">Nothing here yet</p>'}</div>`);};
 window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty});
- if(d){toast('Gift sent 🎁');levelUpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName==='Pyara Song'?16000:undefined);}};
+ if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName==='Pyara Song'?16000:undefined,d.cp&&d.cp.partner?{cp:true,cpLevel:d.cp.level}:null);}};
 window.followUser=async(id,after)=>{try{const d=await post('/api/follow',{userId:id});me=d.user;
   await refreshDmSummary();
   if(d.relation&&d.relation.friend)toast('Friend ban gaya ✓ — chat khul gayi 💬');
