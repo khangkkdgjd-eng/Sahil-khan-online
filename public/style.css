@@ -2438,3 +2438,75 @@ img{decoding:async}
 .dm-emoji-btn{font-size:21px!important;background:radial-gradient(circle at 35% 28%,#fff7cc,#fde68a 70%)!important;border-color:#f59e0b!important}
 .dm-text.dm-emoji-big{font-size:32px;line-height:1.2}
 @media(prefers-reduced-motion:reduce){.emoji-panel{animation:none}}
+
+/* ===== v79: mic DP BAHUT badi + REAL frame asset (flat SVG frame khatam) ===== */
+/* Koni: 48px DP bhi chhoti, gold SVG frame bhi fake. Ab occupied DP ~70px,
+   khaali mic chhote pyare waisay hi (v75 approved), frame photographic asset. */
+.vip-frame-real{position:absolute;left:50%;top:50%;width:148%;height:148%;
+ transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+.vip-frame-real>img{width:100%;height:100%;display:block;object-fit:contain;
+ animation:vfrGlow 2.2s ease-in-out infinite alternate}
+@keyframes vfrGlow{from{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,200,0,.45))}
+ to{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 15px rgba(255,205,0,.95))}}
+.vfr-shine{position:absolute;inset:2%;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 42%,rgba(255,255,255,.85) 50%,transparent 58% 100%);
+ -webkit-mask:radial-gradient(circle,transparent 61%,#000 63%,#000 76%,transparent 78%);
+ mask:radial-gradient(circle,transparent 61%,#000 63%,#000 76%,transparent 78%);
+ animation:vfrSpin 3.4s linear infinite;opacity:.8}
+@keyframes vfrSpin{to{transform:rotate(360deg)}}
+.vfr-spark{position:absolute;width:11%;height:11%;background:#fff;pointer-events:none;
+ clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+ filter:drop-shadow(0 0 6px #ffd700);animation:vfrTwinkle 1.5s ease-in-out infinite alternate}
+.vfr-spark.s1{top:7%;left:9%}.vfr-spark.s2{top:12%;right:7%;animation-delay:.5s}
+.vfr-spark.s3{bottom:13%;right:13%;animation-delay:1s;width:8%;height:8%}
+@keyframes vfrTwinkle{from{opacity:.25;transform:scale(.6) rotate(0)}to{opacity:1;transform:scale(1.2) rotate(35deg)}}
+/* asset hi frame hai: purani border/pseudo rings band */
+.vip-frame-live{border-color:transparent!important;box-shadow:none!important}
+.vip-frame-live::before,.vip-frame-live::after{display:none!important}
+.vip-frame-mini{animation:none!important;background:none!important;overflow:visible}
+.vip-frame-mini img{animation:none!important}
+.vip-frame-mini .vip-frame-real{width:146%;height:146%}
+.vip-card-dp .vip-frame-real{width:150%;height:150%}
+.chat-av .vip-frame-real{width:138%;height:138%}
+.mini-av .vip-frame-real{width:140%;height:140%}
+.pro-host-av .vip-frame-real{width:142%;height:142%}
+.seat-av .vip-frame-real{width:146%;height:146%}
+.royal-dp .vip-frame-real{width:calc((100% - 16px)*1.48);height:calc((100% - 16px)*1.48)}
+.royal-dp:not(.no-frame):not(.bought-frame):before,
+.royal-dp:not(.no-frame):not(.bought-frame)>i{display:none}
+/* occupied DP badi — har room mode */
+.demo-room .seat.taken .face,.demo-room .seat.taken .seat-av{width:72px;height:72px}
+.sweet-room .seat.taken .face,.family-room .seat.taken .face,
+.sweet-room .seat.taken .seat-av,.family-room .seat.taken .seat-av{width:72px;height:72px}
+.chat-room .seat.taken .face,.chat-room .seat.taken .seat-av{width:72px;height:72px}
+.meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:72px;height:72px}
+.yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:62px;height:62px}
+.couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:88px;height:88px}
+.demo-room .seat.taken{z-index:3}
+.demo-room .seat.taken .face,.sweet-room .seat.taken .face,.family-room .seat.taken .face,
+.chat-room .seat.taken .face,.yt-room .seat.taken .face,.couple-room .seat.taken .face,
+.meeting-room .seat.taken .face{background:none;border-color:transparent;box-shadow:none;animation:none}
+.seat.taken .seat-name{margin-top:17px;font-size:12.5px}
+.couple-room .seat.taken .seat-name{margin-top:20px;font-size:14px}
+.seat.taken .seat-mic-ic{width:22px;height:22px;right:-6px;bottom:-2px;z-index:5}
+.seat.taken .seat-sticker{width:58px}
+@media(max-width:520px){
+ .demo-room .seat.taken .face,.demo-room .seat.taken .seat-av{width:70px;height:70px}
+ .sweet-room .seat.taken .face,.family-room .seat.taken .face,
+ .sweet-room .seat.taken .seat-av,.family-room .seat.taken .seat-av{width:70px;height:70px}
+ .chat-room .seat.taken .face,.chat-room .seat.taken .seat-av{width:70px;height:70px}
+ .meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:70px;height:70px}
+ .yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:60px;height:60px}
+ .couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:84px;height:84px}
+ .demo-room .seats{gap:16px 2px}
+}
+@media(max-width:380px){
+ .demo-room .seat.taken .face,.demo-room .seat.taken .seat-av{width:66px;height:66px}
+ .sweet-room .seat.taken .face,.family-room .seat.taken .face,
+ .sweet-room .seat.taken .seat-av,.family-room .seat.taken .seat-av{width:66px;height:66px}
+ .chat-room .seat.taken .face,.chat-room .seat.taken .seat-av{width:66px;height:66px}
+ .meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:66px;height:66px}
+ .yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:56px;height:56px}
+ .couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:80px;height:80px}
+}
+@media(prefers-reduced-motion:reduce){.vip-frame-real>img,.vfr-shine,.vfr-spark{animation:none}}

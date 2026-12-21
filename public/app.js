@@ -257,58 +257,13 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
  if(u.role==='owner')return{color:'#ffd700',name:'Owner Frame',bought:false};
  return null;}
 
-/* v76 REAL royal gold frame — polished gold ring, faceted gemstones, golden
-   crown, shining banner. Leaf/wing (patte) frame Koni ne khatam karwaya:
-   fake lagta tha. Original artwork, DP centre mein saaf, full frame. */
+/* v79 REAL frame asset — photographic crown + beveled metallic gold ring,
+   faceted gems, engraved banner (public/assets/frames/frame-vipN/svipN.webp,
+   transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
+   CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const c=color||'#ffd700',uid=kind+lv,svip=kind==='SVIP';
- /* faceted gemstone on the ring */
- const gem=(x,y,r,fill)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
-  <polygon points="0,${-r} ${r*.78},${-r*.3} ${r*.5},${r*.85} ${-r*.5},${r*.85} ${-r*.78},${-r*.3}" fill="${fill}" stroke="#fff3c4" stroke-width="1.3"/>
-  <polygon points="0,${-r} ${r*.78},${-r*.3} 0,${r*.1} ${-r*.78},${-r*.3}" fill="#ffffff" opacity=".38"/>
-  <polygon points="0,${r*.1} ${r*.5},${r*.85} ${-r*.5},${r*.85}" fill="#000000" opacity=".22"/>
-  <circle cx="${-r*.28}" cy="${-r*.42}" r="${r*.2}" fill="#fff"/></g>`;
- /* gems around the gold band (top/bottom left free for crown + banner) */
- const gems=[35,65,95,125,155,205,235,265,295,325].map((deg,i)=>{
-  const a=deg*Math.PI/180,x=100+Math.cos(a)*71,y=100+Math.sin(a)*71;
-  return gem(x,y,i%2?6.4:8,i%2?'#fff7cc':c);}).join('');
- /* small polished gold beads on outer edge, like real jewellery */
- const beads=Array.from({length:36},(_,i)=>{const a=i*Math.PI/18;
-  return `<circle cx="${(100+Math.cos(a)*79.5).toFixed(1)}" cy="${(100+Math.sin(a)*79.5).toFixed(1)}" r="2.1" fill="${i%2?'#b45309':'#ffe27a'}" stroke="#7c2d12" stroke-width=".5"/>`;}).join('');
- const sparks=[[26,42],[174,38],[18,118],[182,122],[40,168],[160,170]].map((p,i)=>
-  `<path class="vipf-spark" style="animation-delay:${i*.26}s" d="M${p[0]} ${p[1]-8} L${p[0]+2.6} ${p[1]-2.6} L${p[0]+8} ${p[1]} L${p[0]+2.6} ${p[1]+2.6} L${p[0]} ${p[1]+8} L${p[0]-2.6} ${p[1]+2.6} L${p[0]-8} ${p[1]} L${p[0]-2.6} ${p[1]-2.6}Z" fill="#fff"/>`).join('');
- /* SVIP: warm flame-glow halo + rising embers (no cartoon flames) */
- const halo=svip?`<circle class="vipf-halo" cx="100" cy="100" r="86" fill="url(#vfh${uid})"/>`+
-  [[44,150],[66,166],[134,166],[156,148],[100,176]].map((p,i)=>
-  `<circle class="vipf-ember" style="animation-delay:${i*.5}s" cx="${p[0]}" cy="${p[1]}" r="${2.6-(i%3)*.5}" fill="#ffb300"/>`).join(''):'';
- return `<svg class="vip-frame-svg" viewBox="0 0 200 200" aria-hidden="true"><defs>
- <linearGradient id="vfg${uid}" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#fffbe6"/><stop offset=".22" stop-color="#f6c453"/>
-  <stop offset=".45" stop-color="#b45309"/><stop offset=".62" stop-color="#ffd700"/>
-  <stop offset=".8" stop-color="#92400e"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>
- <radialGradient id="vfh${uid}" cx=".5" cy=".5" r=".5">
-  <stop offset=".68" stop-color="${c}" stop-opacity="0"/>
-  <stop offset=".86" stop-color="#ff8a00" stop-opacity=".34"/>
-  <stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient></defs>
- ${halo}
- <circle cx="100" cy="100" r="71" fill="none" stroke="#5b2c02" stroke-width="13" opacity=".55"/>
- <circle cx="100" cy="100" r="71" fill="none" stroke="url(#vfg${uid})" stroke-width="10.5"/>
- <circle cx="100" cy="100" r="65.6" fill="none" stroke="#fff7cc" stroke-width="1.7"/>
- <circle cx="100" cy="100" r="76.4" fill="none" stroke="#7c2d12" stroke-width="1.4" opacity=".8"/>
- <path d="M42 62 A71 71 0 0 1 88 31" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity=".55"/>
- <circle class="vipf-shine" cx="100" cy="100" r="71" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="30 96" stroke-linecap="round"/>
- ${beads}${gems}
- <g class="vipf-crown">
-  <path d="M70 34 L78 10 L92 24 L100 4 L108 24 L122 10 L130 34 L124 44 L76 44Z" fill="url(#vfg${uid})" stroke="#7c2d12" stroke-width="1.6"/>
-  <path d="M76 40 L124 40 L122 47 L78 47Z" fill="#92400e"/>
-  <circle cx="78" cy="8" r="4.4" fill="#ffe27a" stroke="#b45309"/><circle cx="122" cy="8" r="4.4" fill="#ffe27a" stroke="#b45309"/>
-  <circle cx="100" cy="3.5" r="5" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
-  ${gem(100,30,7.5,c)}${gem(82,33,5,'#fff7cc')}${gem(118,33,5,'#fff7cc')}</g>
- <g class="vipf-banner">
-  <path d="M54 158 Q100 176 146 158 L140 182 Q100 194 60 182Z" fill="url(#vfg${uid})" stroke="#7c2d12" stroke-width="1.6"/>
-  <path d="M54 158 L42 150 L46 168 L58 170Z M146 158 L158 150 L154 168 L142 170Z" fill="#b45309" stroke="#7c2d12" stroke-width="1.2"/>
-  <text x="100" y="178" text-anchor="middle" font-size="16.5" font-weight="900" fill="#451a03" letter-spacing="1.2">${kind}${lv}</text></g>
- ${sparks}</svg>`;}
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=79';
+ return `<span class="vip-frame-real" aria-hidden="true"><img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
  const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true)
