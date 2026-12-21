@@ -706,10 +706,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     else if(c&&b.price)c.price=parseInt(b.price,10)||2000;save();return send(res,200,{ok:true});}
    if(p==='/api/owner/report/resolve'){const r=db.reports.find(x=>x.id===b.id);if(r)r.status='resolved';save();
     return send(res,200,{ok:true});}}
-  const file=p==='/'?'index.html':p.replace(/^\//,'');
+  const file=p==='/'?'index.html':(p==='/download'||p==='/app')?'download.html':p==='/apk'?'sahil-khan.apk':p.replace(/^\//,'');
   const full=path.join(PUBLIC_DIR,file);
   if(full.startsWith(PUBLIC_DIR)&&fs.existsSync(full)&&fs.statSync(full).isFile()){
-   const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4'};
+   const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.apk':'application/vnd.android.package-archive'};
    const ct=types[path.extname(full)]||'application/octet-stream';
    const stat=fs.statSync(full),etag='"'+stat.size+'-'+Math.floor(stat.mtimeMs)+'"';
    const cache=file.startsWith('assets/')?'public, max-age=2592000, immutable':'no-cache';
@@ -722,6 +722,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const useGz=body.gz&&/gzip/.test(req.headers['accept-encoding']||'');
    const headers={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,'Cache-Control':cache,'ETag':etag,'Vary':'Accept-Encoding'};
    if(useGz)headers['Content-Encoding']='gzip';
+   if(file.endsWith('.apk'))headers['Content-Disposition']='attachment; filename="sahil-khan.apk"';
    res.writeHead(200,headers);return res.end(useGz?body.gz:body.raw);}
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
