@@ -82,6 +82,18 @@ function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.fi
   toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp)};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
+/* Ghost cleanup: app kill / net band ho jaye to banda mic seat par atka na
+   rahe — 90s se heartbeat na aaye to room se leave + seat khaali.
+   (Minimize par client khud foran leave bhejta hai; ye sirf safety net hai.
+   Room khud saved rehta hai, sirf member/seat saaf hota hai.) */
+setInterval(()=>{let changed=false;for(const room of db.rooms||[]){
+  const stale=(room.members||[]).filter(m=>{const usr=db.users.find(x=>x.id===m.userId);
+   const ts=presence.get(m.userId)||(usr&&usr.lastSeen)||0;return now()-ts>90000;});
+  if(!stale.length)continue;const ids=new Set(stale.map(m=>m.userId));
+  room.members=room.members.filter(m=>!ids.has(m.userId));
+  room.seats.forEach(s=>{if(ids.has(s.userId)){s.userId=null;s.name=null;s.mic=false;}});
+  changed=true;try{broadcast(room.id,'room',roomView(room));}catch(_){}}
+ if(changed)save();},20000);
 const rtcSignals=new Map(); // roomId -> recent voice signals, replayed when a member's SSE (re)connects so an offer sent before they were listening is never lost
 function storeRtcSignal(roomId,sig){const arr=rtcSignals.get(roomId)||[];arr.push(sig);
  const cut=now()-120000;rtcSignals.set(roomId,arr.filter(x=>x.at>cut).slice(-300));}
@@ -468,6 +480,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{ok:true});}
    if(action==='leave'){room.members=room.members.filter(m=>m.userId!==u.id);
     room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
+    if(b.offline){presence.delete(u.id);u.lastSeen=now();} /* minimize = offline bhi */
     saveNow();broadcast(room.id,'room',roomView(room));return send(res,200,{ok:true,kept:true});}
    if(action==='kick'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
     room.members=room.members.filter(m=>m.userId!==b.userId);
