@@ -888,9 +888,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
- <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
- ${m?`<div class="seat-badges">${roomRoleBadge(s.userId)}${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}${cpBadge(m.cp)}</div>`:''}
- ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
+ <div class="seat-name">${m?esc(m.name)+' <span class="seat-flame">🔥</span>':s.n}</div>
  </div>`;}
 function seatsHtml(){return room.seats.map(seatHtml).join('');}
 
@@ -2597,6 +2595,7 @@ window.openUserProfile=async(id)=>{
   <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
    <span>Level ${u.level||0} • ${(u.xp||0).toLocaleString()} XP</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
    ${u.role==='owner'?'<span class="pill-gold">👑 Owner</span>':''}
+   ${room&&roomRoleOfId(u.id)==='super'?'<span class="pill-gold">⭐ Super Admin</span>':room&&roomRoleOfId(u.id)==='admin'?'<span class="pill-gold">🛡️ Admin</span>':''}
    ${u.vip?`<span class="pill-gold">VIP${u.vip}</span>`:''}
    ${u.svip?`<span class="pill-ice">💎 SVIP${u.svip}</span>`:''}
    <span>${u.online?'● Online':'● Offline'}</span></p>

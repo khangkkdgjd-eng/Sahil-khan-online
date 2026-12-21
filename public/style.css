@@ -2898,3 +2898,9 @@ body:has(.room-wrap) .toast{bottom:132px}
 }
 .family-room .seat.taken .face,.family-room .seat.taken .seat-av{width:min(56px,7dvh);height:min(56px,7dvh)}
 .sweet-room .seat.taken .face,.sweet-room .seat.taken .seat-av{width:min(62px,8dvh);height:min(62px,8dvh)}
+
+/* v92 Koni: seat ke neeche sirf simple naam (screenshot jaisa), baaki likhai profile ke andar */
+.seat-badges,.room-content .seat-num,.room-content .mic-on,.room-content .mic-off{display:none!important}
+.seat-name,.seat.taken .seat-name,.demo-room .seat-name,.sweet-room .seat-name,.family-room .seat-name,.chat-room .seat-name,.yt-room .seat-name{font-size:12.5px;font-weight:700;line-height:1.2;margin-top:12px;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.seat:not(.taken) .seat-name{margin-top:5px;font-size:11px;color:rgba(255,255,255,.85)}
+.seat-flame{font-size:11px}
