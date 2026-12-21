@@ -33,7 +33,7 @@ const presence=new Map(); // userId -> last heartbeat (ms); online = seen in las
 function touchPresence(u,persist){if(!u)return;const t=now();presence.set(u.id,t);u.lastSeen=t;if(persist)save();}
 function isOnline(u){if(!u||!presence.has(u.id))return false;return now()-presence.get(u.id)<45000;}
 function send(res,code,body,type){res.writeHead(code,{'Content-Type':type||'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(type?body:JSON.stringify(body));}
-function readBody(req){return new Promise(r=>{let s='';req.on('data',c=>{s+=c;if(s.length>2e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(s||'{}'))}catch(_){r({})}});});}
+function readBody(req){return new Promise(r=>{let s='',big=false;req.on('data',c=>{if(big)return;s+=c;if(s.length>3e6){big=true;s='';}});req.on('end',()=>{if(big)return r({__tooBig:true});try{r(JSON.parse(s||'{}'))}catch(_){r({})}});req.on('error',()=>r({}));});}
 // VIP/SVIP by points (recharge+gifting)
 /* VIP exact screenshot prices (golds/30 days): VIP2 100000, VIP3 300000,
    VIP4 750000 (renew 600000), VIP5 1350000 (renew 1080000),
@@ -52,7 +52,7 @@ function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;u.level=105;return;}
  u.level=Math.floor(Math.sqrt((u.xp||0)/100));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:u.profilePhotos||[],profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
 function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
@@ -109,27 +109,32 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
  r.payouts=r.bets.map(b=>{const won=b.choice===win[0];const pay=won?b.amount*win[2]:0;
   const u=db.users.find(x=>x.id===b.userId);if(u&&pay&&u.role!=='owner')u.coins+=pay;if(u&&pay)u.xp=(u.xp||0)+pay;
   if(u)levels(u);
-  return{userId:b.userId,name:b.name,displayId:b.displayId||(u&&u.displayId)||'',picture:b.picture||(u&&u.picture)||'',role:b.role||(u&&u.role)||'member',level:u?u.level:0,vip:u?u.vip:0,svip:u?u.svip:0,choice:b.choice,amount:b.amount,won,pay,at:b.at};});
+  return{userId:b.userId,name:b.name,displayId:b.displayId||(u&&u.displayId)||'',picture:b.picture||(u&&u.picture)||'',role:b.role||(u&&u.role)||'member',level:u?u.level:0,vip:u?u.vip:0,svip:u?u.svip:0,equipped:(u&&u.equipped)||b.equipped||{},customDp:!!(u&&u.customDp),choice:b.choice,amount:b.amount,won,pay,at:b.at};});
  const agg={};for(const x of r.payouts){const a=agg[x.userId]||(agg[x.userId]={...x,bet:0,pay:0,net:0});a.bet+=x.amount;a.pay+=x.pay;a.net=a.pay-a.bet;}
  r.allWinners=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).map((x,i)=>({...x,rank:i+1}));
  r.winners=r.allWinners.slice(0,3);
  r.losers=Object.values(agg).filter(x=>x.pay===0).sort((a,b)=>b.bet-a.bet);
  db.gameHistory.unshift({roundId:r.id,game:g,commit:r.commit,result:r.result,payouts:r.payouts,winners:r.winners,allWinners:r.allWinners,
   startedAt:r.startedAt||null,endsAt:r.endsAt,at:now(),totalBet:r.payouts.reduce((a,x)=>a+x.amount,0),totalPay:r.payouts.reduce((a,x)=>a+x.pay,0),players:Object.keys(agg).length});
- db.gameHistory=db.gameHistory.slice(0,100);save();
- setTimeout(()=>newRound(g),g==='greedy'?9000:5000);return r;}
+ db.gameHistory=db.gameHistory.slice(0,300);save();
+ setTimeout(()=>newRound(g),9000) /* 5s winner podium har game mein */;return r;}
+const pkFmt=(ts,opts)=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',...opts}).format(new Date(ts));}catch(_){return '';}};
 function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30).map(h=>{
   let wins=h.allWinners;
   if(!wins){const agg={};for(const x of (h.payouts||[])){const a=agg[x.userId||x.name]||(agg[x.userId||x.name]={...x,bet:0,pay:0,net:0});a.bet+=x.amount||0;a.pay+=x.pay||0;a.net=a.pay-a.bet;}
    wins=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).map((x,i)=>({...x,rank:i+1}));}
-  return{roundId:h.roundId,at:h.at,startedAt:h.startedAt||null,endsAt:h.endsAt||null,result:h.result,winners:wins,
+   wins=[...wins].sort((a,b)=>(b.pay||0)-(a.pay||0)||(b.net||0)-(a.net||0)).map((x,i)=>({...x,rank:i+1,bet:x.bet!=null?x.bet:(x.amount||0),net:x.net!=null?x.net:(x.pay||0)-(x.bet!=null?x.bet:(x.amount||0))}));
+   return{game:g,gameName:GAMES[g].name,roundId:h.roundId,at:h.at,
+    datePk:pkFmt(h.at,{day:'2-digit',month:'short',year:'numeric'}),
+    timePk:pkFmt(h.at,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}),
+    startedAt:h.startedAt||null,endsAt:h.endsAt||null,result:h.result,winners:wins,
    players:h.players||new Set((h.payouts||[]).map(x=>x.userId||x.name)).size,
    totalBet:h.totalBet!=null?h.totalBet:(h.payouts||[]).reduce((a,x)=>a+(x.amount||0),0),
    totalPay:h.totalPay!=null?h.totalPay:(h.payouts||[]).reduce((a,x)=>a+(x.pay||0),0)};});}
 function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
  return{game:g,roundId:r.id,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,options:GAMES[g].options.map(o=>({key:o[0],label:o[1],mult:o[2]})),
  startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],winners:r.winners||[],allWinners:r.allWinners||r.winners||[],losers:r.losers||[],
- bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,choice:b.choice,amount:b.amount,at:b.at||null})),
+ bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,at:b.at||null})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10),scoreboard:scoreboardFor(g)};}
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
@@ -223,6 +228,12 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    u.following=u.following||[];const i=u.following.indexOf(t.id);
    if(i>=0)u.following.splice(i,1);else u.following.push(t.id);
    save();return send(res,200,{user:pub(u),target:pub(t),relation:relationOf(u,t)});}
+  const upm=/^\/api\/users\/([^/]+)\/profile$/.exec(p);
+  if(upm&&req.method==='GET'){const key=decodeURIComponent(upm[1]);
+   const t=db.users.find(x=>x.id===key||x.displayId===key);
+   if(!t)return send(res,404,{error:'Member not found'});
+   return send(res,200,{user:pub(t),isMe:!!(u&&u.id===t.id),
+    relation:u&&u.id!==t.id?relationOf(u,t):null});}
   if(p==='/api/dm/inbox'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
    const ids=new Set([...(u.following||[]),
     ...db.users.filter(x=>(x.following||[]).includes(u.id)).map(x=>x.id),
@@ -296,13 +307,25 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,400,{error:'Photo too big — chhoti photo try karein'});
    u.picture=b.picture;u.customDp=true;save();return send(res,200,{user:pub(u)});}
   if(p==='/api/profile/photos'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   u.profilePhotos=Array.isArray(u.profilePhotos)?u.profilePhotos:[];
-   if(b.action==='remove'){const i=parseInt(b.index,10);if(i>=0&&i<u.profilePhotos.length)u.profilePhotos.splice(i,1);
-    save();return send(res,200,{user:pub(u)});}
+   if(b.__tooBig)return send(res,413,{error:'Photo too big — please choose a smaller photo'});
+   u.profilePhotos=(Array.isArray(u.profilePhotos)?u.profilePhotos:[]).slice(0,3);
+   const okPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=700000;
+   if(b.action==='remove'){const i=parseInt(b.index,10);
+    if(!(i>=0&&i<u.profilePhotos.length))return send(res,400,{error:'Photo not found'});
+    u.profilePhotos.splice(i,1);save();return send(res,200,{user:pub(u)});}
    if(b.action==='clear'){u.profilePhotos=[];save();return send(res,200,{user:pub(u)});}
-   if(typeof b.photo!=='string'||!b.photo.startsWith('data:image/')||b.photo.length>700000)
-    return send(res,400,{error:'Photo too big — chhoti photo try karein'});
-   if(u.profilePhotos.length>=4)return send(res,400,{error:'Maximum 4 background photos — pehle ek remove karein'});
+   if(Array.isArray(b.photos)){ /* bulk replace: set the 3 profile pictures at once */
+    if(b.photos.length>3)return send(res,400,{error:'Maximum 3 profile photos'});
+    if(!b.photos.every(okPhoto))return send(res,400,{error:'One photo is not a valid image — please try another'});
+    u.profilePhotos=b.photos.slice(0,3);save();return send(res,200,{user:pub(u)});}
+   if(!okPhoto(b.photo))return send(res,400,{error:'Photo too big or not an image — please choose another photo'});
+   if(b.action==='set'||b.index!=null){const i=parseInt(b.index,10);
+    if(!(i>=0&&i<3))return send(res,400,{error:'Choose photo slot 1, 2 or 3'});
+    if(i<u.profilePhotos.length)u.profilePhotos[i]=b.photo;
+    else if(i===u.profilePhotos.length)u.profilePhotos.push(b.photo);
+    else return send(res,400,{error:'Add the earlier photo first'});
+    save();return send(res,200,{user:pub(u)});}
+   if(u.profilePhotos.length>=3)return send(res,400,{error:'Maximum 3 profile photos — remove one first, or tap a photo to change it'});
    u.profilePhotos.push(b.photo);save();return send(res,200,{user:pub(u)});}
   if(p==='/api/profile/background'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const BGS={royal:0,ice:5000,purple:3000,rose:3000,emerald:4000,midnight:4000};
@@ -490,8 +513,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(u.role!=='owner')u.coins-=item.price;u.inventory.push(item.id);}
    u.equipped=u.equipped||{};u.equipped[item.cat]=item.id;save();return send(res,200,{user:pub(u),item});}
   // games
-  const gm=/^\/api\/games\/(greedy|supercar|football)(\/bet)?$/.exec(p);
+  const gm=/^\/api\/games\/(greedy|supercar|football)(\/bet|\/scoreboard)?$/.exec(p);
   if(gm){const g=gm[1];
+   if(gm[2]==='/scoreboard')return send(res,200,{game:g,name:GAMES[g].name,scoreboard:scoreboardFor(g)});
    if(!gm[2])return send(res,200,roundView(g));
    if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
    if(db.settings.games&&db.settings.games[g]===false)return send(res,403,{error:'Game disabled by Owner'});
@@ -502,7 +526,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g)});
    if(u.role!=='owner'&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
    if(u.role!=='owner')u.coins-=amount;
-   r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,choice:b.choice,amount,at:now()});save();
+   levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,at:now()});save();
    return send(res,200,{ok:true,user:pub(u),round:roundView(g)});}
   if(p==='/api/minigame'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const amount=Math.min(100000,Math.max(10,Math.floor(Number(b.amount)||100)));
