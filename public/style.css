@@ -202,3 +202,45 @@ iframe.yt{box-shadow:0 0 24px rgba(255,200,0,.55)}
 .oauth-btn.xx{background:linear-gradient(90deg,#2b2b2b,#000)}
 .oauth-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);font-weight:900;font-size:16px;flex:none}
 .oauth-btn.gg .oauth-ic{background:#fff;border:1px solid #dadce0;color:#4285f4}
+
+/* Demo pictures everywhere: room theme full-cover behind room, translucent panels */
+.room-stage{position:relative;overflow:hidden;background:#160a2e;padding:0}
+.room-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+.room-bg-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+background:linear-gradient(180deg,rgba(20,5,40,.18),rgba(20,5,40,.38) 55%,rgba(20,5,40,.62))}
+.room-content{position:relative;z-index:2;padding:16px}
+.room-stage .banner{background:linear-gradient(90deg,rgba(255,138,0,.88),rgba(255,215,0,.88),rgba(255,138,0,.88))}
+.room-stage .chat{background:rgba(0,0,0,.34)}
+.room-stage .seat{background:radial-gradient(circle at 50% 28%,rgba(255,230,150,.42),rgba(40,12,80,.62) 68%)}
+.room-stage button{background:rgba(44,21,80,.82)}
+.room-stage button.gold{background:linear-gradient(90deg,#ffb300,#ffe27a,#ffb300)}
+.room-cover{width:100%;height:104px;object-fit:cover;border-radius:14px;border:1.5px solid #ffd700;display:block;margin-bottom:8px}
+.splash-img{width:100%;max-height:300px;object-fit:cover;border-radius:20px;border:2px solid #ffd700;
+box-shadow:0 0 26px rgba(255,200,0,.5);display:block}
+.emblem-img{width:min(46vw,180px);height:auto;display:block;margin:6px auto;filter:drop-shadow(0 0 16px rgba(255,200,0,.75))}
+.tier-card .emblem-img{width:92px}
+.wheel-center-img{width:58%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #ffd700;margin-bottom:2px}
+.art-frame{border:4px solid var(--fc,#ffd700);box-shadow:0 0 20px var(--fc,#ffd700),inset 0 0 14px rgba(255,255,255,.4);overflow:hidden;padding:0}
+.art-frame img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.art-frame .frame-gem{position:absolute;top:-2px;left:50%;transform:translateX(-50%) rotate(45deg);width:13px;height:13px;
+background:linear-gradient(135deg,#fff,var(--fc,#ffd700));border:1.5px solid #fff;box-shadow:0 0 10px var(--fc,#ffd700);z-index:2}
+body{background:linear-gradient(165deg,rgba(42,10,74,.88),rgba(109,40,168,.82) 35%,rgba(180,83,9,.78) 75%,rgba(26,16,51,.92)),url(assets/palace-bg.webp) center/cover fixed}
+.room-wrap{max-width:900px;padding:6px 6px 92px}
+.room-stage{min-height:calc(100vh - 96px);border-radius:22px}
+.seat.locked-seat{background:radial-gradient(circle at 50% 28%,rgba(255,120,120,.75),rgba(140,10,20,.88) 68%);border-color:#fca5a5}
+.seat .face{overflow:visible;background:none;border:none;width:52px;height:52px}
+.seat-av{width:52px;height:52px;font-size:22px;border-width:3px}
+.seat-name{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-badges .badge{font-size:9px;padding:1px 5px}
+.sticker-img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #ffd700}
+.gift-receivers{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.level-bar{display:flex;align-items:center;gap:8px;margin:8px 0;color:#ffe27a;font-weight:800}
+.level-bar i{flex:1;height:10px;border-radius:99px;background:linear-gradient(90deg,#ffb300,#ffe27a);box-shadow:0 0 12px rgba(255,200,0,.7);max-width:100%}
+.mall-detail-art .art{width:150px;height:150px;margin:8px auto}
+.profile-card{overflow:hidden;padding-top:0}
+.profile-cover{width:calc(100% + 32px);margin:0 -16px;height:150px;object-fit:cover;display:block}
+.profile-card .big-av{margin-top:-52px;position:relative;z-index:2}
+.lb-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.seat-preview{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.seat-preview span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 35% 30%,#fde68a,#92400e);border:2px solid #ffd700;font-size:12px;font-weight:800;color:#3a2400}
