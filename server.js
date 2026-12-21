@@ -188,13 +188,64 @@ function ensureCpProposalPms(){let changed=false;
  for(const r of db.cpRequests||[]){if(r.status!=='pending')continue;
   const has=(db.privateMessages||[]).some(m=>m.type==='cp'&&m.cpKind==='proposal'&&m.cpRequestId===r.id);
   if(!has){const from=db.users.find(x=>x.id===r.fromId);
+   /* Backfill PM ka time NOW rakho — purana r.at hota to inbox mein row
+      neeche dab jati thi aur partner ko proposal nazar hi nahi aata tha. */
    pushCpPm(r.fromId,r.toId,r,'proposal',
-    '💞 CP Proposal — '+(from?from.name:'Member')+' aapko CP partner banana chahta hai',r.at);
+    '💞 CP Proposal — '+(from?from.name:'Member')+' aapko CP partner banana chahta hai');
    changed=true;}}
  if(changed)save();return changed;}
 function cpPmView(m){if(!m||m.type!=='cp')return m;
  const r=(db.cpRequests||[]).find(x=>x.id===m.cpRequestId);
  return{...m,cpStatus:r?r.status:(m.cpKind==='proposal'?'pending':m.cpKind)};}
+/* DIRECT CP (Koni order): Sahil Khan 1111 <-> MuSkAn Malik 1003 CP seedha
+   FULL Lv10 MAX lagta hai — Muskan ko Accept ki mehnat nahi. Idempotent:
+   bond pehle se ho to level/intimacy rehta hai (Lv10 se kam ho to MAX tak
+   badh jata hai, Koni ki marzi). Koi ek kisi aur ke saath CP mein ho to
+   woh bond chup-chaap nahi tootta — conflict report hota hai. Break CP /
+   Owner remove par revoked flag lagta hai, restart par seed wapas nahi aata;
+   Owner panel se dobara direct CP lag sakta hai. */
+const DIRECT_CP_SEEDS=[{a:'1111',b:'1003',level:10}];
+const cpPairKey=(a,b)=>[String(a),String(b)].sort().join(':');
+function cpExistingIntimacy(aId,bId){let pts=0;
+ for(const g of db.gifts||[]){if(!((g.fromId===aId&&g.toId===bId)||(g.fromId===bId&&g.toId===aId)))continue;
+  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift||x.id===g.giftId);
+  pts+=(cat&&cat.cat==='CP')?(Number(g.cost)||0):Math.floor((Number(g.cost)||0)/10);}
+ for(const r of db.relationships||[])if((r.fromId===aId&&r.toId===bId)||(r.fromId===bId&&r.toId===aId))pts+=Number(r.points)||0;
+ return pts;}
+function setDirectCp(a,b,level,source){
+ if(!a||!b||a.id===b.id)return{ok:false,error:'Do alag member chunein'};
+ const lv=Math.max(1,Math.min(CP_MAX_LEVEL,Math.floor(Number(level)||1)));
+ const bondA=cpBondOf(a.id),bondB=cpBondOf(b.id);
+ if(bondA&&bondA===bondB){let changed=false;const need=cpPointsForLevel(lv);
+  if((bondA.points||0)<need){bondA.points=need;changed=true;}
+  if(!bondA.direct){bondA.direct=true;changed=true;}
+  for(const x of db.cpRequests||[])if(x.status==='pending'&&((x.fromId===a.id&&x.toId===b.id)||(x.fromId===b.id&&x.toId===a.id))){x.status='accepted';x.respondedAt=now();changed=true;}
+  if(changed){pushCpPm(a.id,b.id,null,'accepted','💞 CP lag gaya — '+a.name+' ❤️ '+b.name+', CP Lv'+cpLevelFromPoints(bondA.points)+(cpLevelFromPoints(bondA.points)>=10?' MAX 👑':''));
+   saveNow();broadcastCpRooms([a.id,b.id],null);}
+  return{ok:true,bond:bondA,existing:true,level:cpLevelFromPoints(bondA.points)};}
+ if(bondA||bondB)return{ok:false,conflict:true,
+  error:(bondA?a.name:b.name)+' ka CP pehle se kisi aur ke saath hai — woh bond nahi toda gaya'};
+ const bond={id:id(),aId:a.id,bId:b.id,points:Math.max(cpExistingIntimacy(a.id,b.id),cpPointsForLevel(lv)),at:now(),direct:true,source:source||'direct'};
+ db.cpBonds=db.cpBonds||[];db.cpBonds.push(bond);
+ let acceptedReq=null;
+ for(const x of db.cpRequests||[]){if(x.status!=='pending')continue;
+  if((x.fromId===a.id&&x.toId===b.id)||(x.fromId===b.id&&x.toId===a.id)){x.status='accepted';x.respondedAt=now();acceptedReq=x;}
+  else if(x.fromId===a.id||x.toId===a.id||x.fromId===b.id||x.toId===b.id)x.status='cancelled';}
+ const lvl=cpLevelFromPoints(bond.points);
+ pushCpPm(a.id,b.id,acceptedReq,'accepted','💞 CP lag gaya — '+a.name+' ❤️ '+b.name+', CP Lv'+lvl+(lvl>=10?' MAX 👑':''));
+ saveNow();broadcastCpRooms([a.id,b.id],'💞 '+a.name+' aur '+b.name+' ab CP partners hain! CP Lv'+lvl+(lvl>=10?' MAX 👑':''));
+ return{ok:true,bond,created:true,level:lvl};}
+function ensureDirectCpSeeds(){const out=[];
+ for(const seed of DIRECT_CP_SEEDS){const key=cpPairKey(seed.a,seed.b);
+  if((db.cpDirectRevoked||[]).includes(key)){out.push({key,revoked:true});continue;}
+  const a=db.users.find(x=>x.displayId===seed.a),b=db.users.find(x=>x.displayId===seed.b);
+  if(!a||!b){out.push({key,waiting:true});continue;}
+  out.push({key,...setDirectCp(a,b,seed.level,'koni-direct-seed')});}
+ return out;}
+/* Proposal visibility repair: har relevant fetch (me/presence/inbox/cp)
+   par direct seed + pending proposal PM backfill — proposal kahin atke na. */
+function repairCpVisibility(){try{ensureDirectCpSeeds();}catch(e){console.error('direct cp',e.message);}
+ try{ensureCpProposalPms();}catch(e){console.error('cp pm',e.message);}}
 function broadcastCpRooms(userIds,text){for(const room of db.rooms||[]){
   if(!(room.members||[]).some(m=>userIds.includes(m.userId)))continue;
   try{broadcast(room.id,'room',roomView(room));if(text)broadcast(room.id,'party',{tool:'CP',text,by:'Sahil Khan'});}catch(_){}}}
@@ -372,6 +423,7 @@ function dmIntimacy(a,b){const msgs=dmBetween(a,b).length;
 function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]||null;
  return{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),
   cpProposal:(db.cpRequests||[]).some(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending'),
+  cpRequestId:(()=>{const r=(db.cpRequests||[]).find(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending');return r?r.id:null;})(),
   unread:msgs.filter(m=>m.toId===u.id&&!m.readAt).length,
   lastMessage:last?{type:last.type,text:last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
 const staticCache=new Map();
@@ -443,7 +495,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(p.endsWith('/logout')){const lu=currentUser(req);if(lu){presence.delete(lu.id);explicitOffline.add(lu.id);lu.lastSeen=now();
      for(const r of db.rooms||[]){if((r.members||[]).some(m=>m.userId===lu.id)){r.members=r.members.filter(m=>m.userId!==lu.id);r.seats.forEach(x=>{if(x.userId===lu.id){x.userId=null;x.name=null;x.mic=false;}});try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
      saveNow();}res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
-  if(p==='/api/me'){const mu=currentUser(req);touchPresence(mu,false);return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
+  if(p==='/api/me'){const mu=currentUser(req);touchPresence(mu,false);if(mu)repairCpVisibility();return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
   const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false);
   if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    if(b.online===false){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();
@@ -452,10 +504,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       r.seats.forEach(x=>{if(x.userId===u.id){x.userId=null;x.name=null;x.mic=false;}});
       try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
      save();}else touchPresence(u,true); /* away:true = minimize, grace yahin se shuru */
-   ensureCpProposalPms();
+   repairCpVisibility();
    const cpPend=(db.cpRequests||[]).filter(r=>r.toId===u.id&&r.status==='pending');
    return send(res,200,{ok:true,online:isOnline(u),unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length,
-    cpPending:cpPend.length,cpLatest:cpPend.length?cpRequestView(cpPend[cpPend.length-1]):null});}
+    cpPending:cpPend.length,cpLatest:cpPend.length?cpRequestView(cpPend[cpPend.length-1]):null,cpIncoming:cpPend.map(cpRequestView),cpState:cpStateFor(u)});}
   if(p==='/api/rtc/config'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
    const iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun.relay.metered.ca:80']}];
    if(process.env.TURN_URL)iceServers.push({urls:process.env.TURN_URL.split(',').map(x=>x.trim()).filter(Boolean),
@@ -489,7 +541,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      incoming:(()=>{const r=(db.cpRequests||[]).find(x=>x.fromId===t.id&&x.toId===u.id&&x.status==='pending');return r?cpRequestView(r):null;})(),
      outgoing:(()=>{const r=(db.cpRequests||[]).find(x=>x.fromId===u.id&&x.toId===t.id&&x.status==='pending');return r?cpRequestView(r):null;})()}:null});}
   if(p==='/api/dm/inbox'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
-   ensureCpProposalPms();
+   repairCpVisibility();
    const ids=new Set([...(u.following||[]),
     ...db.users.filter(x=>(x.following||[]).includes(u.id)).map(x=>x.id),
     ...(db.privateMessages||[]).filter(m=>m.fromId===u.id||m.toId===u.id).map(m=>m.fromId===u.id?m.toId:m.fromId)]);
@@ -497,13 +549,13 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const known=new Set(people.map(x=>x.user.id));
    const suggestions=[...db.users].filter(x=>x.id!==u.id&&!known.has(x.id)&&!x.blocked)
     .sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(t=>dmPerson(u,t));
-   people.sort((a,b)=>((b.lastMessage||{}).at||0)-((a.lastMessage||{}).at||0)||(b.user.online-a.user.online));
-   return send(res,200,{people,suggestions,unread:people.reduce((s,x)=>s+x.unread,0)});}
+   people.sort((a,b)=>((b.cpProposal?1:0)-(a.cpProposal?1:0))||((b.lastMessage||{}).at||0)-((a.lastMessage||{}).at||0)||(b.user.online-a.user.online));
+   return send(res,200,{people,suggestions,unread:people.reduce((s,x)=>s+x.unread,0),cpIncoming:cpStateFor(u).incoming,cpState:cpStateFor(u)});}
   const dmm=/^\/api\/dm\/([a-z0-9]+)$/.exec(p);
   if(dmm&&(req.method==='GET'||req.method==='POST')){if(!u)return send(res,401,{error:'Login required'});
    const t=db.users.find(x=>x.id===dmm[1]);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
    if(req.method==='GET'){const since=parseInt(url.searchParams.get('since')||'0',10);
-    ensureCpProposalPms();
+    repairCpVisibility();
     let changed=false;for(const m of db.privateMessages||[])if(m.fromId===t.id&&m.toId===u.id&&!m.readAt){m.readAt=now();changed=true;}
     if(changed)save();
     const msgs=dmBetween(u.id,t.id).filter(m=>m.at>since||m.type==='cp').slice(-200).map(cpPmView);
@@ -952,7 +1004,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
 
   /* ===== CP process: propose / accept / reject / cancel / break ===== */
   if(p==='/api/cp/mine'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
-   ensureCpProposalPms();return send(res,200,cpStateFor(u));}
+   repairCpVisibility();return send(res,200,cpStateFor(u));}
   if(p==='/api/cp/propose'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const b=await readBody(req);
    const t=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
@@ -961,8 +1013,12 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(u.blocked||t.blocked)return send(res,403,{error:'Blocked by Owner'});
    if(cpBondOf(u.id))return send(res,409,{error:'Aapka CP pehle se hai — pehle woh break karein'});
    if(cpBondOf(t.id))return send(res,409,{error:t.name+' ka CP pehle se hai'});
-   if((db.cpRequests||[]).some(r=>r.fromId===u.id&&r.toId===t.id&&r.status==='pending'))
-    return send(res,409,{error:'Proposal pehle se bheja hua hai — jawab ka wait karein'});
+   const dup=(db.cpRequests||[]).find(r=>r.fromId===u.id&&r.toId===t.id&&r.status==='pending');
+   if(dup){/* Dobara bhejna = nudge: partner ko PM phir se unread show hoga */
+    if(dup.nudgedAt&&now()-dup.nudgedAt<60000)return send(res,429,{error:'Proposal pehle se bheja hai — partner ke PM mein hai, thodi der wait karein',request:cpRequestView(dup)});
+    dup.nudgedAt=now();
+    pushCpPm(u.id,t.id,dup,'proposal','💞 CP Proposal — '+u.name+' aapko CP partner banana chahta hai');
+    saveNow();return send(res,200,{request:cpRequestView(dup),resent:true,cpState:cpStateFor(u)});}
    const rev=(db.cpRequests||[]).find(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending');
    if(rev)return send(res,409,{error:t.name+' ne aapko pehle hi CP proposal bheja hai — Chat (PM) mein Accept karein',request:cpRequestView(rev)});
    const r={id:id(),fromId:u.id,toId:t.id,status:'pending',at:now()};
@@ -970,6 +1026,22 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    pushCpPm(u.id,t.id,r,'proposal','💞 CP Proposal — '+u.name+' aapko CP partner banana chahta hai');
    saveNow();
    return send(res,200,{request:cpRequestView(r),cpState:cpStateFor(u)});}
+  if(p==='/api/cp/resend'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
+   const b=await readBody(req);
+   let r=(db.cpRequests||[]).find(x=>x.id===b.id&&x.fromId===u.id&&x.status==='pending');
+   if(!r){const t=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
+    if(t)r=(db.cpRequests||[]).find(x=>x.fromId===u.id&&x.toId===t.id&&x.status==='pending');
+    if(!r&&t){/* purana proposal cancel/reject ho gaya tha — naya bhej do */
+     if(cpBondOf(u.id)||cpBondOf(t.id))return send(res,409,{error:'CP pehle se hai'});
+     r={id:id(),fromId:u.id,toId:t.id,status:'pending',at:now()};
+     db.cpRequests=db.cpRequests||[];db.cpRequests.push(r);
+     pushCpPm(u.id,t.id,r,'proposal','💞 CP Proposal — '+u.name+' aapko CP partner banana chahta hai');
+     saveNow();return send(res,200,{request:cpRequestView(r),resent:true,cpState:cpStateFor(u)});}}
+   if(!r)return send(res,404,{error:'Pending proposal nahi mila'});
+   if(r.nudgedAt&&now()-r.nudgedAt<60000)return send(res,429,{error:'Abhi abhi bheja hai — thodi der wait karein',request:cpRequestView(r)});
+   r.nudgedAt=now();
+   pushCpPm(u.id,r.toId,r,'proposal','💞 CP Proposal — '+u.name+' aapko CP partner banana chahta hai');
+   saveNow();return send(res,200,{request:cpRequestView(r),resent:true,cpState:cpStateFor(u)});}
   if(p==='/api/cp/respond'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const b=await readBody(req);
    const r=(db.cpRequests||[]).find(x=>x.id===b.id);
@@ -1002,7 +1074,14 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/cp/break'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const bond=cpBondOf(u.id);if(!bond)return send(res,404,{error:'Aapka koi CP nahi hai'});
    const pid=cpPartnerId(bond,u.id),partner=db.users.find(x=>x.id===pid);
-   db.cpBonds=db.cpBonds.filter(x=>x.id!==bond.id);saveNow();
+   db.cpBonds=db.cpBonds.filter(x=>x.id!==bond.id);
+   /* Direct seed wala CP break ho to restart par zabardasti wapas na aaye */
+   if(partner&&DIRECT_CP_SEEDS.some(sd=>cpPairKey(sd.a,sd.b)===cpPairKey(u.displayId,partner.displayId))){
+    db.cpDirectRevoked=db.cpDirectRevoked||[];
+    const k=cpPairKey(u.displayId,partner.displayId);
+    if(!db.cpDirectRevoked.includes(k))db.cpDirectRevoked.push(k);}
+   if(partner)pushCpPm(u.id,pid,null,'cancelled','💔 CP break ho gaya — '+u.name+' ne CP khatam kar diya');
+   saveNow();
    broadcastCpRooms([u.id,pid],null);
    return send(res,200,{ok:true,cpState:cpStateFor(u),user:pub(u),
     message:'CP break ho gaya'+(partner?' — '+partner.name+' ke saath':'' )});}
@@ -1082,6 +1161,26 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     levels(t);saveNow();
     for(const r of db.rooms||[])if((r.members||[]).some(m=>m.userId===t.id)){try{broadcast(r.id,'room',roomView(r));}catch(_){}}
     return send(res,200,{ok:true,target:pub(t)});}
+   if(p==='/api/owner/cp-direct'){const a=db.users.find(x=>x.id===b.aUserId||x.displayId===String(b.aDisplayId||''));
+    const t=db.users.find(x=>x.id===b.bUserId||x.displayId===String(b.bDisplayId||''));
+    if(!a||!t)return send(res,404,{error:'Member not found — dono ID check karein'});
+    db.audit=db.audit||[];
+    if(b.action==='remove'){const bond=cpBondOf(a.id);
+     if(!bond||cpPartnerId(bond,a.id)!==t.id)return send(res,404,{error:'In dono ka CP nahi hai'});
+     db.cpBonds=db.cpBonds.filter(x=>x.id!==bond.id);
+     db.cpDirectRevoked=db.cpDirectRevoked||[];const k=cpPairKey(a.displayId,t.displayId);
+     if(!db.cpDirectRevoked.includes(k))db.cpDirectRevoked.push(k);
+     pushCpPm(u.id,t.id,null,'cancelled','💔 CP Owner ne khatam kar diya');
+     db.audit.unshift({action:'cp-direct remove '+a.displayId+' x '+t.displayId,at:now(),kind:'cp-direct-remove'});
+     saveNow();broadcastCpRooms([a.id,t.id],null);
+     return send(res,200,{ok:true,removed:true});}
+    const level=Math.max(1,Math.min(10,parseInt(b.level,10)||10));
+    db.cpDirectRevoked=(db.cpDirectRevoked||[]).filter(k=>k!==cpPairKey(a.displayId,t.displayId));
+    const out=setDirectCp(a,t,level,'owner-panel');
+    if(!out.ok)return send(res,409,{error:out.error||'CP nahi lag saka',conflict:!!out.conflict});
+    db.audit.unshift({action:'cp-direct set '+a.displayId+' x '+t.displayId+' Lv'+out.level,at:now(),kind:'cp-direct'});
+    saveNow();
+    return send(res,200,{ok:true,level:out.level,created:!!out.created,cp:cpViewFor(a.id)});}
    if(p==='/api/owner/room/delete'){db.rooms=db.rooms.filter(r=>r.id!==b.roomId);db.audit.unshift({action:'room delete '+b.roomId,at:now()});save();return send(res,200,{ok:true});}
    if(p==='/api/owner/room/feature'){db.settings.featuredRoom=b.roomId||'';db.audit.unshift({action:'feature room',at:now()});save();return send(res,200,{ok:true});}
    if(p==='/api/owner/celebrity'){const c=(db.celebrity||[]).find(x=>x.id===b.id);
@@ -1125,4 +1224,5 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
+repairCpVisibility(); /* direct CP Lv10 seed + proposal PM backfill — startup par */
 server.listen(PORT,()=>console.log(`Sahil Khan Online listening on :${PORT}`));
