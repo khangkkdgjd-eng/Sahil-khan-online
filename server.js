@@ -248,7 +248,7 @@ function repairCpVisibility(){try{ensureDirectCpSeeds();}catch(e){console.error(
  try{ensureCpProposalPms();}catch(e){console.error('cp pm',e.message);}}
 function broadcastCpRooms(userIds,text){for(const room of db.rooms||[]){
   if(!(room.members||[]).some(m=>userIds.includes(m.userId)))continue;
-  try{broadcast(room.id,'room',roomView(room));if(text)broadcast(room.id,'party',{tool:'CP',text,by:'Sahil Khan'});}catch(_){}}}
+  try{pairCpSeats(room,null,true);broadcast(room.id,'room',roomView(room));if(text)broadcast(room.id,'party',{tool:'CP',text,by:'Sahil Khan'});}catch(_){}}}
 /* CP gift partner ko = poore coins CP points; partner ko koi bhi gift =
    coins/10 intimacy. CP gift ghair-partner ko bhi ja sakta hai (gift
    wall/effect waisa hi), magar CP level sirf partner gifts se badhta hai. */
@@ -344,7 +344,64 @@ function roomRankOf(room,user){const r=roomRoleOf(room,user);return r==='owner'?
 function roomRankById(room,userId){if(!userId)return 0;if(room.ownerId===userId)return 3;
  const u=db.users.find(x=>x.id===userId);if(u&&u.role==='owner')return 3;
  const a=(room.admins||{})[userId];return a==='super'?2:a==='admin'?1:0;}
-function roomView(r){if(pruneRoomMembers(r))save();
+/* v85 CP partners PAAS-PAAS baithte hain (Koni: door-door nahi, ek hi
+   mic ke paas, dil beech mein). Dono seated door hon to adjacent kar do;
+   doosra partner join/seat le to partner ke neighbour seat par; neighbour
+   bhara ho to dono ko khaali adjacent pair par; teesre ko kabhi seat se
+   nahi hataya jata; locked seat sirf Owner/Super rank par use hoti hai;
+   mic on/off move par waisa hi rehta hai. */
+function cpSeatRows(room){const n=(room.seats||[]).length;
+ if(room.type==='sweet'&&n===10)return[[1,2],[3,4,5,6],[7,8,9,10]];
+ const cols=room.type==='couple'?2:(n>8?5:4),rows=[];
+ for(let i=1;i<=n;i+=cols)rows.push(Array.from({length:Math.min(cols,n-i+1)},(_,k)=>i+k));
+ return rows;}
+function cpAdjacent(room,a,b){return cpSeatRows(room).some(r=>{const i=r.indexOf(a),j=r.indexOf(b);return i>=0&&j>=0&&Math.abs(i-j)===1;});}
+function cpNeighbourSeats(room,n){const out=[];for(const r of cpSeatRows(room)){const i=r.indexOf(n);if(i<0)continue;
+ if(i>0)out.push(r[i-1]);if(i<r.length-1)out.push(r[i+1]);}return out;}
+function pairCpSeats(room,focusId,seatAudience){
+ if(!room||!Array.isArray(room.seats))return false;let changed=false;
+ const seatOf=id=>room.seats.find(x=>x.userId===id)||null;
+ const byN=n=>room.seats.find(x=>x.n===n)||null;
+ const member=id=>(room.members||[]).some(m=>m.userId===id);
+ const moveTo=(userId,dest,micDefault)=>{const from=seatOf(userId);
+   const mic=from?!!from.mic:!!micDefault,om=from?!!from.ownerMuted:false;
+   const u=db.users.find(x=>x.id===userId);
+   if(from){from.userId=null;from.name=null;from.mic=false;from.ownerMuted=false;}
+   dest.userId=userId;dest.name=u?u.name:dest.name;dest.mic=mic;dest.ownerMuted=om;dest.locked=false;changed=true;};
+ for(const bond of db.cpBonds||[]){
+  let A=bond.aId,B=bond.bId;
+  if(!member(A)||!member(B))continue;
+  /* focus wala banda move hoga, partner apni seat par rahega pehle */
+  if(focusId===A){const t=A;A=B;B=t;}
+  const canLocked=Math.max(roomRankById(room,A),roomRankById(room,B))>=2;
+  const usable=st=>st&&!st.userId&&(!st.locked||canLocked);
+  let sa=seatOf(A),sb=seatOf(B);
+  if(sa&&sb&&cpAdjacent(room,sa.n,sb.n))continue;
+  if(!sa&&!sb)continue;
+  if(sa&&!sb&&!seatAudience)continue;
+  if(!sa&&sb&&!seatAudience)continue;
+  /* 1) B ko A ke neighbour par (ya A ko B ke neighbour par) */
+  let done=false;
+  if(sa){for(const n of cpNeighbourSeats(room,sa.n)){const d=byN(n);
+    if(usable(d)){moveTo(B,d,false);done=true;break;}}}
+  if(!done&&sb){for(const n of cpNeighbourSeats(room,sb.n)){const d=byN(n);
+    if(usable(d)){moveTo(A,d,false);done=true;break;}}}
+  if(done)continue;
+  /* 2) khaali adjacent pair par dono ko (teesra koi nahi hatta) */
+  sa=seatOf(A);sb=seatOf(B);
+  for(const row of cpSeatRows(room)){let placed=false;
+   for(let i=0;i<row.length-1;i++){const d1=byN(row[i]),d2=byN(row[i+1]);
+    const free1=usable(d1)||(sa&&d1===sa),free2=usable(d2)||(sb&&d2===sb);
+    if(free1&&free2&&(d1!==sa||d2!==sb)){
+     const micA=sa?!!sa.mic:false,micB=sb?!!sb.mic:false;
+     if(sa&&sa!==d1&&sa!==d2){sa.userId=null;sa.name=null;sa.mic=false;}
+     if(sb&&sb!==d1&&sb!==d2){sb.userId=null;sb.name=null;sb.mic=false;}
+     moveTo(A,d1,micA);moveTo(B,d2,micB);placed=true;break;}}
+   if(placed)break;}
+ }
+ if(changed)save();
+ return changed;}
+function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false);}catch(_){}
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
@@ -712,7 +769,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(action==='join'){levels(u);pruneRoomMembers(room);
      if(!room.members.some(m=>m.userId===u.id))
       room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}});
-    save();broadcast(room.id,'room',roomView(room));
+    pairCpSeats(room,u.id,true);save();broadcast(room.id,'room',roomView(room));
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=ei?{name:u.name,item:ei.name}:null;if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
    if(action==='rtc'){ /* WebRTC signaling: offer/answer/ice/bye to one member, via SSE */
@@ -803,6 +860,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      seat.userId=member.userId;seat.name=member.name;seat.mic=true;seat.locked=false;seat.ownerMuted=false;
      broadcast(room.id,'party',{tool:'Invite to mic',text:member.name+' invited to mic '+seat.n,by:u.name});}
     else return send(res,400,{error:'Unknown seat action'});
+    if(b.action==='take')pairCpSeats(room,u.id,true);
+    if(b.action==='invite')pairCpSeats(room,b.userId,true);
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
    if(action==='mode'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Room mode sirf Owner ya Super Admin badal sakta hai'});
     const mode=clean(b.mode,20);if(!ROOM_MODES[mode])return send(res,400,{error:'Unknown room mode'});
