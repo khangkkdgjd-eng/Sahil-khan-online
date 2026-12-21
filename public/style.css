@@ -2601,3 +2601,53 @@ img{decoding:async}
 .cp-pm-state{margin-top:8px;font-weight:900;font-size:12.5px;color:#fde68a}
 .cp-pm-state.ok{color:#bbf7d0}
 .cp-inbox-btn{white-space:nowrap}
+
+/* ===== v83 bottom nav — real premium 3D gold (Koni: neeche buttons fake lag rahe) ===== */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:stretch;
+ padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+ background:
+  radial-gradient(120% 190% at 50% -40%,rgba(255,190,40,.34),rgba(255,190,40,0) 55%),
+  linear-gradient(180deg,#4a1d05 0%,#2a0f2e 34%,#160818 72%,#0d0512 100%);
+ border-top:2px solid #f5b301;
+ box-shadow:0 -6px 26px rgba(0,0,0,.62),0 -1px 0 rgba(255,226,122,.85),inset 0 1px 0 rgba(255,247,214,.5),inset 0 14px 22px rgba(255,179,0,.10)}
+.bottomnav::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#ffe27a 22%,#ffffff 50%,#ffe27a 78%,transparent);
+ background-size:220% 100%;animation:navShine 3.4s linear infinite}
+@keyframes navShine{from{background-position:130% 0}to{background-position:-90% 0}}
+.bottomnav button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;
+ background:none;border:none;border-radius:18px;padding:3px 2px 2px;cursor:pointer;color:#e7c98a;
+ font-weight:800;-webkit-tap-highlight-color:transparent;transition:transform .14s ease}
+.bottomnav button:active{transform:scale(.93)}
+.bottomnav .nav-ic{position:relative;display:grid;place-items:center;width:46px;height:40px;border-radius:16px;
+ background:radial-gradient(90% 90% at 50% 18%,rgba(255,226,122,.20),rgba(255,179,0,.05) 58%,rgba(0,0,0,.28));
+ border:1px solid rgba(255,215,0,.22);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 12px rgba(0,0,0,.42),0 4px 10px rgba(0,0,0,.45);
+ transition:transform .22s cubic-bezier(.2,1.5,.35,1),box-shadow .22s ease,background .22s ease}
+.bottomnav .nav-svg{width:34px;height:34px;display:block;
+ filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) saturate(.92) brightness(.94)}
+.bottomnav .nav-lb{font-size:12.5px;line-height:1.15;letter-spacing:.2px;color:#d9b96f;
+ text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.bottomnav button.on .nav-ic{transform:translateY(-11px) scale(1.14);border-radius:50%;width:50px;height:50px;
+ background:radial-gradient(85% 85% at 50% 22%,#fff7d6 0%,#ffe27a 34%,#f5b301 68%,#b45309 100%);
+ border:2px solid #fff3c4;
+ box-shadow:0 8px 20px rgba(245,179,1,.55),0 0 24px rgba(255,200,0,.65),inset 0 2px 3px rgba(255,255,255,.95),inset 0 -9px 14px rgba(124,45,18,.55)}
+.bottomnav button.on .nav-ic::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.85) 82%,transparent 94%);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+ animation:navRing 2.6s linear infinite}
+@keyframes navRing{to{transform:rotate(360deg)}}
+.bottomnav button.on .nav-svg{width:36px;height:36px;filter:drop-shadow(0 3px 3px rgba(69,26,3,.6)) saturate(1.12) brightness(1.05)}
+.bottomnav button.on .nav-lb{margin-top:-8px;font-size:13px;
+ background:linear-gradient(180deg,#fffbe6,#ffe27a 55%,#f5b301);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 7px rgba(255,200,0,.75)) drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+.bottomnav .dm-nav-badge{top:-3px;right:calc(50% - 31px);z-index:2;border-color:#2a0f2e;
+ box-shadow:0 3px 9px rgba(225,29,72,.65),inset 0 1px 0 rgba(255,255,255,.55)}
+.wrap{padding-bottom:122px}
+@media(max-width:380px){.bottomnav .nav-ic{width:42px;height:37px}.bottomnav .nav-svg{width:31px;height:31px}
+ .bottomnav button.on .nav-ic{width:46px;height:46px}.bottomnav .nav-lb{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){.bottomnav::before,.bottomnav button.on .nav-ic::after{animation:none}
+ .bottomnav button,.bottomnav .nav-ic{transition:none}}
+.room-dock{bottom:78px}
+.toast{bottom:96px}

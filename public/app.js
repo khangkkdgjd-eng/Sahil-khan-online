@@ -317,8 +317,43 @@ function cpToast(d){const cp=d&&d.cp;if(!cp)return;
  if(cp.partner&&cp.levelUp)setTimeout(()=>toast('💞 CP Level Up! Lv'+cp.levelUp.from+' → Lv'+cp.levelUp.to+(cp.levelUp.to>=10?' MAX 👑':'')+' — dil aur bada, aur shining!'),600);
  else if(cp.partner)setTimeout(()=>toast('💞 CP intimacy badhi — CP Lv'+cp.level+' • '+Number(cp.points||0).toLocaleString()+' pts'),600);
  else if(cp.cpGift)setTimeout(()=>toast('💞 CP gift gaya — CP level sirf apne CP partner ko gift karne se badhta hai'),600);}
-function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['messages',icon('bubble')+'Chat'+dmBadgeHtml()],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
- .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
+/* v83 bottom nav: real premium 3D gold icons (original SVG, glossy bevel look) */
+function navIcon(kind){
+ const g='nvg-'+kind;
+ const defs=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff7d6"/><stop offset=".32" stop-color="#ffe27a"/>
+  <stop offset=".58" stop-color="#f5b301"/><stop offset=".82" stop-color="#b45309"/>
+  <stop offset="1" stop-color="#fbbf24"/></linearGradient>
+  <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#7c2d12"/><stop offset="1" stop-color="#451a03"/></linearGradient>
+  <radialGradient id="${g}r" cx=".35" cy=".3" r=".85">
+  <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fde68a"/>
+  <stop offset="1" stop-color="#d97706"/></radialGradient></defs>`;
+ const gloss=`<ellipse cx="17" cy="10" rx="11" ry="5.5" fill="#ffffff" opacity=".38" transform="rotate(-14 17 10)"/>`;
+ const spark=`<path d="M40 6l1.4 3.6L45 11l-3.6 1.4L40 16l-1.4-3.6L35 11l3.6-1.4z" fill="#fffbe6"/>`;
+ let body='';
+ if(kind==='home')body=`<path d="M24 5l17 15h-5.5V42a2.5 2.5 0 0 1-2.5 2.5H15A2.5 2.5 0 0 1 12.5 42V20H7z" fill="url(#${g})" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M24 5l17 15h-5.5L24 10.5 12.5 20H7z" fill="#fff3c4" opacity=".65"/>
+  <rect x="20" y="30" width="8" height="14.5" rx="3.5" fill="url(#${g}d)"/>
+  <circle cx="26.2" cy="37.5" r="1.3" fill="#ffe27a"/><rect x="31" y="11" width="5" height="8" rx="1.2" fill="url(#${g})" stroke="#7c2d12" stroke-width="1.2"/>`;
+ else if(kind==='games')body=`<path d="M13 14h22a11 11 0 0 1 10.8 13.1c-.7 4.4-3.7 7.4-7.4 7.4-2.6 0-4.5-1.2-6.3-3.4H15.9c-1.8 2.2-3.7 3.4-6.3 3.4-3.7 0-6.7-3-7.4-7.4A11 11 0 0 1 13 14z" fill="url(#${g})" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M15 19v9M10.5 23.5h9" stroke="#451a03" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="33.5" cy="20.5" r="2.7" fill="#e11d48" stroke="#fff7d6" stroke-width="1"/><circle cx="38.5" cy="25.5" r="2.7" fill="#0284c7" stroke="#fff7d6" stroke-width="1"/>
+  <circle cx="28.5" cy="25.5" r="2.7" fill="#059669" stroke="#fff7d6" stroke-width="1"/>`;
+ else if(kind==='messages')body=`<path d="M9 8h30a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H20l-9.5 8v-8H9a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="url(#${g})" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="15" cy="20.5" r="3" fill="#451a03"/><circle cx="24" cy="20.5" r="3" fill="#7c2d12"/><circle cx="33" cy="20.5" r="3" fill="#451a03"/>`;
+ else if(kind==='wallet')body=`<rect x="5" y="13" width="38" height="27" rx="5" fill="url(#${g})" stroke="#7c2d12" stroke-width="1.6"/>
+  <path d="M5 18a5 5 0 0 1 5-5h27v6H10a5 5 0 0 0-5 5z" fill="#fff3c4" opacity=".55"/>
+  <path d="M30 24h13v10H30a5 5 0 0 1 0-10z" fill="url(#${g}d)"/>
+  <circle cx="34.5" cy="29" r="2.6" fill="url(#${g}r)" stroke="#ffe27a" stroke-width="1"/>
+  <circle cx="14" cy="29" r="4.6" fill="url(#${g}r)" stroke="#92400e" stroke-width="1.2"/>
+  <path d="M14 26.2v5.6M15.8 27.4c-.5-.7-3-.7-3.5 0-.6.9.3 1.4 1.7 1.8 1.4.4 2.3.9 1.7 1.8-.5.7-3 .7-3.5 0" fill="none" stroke="#92400e" stroke-width="1.2" stroke-linecap="round"/>`;
+ else body=`<circle cx="24" cy="16.5" r="9.5" fill="url(#${g}r)" stroke="#7c2d12" stroke-width="1.6"/>
+  <path d="M6.5 43c1.8-9 8.6-13.5 17.5-13.5S40.7 34 42.5 43a2.5 2.5 0 0 1-2.5 3H9a2.5 2.5 0 0 1-2.5-3z" fill="url(#${g})" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M19 31.5l5 5 5-5-1.8-2.4h-6.4z" fill="url(#${g}d)"/>`;
+ return `<svg class="nav-svg" viewBox="0 0 48 48" aria-hidden="true">${defs}${body}${gloss}${spark}</svg>`;}
+function nav(){return `<nav class="bottomnav">${[['home',t('home')],['games',t('games')],['messages','Chat'],['wallet',t('wallet')],['profile',t('profile')]]
+ .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')" aria-label="${x[1]}"><span class="nav-ic">${navIcon(x[0])}</span><span class="nav-lb">${x[1]}</span>${x[0]==='messages'?dmBadgeHtml():''}</button>`).join('')}</nav>`;}
 
 /* ---- Back option har jagah: room / chat / profile / pages / sheet ---- */
 let navStack=[];
