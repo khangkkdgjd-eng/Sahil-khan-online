@@ -184,7 +184,7 @@ const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0
 function badges(u0){const u=displayUser(u0)||{};return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
 function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
  .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
-window.go=v=>{view=v;room=null;if(events)events.close();clearInterval(gameTimer);render();};
+window.go=v=>{view=v;room=null;if(events)events.close();clearInterval(gameTimer);window.scrollTo(0,0);render();};
 function header(){return `<div class="hero"><h1><span class="logo-dp"><img src="${OWNER_DP}" alt=""></span>Sahil Khan</h1><p>Voice Club • Live Rooms</p>
  ${me?`<p><b>${esc(me.name)}</b> <span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}<br>${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0} • Lv${me.level}</p>`:''}</div>`;}
 
@@ -250,6 +250,17 @@ function showFx(title,sub,ms){let e=$('fx-overlay');if(!e){e=document.createElem
 window.toggleFav=id=>{let f=JSON.parse(localStorage.getItem('sk_favs')||'[]');
  f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.setItem('sk_favs',JSON.stringify(f));render();};
 window.setRoomFilter=(k,v)=>{roomFilter[k]=v;renderHome();};
+window.homeMall=tab=>{openMall(tab);const sh=$('sheet');if(sh)sh.scrollTop=0;toast(tab==='Frame'?'Frames — tap a frame to buy & wear':'Mall open — Frame, Car, Effects');};
+window.homeRecharge=()=>{go('wallet');toast('Recharge — choose a coin pack');};
+window.homePill=async(k,label)=>{if(k==='greedy'){go('games');toast('Greedy games open');return;}
+ roomFilter.type=k;roomFilter.create=false;
+ document.querySelectorAll('.home-pills button').forEach(b=>b.classList.toggle('on',b.textContent.includes(label)));
+ toast(label==='All rooms'?'All rooms showing':label+' rooms showing');
+ let n=0;try{n=await renderHome();}catch(e){toast(e.message);return;}
+ if(!n){roomFilter.create=true;roomFilter.preset=k==='All'?'big':k;await renderHome();
+  toast('No '+label+' room yet — create yours below');}
+ const target=document.querySelector('.home-create')||document.querySelector('.home-live')||document.querySelector('.home-pastel-list');
+ if(target)target.scrollIntoView({behavior:'smooth',block:'start'});};
 window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${label} <input type="checkbox" style="width:auto" ${localStorage.getItem(k)!=='off'?'checked':''} onchange="localStorage.setItem('${k}',this.checked?'on':'off')"></label>`;
  const party=['Lucky Winner','PK','Vote','Dare','Lucky Bags','Rank','Dice','Box','Draw Lots'];
  sheet(`<h2>${icon('spark')} Party</h2><div class="grid">${party.map(x=>
@@ -347,18 +358,18 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <button onclick="roomFilter.search=!roomFilter.search;renderHome()" aria-label="Search rooms">${icon('search','ic')}</button></span></div></div>
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;renderHome()">`:''}`;
  const mallRow=`<div class="home-mallrow">
-  <button class="home-mall pink" onclick="openMall()"><b>🛍️ Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="openMall('Frame')"><b>🖼️ Frames</b><span>Buy &amp; wear</span></button>
-  <button class="home-mall goldcard" onclick="go('wallet')"><b>🪙 Recharge</b><span>Coins for Mall</span></button></div>`;
+  <button class="home-mall pink" onclick="homeMall()"><b>🛍️ Mall</b><span>Frame · Car · Effects</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><b>🖼️ Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall goldcard" onclick="homeRecharge()"><b>🪙 Recharge</b><span>Coins for Mall</span></button></div>`;
  const cats=[['All','🌍 All rooms'],['chat','💬 Chat'],['youtube','▶️ YouTube'],['singing','🎤 Singing'],['party','🎉 Party'],['game','🎮 Game'],['greedy','🍎 Greedy'],['poetry','🌹 Poetry'],['family','🕌 Family'],['sweet','💗 Sweet'],['couple','💞 Couple'],['meeting','🤝 Meeting'],['big','👑 Big Room']];
- const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="${k==='greedy'?"go('games')":`roomFilter.type='${k}';renderHome()`}">${l}</button>`).join('')}</div>`;
+ const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="homePill('${k}','${l.replace(/^[^ ]+ /,'')}')">${l}</button>`).join('')}</div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="on">Entertainment Room</button><button onclick="document.getElementById('room-type').value='game'">Game Room</button></div>
   <h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p>
   <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type">
-  <option value="big">Big Room (1–20 seats)</option><option value="chat">Chat Room (10)</option><option value="youtube">YouTube Room (10)</option>
-  <option value="couple">Couple Room (2)</option><option value="meeting">Meeting (4)</option><option value="family">Family (10)</option>
-  <option value="sweet">Sweet (10)</option><option value="party">Party (15)</option><option value="singing">Singing (10)</option>
-  <option value="poetry">Poetry (10)</option><option value="video">Video (8)</option><option value="game">Game Room (10)</option></select>
+  <option value="big" ${roomFilter.preset==='big'?'selected':''}>Big Room (1–20 seats)</option><option value="chat" ${roomFilter.preset==='chat'?'selected':''}>Chat Room (10)</option><option value="youtube" ${roomFilter.preset==='youtube'?'selected':''}>YouTube Room (10)</option>
+  <option value="couple" ${roomFilter.preset==='couple'?'selected':''}>Couple Room (2)</option><option value="meeting" ${roomFilter.preset==='meeting'?'selected':''}>Meeting (4)</option><option value="family" ${roomFilter.preset==='family'?'selected':''}>Family (10)</option>
+  <option value="sweet" ${roomFilter.preset==='sweet'?'selected':''}>Sweet (10)</option><option value="party" ${roomFilter.preset==='party'?'selected':''}>Party (15)</option><option value="singing" ${roomFilter.preset==='singing'?'selected':''}>Singing (10)</option>
+  <option value="poetry" ${roomFilter.preset==='poetry'?'selected':''}>Poetry (10)</option><option value="video" ${roomFilter.preset==='video'?'selected':''}>Video (8)</option><option value="game" ${roomFilter.preset==='game'?'selected':''}>Game Room (10)</option></select>
   <select id="room-seats">${Array.from({length:20},(_,i)=>`<option ${i===19?'selected':''}>${i+1}</option>`).join('')}</select></div>
   <div class="seat-preview">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
@@ -417,7 +428,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
- $('app').innerHTML=`<div class="wrap home-wrap">${palace}${body}</div>${nav()}`;}
+ $('app').innerHTML=`<div class="wrap home-wrap">${palace}${body}</div>${nav()}`;return live.length;}
 
 function roomCover(r){const t=String(r.type||'').toLowerCase();
  if(/sing|poet/.test(t))return'assets/cover-singing.webp';
