@@ -489,7 +489,7 @@ function patchRoomDom(){if(!room||view!=='room')return false;const box=$('seats'
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');if(mb)mb.innerHTML=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;
  const track=document.querySelector('.mic-track i');if(track)track.style.width=(mySeat&&mySeat.mic?42:8)+'%';
- const tb=document.querySelector('.treasure-box span');if(tb)tb.textContent=(Math.min(100,Math.floor(room.giftTotal/1000))||10)+'%';
+ const tb=document.querySelector('.treasure-pct');if(tb)tb.textContent=(Math.min(100,Math.floor(room.giftTotal/1000))||10)+'%';
  return true;}
 function refreshSeatMenu(){const old=document.querySelector('.seat-menu-backdrop');const html=seatMenuHtml();
  if(old&&html)old.outerHTML=html;else if(old&&!html)old.remove();
@@ -531,10 +531,8 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
    <button onclick="ytSearch()">Search</button>
    <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
-  <div class="seats-wrap"><div class="seats" id="seats">${seatsHtml()}</div>
-    <div class="treasure-box" title="Treasure Box"><img src="assets/svip8-ice-dragon-crest.webp" alt=""><div class="treasure-chest">${icon('gift','ic')}</div><span>${treasure}%</span></div>
-  </div>
-  <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div></div>
+  <div class="seats-wrap"><div class="seats" id="seats">${seatsHtml()}</div></div>
+  <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="row seat-actions"><button class="mute-btn" onclick="toggleMic()">${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}</button>
    <button class="leave-seat-btn" onclick="leaveSeat()">Leave seat</button></div>
   <div class="row room-toolbar"><button onclick="document.getElementById('chat-input').focus()">Chat</button>
@@ -998,6 +996,18 @@ window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id}
 
 window.openTopGifters=()=>{const list=(room&&room.topGifters)||[];
  sheet(`<h2>${icon('trophy','ic gold-ic')} Top Gifters</h2>${list.map((x,i)=>`<p class="lb-row">${i+1}. <b>${esc(x.name)}</b> — ${coinIc()} ${x.coins.toLocaleString()}</p>`).join('')||'<p class="hint">No gifts yet in this room — send the first gift!</p>'}`);};
+window.openEvents=()=>{const st=(cat&&cat.settings)||{};const pct=room?Math.min(100,Math.floor(room.giftTotal/1000))||10:10;
+ const rows=[
+  ['crown',st.banner||'Sahil Khan Celebration','Grand celebration — gift, sing and shine in the room.','LIVE'],
+  ['spark',st.announcement||'Welcome to Sahil Khan Voice Club','Latest update from the Owner.','NEW'],
+  ['gift','Treasure Box '+pct+'%','Gifting in this room fills the treasure box. Gifted so far: '+(room?(room.giftTotal||0).toLocaleString():0)+' coins.',pct+'%']];
+ if(room&&room.notice)rows.push(['flag','Room Notice',room.notice,'ROOM']);
+ sheet(`<h2>${icon('gift','ic gold-ic')} Events</h2>
+ <div class="event-list">${rows.map(r=>`<div class="event-row"><span class="event-ic">${icon(r[0],'ic')}</span><span class="event-txt"><b>${esc(r[1])}</b><small>${esc(r[2])}</small></span><span class="event-live">${esc(r[3])}</span></div>`).join('')}</div>
+ <div class="event-progress"><i style="width:${pct}%"></i></div>
+ <p class="hint center">Treasure Box ${pct}% — send gifts to fill it faster.</p>
+ <div class="row"><button class="gold" style="flex:1" onclick="closeSheet();openGifts()">Send Gift</button>
+ <button style="flex:1" onclick="openTopGifters()">Top Gifters</button></div>`);};
 window.openInbox=()=>sheet(`<h2>${icon('bubble','ic gold-ic')} Inbox</h2>
  <p class="hint">Gift and follow notifications show in your Profile — Moments gift wall and Leaderboard.</p>
  <button class="gold" style="width:100%" onclick="closeSheet();go('profile')">Open Profile</button>`);

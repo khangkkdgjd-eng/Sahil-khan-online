@@ -570,3 +570,21 @@ background:linear-gradient(90deg,#ffb300,#ffd700,#ffb300);box-shadow:0 12px 28px
 .room-stage .seat-menu-item:active:not(:disabled){background:linear-gradient(90deg,#fff3c4,#ffe9a8)!important;color:#6b3d00!important;transform:none}
 .room-stage .seat-menu-item:disabled{color:#c3bda9!important;background:#fff!important;cursor:default}
 .room-stage .seat-menu-empty{padding:10px;color:#a39a83;font-size:13px;text-align:center}
+
+/* Treasure/Event box: small, lower side (right end of mic-level row, below seats), shining, tap = Events */
+.mic-level{align-items:center}
+.room-stage .treasure-box{position:relative;right:auto;bottom:auto;width:54px;flex:none;margin:0 0 0 2px;padding:0;border:none;background:none!important;box-shadow:none;cursor:pointer;pointer-events:auto;text-align:center;animation:treasureBob 1.9s ease-in-out infinite}
+.yt-room .treasure-box{transform:none}
+.treasure-box .treasure-chest{position:relative;overflow:hidden;width:46px;height:35px;margin:auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f87171,#dc2626 55%,#991b1b);border:2px solid #fbbf24;border-radius:10px;color:#ffe27a;box-shadow:0 0 14px rgba(251,191,36,.85),0 5px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+.treasure-box .treasure-chest:after{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:treasureSweep 1.9s ease-in-out infinite}
+.treasure-box .treasure-pct{display:inline-block;background:#111827;color:#fbbf24;font-size:11px;font-weight:900;line-height:1.25;border:1px solid rgba(251,191,36,.7);border-radius:999px;padding:1px 8px;margin-top:-8px;position:relative;z-index:1}
+.treasure-box small{display:block;margin-top:1px;color:#ffe27a;font-size:10px;font-weight:900;letter-spacing:.04em;text-shadow:0 1px 4px #000}
+@keyframes treasureBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes treasureSweep{0%{left:-70%}55%,100%{left:130%}}
+.event-list{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.event-row{display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;background:linear-gradient(150deg,rgba(76,29,149,.9),rgba(30,16,60,.95));border:1px solid rgba(242,193,78,.55);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.event-ic{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#451a03;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd700 65%,#d97706);box-shadow:0 0 12px rgba(255,215,0,.7)}
+.event-txt{flex:1;min-width:0}.event-txt b{display:block;color:#fff}.event-txt small{display:block;color:#e9d5ff;margin-top:2px;line-height:1.35}
+.event-live{flex:none;background:linear-gradient(90deg,#ef4444,#db2777);color:#fff;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;box-shadow:0 0 10px rgba(239,68,68,.7)}
+.event-progress{height:12px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin:4px 0 8px}
+.event-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb300,#ffe27a,#ffb300);box-shadow:0 0 12px rgba(255,179,0,.8)}
