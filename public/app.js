@@ -1387,18 +1387,12 @@ function coinPackArt(coinsAmt){
  <ellipse cx="52" cy="79" rx="42" ry="5" fill="#f59e0b" opacity=".22"/>${body}</svg>`;}
 
 function payLogo(m){
- if(m==='easypaisa')return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="Easypaisa">
-  <rect x="1" y="5" width="34" height="34" rx="10" fill="#4cb050"/>
-  <path d="M10 22c4-7 11-9 17-6-2 6-7 10-14 10l7 5c-6 1-11-3-10-9z" fill="#fff"/>
-  <text x="40" y="29" font-size="17" font-weight="800" fill="#3d9b45" font-family="Arial,sans-serif">easypaisa</text></svg>`;
+ if(m==='easypaisa')return `<img class="pay-logo-img" src="/assets/pay-easypaisa.webp" alt="Easypaisa">`;
  if(m==='jazzcash')return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="JazzCash">
   <circle cx="18" cy="22" r="16" fill="#d71920"/>
   <path d="M24 10c1 8-1 15-7 19-4 3-9 2-10-2 5 1 8-1 10-5 2-4 2-8 1-12z" fill="#fff"/>
   <text x="39" y="29" font-size="17" font-weight="900" font-family="Arial,sans-serif"><tspan fill="#111">Jazz</tspan><tspan fill="#d71920">Cash</tspan></text></svg>`;
- if(m==='upaisa')return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="UPaisa">
-  <rect x="1" y="5" width="34" height="34" rx="10" fill="#6a1b9a"/>
-  <text x="18" y="31" font-size="22" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">U</text>
-  <text x="40" y="29" font-size="17" font-weight="900" font-family="Arial,sans-serif"><tspan fill="#6a1b9a">U</tspan><tspan fill="#f26522">Paisa</tspan></text></svg>`;
+ if(m==='upaisa')return `<img class="pay-logo-img" src="/assets/pay-upaisa.webp" alt="UPaisa">`;
  return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="Bank Islami">
   <path d="M6 38V20c6-8 10-12 12-16 2 4 6 8 12 16v18h-7V24c-2-3-4-5-5-7-1 2-3 4-5 7v14z" fill="#007a5e"/>
   <path d="M4 40h28" stroke="#0057a8" stroke-width="3" stroke-linecap="round"/>

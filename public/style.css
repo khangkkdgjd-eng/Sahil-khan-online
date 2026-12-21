@@ -1298,6 +1298,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .channel-card{min-height:126px;border:1.5px solid #e5e7eb;border-radius:17px;padding:13px 6px 10px;justify-content:flex-start}
 .channel-card.sel{border-color:#ffd21f;background:#fffdf0;box-shadow:0 7px 20px rgba(255,210,31,.3)}
 .pay-logo-svg{width:100%;max-width:126px;height:44px;display:block}
+.pay-logo-img{width:100%;max-width:126px;height:44px;display:block;object-fit:contain;background:#fff;border-radius:8px}
 .channel-card b{font-size:14.5px;margin-top:5px}
 .channel-card small{font-size:11px}
 .pay-account-detail{display:flex;align-items:center;gap:11px;margin-top:11px;padding:12px 14px;border-radius:15px;
@@ -1320,7 +1321,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .pack.sel .pack-price{background:#ffd21f;color:#111827}
 .pack-bonus{top:-1px;right:-1px;left:auto;background:#f43f5e;border-radius:0 15px 0 12px;font-size:10.5px;padding:4px 8px}
 .recharge-btn{background:linear-gradient(90deg,#ffd21f,#ffb300);border-radius:17px}
-@media(max-width:420px){.channel-grid,.pack-grid{gap:8px}.pay-logo-svg{height:38px}.channel-card{min-height:118px}
+@media(max-width:420px){.channel-grid,.pack-grid{gap:8px}.pay-logo-svg,.pay-logo-img{height:38px}.channel-card{min-height:118px}
  .recharge-tabs button{font-size:17px}.balance-main b{font-size:30px}.rewards-txt b{font-size:23px}}
 
 /* ===== v36 Diamond exchange + profile cover/edit ===== */
