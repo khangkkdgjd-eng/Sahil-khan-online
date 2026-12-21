@@ -235,27 +235,27 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const isHost=room.ownerId===u.id||u.role==='owner';
     if(b.action==='take'){if(seat.locked&&!isHost)return send(res,403,{error:'Seat locked by host'});if(seat.userId&&seat.userId!==u.id)return send(res,409,{error:'Seat taken'});
      room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
-     seat.userId=u.id;seat.name=u.name;seat.mic=true;seat.locked=false;}
+     seat.userId=u.id;seat.name=u.name;seat.mic=true;seat.locked=false;seat.ownerMuted=false;}
     else if(b.action==='leave'||b.action==='down'){
      if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Room owner only'});
-     seat.userId=null;seat.name=null;seat.mic=false;}
-    else if(b.action==='mic'){if(seat.userId!==u.id)return send(res,403,{error:'Not your seat'});if(seat.locked&&!seat.mic&&!isHost)return send(res,403,{error:'Mic locked by host'});seat.mic=!seat.mic;}
+     seat.userId=null;seat.name=null;seat.mic=false;seat.ownerMuted=false;}
+    else if(b.action==='mic'){if(seat.userId!==u.id)return send(res,403,{error:'Not your seat'});if((seat.locked||seat.ownerMuted)&&!seat.mic&&!isHost)return send(res,403,{error:'Owner ne mute kiya hai — song bhi band rahega'});seat.mic=!seat.mic;if(seat.mic)seat.ownerMuted=false;}
     else if(b.action==='mute'){
      if(!seat.userId)return send(res,400,{error:'Seat is empty'});
      if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Room owner only'});
      const nextMic=b.mic===undefined?false:!!b.mic;
      if(nextMic&&seat.locked&&!isHost)return send(res,403,{error:'Mic locked by host'});
-     seat.mic=nextMic;}
+     seat.mic=nextMic;seat.ownerMuted=!nextMic&&seat.userId!==u.id&&isHost;}
     else if(b.action==='lock'){if(!isHost)return send(res,403,{error:'Room owner only'});
-     seat.locked=b.locked===undefined?!seat.locked:!!b.locked;if(seat.locked)seat.mic=false;}
+     seat.locked=b.locked===undefined?!seat.locked:!!b.locked;if(seat.locked){seat.mic=false;if(seat.userId)seat.ownerMuted=true;}else seat.ownerMuted=false;}
     else if(b.action==='lockall'){if(!isHost)return send(res,403,{error:'Room owner only'});
-     const locked=!!b.locked;room.seats.forEach(s=>{s.locked=locked;if(locked)s.mic=false;});}
+     const locked=!!b.locked;room.seats.forEach(s=>{s.locked=locked;if(locked){s.mic=false;if(s.userId)s.ownerMuted=true;}else s.ownerMuted=false;});}
     else if(b.action==='invite'){if(!isHost)return send(res,403,{error:'Room owner only'});
      if(seat.userId)return send(res,409,{error:'Seat taken'});
      const member=room.members.find(m=>m.userId===b.userId);
      if(!member)return send(res,400,{error:'Member is not in this room'});
      room.seats.forEach(s=>{if(s.userId===member.userId){s.userId=null;s.name=null;s.mic=false;}});
-     seat.userId=member.userId;seat.name=member.name;seat.mic=true;seat.locked=false;
+     seat.userId=member.userId;seat.name=member.name;seat.mic=true;seat.locked=false;seat.ownerMuted=false;
      broadcast(room.id,'party',{tool:'Invite to mic',text:member.name+' invited to mic '+seat.n,by:u.name});}
     else return send(res,400,{error:'Unknown seat action'});
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
