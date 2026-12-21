@@ -559,3 +559,14 @@ background:linear-gradient(90deg,#ffb300,#ffd700,#ffb300);box-shadow:0 12px 28px
 .recharge-row{display:flex;justify-content:space-between;gap:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;color:#374151;font-size:13px}
 .recharge-row .st-pending{color:#d97706}.recharge-row .st-approved{color:#16a34a}.recharge-row .st-rejected{color:#dc2626}
 @media(max-width:420px){.pack-grid{gap:7px}.pack-art{width:72px}.channel-grid{gap:6px}}
+
+/* Small premium white/gold seat menu (overrides room-stage purple buttons) + still mic ring, no blink */
+.seat.micon .face{animation:none!important}
+.room-stage .seat-menu-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(20,8,0,.28);padding:16px}
+.room-stage .seat-menu{width:min(218px,72vw);background:linear-gradient(180deg,#fffdf4,#fff);border:1.5px solid #f3c94b;border-radius:16px;box-shadow:0 14px 38px rgba(0,0,0,.42),0 0 0 3px rgba(255,215,0,.18),inset 0 1px 0 #fff;overflow:hidden;padding:5px}
+.room-stage .seat-menu-title{padding:8px 10px 6px;color:#7c4a03;font-size:13px;font-weight:900;letter-spacing:.02em;text-align:center;border-bottom:1px solid #f6e3a1}
+.room-stage .seat-menu-item{display:block;width:100%;padding:9px 10px;background:#fff!important;color:#3f3a30!important;border:none;border-bottom:1px solid #f7ecd0;border-radius:10px;font-size:14px;line-height:1.15;font-weight:650;text-align:center;cursor:pointer;box-shadow:none}
+.room-stage .seat-menu-item:last-child{border-bottom:none}
+.room-stage .seat-menu-item:active:not(:disabled){background:linear-gradient(90deg,#fff3c4,#ffe9a8)!important;color:#6b3d00!important;transform:none}
+.room-stage .seat-menu-item:disabled{color:#c3bda9!important;background:#fff!important;cursor:default}
+.room-stage .seat-menu-empty{padding:10px;color:#a39a83;font-size:13px;text-align:center}
