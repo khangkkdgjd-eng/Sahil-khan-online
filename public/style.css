@@ -1743,3 +1743,114 @@ button.profile-cover{width:100%;padding:0;border:none;background:none;cursor:poi
 .sb-av{margin:5px 17px 5px 8px}
 .podium-av{margin:8px 14px 4px}
 .user-profile-av{margin:10px 0}
+
+/* v44 Sweet center clear + small top scoreboard + VIP frame + saved room */
+.sweet-seats-wrap{padding:26px 6px 10px;background:radial-gradient(ellipse at 50% 30%,rgba(249,168,212,.20),transparent 60%)}
+.sweet-heart{left:50%;top:6px;width:min(300px,76%);aspect-ratio:200/185;transform:translateX(-50%);opacity:.92;filter:drop-shadow(0 12px 24px rgba(190,24,93,.45)) drop-shadow(0 0 16px rgba(255,182,213,.65))}
+.sweet-heart:before{display:none}
+.sweet-heart svg{width:100%;height:100%;display:block}
+.sweet-heart:after{top:-16px;font-size:17px}
+.sweet-heart i{display:none}
+.sweet-room .seats{grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center}
+.sweet-room .seat{display:flex;flex-direction:column;align-items:center;text-align:center}
+.room-bg{transform:none;filter:saturate(1.12) contrast(1.06) brightness(1.03)}
+.sb-wrap{position:relative;max-width:560px;margin:0 auto}
+.scoreboard-top-btn{width:100%;margin:8px 0;font-size:14px;padding:11px 10px;text-align:center}
+.sb-panel{position:absolute;top:calc(100% + 4px);right:0;z-index:40;width:min(330px,92vw);max-height:62vh;overflow-y:auto;
+ background:linear-gradient(180deg,rgba(43,16,84,.97),rgba(18,6,38,.97));border:2px solid #fbbf24;border-radius:16px;
+ padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.65),0 0 22px rgba(245,158,11,.45);text-align:center;color:#fff}
+.sb-panel-head{display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;color:#ffe27a}
+.sb-close{position:absolute;right:0;top:-2px;width:26px;height:26px;border-radius:50%;padding:0;background:rgba(255,255,255,.12);border:1.5px solid #fbbf24;color:#fff;font-weight:900}
+.sb-sub,.sb-empty{font-size:11px;opacity:.85;text-align:center;margin:4px 0 8px}
+.sb-panel .sb-round{margin-top:8px;padding:8px;border-radius:12px}
+.sb-panel .sb-head{flex-direction:column;justify-content:center;gap:2px;font-size:13.5px;text-align:center}
+.sb-panel .sb-when{font-size:11px;color:#fde68a;white-space:normal}
+.sb-panel .sb-meta{font-size:11px;text-align:center;margin:3px 0 6px;opacity:.92}
+.sb-panel .sb-row{gap:6px;padding:5px 7px;margin-top:5px;text-align:center}
+.sb-panel .sb-rank{flex:none;font-size:12px;min-width:34px;text-align:center}
+.sb-panel .sb-av{width:38px!important;height:38px!important;margin:4px 12px 4px 4px}
+.sb-panel .sb-who{flex:1;min-width:0;text-align:center;align-items:center}
+.sb-panel .sb-who b{font-size:12.5px;max-width:100%}
+.sb-panel .sb-who small{font-size:9.5px;white-space:normal}
+.sb-panel .sb-coins{text-align:center;align-items:center;flex:none}
+.sb-panel .sb-coins b{font-size:12px;color:#4ade80;white-space:nowrap}
+.sb-panel .sb-coins small{font-size:9.5px;white-space:normal}
+.myroom-saved{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;text-align:left;
+ background:linear-gradient(90deg,#7c2d12,#b45309 55%,#f59e0b);border:2px solid #ffe27a;border-radius:16px;color:#fff;
+ box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 18px rgba(245,158,11,.55);font-size:20px}
+.myroom-saved span{flex:1;display:flex;flex-direction:column}
+.myroom-saved b{font-size:15px}
+.myroom-saved small{font-size:11.5px;opacity:.92}
+.seat .face{overflow:visible}
+.seat-av .vip-frame-svg{width:210%;height:168%}
+
+/* v45 Greedy fruits + BAR: glossy 3D real look, shining */
+.tile{position:relative;overflow:hidden;border:1.5px solid rgba(255,215,0,.55);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -14px 22px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.35)}
+.tile:before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.28) 42%,transparent 58%);
+ transform:translateX(-130%);animation:tileShine 3.6s ease-in-out infinite}
+.tile:nth-child(odd):before{animation-delay:1.4s}
+@keyframes tileShine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+.tile-apple{background:radial-gradient(circle at 50% 22%,#ff8a80,#8e24aa 58%,#3b0764 105%)}
+.tile-lemon{background:radial-gradient(circle at 50% 22%,#fff59d,#7b1fa2 58%,#2e1065 105%)}
+.tile-banana{background:radial-gradient(circle at 50% 22%,#ffe082,#6a1b9a 58%,#2e1065 105%)}
+.tile-watermelon{background:radial-gradient(circle at 50% 22%,#ff8a9b,#4a148c 58%,#1e1b4b 105%)}
+.tile-lucky{background:radial-gradient(circle at 50% 25%,#fff59d,#f59e0b 55%,#7c2d12 110%)}
+.tile-bar{background:radial-gradient(circle at 50% 18%,#b45309,#450a0a 55%,#12061f 110%)}
+.fruit3d{display:flex;align-items:center;justify-content:center;width:96%;height:96%;pointer-events:none;
+ filter:drop-shadow(0 7px 7px rgba(0,0,0,.5)) saturate(1.12) contrast(1.05);animation:fruitFloat 2.8s ease-in-out infinite}
+.fruit3d svg{width:100%;height:100%;display:block;overflow:visible}
+.tile:nth-child(3n) .fruit3d{animation-delay:.7s}.tile:nth-child(4n) .fruit3d{animation-delay:1.3s}
+@keyframes fruitFloat{0%,100%{transform:translateY(1px) scale(1)}50%{transform:translateY(-2.5px) scale(1.035)}}
+.fruit-glint{transform-box:fill-box;transform-origin:center;opacity:.9;animation:fruitGlint 2.2s ease-in-out infinite}
+@keyframes fruitGlint{0%,100%{opacity:.25;transform:scale(.55) rotate(0deg)}50%{opacity:1;transform:scale(1.05) rotate(35deg)}}
+.tile .x2-badge{position:absolute;top:3px;right:3px;z-index:3;font-size:11px;font-weight:1000;color:#3a2400;
+ background:linear-gradient(180deg,#fff7ae,#ffb300);border:1px solid #fff;border-radius:999px;padding:1px 6px;
+ box-shadow:0 2px 7px rgba(0,0,0,.5),0 0 10px rgba(255,200,0,.85)}
+.tile.lit{box-shadow:0 0 0 3px #fff,0 0 30px 10px rgba(255,215,0,.98),inset 0 0 24px rgba(255,255,255,.85)}
+.tile.lit .fruit3d{animation-duration:.45s;filter:drop-shadow(0 0 13px #ffd700) saturate(1.3) brightness(1.12)}
+/* metallic BAR BAR BAR */
+.bar-premium{position:relative;overflow:hidden;width:94%;max-width:82px;padding:4px;gap:3px;border-radius:10px;
+ background:linear-gradient(160deg,#fbbf24,#7c2d12 38%,#12061f 72%,#f59e0b);border:2px solid #ffe27a;
+ box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 20px rgba(245,158,11,.9),inset 0 2px 0 #fff,inset 0 -10px 16px #000}
+.bar-premium:after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.75) 46%,transparent 62%);
+ transform:translateX(-140%);animation:barShine 2.4s ease-in-out infinite}
+@keyframes barShine{0%,45%{transform:translateX(-140%)}80%,100%{transform:translateX(140%)}}
+.bar-premium i{position:relative;padding:2px 0;border-radius:5px;letter-spacing:.18em;color:#fffbe6;
+ background:linear-gradient(180deg,#ffb3ab 0%,#ef4444 28%,#991b1b 62%,#450a0a 100%);border:1px solid #fecaca;
+ text-shadow:0 2px 0 #300,0 -1px 0 #fff8,0 0 10px #fbbf24;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -5px 8px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.45)}
+.bar-premium i:nth-child(2){background:linear-gradient(180deg,#fff7ae 0%,#fbbf24 30%,#b45309 65%,#451a03 100%);color:#fff}
+.bar-premium i:nth-child(3){background:linear-gradient(180deg,#ffd6a5 0%,#f97316 30%,#9a3412 65%,#431407 100%)}
+.bar-small{max-width:62px}.bar-hist{width:36px;padding:2px;gap:1.5px;border-radius:7px}
+.bar-hist i{font-size:8px;letter-spacing:.1em;padding:0}
+/* bet row + history + scoreboard fruits */
+.betfruit{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:3px;
+ background:radial-gradient(circle at 50% 18%,#fff8d6,#fbbf24 58%,#b45309 115%);
+ box-shadow:0 5px 0 #7c2d12,0 9px 16px rgba(0,0,0,.45),0 0 18px rgba(255,200,0,.65),inset 0 2px 0 #fff}
+.betfruit .fruit3d{width:88%;height:88%}
+.betfruit .bar-premium{width:92%}
+.hist-tile{width:50px;height:50px;overflow:hidden}
+.hist-tile .fruit3d{width:34px;height:34px;animation:none}
+.fruit-mini{display:inline-flex;width:34px;height:34px;vertical-align:middle}
+.fruit-mini .fruit3d,.sb-head .fruit3d{animation:none}
+.sb-head .fruit3d{width:34px;height:34px}
+@media(prefers-reduced-motion:reduce){.fruit3d,.fruit-glint,.tile:before,.bar-premium:after{animation:none}}
+
+/* Owner game controls */
+.game-control{border:1px solid #f5c54266;border-radius:16px;padding:12px;margin:10px 0;background:linear-gradient(160deg,#2a1450,#160a30);box-shadow:inset 0 1px 0 #ffffff22,0 4px 14px #0006}
+.game-control .hint{margin:6px 0}
+.gc-label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#ffe9a8;flex:1;min-width:0}
+.gc-label input{width:100%}
+
+/* v47 wheels 3D real pictures */
+.wheel-title{display:flex;align-items:center;justify-content:center;gap:10px}
+.wheel-title-img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2.5px solid #fde68a;box-shadow:0 0 16px rgba(253,224,71,.8)}
+.wheel-label-in img{width:50px;height:50px;filter:saturate(1.25) contrast(1.08)}
+.wheel-opt{align-items:center}
+.wheel-opt-img{width:52px;height:40px;object-fit:cover;border-radius:10px;border:2px solid rgba(253,230,138,.9);box-shadow:0 4px 10px rgba(0,0,0,.55)}
+.wheel-opt b{color:#fff;text-shadow:0 1px 3px #000}
+.hist-img{width:30px;height:30px;object-fit:cover;border-radius:50%;border:2px solid #fde68a}
+@media(max-width:380px){.wheel-label-in img{width:40px;height:40px}.wheel-opt-img{width:44px;height:34px}}
