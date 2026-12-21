@@ -12,7 +12,7 @@ es:{home:'Inicio',games:'Juegos',wallet:'Cartera',profile:'Perfil',create:'Crear
 fr:{home:'Accueil',games:'Jeux',wallet:'Portefeuille',profile:'Profil',create:'Créer ma salle',join:'Rejoindre',send:'Envoyer',gift:'Cadeau',leave:'Quitter'}};
 const t=k=>(L[lang]||L.en)[k]||L.en[k];
 function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout(()=>e.hidden=true,3400);}
-async function api(p,o={}){const r=await fetch(p,{headers:{'Content-Type':'application/json',...(o.headers||{})},...o});
+async function api(p,o={}){const tok=localStorage.getItem('sk_token');const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d;}
 const post=(p,b,h)=>api(p,{method:'POST',body:JSON.stringify(b||{}),headers:h});
 
@@ -319,8 +319,8 @@ window.shareRoom=()=>{const txt='Join my Sahil Khan room: '+room.name+' '+locati
 
 async function render(){const a=$('app');
  if(!me){a.innerHTML=`<div class="wrap">${header()}<img class="splash-img" src="assets/sahil-splash.jpg" alt="Sahil Khan"><section class="card"><h2>Welcome</h2>
-  <input id="name" placeholder="Your name"><input id="email" type="email" placeholder="Email (for account)">
-  <input id="password" type="password" placeholder="Password (6+ chars)">
+  <input id="name" placeholder="Your name" autocomplete="name"><input id="email" type="email" placeholder="Email (for account)" autocomplete="email" inputmode="email">
+  <input id="password" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth('login')">
   <select id="country">${(cat.countries||['Pakistan']).map(c=>`<option>${c}</option>`).join('')}</select>
   <div class="row"><button class="gold" onclick="auth('register')">Create account</button>
   <button onclick="auth('login')">Login</button><button onclick="auth('guest')">Continue as Guest</button></div>
@@ -353,8 +353,9 @@ window.oauthLogin=provider=>{
   google:'https://accounts.google.com/o/oauth2/v2/auth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'openid email profile',state}),
   x:'https://twitter.com/i/oauth2/authorize?'+q({response_type:'code',client_id:key,redirect_uri:redirect,scope:'tweet.read users.read',state,code_challenge:state,code_challenge_method:'plain'})};
  location.href=urls[provider];};
-window.auth=async(kind)=>{try{const b={name:$('name').value,email:$('email').value,password:$('password').value,country:$('country').value};
- me=(await post('/api/auth/'+kind,b)).user;render();}catch(e){toast(e.message)}};
+window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').value.trim(),email:$('email').value.trim().toLowerCase(),password:$('password').value,country:$('country').value};
+ if(kind!=='guest'){if(!b.email.includes('@'))return toast('Write your email first');if(b.password.length<6)return toast('Password must be 6+ characters');}
+ window._authBusy=true;try{const d=await post('/api/auth/'+kind,b);if(d.token)localStorage.setItem('sk_token',d.token);me=d.user;room=null;view='home';homeTab='Party';await render();toast(kind==='guest'?'Welcome Guest':'Welcome '+me.name+' — ID '+me.displayId+' • Lv'+me.level);}catch(e){toast(e.message==='Email already registered'?'Email already registered — press Login':e.message)}finally{window._authBusy=false}};
 async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
  roomFilter.type=roomFilter.type||'All';roomFilter.list=roomFilter.list||'Joined';
  const meD=displayUser(me),isOwner=meD.role==='owner';
@@ -923,7 +924,7 @@ window.reportIssue=async()=>{const text=await askSheet({title:'Report Issue',ico
  try{await post('/api/report',{text:text.trim()});toast('Report sent to Owner');}catch(e){toast(e.message)}};
 window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
 window.followUser=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;renderProfile();}catch(e){toast(e.message)}};
-window.logout=async()=>{try{await post('/api/auth/logout');}catch(_){}closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;view='home';render();};
+window.logout=async()=>{try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;view='home';render();};
 window.claimOwner=async()=>{const pin=await askSheet({title:'Owner Claim',icon:'crown',hint:'Only if you are Sahil Khan and no owner exists yet.',label:'Create your Owner PIN (4+ digits)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Claim Owner'});
  if(!pin)return;try{const d=await post('/api/owner/claim',{pin});me=d.user;localStorage.setItem('sk_owner',d.token);
  toast('You are Owner — ID 1111');render();}catch(e){toast(e.message)}};
