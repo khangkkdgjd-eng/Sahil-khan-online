@@ -159,11 +159,22 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,giftSent:0,giftReceived:0,points:isOwner?99999999:0,
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?100:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);save();return u;}
+/* Room roles: Owner > Super Admin (sirf ek) > Admin > Member.
+   Admin = mic open/lock/mute/invite. Super Admin = Admin + YouTube,
+   room mode/settings, theme, notice, kick. Role sirf room Owner deta hai. */
+function roomRoleOf(room,user){if(!room||!user)return null;
+ if(user.role==='owner'||room.ownerId===user.id)return'owner';
+ const a=(room.admins||{})[user.id];return a==='super'||a==='admin'?a:null;}
+function roomRankOf(room,user){const r=roomRoleOf(room,user);return r==='owner'?3:r==='super'?2:r==='admin'?1:0;}
+function roomRankById(room,userId){if(!userId)return 0;if(room.ownerId===userId)return 3;
+ const u=db.users.find(x=>x.id===userId);if(u&&u.role==='owner')return 3;
+ const a=(room.admins||{})[userId];return a==='super'?2:a==='admin'?1:0;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
-  if(!u)return{...m,online:false};levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,vip:m.vip,svip:m.svip,level:m.level||0,equipped:m.equipped||{}})),ownerLevel:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return !!(o&&o.customDp);})(),
+ memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,roomRole:m.roomRole||null,vip:m.vip,svip:m.svip,level:m.level||0,equipped:m.equipped||{}})),admins:r.admins||{},ownerLevel:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return !!(o&&o.customDp);})(),
  seatedCount:(r.seats||[]).filter(s=>s.userId).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:(()=>{const g=generousFor(r.id);return g.daily.slice(0,3);})(),generous:generousFor(r.id)};}
 // ---- games (server decides result; bets locked before result) ----
@@ -468,11 +479,11 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const existing=db.rooms.find(r=>r.ownerId===u.id&&String(r.name).toLowerCase()===rname.toLowerCase());
    if(existing)return send(res,200,{room:roomView(existing),existed:true});
    const room={id:id(),name:rname,type,country:clean(b.country,40)||u.country||'Pakistan',
-    ownerId:u.id,ownerName:u.name,theme:'theme38',yt:null,
+    ownerId:u.id,ownerName:u.name,admins:{},theme:'theme38',yt:null,
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|mode))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|mode|role))?$/.exec(p);
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -525,32 +536,54 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
     if(b.offline){presence.delete(u.id);u.lastSeen=now();} /* minimize = offline bhi */
     saveNow();broadcast(room.id,'room',roomView(room));return send(res,200,{ok:true,kept:true});}
-   if(action==='kick'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
+   if(action==='role'){/* sirf room Owner (ya app Owner) Admin/Super Admin bana sakta hai */
+    if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Sirf room Owner Admin bana sakta hai'});
+    const role=clean(b.role,10);if(!['admin','super','none'].includes(role))return send(res,400,{error:'Role admin, super ya none ho'});
+    const target=db.users.find(x=>x.id===b.userId);
+    if(!target)return send(res,404,{error:'Member not found'});
+    if(target.id===room.ownerId||target.role==='owner')return send(res,400,{error:'Owner ka role change nahi hota'});
+    if(!room.members.some(m=>m.userId===target.id))return send(res,400,{error:'Member pehle room join kare, phir Admin bane'});
+    room.admins=room.admins||{};
+    if(role==='super'){/* Super Admin sirf ek — purana super hat jayega */
+     for(const k of Object.keys(room.admins))if(room.admins[k]==='super')delete room.admins[k];}
+    if(role==='none')delete room.admins[target.id];else room.admins[target.id]=role;
+    db.audit=db.audit||[];db.audit.push({at:now(),kind:'room-role',roomId:room.id,by:u.displayId,to:target.displayId,role});
+    saveNow();broadcast(room.id,'room',roomView(room));
+    broadcast(room.id,'party',{tool:'Room role',text:target.name+(role==='super'?' ab Super Admin hai ⭐':role==='admin'?' ab Admin hai 🛡️':' ka Admin role hat gaya'),by:u.name});
+    return send(res,200,{room:roomView(room),role:role==='none'?null:role});}
+   if(action==='kick'){const rank=roomRankOf(room,u);
+    if(rank<2)return send(res,403,{error:'Kick sirf Owner ya Super Admin kar sakta hai'});
+    if(b.userId===u.id)return send(res,400,{error:'Apne aap ko kick nahi kar sakte'});
+    if(u.role!=='owner'&&roomRankById(room,b.userId)>=rank)return send(res,403,{error:'Owner/Super Admin ko kick nahi kar sakte — wo aap se upar hai'});
     room.members=room.members.filter(m=>m.userId!==b.userId);
     room.seats.forEach(s=>{if(s.userId===b.userId){s.userId=null;s.name=null;s.mic=false;}});
     save();broadcast(room.id,'room',roomView(room));broadcast(room.id,'kicked',{userId:b.userId});
     return send(res,200,{room:roomView(room)});}
    if(action==='seat'){const seat=room.seats.find(s=>s.n===parseInt(b.seat,10));
     if(!seat)return send(res,400,{error:'No such seat'});
-    const isHost=room.ownerId===u.id||u.role==='owner';
+    const rank=roomRankOf(room,u),isHost=rank>=1; /* Admin+ mic control */
+    const canTouch=targetId=>targetId===u.id||u.role==='owner'||roomRankById(room,targetId)<rank;
     if(b.action==='take'){if(seat.locked&&!isHost)return send(res,403,{error:'Seat locked by host'});if(seat.userId&&seat.userId!==u.id)return send(res,409,{error:'Seat taken'});
      room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
      seat.userId=u.id;seat.name=u.name;seat.mic=true;seat.locked=false;seat.ownerMuted=false;}
     else if(b.action==='leave'||b.action==='down'){
-     if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Room owner only'});
+     if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Down sirf Admin/Super Admin/Owner kar sakta hai'});
+     if(seat.userId&&!canTouch(seat.userId))return send(res,403,{error:'Owner/Super Admin ko down nahi kar sakte'});
      seat.userId=null;seat.name=null;seat.mic=false;seat.ownerMuted=false;}
     else if(b.action==='mic'){if(seat.userId!==u.id)return send(res,403,{error:'Not your seat'});if((seat.locked||seat.ownerMuted)&&!seat.mic&&!isHost)return send(res,403,{error:'Owner ne mute kiya hai — song bhi band rahega'});seat.mic=!seat.mic;if(seat.mic)seat.ownerMuted=false;}
     else if(b.action==='mute'){
      if(!seat.userId)return send(res,400,{error:'Seat is empty'});
-     if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Room owner only'});
+     if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Mute sirf Admin/Super Admin/Owner kar sakta hai'});
+     if(!canTouch(seat.userId))return send(res,403,{error:'Owner/Super Admin ko mute nahi kar sakte'});
      const nextMic=b.mic===undefined?false:!!b.mic;
      if(nextMic&&seat.locked&&!isHost)return send(res,403,{error:'Mic locked by host'});
      seat.mic=nextMic;seat.ownerMuted=!nextMic&&seat.userId!==u.id&&isHost;}
-    else if(b.action==='lock'){if(!isHost)return send(res,403,{error:'Room owner only'});
+    else if(b.action==='lock'){if(!isHost)return send(res,403,{error:'Mic lock sirf Admin/Super Admin/Owner kar sakta hai'});
      seat.locked=b.locked===undefined?!seat.locked:!!b.locked;if(seat.locked){seat.mic=false;if(seat.userId)seat.ownerMuted=true;}else seat.ownerMuted=false;}
-    else if(b.action==='lockall'){if(!isHost)return send(res,403,{error:'Room owner only'});
-     const locked=!!b.locked;room.seats.forEach(s=>{s.locked=locked;if(locked){s.mic=false;if(s.userId)s.ownerMuted=true;}else s.ownerMuted=false;});}
-    else if(b.action==='invite'){if(!isHost)return send(res,403,{error:'Room owner only'});
+    else if(b.action==='lockall'){if(!isHost)return send(res,403,{error:'Saare mic lock sirf Admin/Super Admin/Owner kar sakta hai'});
+     const locked=!!b.locked;room.seats.forEach(s=>{if(locked&&s.userId&&!canTouch(s.userId))return; /* Owner/Super ka mic band nahi hoga */
+      s.locked=locked;if(locked){s.mic=false;if(s.userId)s.ownerMuted=true;}else s.ownerMuted=false;});}
+    else if(b.action==='invite'){if(!isHost)return send(res,403,{error:'Mic invite sirf Admin/Super Admin/Owner kar sakta hai'});
      if(seat.userId)return send(res,409,{error:'Seat taken'});
      const member=room.members.find(m=>m.userId===b.userId);
      if(!member)return send(res,400,{error:'Member is not in this room'});
@@ -559,7 +592,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      broadcast(room.id,'party',{tool:'Invite to mic',text:member.name+' invited to mic '+seat.n,by:u.name});}
     else return send(res,400,{error:'Unknown seat action'});
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
-   if(action==='mode'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
+   if(action==='mode'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Room mode sirf Owner ya Super Admin badal sakta hai'});
     const mode=clean(b.mode,20);if(!ROOM_MODES[mode])return send(res,400,{error:'Unknown room mode'});
     const want=ROOM_MODES[mode],seated=(room.seats||[]).filter(x=>x.userId);
     room.type=mode;room.seats=Array.from({length:want},(_,i)=>{const old=seated[i];
@@ -568,7 +601,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     saveNow();broadcast(room.id,'room',roomView(room));
     broadcast(room.id,'party',{tool:'Room mode',text:'Room mode: '+mode+' ('+want+' mic seats)',by:u.name});
     return send(res,200,{room:roomView(room)});}
-   if(action==='notice'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
+   if(action==='notice'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Notice sirf Owner ya Super Admin badal sakta hai'});
     room.notice=clean(b.text,200);save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
    if(action==='party'){const tool=clean(b.tool,40);let text='';
     const members=room.members;
@@ -586,11 +619,12 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const cid=clean(b.cid,40);
     if(cid){const dup=db.messages.find(m=>m.cid===cid&&m.roomId===room.id&&m.userId===u.id);
      if(dup)return send(res,200,{message:dup});}
-    const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:(levels(u),u.level),text,
+    const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,roomRole:roomRoleOf(room,u),picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:(levels(u),u.level),text,
      sticker:action==='sticker'?clean(b.sticker,40):null,seat:(room.seats.find(s=>s.userId===u.id)||{}).n||null,at:now()};
     db.messages.push(msg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
     save();broadcast(room.id,'chat',msg);return send(res,200,{message:msg});}
-   if(action==='theme'){const t=THEMES.find(x=>x.id===b.themeId);if(!t)return send(res,400,{error:'Unknown theme'});
+   if(action==='theme'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Theme sirf Owner ya Super Admin badal sakta hai'});
+    const t=THEMES.find(x=>x.id===b.themeId);if(!t)return send(res,400,{error:'Unknown theme'});
     u.inventory=u.inventory||[];
     if(t.price>0&&!u.inventory.includes(t.id)&&u.role!=='owner'){
      if(t.currency==='diamond'){if((u.diamonds||0)<t.price)return send(res,402,{error:'Not enough diamonds'});u.diamonds-=t.price;}
@@ -598,7 +632,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      u.inventory.push(t.id);}
     room.theme=t.id;if(b.photo&&String(b.photo).length<900000)room.customTheme=String(b.photo);save();broadcast(room.id,'room',roomView(room));
     return send(res,200,{room:roomView(room),user:pub(u)});}
-   if(action==='youtube'){if(room.type!=='youtube')return send(res,400,{error:'YouTube room only'});
+   if(action==='youtube'){if(roomRankOf(room,u)<2)return send(res,403,{error:'YouTube sirf Owner ya Super Admin change kar sakta hai'});
+    if(room.type!=='youtube')return send(res,400,{error:'YouTube room only'});
     const vid=clean(b.videoId,20).replace(/[^A-Za-z0-9_-]/g,'');
     room.yt={videoId:vid,playing:!!b.playing,by:u.name,at:now()};
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
