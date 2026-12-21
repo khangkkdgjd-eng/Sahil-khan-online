@@ -235,7 +235,9 @@ function displayUser(u){if(!u)return u;const uid=u.userId||u.id;
     sessions lose it server-side, so on the owner's own device (sk_owner token
     saved at claim) his seat still shows his DP + OWNER/VIP7/SVIP8 instead of
     a bare Guest initial. Visual only; server permissions unchanged. */
- if(me&&uid===me.id&&(me.role==='owner'||localStorage.getItem('sk_owner')))
+ /* Sirf asal Owner account (server role) ko Owner identity — kisi aur ID par
+    Owner ka naam/DP/VIP7/SVIP8 kabhi nahi, chahe device par purana token ho. */
+ if(me&&uid===me.id&&me.role==='owner')
   return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111',equipped:{...(me.equipped||{}),...(u.equipped||{})},picture:(me.customDp&&me.picture)?me.picture:(u.customDp?u.picture:''),customDp:!!(me.customDp||u.customDp)};
  return u;}
 const DEFAULT_DP='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><circle cx="100" cy="78" r="36" fill="#fff7e0"/><path d="M28 200c8-44 38-64 72-64s64 20 72 64Z" fill="#fff7e0"/><text x="100" y="192" text-anchor="middle" font-size="17" font-weight="800" fill="#92400e">YOUR DP</text></svg>`);
@@ -288,7 +290,8 @@ function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(
  return `<span class="${cls} initial-av${fc}">${ch}${deco}</span>`;}
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
-function badges(u0){const u=displayUser(u0)||{};return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
+function lvBadge(u0){const u=displayUser(u0)||{};return `<span class="badge lv-badge" title="Level">Lv${u.level||0}</span> `;}
+function badges(u0){const u=displayUser(u0)||{};return `${lvBadge(u)}${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
 function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['messages',icon('bubble')+'Chat'+dmBadgeHtml()],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
  .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
 
@@ -584,7 +587,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
  const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
   <p class="home-create-note">Your room cover photo (DP) shows big outside. The room with the most gifting comes on top 👑</p>${createForm}`;
- const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=r.ownerName==='Sahil Khan'?105:(host.level||me.level||1);
+ const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
    <img src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'assets/sahil-logo.jpg'):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
@@ -600,7 +603,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <span class="home-golden-shade"></span>${rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
   <span class="home-golden-tag">${esc(tag(r).slice(1))}</span><span class="home-golden-flag">${flag(r.country)}</span>
   <span class="home-golden-online"><span class="online-dot-live"></span>${roomOnline(r).online} online</span>
-  <span class="home-golden-host">${r.ownerName==='Sahil Khan'?`<img src="/assets/sahil-logo.jpg" alt="">`:`<i>${esc(r.ownerName.charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b></span></button></div>
+  <span class="home-golden-host">${r.ownerPicture?`<img src="${esc(r.ownerPicture)}" alt="">`:`<i>${esc((r.ownerName||'S').charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b><em class="home-golden-lv">Lv${r.ownerLevel||0}</em></span></button></div>
   <p class="home-golden-name"><span>${esc(r.name)}${r.ownerId===me.id?' · Your room':''}</span><b>🔥${Number((r.members||[]).length+(r.giftTotal||0)).toLocaleString('en-IN')}</b></p>
   <p class="home-online-row">${onlineInsideHtml(r,true)}</p>
   ${(r.giftTotal||0)>0?`<p class="home-gifted">🎁 ${Number(r.giftTotal).toLocaleString('en-IN')} coins gifted</p>`:''}</div>`;};
@@ -614,7 +617,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <div class="home-myroom-info"><h2>${esc(meD.name)}</h2>
    <button class="home-myroom-btn" onclick="${myRoom?`joinRoom('${myRoom.id}')`:"roomFilter.create=true;renderHome()"}">🏠 My room</button>
    <p>Welcome to voice chat</p><p class="home-badges">${isOwner?'<span class="official-badge">Official Owner</span>':''}
-   ${meD.vip?`<span class="vip-home-badge">VIP${meD.vip}</span>`:''}${meD.svip?`<span class="svip-home-badge">SUPER SVIP${meD.svip}</span>`:''}</p></div></section>
+   ${meD.vip?`<span class="vip-home-badge">VIP${meD.vip}</span>`:''}${meD.svip?`<span class="svip-home-badge">SUPER SVIP${meD.svip}</span>`:''}<span class="home-lv">Lv ${meD.level||0}</span></p></div></section>
    ${mallRow}${pills}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
@@ -677,13 +680,13 @@ function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.u
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
  <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
- ${m?`<div class="seat-badges">${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
+ ${m?`<div class="seat-badges">${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
  ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
  </div>`;}).join('');}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
 let _seatsSig='';
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
- const sig=room.seats.map(s=>s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)).join('|')+'#'+room.members.length;
+ const sig=room.seats.map(s=>{const mm=room.members.find(x=>x.userId===s.userId);return s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)+':'+(mm?mm.level||0:0);}).join('|')+'#'+room.members.length;
  if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();}
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
@@ -698,17 +701,17 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
  const _ytDraft=keepChat&&$('yt-input')?$('yt-input').value:null;
  const _focusId=keepChat&&document.activeElement?document.activeElement.id:'';
  const theme=cat.themes.find(x=>x.id===room.theme);
- const host0=room.members.find(m=>m.userId===room.ownerId)||{userId:room.ownerId,name:room.ownerName,displayId:'',role:room.ownerName==='Sahil Khan'?'owner':'member',vip:room.ownerName==='Sahil Khan'?7:0,svip:room.ownerName==='Sahil Khan'?8:0};
+ const host0=room.members.find(m=>m.userId===room.ownerId)||{userId:room.ownerId,name:room.ownerName,displayId:room.ownerDisplayId||'',role:room.ownerRole||'member',vip:room.ownerVip||0,svip:room.ownerSvip||0,level:room.ownerLevel||0,picture:room.ownerPicture||'',customDp:!!room.ownerCustomDp};
  const host=displayUser(host0);
  const shownMembers=room.members.slice(0,8),extraMembers=room.members.length-shownMembers.length;
  const mySeat=room.seats.find(s=>s.userId===me.id);const isHost=room.ownerId===me.id||me.role==='owner';
- const heat=room.giftTotal?room.giftTotal:863277;
+ const heat=room.giftTotal||0;
  const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
  $('app').innerHTML=`<div class="wrap room-wrap">
  <section class="card room-stage demo-room ${esc(room.type||'chat')}-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
   <div class="pro-room-top">
     <button class="pro-host-card" onclick="openTopGifters()" title="Top gifters">
-      <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||105}</span></span>
+      <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||0}</span></span>
       <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
       <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
       <span class="pro-wifi" title="Online">📶</span>
@@ -747,7 +750,7 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
   const list=room.members.filter(m=>!seated.has(m.userId));
   return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
    <div class="seat-menu-title">🎤 Invite — Mic ${n}</div>
-   ${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}
+   ${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)} ${lvBadge(m)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
  const items=[
   ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`]]:[]),
@@ -758,7 +761,7 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
   [s.userId&&!s.mic?'🔊':'🔇',s.userId&&!s.mic?'Unmute':'Mute',"seatMenuDo('mute')"],
   ['💌','Invite to mic','seatInviteOpen()']];
  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
-  <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName):s.locked?' • Locked':' • Empty'}</div>
+  <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName)+' • Lv'+(occ.level||0):s.locked?' • Locked':' • Empty'}</div>
   ${items.map(([ic,label,fn])=>`<button class="seat-menu-item" onclick="${fn}"><span class="mic-menu-ic">${ic}</span><span>${label}</span></button>`).join('')}
   <button class="seat-menu-item mic-close" onclick="closeSeatMenu()">✕ Close</button>
  </div></div>`;}
@@ -1166,7 +1169,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span>: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${lvBadge(m)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    b.innerHTML=`<img class="sticker-img" src="/assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
@@ -1181,7 +1184,7 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
 window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
- addChat({cid,name:me.name,displayId:me.displayId,role:me.role,picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,text:v,pending:true,at:Date.now()});
+ addChat({cid,name:me.name,displayId:me.displayId,role:me.role,picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
  deliverChat(cid,v);};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
@@ -1226,7 +1229,7 @@ function giftIdCardsHtml(){
   return `<button class="gift-id-card ${giftTo===m.userId?'on':''} ${isMe?'is-me':''}" data-uid="${m.userId}" ${isMe?'disabled':''} onclick="pickGiftTo('${m.userId}')" title="${esc(d.name)} — ID ${esc(m.displayId)}">
    <span class="gift-id-dp">${avatarHtml(m,'avatar gift-id-av')}${m.online?'<i class="gift-id-dot"></i>':''}</span>
    <span class="gift-id-name">${esc(d.name)}${isMe?' (You)':''}</span>
-   <span class="gift-id-num">ID ${esc(m.displayId)}</span>
+   <span class="gift-id-num">ID ${esc(m.displayId)} • Lv${d.level||0}</span>
    <span class="gift-id-status">${status}${d.vip?' • VIP'+d.vip:''}${d.svip?' • SVIP'+d.svip:''}</span>
    <span class="gift-id-check">✓</span></button>`;}).join('');}
 window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];
@@ -1237,8 +1240,8 @@ window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, the
  <div class="gift-ids-head"><b>🎁 Gift kisko bhejein?</b><span>Room ki saari IDs (${room.members.length}) — ID tap karo, phir gift tap karo</span></div>
  <div class="gift-ids">${giftIdCardsHtml()}</div>
  <p class="gift-to-summary" id="gift-to-summary">${sel?'🎁 Gift jayega: <b>'+esc(displayUser(sel).name)+'</b> <span class="gold-id">ID '+esc(sel.displayId)+'</span> — ab gift tap karein':'Pehle upar se ek ID select karein'}</p>
- <div class="level-bar"><span>Lv${me.level}</span><i style="width:${(()=>{const lo=me.level*me.level*100,hi=(me.nextLevelXp||(me.level+1)*(me.level+1)*100);return Math.max(0,Math.min(100,Math.round(((me.xp||0)-lo)/Math.max(1,hi-lo)*100)));})()}%"></i><span>Lv${me.level+1}</span></div>
- <p class="hint center" style="margin:2px 0 6px">${(me.xp||0).toLocaleString()} XP • Lv${me.level+1} ke liye ${Math.max(0,(me.nextLevelXp||(me.level+1)*(me.level+1)*100)-(me.xp||0)).toLocaleString()} XP aur — gift bhejne se level badhta hai, aur level kabhi kam nahi hota 👑</p>
+ <div class="level-bar"><span>Lv${me.level}</span><i style="width:${(()=>{const lo=me.levelXp||0,hi=me.nextLevelXp||lo;return Math.max(0,Math.min(100,Math.round(((me.xp||0)-lo)/Math.max(1,hi-lo)*100)));})()}%"></i><span>${me.level>=100?'MAX':'Lv'+(me.level+1)}</span></div>
+ <p class="hint center" style="margin:2px 0 6px">${me.level>=100?'👑 MAX Level 100 — is se upar level nahi, aap sab se top par hain!':`${(me.xp||0).toLocaleString()} XP • Lv${me.level+1} ke liye ${Math.max(0,(me.nextLevelXp||0)-(me.xp||0)).toLocaleString()} XP aur — Lv20 tak asaan, uske baad mushkil, max Lv100. Gift bhejne aur milne dono se level badhta hai, aur level kabhi kam nahi hota 👑`}</p>
  <div class="gift-qty-row"><span>Quantity</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
  <div class="chips">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
  <div class="grid">${(()=>{let list=cat.gifts.filter(g=>g.cat===giftTab);
@@ -1303,10 +1306,10 @@ const vipPrice=lv=>(cat.vipPrices||[])[lv]||0,vipRenew=lv=>(cat.vipRenew||[])[lv
 function tierRow(kind,i){const lv=i+1,isVip=kind==='vip',mine=isVip?me.vip:me.svip,unlocked=mine>=lv;
  const name=isVip?VIP_ROWS[i][0]:cat.svipNames[lv]+' beast frame, roaring entry, top badge';
  const col=isVip?VIP_ROWS[i][1]:SVIP_COLORS[i];
- const sub=isVip?('VIP'+lv+':'+vipPrice(lv)+' golds /30 day(s) • '+vipDaily(lv)+' golds/day'+(unlocked?' • Active ✓':''))
-  :(cat.svipT[lv]+' points'+(unlocked?' • Active ✓':' • locked'));
+ const sub=isVip?('VIP'+lv+':'+vipPrice(lv)+' golds /30 day(s) • '+vipDaily(lv)+' golds/day'+(unlocked?' • Active ✓':' • 🔒 Locked'))
+  :(cat.svipT[lv]+' points'+(unlocked?' • Active ✓':' • 🔒 Locked'));
  const dp=(displayUser(me).role==='owner')?OWNER_DP:(me.picture||DEFAULT_DP);
- return `<button class="vip-row ${unlocked?'tier-on':''}" style="--vc:${col}" onclick="openVip('${kind}',${lv})">
+ return `<button class="vip-row ${unlocked?'tier-on':'tier-locked'}" style="--vc:${col}" onclick="openVip('${kind}',${lv})">
   <span class="vip-frame-mini"><img src="${dp}" alt="">${vipFrameArt(isVip?'VIP':'SVIP',lv,col)}</span>
   <span class="vip-badge-pill" style="background:${col}">${isVip?'VIP'+lv:'SVIP'+lv}</span>
   <span class="vip-row-txt"><b>${esc(name)}</b><small>${sub}</small></span>
@@ -1729,8 +1732,8 @@ window.betGame=async(g)=>{const entries=Object.entries(gState.staged).filter(([,
   gState.staged={};paintStaged();if($('g-balance'))$('g-balance').textContent=coins();
   toast('Bet placed — good luck!');gameVoice(g,g==='greedy'?'Bet placed! Good luck!':g==='football'?'Bet placed! Kick off, good luck!':'Bet placed! Start your engines, good luck!');if(window.loadGame)loadGame();
  }catch(e){toast(e.message);if(window.loadGame)loadGame();}};
-function giftSender(g){return{id:g.fromId,name:g.fromName,picture:g.fromPicture||'',role:g.fromRole||(g.fromName==='Sahil Khan'?'owner':'member'),vip:g.fromVip||0,svip:g.fromSvip||0,equipped:g.fromEquipped||{},customDp:!!g.fromCustomDp,displayId:g.fromDisplayId||''};}
-function giftReceiver(g){return{id:g.toId,name:g.toName,picture:g.toPicture||'',role:g.toRole||(g.toName==='Sahil Khan'?'owner':'member'),vip:g.toVip||0,svip:g.toSvip||0,equipped:g.toEquipped||{},customDp:!!g.toCustomDp,displayId:g.toDisplayId||''};}
+function giftSender(g){return{level:g.fromLevel||0,id:g.fromId,name:g.fromName,picture:g.fromPicture||'',role:g.fromRole||'member',vip:g.fromVip||0,svip:g.fromSvip||0,equipped:g.fromEquipped||{},customDp:!!g.fromCustomDp,displayId:g.fromDisplayId||''};}
+function giftReceiver(g){return{level:g.toLevel||0,id:g.toId,name:g.toName,picture:g.toPicture||'',role:g.toRole||'member',vip:g.toVip||0,svip:g.toSvip||0,equipped:g.toEquipped||{},customDp:!!g.toCustomDp,displayId:g.toDisplayId||''};}
 function giftArtHD(name){const src=GIFT_THEME_IMG[name]?'/assets/themes/'+GIFT_THEME_IMG[name]+'.webp'
  :GIFT_IMG[name]?'/assets/gifts/'+GIFT_IMG[name]+'.webp':'/assets/'+keywordImg(name)+'.webp';
  return `<span class="wall-art"><img src="${src}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;}
@@ -1742,7 +1745,7 @@ function buildGiftCards(list,all){const grouped={};
   s.qty+=(g.qty||1);s.coins+=(g.cost||0);s.lastAt=Math.max(s.lastAt,g.at||0);});
  return Object.values(grouped).map(c=>({...c,senders:Object.values(c.senders).sort((a,b)=>b.qty-a.qty||b.coins-a.coins)}))
   .sort((a,b)=>b.count-a.count||b.coins-a.coins||b.latestAt-a.latestAt);}
-function giftWallSection(key,title,cards,totalTypes){const showAll=window._wallShowAll&&window._wallShowAll[key];
+function giftWallSection(key,title,cards,totalTypes,rerender){const showAll=window._wallShowAll&&window._wallShowAll[key];
  const shown=showAll?cards:cards.slice(0,24);const totalQty=cards.reduce((s,c)=>s+c.count,0);
  return `<div class="wall-head"><h3>${icon('gift','ic gold-ic')} ${title} <span class="wall-distinct">(${cards.length}/${totalTypes})</span></h3>
   <span class="wall-total">${totalQty.toLocaleString()} gifts</span></div>
@@ -1753,7 +1756,7 @@ function giftWallSection(key,title,cards,totalTypes){const showAll=window._wallS
    ${top?`<span class="hex-wrap">${avatarHtml(top.user,'avatar hex-av')}</span>
    <small class="wall-sender">${esc(top.user.name)}${c.senders.length>1?' +'+(c.senders.length-1)+' more':''}</small>`:''}
    </button>`;}).join('')||'<p class="hint dark-hint wall-empty">No gifts here yet — room mein gift milega to yahan dikhega</p>'}</div>
-  ${cards.length>24?`<button class="wall-more" onclick="window._wallShowAll=window._wallShowAll||{};window._wallShowAll.${key}=!window._wallShowAll.${key};renderProfile()">${showAll?'Show less':'Show all '+cards.length+' gifts ›'}</button>`:''}`;}
+  ${cards.length>24?`<button class="wall-more" onclick="window._wallShowAll=window._wallShowAll||{};window._wallShowAll.${key}=!window._wallShowAll.${key};${rerender||'renderProfile()'}">${showAll?'Show less':'Show all '+cards.length+' gifts ›'}</button>`:''}`;}
 window.giftWallDetail=(key,i)=>{const c=(window._giftWall&&window._giftWall[key]||[])[i];if(!c)return toast('Gift record not found');
  const recs=c.records.map(idx=>(window._momGifts||[])[idx]).filter(Boolean);
  sheet(`<div class="gift-bio"><h2>${icon('gift','ic gold-ic')} ${esc(c.gift)}</h2>
@@ -1780,9 +1783,9 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
    <span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
   <p class="big center gift-bio-name">${esc(g.gift)} <span class="gold-id">×${g.qty||1}</span></p>
   <div class="gift-bio-people">
-   <span>${avatarHtml(giftSender(g),'avatar mini-av')}<b>${esc(g.fromName||'—')}</b><small>Sender${g.fromDisplayId?' • ID '+esc(g.fromDisplayId):''}</small></span>
+   <span>${avatarHtml(giftSender(g),'avatar mini-av')}<b>${esc(g.fromName||'—')}</b><small>Sender • Lv${g.fromLevel||0}${g.fromDisplayId?' • ID '+esc(g.fromDisplayId):''}</small></span>
    <span class="gift-bio-arrow">➜</span>
-   <span>${avatarHtml(giftReceiver(g),'avatar mini-av')}<b>${esc(g.toName||'—')}</b><small>Receiver${g.toDisplayId?' • ID '+esc(g.toDisplayId):''}</small></span></div>
+   <span>${avatarHtml(giftReceiver(g),'avatar mini-av')}<b>${esc(g.toName||'—')}</b><small>Receiver • Lv${g.toLevel||0}${g.toDisplayId?' • ID '+esc(g.toDisplayId):''}</small></span></div>
   <div class="gift-bio-rows">${giftBioRows(g).map(r=>`<div><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
   <button class="gold" style="width:100%" onclick="showFx(decodeURIComponent('${encodeURIComponent(g.gift)}'),'${esc(g.fromName||'')} → ${esc(g.toName||'')} ×${g.qty||1}')">▶ Play shining gift effect</button>
   <button style="width:100%;margin-top:8px" onclick="closeSheet();go('home')">Send gift in a room</button></div>`);};
@@ -1790,11 +1793,13 @@ window.giftPreview=name=>{const g=(window._momGifts||[]).find(x=>x.gift===name);
  if(g)return giftBio((window._momGifts||[]).indexOf(g));
  showFx(name,'Gift effect');};
 async function renderProfile(){
- const [lb,mom,roomsD,relD]=await Promise.all([
+ const [meD0,lb,mom,roomsD,relD]=await Promise.all([
+  api('/api/me').catch(()=>null), /* profile hamesha server se fresh — level/gifted/received purane zero par nahi atke ga */
   api('/api/leaderboard').catch(()=>({top:[],rooms:[]})),
   api('/api/moments').catch(()=>({gifts:[],posts:[],reports:[]})),
   api('/api/rooms').catch(()=>({rooms:[]})),
   api('/api/relationship/mine').catch(()=>({relationships:[]}))]);
+ if(meD0&&meD0.user)me=meD0.user;
  const meD=displayUser(me),isOwner=meD.role==='owner';
  const myRooms=(roomsD.rooms||[]).filter(r=>r.ownerId===me.id);
  const rels=relD.relationships||[];
@@ -1838,20 +1843,25 @@ async function renderProfile(){
   <p class="royal-pills"><span>${flagEmoji(me.country||'Pakistan')} ${esc(me.country||'Pakistan')}</span>
    <span>Level ${me.level} • ${(me.xp||0).toLocaleString()} XP</span>
    <span>${isOwner?'Unlimited coins':coinIc()+' '+coins()+' coins'}</span>
-   <span>${(me.giftSent||0).toLocaleString('en-IN')} gifted</span>
+   <span>🎁 ${(me.giftSent||0).toLocaleString('en-IN')} gifted</span>
+   <span>🎁 ${(me.giftReceived||0).toLocaleString('en-IN')} received</span>
+   <span>💎 ${(me.diamonds||0).toLocaleString('en-IN')} diamonds</span>
    ${isOwner?'<span class="pill-gold">👑 Owner</span>':''}
    ${me.vip?`<span class="pill-gold">VIP${me.vip} FULL</span>`:''}
    ${me.svip?`<span class="pill-ice">💎 SUPER SVIP${me.svip} FULL</span>`:''}
    <span class="gold-id">ID ${esc(meD.displayId)}</span></p>
   <div class="row royal-emblems">
-   <button class="emblem-btn" onclick="openVip('svip')"><img class="emblem-img shine-float" src="/assets/svip8-ice-dragon-crest.webp" alt="SUPER SVIP8"><b class="svip-name">${me.svip?'SUPER SVIP'+me.svip:'SVIP Center'}</b></button>
-   <button class="emblem-btn" onclick="openVip('vip')"><img class="emblem-img shine-float delay" src="/assets/vip7-royal-emblem.webp" alt="VIP7"><b class="vip-name">${me.vip?'VIP'+me.vip:'VIP Center'}</b></button></div>
+   ${me.svip?`<button class="emblem-btn" onclick="openVip('svip')"><img class="emblem-img shine-float" src="${SVIP_CREST[Math.min(8,me.svip)-1]}" alt="SUPER SVIP${me.svip}"><b class="svip-name">SUPER SVIP${me.svip}</b></button>`
+    :`<button class="emblem-btn emblem-locked" onclick="openVip('svip')"><span class="emblem-lock">🔒</span><b class="svip-name">No SVIP yet</b><small>Tap to join SVIP ›</small></button>`}
+   ${me.vip?`<button class="emblem-btn" onclick="openVip('vip')"><img class="emblem-img shine-float delay" src="${me.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp'}" alt="VIP${me.vip}"><b class="vip-name">VIP${me.vip}</b></button>`
+    :`<button class="emblem-btn emblem-locked" onclick="openVip('vip')"><span class="emblem-lock">🔒</span><b class="vip-name">No VIP yet</b><small>Tap to join VIP ›</small></button>`}</div>
+  <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
  <button class="celebration-card" onclick="openEvents()"><b>${esc(cat.settings.banner||'Sahil Khan Celebration')}</b><span>Grand celebration — gift, sing and shine ✨</span></button>
  <button class="wallet-row" onclick="go('wallet')"><span>Wallet</span><b>${coinIc()} ${coins()} ›</b></button>
  <div class="row vip-big-cards">
-  <button class="vip-big gold-card" onclick="openVip('vip')"><img class="emblem-img shine-float" src="/assets/vip7-royal-emblem.webp" alt=""><b>VIP${me.vip||''}</b><span>${me.vip?'Activated ›':'Join VIP ›'}</span></button>
-  <button class="vip-big ice-card" onclick="openVip('svip')"><img class="emblem-img shine-float delay" src="/assets/svip8-ice-dragon-crest.webp" alt=""><b>SUPER SVIP${me.svip||''}</b><span>${me.svip?'Activated ›':'Join SVIP ›'}</span></button></div>
+  <button class="vip-big gold-card${me.vip?'':' vip-big-locked'}" onclick="openVip('vip')">${me.vip?`<img class="emblem-img shine-float" src="${me.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp'}" alt="">`:'<span class="emblem-lock">🔒</span>'}<b>${me.vip?'VIP'+me.vip:'VIP'}</b><span>${me.vip?'Activated ✓ ›':'🔒 Locked — Join VIP ›'}</span></button>
+  <button class="vip-big ice-card${me.svip?'':' vip-big-locked'}" onclick="openVip('svip')">${me.svip?`<img class="emblem-img shine-float delay" src="${SVIP_CREST[Math.min(8,me.svip)-1]}" alt="">`:'<span class="emblem-lock">🔒</span>'}<b>${me.svip?'SUPER SVIP'+me.svip:'SUPER SVIP'}</b><span>${me.svip?'Activated ✓ ›':'🔒 Locked — Join SVIP ›'}</span></button></div>
  <section class="card"><div class="profile-icon-row">${iconRow}</div>
   ${menuRow('Task','Reward',"claimDaily('task')",'check')}
   ${menuRow('Title',esc(me.title||'Equip'),'openTitle()','crown')}
@@ -1866,7 +1876,7 @@ async function renderProfile(){
   <div class="row vip-center-btns"><button class="gold" onclick="openVip('vip')">VIP Center</button>
   <button class="ice-btn" onclick="openVip('svip')">SVIP Center</button>
   <button class="pink-btn" onclick="openMall('Frame')">${icon('bag')} Mall</button></div>
-  <p class="hint">Your level: <b class="gold-id">VIP${me.vip} • SVIP S${me.svip}</b> • ${(me.giftSent||0).toLocaleString('en-IN')} coins gifted. Gift more coins to climb VIP1 → VIP7, then SVIP S1 → S8.</p>
+  <p class="hint">Your own level: <b class="gold-id">${me.vip?'VIP'+me.vip:'No VIP'} • ${me.svip?'SVIP S'+me.svip:'No SVIP'}</b> — baaki sab 🔒 Locked hain jab tak aap khud na lein. • ${(me.giftSent||0).toLocaleString('en-IN')} coins gifted. Gift more coins to climb VIP1 → VIP7, then SVIP S1 → S8.</p>
   <div class="vip-rows">${VIP_ROWS.map((_,i)=>tierRow('vip',i)).join('')}</div>
   <h3 class="shine">SVIP Beast Levels</h3>
   <div class="vip-rows">${cat.svipNames.slice(1).map((_,i)=>tierRow('svip',i)).join('')}</div>
@@ -1893,7 +1903,7 @@ async function renderProfile(){
   <textarea id="moment-text" rows="3" placeholder="What happened in the party today? Tell everyone..."></textarea>
   <button class="gold" onclick="postMoment()">Post</button>
   <div class="moments-posts">${posts.map(p=>`<article class="moment-post">
-   <p>${avatarHtml({name:p.name,role:p.name==='Sahil Khan'?'owner':'member',picture:p.picture},'avatar mini-av')} <b>${esc(p.name)}</b>
+   <p>${avatarHtml({name:p.name,role:p.role||'member',picture:p.picture,level:p.level,vip:p.vip,svip:p.svip},'avatar mini-av')} <b>${esc(p.name)}</b> ${lvBadge(p)}
    <small>${p.at?new Date(p.at).toLocaleString() : ''}</small></p><p>${esc(p.text)}</p>
    <button class="small ${p.likedByMe?'gold':''}" onclick="likeMoment('${p.id}')">${icon('heart','ic sm')} Like • ${p.likes||0}</button></article>`).join('')||'<p class="hint">No moments yet — post the first one</p>'}</div>
   <div class="row"><input id="p-name" value="${esc(me.name)}"><button onclick="saveProfile()">Save name</button></div>
@@ -2056,6 +2066,16 @@ window.openUserProfile=async(id)=>{
  sheet('<h2>👤 Profile</h2><p class="hint center">Loading profile…</p>');
  try{const d=await api('/api/users/'+encodeURIComponent(id)+'/profile');
   const u=displayUser(d.user),photos=(u.profilePhotos||[]).slice(0,3);
+  const gifts=d.gifts||[];window._momGifts=gifts;
+  const received=gifts.filter(g=>g.toId===u.id),sent=gifts.filter(g=>g.fromId===u.id);
+  const roomCards=buildGiftCards(received.filter(g=>g.roomId),gifts);
+  const momCards=buildGiftCards(received.filter(g=>!g.roomId),gifts);
+  window._giftWall={room:roomCards,moments:momCards};
+  const totalTypes=d.giftTotalTypes||(cat.gifts||[]).length||roomCards.length+momCards.length;
+  const recRow=g=>`<button class="gift-record-row" onclick="giftBio(${gifts.indexOf(g)})">
+   ${giftArtHD(g.gift)}${avatarHtml(giftSender(g),'avatar mini-av')}<span class="gift-record-txt"><b>${esc(g.gift)} ×${g.qty||1}</b>
+   <small>${esc(g.fromName)} → ${esc(g.toName)}${g.roomName?' • '+esc(g.roomName):''}<br>${g.at?new Date(g.at).toLocaleString():''}</small></span>
+   <span class="gift-record-coins">${Number(g.cost||0).toLocaleString()} coins</span></button>`;
   const iFollow=(me.following||[]).includes(u.id);
   const friend=d.relation&&d.relation.friend;
   sheet(`<div class="user-profile">
@@ -2065,18 +2085,31 @@ window.openUserProfile=async(id)=>{
   <h2 class="royal-name">${esc(u.name)}</h2>
   <p class="royal-tag">${u.bio?esc(u.bio):'🎤 Sahil Khan Voice Club member'}</p>
   <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
-   <span>Level ${u.level||0}</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
+   <span>Level ${u.level||0} • ${(u.xp||0).toLocaleString()} XP</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
    ${u.role==='owner'?'<span class="pill-gold">👑 Owner</span>':''}
    ${u.vip?`<span class="pill-gold">VIP${u.vip}</span>`:''}
    ${u.svip?`<span class="pill-ice">💎 SVIP${u.svip}</span>`:''}
    <span>${u.online?'● Online':'● Offline'}</span></p>
-  <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received<br>
-  ${u.followersCount||0} followers • ${u.followingCount||0} following</p>
+  <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received</p>
+  <p class="profile-social"><span><b>${u.followersCount||0}</b> Followers</span><span><b>${u.followingCount||0}</b> Following</span><span><b>${u.friendsCount||0}</b> Friends</span></p>
+  <div class="row royal-emblems">
+   ${u.svip?`<span class="emblem-btn"><img class="emblem-img shine-float" src="${SVIP_CREST[Math.min(8,u.svip)-1]}" alt="SUPER SVIP${u.svip}"><b class="svip-name">SUPER SVIP${u.svip}</b></span>`
+    :'<span class="emblem-btn emblem-locked"><span class="emblem-lock">🔒</span><b class="svip-name">No SVIP yet</b></span>'}
+   ${u.vip?`<span class="emblem-btn"><img class="emblem-img shine-float delay" src="${u.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp'}" alt="VIP${u.vip}"><b class="vip-name">VIP${u.vip}</b></span>`
+    :'<span class="emblem-btn emblem-locked"><span class="emblem-lock">🔒</span><b class="vip-name">No VIP yet</b></span>'}</div>
   <div class="row user-profile-btns">
    <button class="gold profile-gift-btn" onclick="giftFromProfile('${u.id}','${esc(u.name).replace(/'/g,"\\'")}')">🎁 Send Gift</button>
    ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
-  </div></div>`);
+  </div>
+  <section class="card moments-wall user-gift-wall">
+   <h3 class="shine center">🎁 Gift Wall — ${esc(u.name)} ko mile gifts</h3>
+   <p class="hint dark-hint center">${received.length} gift records received • ${sent.length} sent — card par tap karein, kisne kab kya gift kiya poori detail khulegi</p>
+   ${giftWallSection('room','Room gift',roomCards,totalTypes,`openUserProfile('${u.id}')`)}
+   ${giftWallSection('moments','Moments gift',momCards,totalTypes,`openUserProfile('${u.id}')`)}
+   <h3 class="full-record">FULL RECORD • ${gifts.length} GIFTS</h3>
+   <div class="gift-record">${gifts.slice(0,66).map(recRow).join('')||'<p class="hint dark-hint">Abhi koi gift record nahi — pehla gift aap bhejein 🎁</p>'}</div>
+  </section></div>`);
  }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">'+esc(e.message)+'</p>');}};
 window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
  toast('Done ✓');openUserProfile(id);}catch(e){toast(e.message)}};
@@ -2204,14 +2237,14 @@ window.openTopGifters=(period)=>{period=['daily','weekly','monthly'].includes(pe
  const label={daily:'Today',weekly:'This Week',monthly:'This Month'}[period];
  const pk=new Date(Date.now()+5*3600e3);const remain=86400-(pk.getUTCHours()*3600+pk.getUTCMinutes()*60+pk.getUTCSeconds());
  const hh=String(Math.floor(remain/3600)).padStart(2,'0'),mm=String(Math.floor(remain%3600/60)).padStart(2,'0'),ss=String(remain%60).padStart(2,'0');
- const podium=(x,rank,cls)=>`<div class="gen-pod ${cls}"><span class="gen-crown">${rank===1?'👑':rank===2?'💎':'🌸'}</span><span class="gen-av">${x?avatarHtml(x,'avatar gen-img'):'<span class="gen-empty-av">🐱</span>'}</span><span class="gen-top">TOP${rank}</span><b>${x?esc(x.name):'Empty'}</b>${x?`<small>${coinIc()} ${x.coins.toLocaleString()}</small><small>ID:${esc(x.displayId||'')}</small>`:''}</div>`;
+ const podium=(x,rank,cls)=>`<div class="gen-pod ${cls}"><span class="gen-crown">${rank===1?'👑':rank===2?'💎':'🌸'}</span><span class="gen-av">${x?avatarHtml(x,'avatar gen-img'):'<span class="gen-empty-av">🐱</span>'}</span><span class="gen-top">TOP${rank}</span><b>${x?esc(x.name):'Empty'}</b>${x?`<small>${coinIc()} ${x.coins.toLocaleString()}</small><small>ID:${esc(x.displayId||'')} • Lv${x.level||0}</small>`:''}</div>`;
  sheet(`<div class="generous"><button class="gen-x" onclick="closeSheet()" aria-label="Close">✕</button>
  <h2>Generous</h2>
  <div class="gen-tabs">${[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([k,l])=>`<button class="${period===k?'on':''}" onclick="openTopGifters('${k}')">${l}</button>`).join('')}</div>
  <div class="gen-meta"><span class="gen-clock">🕐 ${hh}:${mm}:${ss}</span><span class="gen-today">⇄ ${label}</span></div>
  <div class="gen-podium">${podium(list[1],2,'gen-2')}${podium(list[0],1,'gen-1')}${podium(list[2],3,'gen-3')}</div>
  <p class="gen-refresh">Data is refreshed every 5 minutes</p>
- <div class="gen-rows">${list.slice(3).map((x,i)=>`<div class="gen-row"><span class="gen-rank">${i+4}</span>${avatarHtml(x,'avatar gen-row-av')}<span class="gen-row-name"><b>${esc(x.name)}</b><small>ID:${esc(x.displayId||'')}</small></span><b class="gen-coins">${coinIc()} ${x.coins.toLocaleString()}</b></div>`).join('')||[4,5].map(n=>`<div class="gen-row"><span class="gen-rank">${n}</span><span class="gen-empty-av sm">🐱</span><span class="gen-row-name"><b>Empty</b></span></div>`).join('')}</div>
+ <div class="gen-rows">${list.slice(3).map((x,i)=>`<div class="gen-row"><span class="gen-rank">${i+4}</span>${avatarHtml(x,'avatar gen-row-av')}<span class="gen-row-name"><b>${esc(x.name)}</b><small>ID:${esc(x.displayId||'')} • Lv${x.level||0}</small></span><b class="gen-coins">${coinIc()} ${x.coins.toLocaleString()}</b></div>`).join('')||[4,5].map(n=>`<div class="gen-row"><span class="gen-rank">${n}</span><span class="gen-empty-av sm">🐱</span><span class="gen-row-name"><b>Empty</b></span></div>`).join('')}</div>
  </div>`,true);};
 window.openEvents=()=>{const st=(cat&&cat.settings)||{};const pct=room?Math.min(100,Math.floor(room.giftTotal/1000))||10:10;
  const rows=[
@@ -2283,7 +2316,7 @@ function dmPersonRow(p){const u=displayUser(p.user),r=p.relation||{},last=p.last
   :`<button class="dm-row-btn" onclick="event.stopPropagation();followUser('${u.id}','messages')">Follow</button>`;
  return `<div class="dm-person" onclick="openPrivateChat('${u.id}')" role="button" tabindex="0">
   ${dmAvatar(u)}
-  <span class="dm-person-main"><b>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
+  <span class="dm-person-main"><b>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''} ${lvBadge(u)}</b>
    <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)}${r.friend?' • Friend ✓':r.follower?' • Followed you':r.following?' • Follow request sent':''}</small>
    ${last?`<small class="dm-preview">${last.fromId===me.id?'You: ':''}${esc(last.text)}</small>`:''}</span>
   <span class="dm-person-side">${last?`<small>${dmTime(last.at)}</small>`:''}
@@ -2369,7 +2402,7 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
   <button class="dm-back" onclick="go('messages')" aria-label="Back">‹</button>
   ${dmAvatar(u,'avatar dm-head-av')}
   <div class="dm-head-main"><b><span class="presence-dot inline ${u.online?'online':'offline'}"></span>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
-   <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')}</small></div>
+   <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')} • Lv${u.level||0}</small></div>
   <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span>
   <button class="dm-head-btn" onclick="openDmMenu()" aria-label="Chat options">⋮</button></header>
   <main id="dm-messages" class="dm-messages">${dmMessagesHtml()}</main>
