@@ -373,13 +373,13 @@ function syncBackBtn(){let b=$('global-back');if(!b){b=document.createElement('b
  const sheetOpen=$('sheet')&&!$('sheet').hidden;
  b.classList.toggle('in-room',!!(room&&!window._roomKept&&view==='room'));
  b.hidden=!(me&&(sheetOpen||(room&&!window._roomKept)||!['home','messages','chat'].includes(view)));}
-window.goBack=async()=>{const sh=$('sheet');if(sh&&!sh.hidden){closeSheet();syncBackBtn();return;}
+window.goBack=async()=>{if(window._emojiPanelOpen){closeEmojiPanel();return;}const sh=$('sheet');if(sh&&!sh.hidden){closeSheet();syncBackBtn();return;}
  if(room&&!window._roomKept){await leaveRoom();syncBackBtn();return;}
  let prev=navStack.pop();while(prev&&(prev===view||prev==='room'||prev==='chat'))prev=navStack.pop();
  view=prev||'home';room=null;window._seatMenu=null;window._seatInvite=false;
  if(events)events.close();clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();syncBackBtn();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack();});
-window.go=v=>{pushNav();view=v;room=null;window._seatMenu=null;window._seatInvite=false;closeSheet();if(events)events.close();clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();};
+window.go=v=>{if(window._emojiPanelOpen)closeEmojiPanel();pushNav();view=v;room=null;window._seatMenu=null;window._seatInvite=false;closeSheet();if(events)events.close();clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();};
 function header(){return `<div class="hero"><h1><span class="logo-dp"><img src="${OWNER_DP}" alt=""></span>Sahil Khan</h1><p>Voice Club • Live Rooms</p>
  ${me?`<p><b>${esc(me.name)}</b> <span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}<br>${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0} • Lv${me.level}</p>`:''}</div>`;}
 
@@ -567,7 +567,7 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  ${tile('crown','Admins','openRoomAdmins()','#f59e0b')}
  ${tile('guitar','Music / Radio','openAudioPlayer()','#db2777')}
  ${tile('palette','Theme','openThemes()','#a855f7')}
- ${tile('paw','Emoji','openStickers()','#ec4899')}
+ ${tile('paw','Stickers','openStickers()','#ec4899')}
  ${tile('game','Apps / Party','openEntertainment()','#38bdf8')}
  ${tile('bubble','Chat',"closeSheet();setTimeout(()=>document.getElementById('chat-input')?.focus(),60)",'#22c55e')}
  ${tile('flag','Notice','editNotice()','#f97316')}
@@ -906,7 +906,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
-  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-emoji" onclick="toggleEmojiPanel(event)" aria-label="Emoji" title="Emoji">😊</button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
  </div>${seatMenuHtml()}</section></div>${nav()}`;
  /* YouTube chal raha ho aur wahi video ho to iframe node ko haath nahi lagana:
     poora innerHTML badalne se iframe dobara load hota aur song band ho jata tha
@@ -1373,7 +1373,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker);
@@ -1388,7 +1388,7 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
    const st=el.querySelector('.chat-state');if(st)st.textContent=' ⚠ tap to retry';
    el.onclick=()=>{el.classList.remove('chat-failed');el.classList.add('chat-pending');const s2=el.querySelector('.chat-state');if(s2)s2.textContent=' …';deliverChat(cid,text);};}
   toast('Message nahi gaya — message par tap karke dobara bhejein');}}
-window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';inp.focus();
+window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;closeEmojiPanel();inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
  addChat({cid,cp:me.cp?{partnerId:me.cp.partner&&me.cp.partner.id,level:me.cp.level}:null,name:me.name,displayId:me.displayId,role:me.role,roomRole:myRoomRole(),picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
@@ -1461,6 +1461,44 @@ function levelUpToast(d){if(d&&d.levelUp&&d.levelUp.to>d.levelUp.from)
  setTimeout(()=>toast('🎉 Level Up! Lv'+d.levelUp.from+' → Lv'+d.levelUp.to+' — ye level hamesha aapka rahega 👑'),400);}
 window.sendGift=async(gid)=>{try{const d=await post(`/api/rooms/${room.id}/gift`,{giftId:gid,qty:giftQty,toUserId:giftTo||undefined});
  me=d.user;const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]').filter(x=>x!==gid);r.unshift(gid);localStorage.setItem('sk_recent_gifts',JSON.stringify(r.slice(0,16)));closeSheet();renderRoom(true);toast('Gift sent!');levelUpToast(d);cpToast(d);if(d.user)me=d.user;}catch(e){toast(e.message)}};
+
+/* ===== v78: Emoji panel — mic ke saath 😊 button, dher saare pyare emoji ===== */
+const EMOJI_CATS=[
+ ['❤️ Love','❤️ 💕 💖 💗 💓 💞 💘 💝 💟 ♥️ 🫶 😍 🥰 😘 😻 💋 🌹 🌷 💐 🌸'],
+ ['😊 Happy','😀 😁 😂 🤣 😊 😄 😆 😉 😎 🤩 🥳 😋 😜 🤪 😇 🙂 🙃 😌 🤗 🫠'],
+ ['🥺 Faces','🥺 😢 😭 😱 🤔 🤨 😴 🥱 🤯 🥴 😳 🫣 🤭 😏 😬 🙄 😤 😡 🥵 🥶'],
+ ['👍 Hands','👍 👏 🙏 💪 👌 ✌️ 🤞 🫰 👈 👉 👆 👇 👋 🤝 ✋ 🤙 ☝️ 🫡 👊 🤲'],
+ ['🎉 Party','🎉 🎊 ✨ ⭐ 🌟 💫 🔥 ⚡ 👑 💎 🏆 🥇 🎂 🎁 🎈 🪩 🍾 🥂 🎆 🎇'],
+ ['🎤 Music','🎤 🎧 🎵 🎶 🎸 🎹 🥁 🎷 🎺 🎼 📻 🔊 💃 🕺 🎙️ 🎚️ 🪘 🎻 🪗 📯'],
+ ['🐱 Cute','🐱 🐶 🐰 🐼 🦁 🐯 🦄 🐸 🐵 🦋 🐝 🐢 🐠 🦜 🐎 🦅 🕊️ 🐾 🐻 🦊'],
+ ['🌸 Sweet','🌻 🌼 🌺 🍓 🍒 🍎 🍉 🍇 🍰 🍫 ☕ 🍵 🧁 🍩 🍭 🌙 ☀️ 🌈 ❄️ 🍀']];
+function recentEmojis(){try{return JSON.parse(localStorage.getItem('sk_recent_emoji')||'[]');}catch(_){return[];}}
+function emojiBtns(list,inputId){return list.map(e=>`<button type="button" class="emoji-cell" onclick="pickEmoji('${e}','${inputId}')" aria-label="Emoji ${e}">${e}</button>`).join('');}
+function emojiPanelHtml(inputId){const rec=recentEmojis();
+ return `<div class="emoji-panel-head"><b>😊 Emojis</b><small>Tap to add — phir Send dabayein</small><button type="button" class="emoji-panel-x" onclick="closeEmojiPanel();const r=document.getElementById('dm-emoji-row');if(r)r.hidden=true;" aria-label="Close emoji panel">✕</button></div>
+ ${rec.length?`<div class="emoji-cat">🕐 Recent</div><div class="emoji-grid emoji-recent">${emojiBtns(rec,inputId)}</div>`:''}
+ ${EMOJI_CATS.map(([label,list])=>`<div class="emoji-cat">${label}</div><div class="emoji-grid">${emojiBtns(list.split(' '),inputId)}</div>`).join('')}`;}
+window._emojiPanelOpen=false;
+function closeEmojiPanel(){const p=$('room-emoji-panel');if(p)p.remove();window._emojiPanelOpen=false;
+ const b=document.querySelector('.dock-emoji');if(b)b.classList.remove('on');}
+window.closeEmojiPanel=closeEmojiPanel;
+window.toggleEmojiPanel=ev=>{if(ev)ev.stopPropagation();
+ if(window._emojiPanelOpen){closeEmojiPanel();return;}
+ const p=document.createElement('div');p.id='room-emoji-panel';p.className='emoji-panel room-emoji-panel';
+ p.innerHTML=emojiPanelHtml('chat-input');p.addEventListener('click',e=>e.stopPropagation());
+ document.body.appendChild(p);window._emojiPanelOpen=true;
+ const b=document.querySelector('.dock-emoji');if(b)b.classList.add('on');};
+document.addEventListener('click',e=>{if(window._emojiPanelOpen&&!e.target.closest('#room-emoji-panel,.dock-emoji'))closeEmojiPanel();});
+window.pickEmoji=(e,inputId)=>{const i=$(inputId);if(!i)return;
+ const a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;
+ i.value=i.value.slice(0,a)+e+i.value.slice(b);
+ try{const r=recentEmojis().filter(x=>x!==e);r.unshift(e);localStorage.setItem('sk_recent_emoji',JSON.stringify(r.slice(0,16)));}catch(_){}
+ document.querySelectorAll('.emoji-recent').forEach(g=>{g.innerHTML=emojiBtns(recentEmojis(),inputId);});
+ i.focus();try{i.setSelectionRange(a+e.length,a+e.length);}catch(_){}
+ if(inputId==='dm-input')dmSendToggle();};
+function isEmojiOnly(t){const x=String(t||'').trim();if(!x||x.length>24)return false;
+ return /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(x)&&[...x.replace(/[\uFE0F\u200D\s]/g,'')].length<=6;}
+
 /* Emoji stickers — chhota premium panel (bade card nahi, lag nahi) */
 const STICKER_IMG=['bunny','heart','rose','golden-rose','cake','crown','diamond','surprise','hammer','boxing','oud','falcon','golden-lion','golden-tiger','love-flowers','dating-hearts','bomb','eagle','camel','palace'];
 function stickerImg(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;
@@ -2704,7 +2742,7 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
  else if(m.type==='image')body=`<button class="dm-photo" onclick="openDmPhoto('${m.id}')"><img src="${esc(m.data)}" alt="Photo"></button>`;
  else if(m.type==='gift')body=`<div class="dm-gift">${art(m.giftName||'Gift','gift')}<span><b>${esc(m.giftName||'Gift')}</b>
    <small>${mine?'You sent':'Gift received'}${m.qty>1?' ×'+m.qty:''} • 🪙 ${Number(m.cost||0).toLocaleString()}</small></span></div>`;
- else body=`<div class="dm-text">${esc(m.text||'')}</div>`;
+ else body=`<div class="dm-text${isEmojiOnly(m.text||'')?' dm-emoji-big':''}">${esc(m.text||'')}</div>`;
  return `<div class="dm-row ${mine?'mine':'theirs'}">
   ${mine?'':dmAvatar(u,'avatar dm-msg-av')}
   <div class="dm-bubble ${m.type}">${body}${dmTierBadge(u)}
@@ -2729,8 +2767,7 @@ function dmComposerHtml(){const r=dmRelation||{};
      <button class="gold" onclick="followUser('${dmOther.id}','chat')">Follow karein</button>`}</div>`;
  if(dmRec)return`<div class="dm-rec-bar"><span class="dm-rec-dot"></span><span class="dm-rec-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Recording… <span id="dm-rec-time">0"</span></b>
    <button onclick="cancelDmVoice()">Cancel</button><button class="gold" onclick="sendDmVoice()">Send voice ➤</button></div>`;
- return `<div id="dm-emoji-row" class="dm-emoji-row" hidden>${['❤️','😍','😂','🥰','😘','👍','🙏','🔥','🌹','🎁','😊','😢','👑','💎','🎤','✨']
-   .map(e=>`<button onclick="dmEmoji('${e}')">${e}</button>`).join('')}</div>
+ return `<div id="dm-emoji-row" class="dm-emoji-wrap" hidden><div class="emoji-panel">${emojiPanelHtml('dm-input')}</div></div>
   <div id="dm-plus-row" class="dm-plus-row" hidden>
    <label>📷 Photo<input type="file" accept="image/*" class="file-overlay" onchange="dmImagePicked(this)"></label>
    <label>📸 Camera<input type="file" accept="image/*" capture="environment" class="file-overlay" onchange="dmImagePicked(this)"></label>
@@ -2739,7 +2776,7 @@ function dmComposerHtml(){const r=dmRelation||{};
    <button class="dm-comp-btn dm-mic-btn" onclick="startDmVoice()" aria-label="Voice message record karein" title="Voice message">🎙️<small>Voice</small></button>
    <input id="dm-input" placeholder="Message likhein…" maxlength="1000" autocomplete="off"
     onkeydown="if(event.key==='Enter')sendDmText()" oninput="dmSendToggle()">
-   <button class="dm-comp-btn" onclick="toggleDmRow('dm-emoji-row')" aria-label="Emoji">☺</button>
+   <button class="dm-comp-btn dm-emoji-btn" onclick="toggleDmRow('dm-emoji-row')" aria-label="Emoji" title="Emoji">😊</button>
    <button class="dm-comp-btn" onclick="toggleDmRow('dm-plus-row')" aria-label="Photo">＋</button>
    <button id="dm-send" class="dm-send" onclick="sendDmText()" aria-label="Send" hidden>➤</button>
    <button class="dm-gift-btn" onclick="openDmGifts()" aria-label="Send gift">🎁</button></div>`;}
@@ -2781,7 +2818,7 @@ async function renderChat(){if(!me)return render();
   }catch(_){}finally{dmPollBusy=false;}},3000);}
 window.toggleDmRow=id=>{const e=$(id);if(!e)return;const show=e.hidden;
  ['dm-emoji-row','dm-plus-row'].forEach(x=>{const n=$(x);if(n)n.hidden=true;});e.hidden=!show;};
-window.dmEmoji=e=>{const i=$('dm-input');if(i){i.value+=e;i.focus();dmSendToggle();}};
+window.dmEmoji=e=>pickEmoji(e,'dm-input');
 window.dmSendToggle=()=>{const i=$('dm-input'),b=$('dm-send');if(b)b.hidden=!(i&&i.value.trim());};
 async function postDm(payload){try{const d=await post('/api/dm/'+dmOther.id,{...payload,
    cid:'dm'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)});
@@ -2790,7 +2827,7 @@ async function postDm(payload){try{const d=await post('/api/dm/'+dmOther.id,{...
   paintChat(true);return d;}catch(e){toast(e.message);
    try{await loadDmThread(0);paintChat(false);}catch(_){}return null;}}
 window.sendDmText=async()=>{const i=$('dm-input');if(!i||!i.value.trim())return;
- const text=i.value.trim();i.value='';dmSendToggle();await postDm({type:'text',text});};
+ const text=i.value.trim();i.value='';const er=$('dm-emoji-row');if(er)er.hidden=true;dmSendToggle();await postDm({type:'text',text});};
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();
  r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
 async function compressImage(file){const url=URL.createObjectURL(file);
