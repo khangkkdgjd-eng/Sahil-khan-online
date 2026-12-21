@@ -244,7 +244,7 @@ const DEFAULT_DP='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http
 const ownDpSrc=()=>!me?DEFAULT_DP:(displayUser(me).role==='owner'&&!(me.customDp&&me.picture)?OWNER_DP:(me.picture||DEFAULT_DP));
 const VIP_FRAME_COLS=['#d97706','#38bdf8','#f59e0b','#c084fc','#60a5fa','#22c55e','#ffd700'];
 const SVIP_FRAME_COLS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
-function frameInfo(u){if(!u)return null;const eq=u.equipped||{};
+function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)return null; /* user ne frame utara hai — auto VIP/SVIP frame bhi nahi lagega */
  /* VIP7 / SVIP8 ka real aristocrat frame sab se upar — cartoon star frame nahi. */
  if(u.svip>=8)return{color:SVIP_FRAME_COLS[7],name:'SVIP8 Frame',bought:false,kind:'SVIP',lv:8};
  if(u.vip>=7)return{color:VIP_FRAME_COLS[6],name:'VIP7 Frame',bought:false,kind:'VIP',lv:7};
@@ -389,12 +389,31 @@ function fxKey(name){const n=String(name).toLowerCase();
  [/tribe/,'tribe'],[/lightning/,'lightning'],[/oud|guitar|concert|music/,'guitar'],[/food|kunafa|baklava|rice|snack/,'food'],
  [/cool drinks|soda/,'soda'],[/dinosaur|lizard/,'lizard'],[/clap|stage|well done/,'stage']];
  for(const[r,k]of map)if(r.test(n))return k;return'magic';}
-function showFx(title,sub,ms){let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
+/* v72: gift/entry effect poore room background par — real shining video,
+   gold sparkles + rays, sender → receiver banner. Chhoti boxy card khatam. */
+function showFx(title,sub,ms){if(localStorage.getItem('sk_giftanim')==='off')return;
+ let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
- e.innerHTML=`<div class="fx-card fx-video-card" title="Tap for sound"><video src="/assets/fx/${fxKey(title)}.mp4" autoplay playsinline preload="auto" ${snd?'':'muted'}></video>
- <div><b>${esc(title)}</b><div class="hint">${esc(sub)}</div><div class="fx-sound">🔊 Real entry sound</div></div></div>`;
- e.hidden=false;const v=e.querySelector('video');if(v){v.volume=1;const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});const h=e.querySelector('.fx-sound');if(h)h.textContent='🔇 Tap video for sound';});e.onclick=()=>{v.muted=false;v.volume=1;v.play().catch(()=>{});};}e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
- clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true;e.innerHTML='';},ms||5200);}
+ const isEntry=/entered the room|entry/i.test(String(sub||''));
+ const song=fxKey(title)==='sahil-song';
+ const dur=song?16000:Math.min(ms||5200,isEntry?4800:12000);
+ const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
+ e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=72" autoplay playsinline preload="auto" ${dur>6000?'loop':''} ${snd?'':'muted'}></video>
+  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>
+  <button class="fx-close" aria-label="Close effect">✕</button>
+  <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
+   <b>${esc(title)}</b><span class="fx-sub">${esc(sub)}</span>
+   <span class="fx-sound" hidden>🔇 Tap for sound</span></div></div>`;
+ e.hidden=false;const v=e.querySelector('video');
+ const close=()=>{clearTimeout(e._t);e.hidden=true;e.innerHTML='';};
+ e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
+ if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
+  const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});
+  e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
+  v.onended=()=>{if(!v.loop)setTimeout(close,350);};}
+ e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
+ clearTimeout(e._t);e._t=setTimeout(close,dur);}
 window.toggleFav=id=>{let f=JSON.parse(localStorage.getItem('sk_favs')||'[]');
  f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.setItem('sk_favs',JSON.stringify(f));render();};
 window.setRoomFilter=(k,v)=>{roomFilter[k]=v;renderHome();};
@@ -780,7 +799,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
-   <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'YouTube: Owner / Super Admin'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'}>Search</button></div></div>
+   <div class="yt-searchbar"><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">🔍</button></div></div>
    <div class="row yt-controls"><button class="gold yt-ctl-btn" onclick="ytPlay(true)" ${myRoomRank()>=2?'':'disabled'}>▶ Play</button><button class="yt-ctl-btn" onclick="ytStop()" ${myRoomRank()>=2?'':'disabled'}>⏹ Stop</button>
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
@@ -1411,6 +1430,7 @@ window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
  <p class="price big">${coinIc()} ${x.price}${x.days?' / '+x.days+' days':''}${x.vipReq?' • VIP'+x.vipReq:x.levelReq?' • ★'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?'This frame shines around your DP on profile, mic seat and chat.':x.cat==='Car'||x.cat==='Entrance'?'Plays with real video + sound when you join a room.':x.cat==='Chat Bubbles'?'Room chat mein aapka message is Sahil Khan bubble mein dikhega.':x.cat==='Profile Effects'?'Ye effect aapki profile ke peeche lagega — sab ko dikhega.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
+ ${x.cat==='Frame'&&(me.equipped||{}).Frame===x.id?`<button class="frame-remove-btn" onclick="removeFrame('mall')">✕ Remove this frame from my DP</button>`:''}
  ${x.cat==='Car'||x.cat==='Entrance'?`<button style="width:100%;margin-top:8px" onclick="showFx('${esc(x.name)}','Entry preview — real video + sound')">▶ Preview entry video + sound</button>`:''}
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
 window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')showFx(d.item.name,'Preview — entry effect');if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}openMall();}
@@ -1484,8 +1504,31 @@ window.vipPrivilege=name=>{const acts={'Entrance effect':"openMall('Entrance')",
  <button class="gold" style="width:100%" onclick="${acts[name]||'openVip()'}">${acts[name]?'Open it now':'Back to VIP Center'}</button>
  <button style="width:100%;margin-top:8px" onclick="openVip()">Back</button></div>`);};
 window.vipFramePreview=(kind,lv)=>openVip(kind,lv);
-window.equipVipFrame=async(kind,lv)=>{try{const d=await post('/api/profile/frame',{kind,level:lv});me=d.user;
- toast((kind==='vip'?'VIP':'SVIP')+lv+' frame equipped — shining movement!');openVip(kind,lv);}catch(e){toast(e.message)}};
+window.equipVipFrame=async(kind,lv,stay)=>{try{const d=await post('/api/profile/frame',{kind,level:lv});me=d.user;
+ toast((kind==='vip'?'VIP':'SVIP')+lv+' frame equipped — shining movement!');syncFrameEverywhere();if(stay)openFrameSheet(stay);else openVip(kind,lv);}catch(e){toast(e.message)}};
+/* ===== DP Frame: lagana / utaarna — profile se, kabhi bhi ===== */
+function syncFrameEverywhere(){if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}if(view==='profile')renderProfile();}
+window.removeFrame=async(from)=>{try{me=(await post('/api/profile/frame/remove',{})).user;
+ toast('Frame removed ✓ — DP saaf hai, kabhi bhi dobara laga sakte hain');syncFrameEverywhere();
+ if(from==='mall')openMall('Frame');else openFrameSheet(from);}catch(e){toast(e.message)}};
+window.equipOwnedFrame=async(id,from)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;
+ toast(d.item.name+' frame lag gaya ✓ — shining on your DP!');syncFrameEverywhere();openFrameSheet(from);}catch(e){toast(e.message)}};
+window.openFrameSheet=(from)=>{const fr=frameInfo(displayUser(me));
+ const owned=(cat.mall||[]).filter(x=>x.cat==='Frame'&&(me.inventory||[]).includes(x.id));
+ const wornId=(me.equipped||{}).Frame;
+ sheet(`<div class="frame-sheet"><h2>🖼️ DP Frame</h2>
+ <div class="frame-sheet-preview">${avatarHtml(me,'avatar frame-sheet-av')}</div>
+ <p class="hint center">${fr?'<b>'+esc(fr.name)+'</b> laga hua hai — profile, mic seat aur chat mein dikhta hai.':'Abhi koi frame nahi laga — DP saaf hai.'}</p>
+ ${fr?`<button class="frame-remove-btn" onclick="removeFrame('${from||''}')">✕ Remove frame — DP saaf karo</button>`:''}
+ ${owned.length?`<h3 class="shine">Mere frames — tap karke lagao (free)</h3>
+ <div class="frame-owned-grid">${owned.map(x=>`<button class="frame-owned-card ${wornId===x.id?'worn':''}" onclick="equipOwnedFrame('${x.id}','${from||''}')">
+  <span class="mall-art" style="--fc:${x.color||'#ffd700'}">${art(x.name,x.cat,x.id,x.color)}</span>
+  <span class="mall-name">${esc(x.name)}</span><span class="mall-state">${wornId===x.id?'Wearing ✓':'Tap to wear'}</span></button>`).join('')}</div>`:''}
+ ${(me.vip||me.svip)?`<h3 class="shine">VIP / SVIP frame</h3><div class="row vip-center-btns">
+  ${me.vip?`<button class="gold small" onclick="equipVipFrame('vip',${Math.min(7,me.vip)},'${from||'profile'}')">👑 VIP${Math.min(7,me.vip)} frame lagao</button>`:''}
+  ${me.svip?`<button class="ice-btn small" onclick="equipVipFrame('svip',${Math.min(8,me.svip)},'${from||'profile'}')">💎 SVIP${Math.min(8,me.svip)} frame lagao</button>`:''}</div>`:''}
+ <button class="gold" style="width:100%;margin-top:12px" onclick="openMall('Frame')">${icon('bag')} Mall se naya frame lo</button>
+ <button style="width:100%;margin-top:8px" onclick="${from==='edit'?"openEditProfile()":'closeSheet()'}">${from==='edit'?'‹ Back to Edit Profile':'Close'}</button></div>`);};
 window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');if(from==='task')renderProfile();else openVip();}catch(e){toast(e.message)}};
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
 function coinPackArt(coinsAmt){
@@ -1886,7 +1929,7 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
  const snd=localStorage.getItem('sk_sound')!=='off';
  sheet(`<div class="gift-bio">
   <h2>${icon('gift','ic gold-ic')} Gift Detail</h2>
-  <div class="gift-bio-media"><video src="/assets/fx/${fxKey(g.gift)}.mp4" autoplay playsinline loop ${snd?'':'muted'}></video>
+  <div class="gift-bio-media"><video src="/assets/fx/${fxKey(g.gift)}.mp4?v=72" autoplay playsinline loop ${snd?'':'muted'}></video>
    <span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
   <p class="big center gift-bio-name">${esc(g.gift)} <span class="gold-id">×${g.qty||1}</span></p>
   <div class="gift-bio-people">
@@ -1946,12 +1989,13 @@ async function renderProfile(){
   ${_pfx?`<p class="profile-fx-tag">✨ ${esc(_pfx.name)} profile effect</p>`:''}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
   <p class="royal-kicker">${esc(meD.name.toUpperCase())} • ROYAL PROFILE</p>
-  <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
+  <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
    <img src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.kind?vipFrameArt(_fr.kind,_fr.lv,_fr.color):''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
   <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openEditProfile('photos')">🖼️ Profile Photos (${(me.profilePhotos||[]).length}/3)</button>
   <button class="custom-dp-btn" onclick="openEditProfile()">✏️ Edit Profile</button>
   <button class="custom-dp-btn" onclick="openCustomDp()">📷 Custom DP</button>
-  <button class="dp-bg-btn" onclick="openCustomDp('bg')">✨ Background</button></div>
+  <button class="dp-bg-btn" onclick="openCustomDp('bg')">✨ Background</button>
+  <button class="custom-dp-btn frame-dp-btn" onclick="openFrameSheet()">${_fr?'🖼️ Frame: '+esc(_fr.name):'🖼️ DP Frame'}</button></div>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
   <p class="royal-provider">${provider}</p>
@@ -2126,6 +2170,7 @@ window.openEditProfile=(focus)=>{const photos=(me.profilePhotos||[]).slice(0,3);
  <div class="edit-dp-row"><span class="royal-dp small-dp edit-dp"><img src="${esc(dp)}" alt=""><i></i></span>
  <label class="gallery-btn edit-gallery">📷 DP Change
   <input type="file" accept="image/*" class="file-overlay" onchange="uploadDp(this,'edit')"></label></div>
+ <button class="frame-row-btn" onclick="openFrameSheet('edit')"><span>🖼️ DP Frame</span><b>${(()=>{const f=frameInfo(displayUser(me));return f?esc(f.name)+' — tap to remove / change':'No frame — tap to add';})()}</b><span class="vip-chev">›</span></button>
  <h3 class="shine" id="edit-photos-head">🖼️ Profile Photos (${photos.length}/3)</h3>
  <p class="hint">Set 3 pictures — they show behind your profile, and everyone who opens your profile can see them. Tap a photo to change it, ✕ to remove it.</p>
  <div class="edit-photo-grid edit-photo-grid-3">${slots}</div>
