@@ -174,8 +174,32 @@ function keywordImg(name){const n=String(name||'').toLowerCase();
  [/cat|bunny|rabbit|duck|chicken|crab/,'gifts/bunny'],[/ocean|sea|wave|dolphin/,'themes/blue-wave'],
  [/fire|flame|bomb|boom/,'themes/fire-supercar'],[/snow|ice/,'themes/ice-blue'],[/music|oud|guitar|dj|concert/,'gifts/oud'],[/fish|ocean|sea/,'themes/blue-wave'],[/slot|lucky|fruit|chicken|egg/,'gifts/gold-fountain'],[/card|teen|patti|poker|baloot|hakam|okey|domino/,'gifts/diamond'],[/ludo|carrom|chess|snake|ladder|bomb|cat/,'gifts/surprise'],[/football|racing|bounty/,'gifts/wild-speed'],[/entrance|frame|ring|seat/,'gifts/diamond-ring'],[/name|identity|colorful|inbox|ranking|priority|daily|bonus/,'gifts/crown']];
  for(const[r,k]of map)if(r.test(n))return k;return'gifts/palace';}
+
+/* Original ornate moving frames (screenshot style, no copied artwork). */
+function frameMotif(id,name){const n=(id+' '+name).toLowerCase();
+ if(/game|console|player|dj|cool/.test(n))return'game';if(/duck|chicken|cat|rabbit|bunny|crab/.test(n))return'cute';
+ if(/butterfly|flower|rose|jasmine|elf|bride|lady|girl|veil/.test(n))return'floral';
+ if(/turban|headpiece|knight|magician|masked|mask|hero|captain|armor|thunder/.test(n))return'hat';
+ if(/wolf|phoenix|bird|dolphin|angel|wing/.test(n))return'wing';
+ if(/carriage|carousel/.test(n))return'carousel';if(/heart|love/.test(n))return'heart';
+ if(/diamond|star|magic|lucky/.test(n))return'gem';if(/christmas|summer|ocean|sea|peace/.test(n))return'nature';
+ return'royal';}
+function frameArt(id,name,color,worn=false){const c=color||'#a855f7',m=frameMotif(id,name),uid=(id||name||'frame').replace(/[^a-z0-9]/gi,'');
+ const petals=Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,x=60+Math.cos(a)*45,y=60+Math.sin(a)*45;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%2?3.2:4.6}" fill="${i%2?'#fbbf24':c}" stroke="#fff7cc" stroke-width="1"/>`}).join('');
+ const decor={
+ royal:`<path d="M38 25l7-13 9 10 6-15 6 15 9-10 7 13-5 8H43z" fill="#f59e0b" stroke="#fff3c4" stroke-width="2"/><circle cx="60" cy="23" r="5" fill="${c}" stroke="#fff"/><path d="M25 88q35 18 70 0l-6 13H31z" fill="${c}" stroke="#fbbf24" stroke-width="2"/>`,
+ wing:`<path d="M18 72C5 58 8 38 24 28c-2 14 3 25 13 34zM102 72c13-14 10-34-6-44 2 14-3 25-13 34z" fill="${c}" stroke="#fde68a" stroke-width="2"/><path d="M42 22l18-14 18 14-7 9H49z" fill="#f59e0b" stroke="#fff"/>`,
+ game:`<path d="M28 34l-8-18 22 10M92 34l8-18-22 10" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><rect x="34" y="88" width="52" height="22" rx="11" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="48" cy="99" r="4" fill="#fff"/><path d="M70 93v12M64 99h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+ cute:`<circle cx="31" cy="91" r="13" fill="#fde68a" stroke="${c}" stroke-width="3"/><circle cx="89" cy="91" r="13" fill="#fde68a" stroke="${c}" stroke-width="3"/><circle cx="27" cy="89" r="2" fill="#111"/><circle cx="85" cy="89" r="2" fill="#111"/><path d="M34 94q-5 4 0 7M86 94q5 4 0 7" fill="none" stroke="#f97316" stroke-width="3"/>`,
+ floral:`<g fill="${c}" stroke="#fff"><circle cx="31" cy="34" r="9"/><circle cx="89" cy="82" r="10"/><circle cx="91" cy="35" r="7"/></g><g fill="#fbbf24"><circle cx="31" cy="34" r="3"/><circle cx="89" cy="82" r="3.5"/><circle cx="91" cy="35" r="2.5"/></g><path d="M20 82q18-20 34-8M100 38q-18 20-34 8" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>`,
+ hat:`<path d="M27 38q33-34 66 0l-8 13q-25-13-50 0z" fill="${c}" stroke="#fbbf24" stroke-width="3"/><path d="M82 18q18-12 22 3-14 8-24 5z" fill="#ec4899"/><circle cx="60" cy="31" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2"/><path d="M31 91q29 15 58 0" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>`,
+ carousel:`<path d="M22 38q38-34 76 0l-10 8q-28-16-56 0z" fill="${c}" stroke="#fbbf24" stroke-width="3"/><circle cx="60" cy="18" r="6" fill="#f59e0b" stroke="#fff"/><circle cx="34" cy="94" r="10" fill="none" stroke="#f59e0b" stroke-width="5"/><circle cx="86" cy="94" r="10" fill="none" stroke="#f59e0b" stroke-width="5"/>`,
+ heart:`<path d="M60 104C35 84 25 70 31 56c5-12 23-11 29 2 6-13 24-14 29-2 6 14-4 28-29 48z" fill="${c}" opacity=".92" stroke="#fff" stroke-width="2"/><circle cx="60" cy="20" r="7" fill="#f472b6" stroke="#fff"/>`,
+ gem:`<path d="M60 5l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fbbf24" stroke="#fff"/><path d="M42 91h36l-18 20z" fill="${c}" stroke="#fff" stroke-width="2"/>`,
+ nature:`<path d="M18 88q14-14 28 0t28 0 28 0" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="28" r="11" fill="#fbbf24" stroke="#fff"/><path d="M25 35q12-18 28-8-14 12-28 8z" fill="#22c55e"/>`}[m];
+ return `<svg class="frame-svg${worn?' worn-frame-svg':''}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="fg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7cc"/><stop offset=".35" stop-color="#f59e0b"/><stop offset=".65" stop-color="${c}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g class="frame-orbit">${petals}</g><circle cx="60" cy="60" r="43" fill="none" stroke="url(#fg${uid})" stroke-width="7"/><circle class="frame-shine-ring" cx="60" cy="60" r="43" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="18 58" stroke-linecap="round"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="2" opacity=".75"/>${decor}<path class="frame-spark-path" d="M18 58l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM102 48l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff"/></svg>`;}
 function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
- if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}"><img src="/assets/sahil-logo.jpg" alt="" loading="lazy"><i class="frame-gem"></i></span>`;
+ if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}">${frameArt(id,name,color)}</span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -199,14 +223,14 @@ function displayUser(u){if(!u)return u;const uid=u.userId||u.id;
     saved at claim) his seat still shows his DP + OWNER/VIP7/SVIP8 instead of
     a bare Guest initial. Visual only; server permissions unchanged. */
  if(me&&uid===me.id&&(me.role==='owner'||localStorage.getItem('sk_owner')))
-  return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111',equipped:{...(u.equipped||{}),...(me.equipped||{})},picture:(me.customDp&&me.picture)?me.picture:(u.customDp?u.picture:''),customDp:!!(me.customDp||u.customDp)};
+  return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111',equipped:{...(me.equipped||{}),...(u.equipped||{})},picture:(me.customDp&&me.picture)?me.picture:(u.customDp?u.picture:''),customDp:!!(me.customDp||u.customDp)};
  return u;}
 const VIP_FRAME_COLS=['#cbd5e1','#38bdf8','#22c55e','#a855f7','#ec4899','#f59e0b','#ffd700'];
 const SVIP_FRAME_COLS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
 function frameInfo(u){if(!u)return null;const eq=u.equipped||{};
  /* Purchased Mall frame wins — it must be seen everywhere. */
  if(eq.Frame){const item=cat&&cat.mall?cat.mall.find(x=>x.id===eq.Frame):null;
-  return{color:(item&&item.color)||'#ffd700',name:(item&&item.name)||'Premium Frame',bought:true};}
+  return{color:(item&&item.color)||'#ffd700',name:(item&&item.name)||'Premium Frame',id:eq.Frame,bought:true};}
  const vf=String(eq['VIP Frame']||'');const m=/^(VIP|SVIP)([1-8])$/.exec(vf);
  if(m)return{color:m[1]==='VIP'?VIP_FRAME_COLS[+m[2]-1]:SVIP_FRAME_COLS[+m[2]-1],name:m[1]+m[2]+' Frame',bought:false};
  if(u.svip)return{color:SVIP_FRAME_COLS[Math.min(8,u.svip)-1],name:'SVIP'+u.svip+' Frame',bought:false};
@@ -215,7 +239,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};
  return null;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>':'';
+ const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true):'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan">${deco}</span>`;
  if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="">${deco}</span>`;
  const ch=esc(String((u&&u.name)||'S').trim().charAt(0).toUpperCase()||'S');
@@ -814,15 +838,17 @@ window.setTheme=async(id)=>{try{const d=await post(`/api/rooms/${room.id}/theme`
 let mallTab='Frame',mallBag=false;
 window.setMallTab=c=>{mallTab=c;openMall();};
 window.openMall=(tab)=>{if(tab)mallTab=tab;const cats=['Frame','Car','Chat Bubbles','Entrance','Profile Effects','Relationship','Mic Seat Effects'];
- sheet(`<h2>${icon('bag')} Mall — ${coinIc()} ${coins()}</h2>
- <div class="chips">${cats.map(c=>`<button class="chipbtn ${mallTab===c?'on':''}" onclick="setMallTab('${c}')">${c}</button>`).join('')}
- <button class="chipbtn ${mallBag?'on':''}" onclick="mallBag=!mallBag;openMall()">My Bag</button></div>
- <div class="grid">${cat.mall.filter(x=>x.cat===mallTab&&(!mallBag||(me.inventory||[]).includes(x.id))).map(x=>
- `<button class="item" onclick="mallDetail('${x.id}')">${art(x.name,x.cat,x.id,x.color)}<span class="item-name">${esc(x.name)}</span>
- <span class="price">${coinIc()} ${x.price.toLocaleString()}${x.days?' / '+x.days+' days':''}${x.levelReq?' • Lv'+x.levelReq:''}</span>
- ${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>`).join('')||'<p class="hint">Bag empty here</p>'}</div>`);};
+ const items=cat.mall.filter(x=>x.cat===mallTab&&(!mallBag||(me.inventory||[]).includes(x.id)));
+ sheet(`<div class="mall-white"><div class="mall-head"><button class="mall-back" onclick="closeSheet()" aria-label="Back">‹</button><h2>Mall</h2><button class="mall-bag ${mallBag?'on':''}" onclick="mallBag=!mallBag;openMall()" aria-label="My Bag">▣</button></div>
+ <div class="mall-tabs">${cats.map(c=>`<button class="mall-tab ${mallTab===c?'on':''}" onclick="setMallTab('${c}')">${c==='Entrance'?'Entrance':c}</button>`).join('')}</div>
+ <p class="mall-balance">${coinIc()} ${coins()} coins ${mallBag?'• My Bag':''}</p>
+ <div class="mall-grid">${items.map(x=>{const owned=(me.inventory||[]).includes(x.id),worn=(me.equipped||{})[x.cat]===x.id;
+  return `<button class="mall-card ${worn?'worn':''}" onclick="mallDetail('${x.id}')">
+   <span class="mall-art" style="--fc:${x.color||'#a855f7'}">${x.levelReq?`<em class="mall-badge level">★ ${x.levelReq}</em>`:x.days?`<em class="mall-badge days">☾ ${x.days}</em>`:''}${art(x.name,x.cat,x.id,x.color)}</span>
+   <span class="mall-name">${esc(x.name)}</span><span class="mall-price"><i>★</i> ${x.price.toLocaleString()}</span>
+   <span class="mall-state">${worn?'Wearing ✓':owned?'Equip':'Buy & wear'}</span></button>`}).join('')||'<p class="mall-empty">Bag empty here</p>'}</div></div>`);};
 window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
- sheet(`<div class="center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${art(x.name,x.cat,x.id,x.color)}</div>
+ sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:art(x.name,x.cat,x.id,x.color)}</div>
  <p class="price big">${coinIc()} ${x.price.toLocaleString()}${x.days?' / '+x.days+' days':''}${x.levelReq?' • Lv'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?'This frame shines around your DP on profile, mic seat and chat.':x.cat==='Car'||x.cat==='Entrance'?'Plays with real video + sound when you join a room.':x.cat==='Chat Bubbles'?'Styles your room chat messages.':x.cat==='Profile Effects'?'Decorates your profile.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>

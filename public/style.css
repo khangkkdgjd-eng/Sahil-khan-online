@@ -1051,3 +1051,50 @@ html,body{max-width:100%;overflow-x:hidden}
 .fx-video-card{flex-direction:column;text-align:center;padding:12px}
 .fx-video-card video{width:min(82vw,420px);aspect-ratio:16/10}
 .fx-sound{color:#ffe27a;font-weight:800;margin-top:4px}
+
+/* v33 Mall white clean 3-col + moving shining full frames */
+#sheet:has(.mall-white){background:#fff;color:#222;max-height:94dvh;padding:0 14px calc(18px + env(safe-area-inset-bottom));border-top:none;border-radius:0;box-shadow:0 -8px 35px rgba(0,0,0,.25)}
+.mall-white{background:#fff;color:#222;min-height:70dvh}
+.mall-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:14px 0 8px}
+.mall-head h2{margin:0;text-align:center;font-size:25px;font-weight:600;color:#111}
+.mall-back,.mall-bag{background:#fff;color:#111;border:none;font-size:34px;line-height:1;padding:4px;box-shadow:none}
+.mall-bag{font-size:27px}.mall-bag.on{color:#d97706}
+.mall-tabs{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:none}.mall-tabs::-webkit-scrollbar{display:none}
+.mall-tab{flex:none;background:#f3f4f6;color:#374151;border:none;border-radius:999px;padding:11px 22px;font-size:17px;font-weight:600;box-shadow:none}
+.mall-tab.on{background:#ffd21f;color:#111;box-shadow:0 4px 14px rgba(255,190,0,.45)}
+.mall-balance{margin:0 2px 10px;color:#6b7280;font-weight:700}
+.mall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;padding-bottom:18px}
+.mall-card{background:#fff;color:#222;border:none;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:none;min-width:0}
+.mall-card:active{transform:scale(.97)}
+.mall-art{position:relative;width:100%;aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--fc) 13%,#fff),color-mix(in srgb,var(--fc) 24%,#fff));box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
+.mall-card.worn .mall-art{box-shadow:0 0 0 2px #ffd21f,0 0 18px color-mix(in srgb,var(--fc) 65%,transparent)}
+.mall-art .art{width:92%;height:92%;background:none;border:none;box-shadow:none;overflow:visible;border-radius:0}
+.mall-art .art:before,.mall-art .art:after{display:none}
+.mall-art .art-img img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.mall-badge{position:absolute;z-index:3;top:6px;left:6px;font-style:normal;color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:3px 8px}
+.mall-badge.level{background:#06b6d4}.mall-badge.days{background:#f97316}
+.mall-name{font-size:15px;line-height:1.2;text-align:center;color:#222;min-height:36px;display:flex;align-items:center}
+.mall-price{display:flex;align-items:center;gap:5px;font-size:17px;color:#222}.mall-price i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff7cc,#fbbf24 65%,#d97706);color:#fff;font-style:normal;font-size:12px;box-shadow:0 2px 6px rgba(217,119,6,.4)}
+.mall-state{font-size:11px;font-weight:800;color:#d97706}.mall-card.worn .mall-state{color:#16a34a}
+.mall-empty{grid-column:1/-1;text-align:center;color:#6b7280;padding:35px}
+.mall-detail{padding-top:18px}.mall-detail h2{color:#111}.mall-detail .price{color:#d97706}.mall-detail .hint{color:#6b7280}
+.frame-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 7px rgba(0,0,0,.22));animation:frameFloat 2.8s ease-in-out infinite}
+.frame-orbit{transform-origin:60px 60px;animation:frameOrbit 13s linear infinite}
+.frame-shine-ring{transform-origin:60px 60px;animation:frameOrbit 3.4s linear infinite;filter:drop-shadow(0 0 4px #fff)}
+.frame-spark-path{animation:frameSpark 1.5s ease-in-out infinite alternate;transform-origin:60px 60px}
+@keyframes frameOrbit{to{transform:rotate(360deg)}}
+@keyframes frameFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.025)}}
+@keyframes frameSpark{from{opacity:.35}to{opacity:1}}
+.frame-preview{display:grid;place-items:center;width:min(72vw,260px);aspect-ratio:1;margin:8px auto;background:linear-gradient(145deg,#eef6ff,#fdf2f8);border-radius:20px}
+.frame-preview-av{width:58%;height:58%;font-size:54px}
+/* Worn frame: complete ornament around DP, never half/clipped */
+.worn-frame-svg{position:absolute;inset:-24%;width:148%;height:148%;z-index:4;pointer-events:none}
+.bought-frame{border-color:transparent!important;box-shadow:0 0 18px var(--fc,#ffd700)!important}
+.bought-frame::before,.bought-frame::after{display:none!important}
+.demo-room .seat,.demo-room .seat .face,.seats{overflow:visible!important}
+.demo-room .seat .seat-av.bought-frame{border-color:transparent!important}
+.chat-av .worn-frame-svg{inset:-18%;width:136%;height:136%}
+.royal-dp .worn-frame-svg{inset:-17%;width:134%;height:134%}
+@media(max-width:380px){.mall-grid{gap:15px 8px}.mall-name{font-size:13.5px}.mall-price{font-size:15px}.mall-tab{font-size:15px;padding:10px 17px}}
+@media(prefers-reduced-motion:reduce){.frame-svg,.frame-orbit,.frame-shine-ring,.frame-spark-path{animation:none}}
