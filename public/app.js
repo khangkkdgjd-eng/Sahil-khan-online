@@ -16,6 +16,26 @@ async function api(p,o={}){const r=await fetch(p,{headers:{'Content-Type':'appli
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d;}
 const post=(p,b,h)=>api(p,{method:'POST',body:JSON.stringify(b||{}),headers:h});
 
+/* In-app pretty input sheet — replaces browser dialogs */
+let _askResolve=null;
+function askSheet(o={}){return new Promise(resolve=>{
+ if(_askResolve)_askResolve(null);
+ _askResolve=resolve;
+ const field=o.noField?'':o.multiline
+  ?`<textarea id="ask-input" rows="4" placeholder="${esc(o.placeholder||'')}">${esc(o.value||'')}</textarea>`
+  :`<input id="ask-input" type="${esc(o.type||'text')}" ${o.inputmode?`inputmode="${esc(o.inputmode)}"`:''} value="${esc(o.value||'')}" placeholder="${esc(o.placeholder||'')}" autocomplete="off" onkeydown="if(event.key==='Enter')askOk()">`;
+ sheet(`<div class="ask-sheet"><h2>${o.icon?icon(o.icon,'ic gold-ic')+' ':''}${esc(o.title||'Sahil Khan')}</h2>
+ ${o.hint?`<p class="hint">${esc(o.hint)}</p>`:''}
+ ${o.label?`<label class="ask-label" for="ask-input">${esc(o.label)}</label>`:''}
+ ${field}
+ <div class="ask-row"><button onclick="askCancel()">Cancel</button>
+ <button class="gold" onclick="askOk()">${esc(o.okText||'OK')}</button></div></div>`,true);
+ setTimeout(()=>{const i=$('ask-input');if(i){i.focus();if(i.select)i.select();}},60);
+});}
+window.askOk=()=>{const i=$('ask-input');const v=i?i.value:true;
+ const r=_askResolve;_askResolve=null;$('sheet').hidden=true;if(r)r(v);};
+window.askCancel=()=>{const r=_askResolve;_askResolve=null;$('sheet').hidden=true;if(r)r(null);};
+
 const OWNER_DP='data:image/jpeg;base64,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';
 const ICONS={
 search:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21',
@@ -83,7 +103,7 @@ const GIFT_IMG={'Rose':'rose','Pink Dragon Pet':'pink-dragon-pet','Pink Dragon i
 'Prince and Princess':'grand-wedding','Patang':'surprise','Teel ke Laddu':'cake','Makar Sankranti':'surprise',
 'Good Morning':'gold-fountain','Good Night':'palace','Black Gold Card':'vault','Full of Love':'love-flowers',
 'Queen':'crown','Modern War':'golden-tiger','King of Beasts':'lion-king','Cleopatra':'emerald-jewelry',
-'Lucky Star':'diamond','Lucky Bag Gift':'money-storm','Golden Egg':'gold-fountain','Fortune Wheel':'money-storm',
+'Lucky Star':'diamond','Lucky Bag Gift':'gold-fountain','Golden Egg':'gold-fountain','Fortune Wheel':'gold-fountain',
 'Lucky Clover':'emerald-jewelry','Treasure Chest':'vault','Sahil Khan Celebration':'palace','Hall of Glory':'palace',
 'Birthday Cake':'cake','Fireworks':'surprise','Ramadan Lantern':'palace','Eid Mubarak':'palace',
 'Dating Date':'dating-hearts','Plush Hat':'bunny','Love Chocolate':'cake','Plush Slippers':'bunny',
@@ -99,10 +119,10 @@ const GIFT_IMG={'Rose':'rose','Pink Dragon Pet':'pink-dragon-pet','Pink Dragon i
 'Holiday Snacks':'banquet','Holiday Candy':'cake','Lamb Chops Rice':'banquet','Roast Chicken Rice':'banquet',
 'Gold Pot':'vault','Biu Biu':'bunny','Love at First Sight':'dating-hearts','Love You Fun':'dating-hearts',
 'Hug':'heart','Well Done':'crown','Colorful Flowers':'love-flowers','Clap':'surprise','Claw Lollipop':'cake',
-'Beauty':'rose','Handsome':'tycoon','Lucky':'money-storm','Kiss Fun':'heart','Celebrity Gift':'crown',
-'Gold Coins':'money-storm','Tribe':'palace','Prop Bag':'vault','Task Reward':'crown','Title Medal':'crown',
+'Beauty':'rose','Handsome':'tycoon','Lucky':'gold-fountain','Kiss Fun':'heart','Celebrity Gift':'crown',
+'Gold Coins':'gold-fountain','Tribe':'palace','Prop Bag':'vault','Task Reward':'crown','Title Medal':'crown',
 'Invitation':'love-flowers','Relationship':'dating-hearts','Report':'palace','Theme':'palace','Decoration':'love-flowers',
-'Mic Ring':'diamond-ring','Music':'oud','Calc':'money-storm','Share':'love-flowers'};
+'Mic Ring':'diamond-ring','Music':'oud','Calc':'gold-fountain','Share':'love-flowers'};
 const ENTRY_IMG={'E-bike':'e-bike','King Throne':'king-throne','Angel':'angel','Pink Car':'pink-car','Tiger':'tiger','Lion':'lion','Plane':'plane','Blue Supercar':'blue-supercar','Red Supercar':'red-supercar','Love Spaceship':'love-spaceship'};
 
 /* Every Mall item shows a real demo picture (entryArt mapping from demo). */
@@ -143,9 +163,9 @@ function keywordImg(name){const n=String(name||'').toLowerCase();
  [/rocket|space|planet/,'gifts/rocket'],[/angel|wing/,'entry/angel'],[/throne|king|queen|crown|royal/,'entry/king-throne'],
  [/rose|flower/,'gifts/rose'],[/heart|love|kiss|couple|wedding|marriage|dating|cp/,'gifts/dating-hearts'],
  [/diamond|gem|jewel|crystal|ring/,'gifts/diamond'],[/cake|candy|chocolate|food|kunafa|baklava/,'gifts/cake'],
- [/money|gold|vault|coin|tycoon|lucky|treasure/,'gifts/money-storm'],[/palace|hall|celebrat/,'gifts/palace'],
+ [/money|gold|vault|coin|tycoon|lucky|treasure/,'gifts/gold-fountain'],[/palace|hall|celebrat/,'gifts/palace'],
  [/cat|bunny|rabbit|duck|chicken|crab/,'gifts/bunny'],[/ocean|sea|wave|dolphin/,'themes/blue-wave'],
- [/fire|flame|bomb|boom/,'themes/fire-supercar'],[/snow|ice/,'themes/ice-blue'],[/music|oud|guitar|dj|concert/,'gifts/oud'],[/fish|ocean|sea/,'themes/blue-wave'],[/slot|lucky|fruit|chicken|egg/,'gifts/money-storm'],[/card|teen|patti|poker|baloot|hakam|okey|domino/,'gifts/diamond'],[/ludo|carrom|chess|snake|ladder|bomb|cat/,'gifts/surprise'],[/football|racing|bounty/,'gifts/wild-speed'],[/entrance|frame|ring|seat/,'gifts/diamond-ring'],[/name|identity|colorful|inbox|ranking|priority|daily|bonus/,'gifts/crown']];
+ [/fire|flame|bomb|boom/,'themes/fire-supercar'],[/snow|ice/,'themes/ice-blue'],[/music|oud|guitar|dj|concert/,'gifts/oud'],[/fish|ocean|sea/,'themes/blue-wave'],[/slot|lucky|fruit|chicken|egg/,'gifts/gold-fountain'],[/card|teen|patti|poker|baloot|hakam|okey|domino/,'gifts/diamond'],[/ludo|carrom|chess|snake|ladder|bomb|cat/,'gifts/surprise'],[/football|racing|bounty/,'gifts/wild-speed'],[/entrance|frame|ring|seat/,'gifts/diamond-ring'],[/name|identity|colorful|inbox|ranking|priority|daily|bonus/,'gifts/crown']];
  for(const[r,k]of map)if(r.test(n))return k;return'gifts/palace';}
 function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];
  if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}"><img src="assets/sahil-logo.jpg" alt="" loading="lazy"><i class="frame-gem"></i></span>`;
@@ -184,7 +204,7 @@ const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0
 function badges(u0){const u=displayUser(u0)||{};return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
 function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
  .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
-window.go=v=>{view=v;room=null;if(events)events.close();clearInterval(gameTimer);window.scrollTo(0,0);render();};
+window.go=v=>{view=v;room=null;window._seatMenu=null;window._seatInvite=false;closeSheet();if(events)events.close();clearInterval(gameTimer);window.scrollTo(0,0);render();};
 function header(){return `<div class="hero"><h1><span class="logo-dp"><img src="${OWNER_DP}" alt=""></span>Sahil Khan</h1><p>Voice Club • Live Rooms</p>
  ${me?`<p><b>${esc(me.name)}</b> <span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}<br>${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0} • Lv${me.level}</p>`:''}</div>`;}
 
@@ -280,19 +300,19 @@ window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${labe
  ${tog('sk_anim','Floating')}${tog('sk_giftanim','Gift')}${tog('sk_caranim','Car')}
  ${tog('sk_frameanim','Frame')}${tog('sk_gifavatar','Gif Avatar')}`);};
 window.partyTool=async(tool)=>{let text='';
- if(tool==='Vote'){text=prompt('Vote question?')||'';if(!text)return;}
+ if(tool==='Vote'){text=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'})||'';if(!text)return;}
  if(tool==='Dare')text=['Sing a song','Tell a joke','Say a shayari','Dance 10 seconds'][Math.floor(Math.random()*4)];
- if(tool==='PK')text=prompt('PK challenge — who vs who?')||'PK started!';
+ if(tool==='PK')text=await askSheet({title:'PK Challenge',icon:'sword',label:'Who vs who?',placeholder:'e.g. Sahil vs Ahmed',okText:'Start PK'})||'PK started!';
  if(tool==='Rank')text='Top gifters: '+((room.topGifters||[]).map(x=>x.name+' '+x.coins).join(', ')||'no gifts yet');
  if(tool==='Decoration')text='Room decorated with shining gold & flowers';
  if(tool==='Music')text='Music requested by '+me.name;
  try{await post(`/api/rooms/${room.id}/party`,{tool,text});closeSheet();}catch(e){toast(e.message)}};
-window.openCalc=()=>{const a=prompt('Coins?');if(a)toast(a+' coins = '+(+a*1)+' points • gift value Rs approx '+(+a/10));};
+window.openCalc=async()=>{const a=await askSheet({title:'Coin Calculator',icon:'coin',label:'Coins?',placeholder:'e.g. 1000',type:'number',inputmode:'numeric',okText:'Calculate'});if(a)toast(a+' coins = '+(+a*1)+' points • gift value Rs approx '+(+a/10));};
 async function partySay(text){try{await post(`/api/rooms/${room.id}/chat`,{text});closeSheet();}catch(e){toast(e.message)}}
 window.partyDice=()=>partySay('Dice rolled: '+(1+Math.floor(Math.random()*6)));
 window.partyLucky=()=>{const m=room.members[Math.floor(Math.random()*room.members.length)];
  partySay('Lucky Winner: '+(m?m.name:'—'));};
-window.partyVote=()=>{const q=prompt('Vote question?');if(q)partySay('Vote: '+q+' (reply Yes / No)');};
+window.partyVote=async()=>{const q=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'});if(q)partySay('Vote: '+q+' (reply Yes / No)');};
 window.shareRoom=()=>{const txt='Join my Sahil Khan room: '+room.name+' '+location.href;
  if(navigator.share)navigator.share({title:'Sahil Khan',text:txt,url:location.href}).catch(()=>{});
  else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Room link copied');}};
@@ -355,22 +375,22 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <div class="home-palace-row"><div class="home-tabs">${['Me','Party','Discover'].map(x=>`<button class="${homeTab===x?'on':''}" onclick="homeTab='${x}';render()">${x}</button>`).join('')}</div>
   <span class="home-palace-icons"><button class="coin-btn" onclick="go('wallet')" aria-label="Wallet">${icon('coin','ic')}</button>
   <button onclick="homeTab='Party';render()" aria-label="Ranking">🏆</button>
-  <button onclick="roomFilter.search=!roomFilter.search;renderHome()" aria-label="Search rooms">${icon('search','ic')}</button></span></div></div>
-  ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;renderHome()">`:''}`;
+  <button onclick="roomFilter.search=!roomFilter.search;roomFilter._searchFocus=roomFilter.search;renderHome()" aria-label="Search rooms">${icon('search','ic')}</button></span></div></div>
+  ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;roomFilter._searchFocus=true;renderHome()">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><b>🛍️ Mall</b><span>Frame · Car · Effects</span></button>
   <button class="home-mall purple" onclick="homeMall('Frame')"><b>🖼️ Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><b>🪙 Recharge</b><span>Coins for Mall</span></button></div>`;
  const cats=[['All','🌍 All rooms'],['chat','💬 Chat'],['youtube','▶️ YouTube'],['singing','🎤 Singing'],['party','🎉 Party'],['game','🎮 Game'],['greedy','🍎 Greedy'],['poetry','🌹 Poetry'],['family','🕌 Family'],['sweet','💗 Sweet'],['couple','💞 Couple'],['meeting','🤝 Meeting'],['big','👑 Big Room']];
  const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="homePill('${k}','${l.replace(/^[^ ]+ /,'')}')">${l}</button>`).join('')}</div>`;
- const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="on">Entertainment Room</button><button onclick="document.getElementById('room-type').value='game'">Game Room</button></div>
+ const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="${roomFilter.preset==='game'?'':'on'}" onclick="createTab('ent',this)">Entertainment Room</button><button class="${roomFilter.preset==='game'?'on':''}" onclick="createTab('game',this)">Game Room</button></div>
   <h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p>
-  <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type">
+  <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type" onchange="roomTypeChange(this)">
   <option value="big" ${roomFilter.preset==='big'?'selected':''}>Big Room (1–20 seats)</option><option value="chat" ${roomFilter.preset==='chat'?'selected':''}>Chat Room (10)</option><option value="youtube" ${roomFilter.preset==='youtube'?'selected':''}>YouTube Room (10)</option>
   <option value="couple" ${roomFilter.preset==='couple'?'selected':''}>Couple Room (2)</option><option value="meeting" ${roomFilter.preset==='meeting'?'selected':''}>Meeting (4)</option><option value="family" ${roomFilter.preset==='family'?'selected':''}>Family (10)</option>
   <option value="sweet" ${roomFilter.preset==='sweet'?'selected':''}>Sweet (10)</option><option value="party" ${roomFilter.preset==='party'?'selected':''}>Party (15)</option><option value="singing" ${roomFilter.preset==='singing'?'selected':''}>Singing (10)</option>
   <option value="poetry" ${roomFilter.preset==='poetry'?'selected':''}>Poetry (10)</option><option value="video" ${roomFilter.preset==='video'?'selected':''}>Video (8)</option><option value="game" ${roomFilter.preset==='game'?'selected':''}>Game Room (10)</option></select>
-  <select id="room-seats">${Array.from({length:20},(_,i)=>`<option ${i===19?'selected':''}>${i+1}</option>`).join('')}</select></div>
+  <select id="room-seats" ${roomFilter.preset&&roomFilter.preset!=='big'?'disabled':''}>${Array.from({length:20},(_,i)=>`<option ${i+1===({big:20,chat:10,youtube:10,couple:2,meeting:4,family:10,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||20)?'selected':''}>${i+1}</option>`).join('')}</select></div>
   <div class="seat-preview">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
  const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
@@ -383,8 +403,8 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
    ${(r.giftTotal||0)>0?`<p class="home-heat">🔥 ${Number(r.giftTotal).toLocaleString('en-IN')}</p>`:''}</div>
    <span class="home-pastel-tools"><button class="fav-btn ${favs.includes(r.id)?'on':''}" onclick="toggleFav('${r.id}')" aria-label="Favorite">🤍</button>
-   ${r.ownerId===me.id?`<span class="home-tools-row"><button class="camera-btn" onclick="toast('Room cover photo — your DP shows big outside')" aria-label="Room cover">📷</button>
-   <button class="trash-btn" onclick="toast('Delete room from Owner page in Profile')" aria-label="Delete room">🗑️</button></span>`:''}</span></article>`;};
+   ${r.ownerId===me.id?`<span class="home-tools-row"><button class="camera-btn" onclick="roomCoverInfo()" aria-label="Room cover">📷</button>
+   <button class="trash-btn" onclick="deleteMyRoom('${r.id}')" aria-label="Delete room">🗑️</button></span>`:''}</span></article>`;};
  const golden=(r,i)=>{const rank=rooms.indexOf(r)+1;return `<div class="home-golden-wrap"><div class="home-golden">
   <button onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}"><img src="${roomCover(r)}" alt="">
   <span class="home-golden-shade"></span>${rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
@@ -428,16 +448,23 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
- $('app').innerHTML=`<div class="wrap home-wrap">${palace}${body}</div>${nav()}`;return live.length;}
+ $('app').innerHTML=`<div class="wrap home-wrap">${palace}${body}</div>${nav()}`;
+ if(roomFilter.search&&roomFilter._searchFocus){const i=document.querySelector('.home-search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}}
+ return live.length;}
 
 function roomCover(r){const t=String(r.type||'').toLowerCase();
  if(/sing|poet/.test(t))return'assets/cover-singing.webp';
  if(/game/.test(t))return'assets/cover-game.webp';
  if(/poetry/.test(t))return'assets/cover-poetry.webp';
  return'assets/cover-party.webp';}
-window.createRoom=async()=>{try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,type:$('room-type').value,
- seats:+$('room-seats').value,country:$('room-country').value});joinRoom(r.id);}catch(e){toast(e.message)}};
-window.joinRoom=async(id)=>{try{room=(await post(`/api/rooms/${id}/join`)).room;view='room';
+window.createTab=(kind,btn)=>{const sel=$('room-type');if(sel){sel.value=kind==='game'?'game':'big';roomTypeChange(sel);}
+ if(btn&&btn.parentElement)[...btn.parentElement.children].forEach(b=>b.classList.toggle('on',b===btn));};
+window.roomTypeChange=sel=>{const seats={big:20,chat:10,youtube:10,couple:2,meeting:4,family:10,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
+ const ss=$('room-seats');if(ss){ss.value=seats[sel.value]||10;ss.disabled=sel.value!=='big';}};
+window.createRoom=async()=>{if(window._busy)return;window._busy=true;
+ try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,type:$('room-type').value,
+ seats:+$('room-seats').value,country:$('room-country').value});roomFilter.create=false;await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
+window.joinRoom=async(id)=>{if(window._joining)return;window._joining=true;try{room=(await post(`/api/rooms/${id}/join`)).room;view='room';
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('room',e=>{room=JSON.parse(e.data);if(view==='room')renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
@@ -447,8 +474,11 @@ window.joinRoom=async(id)=>{try{room=(await post(`/api/rooms/${id}/join`)).room;
  events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
  events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
  renderRoom();const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
- }catch(e){toast(e.message)}};
+ }catch(e){toast(e.message)}finally{window._joining=false;}};
 function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('chat').innerHTML:'';
+ const _draft=keepChat&&$('chat-input')?$('chat-input').value:'';
+ const _ytDraft=keepChat&&$('yt-input')?$('yt-input').value:null;
+ const _focusId=keepChat&&document.activeElement?document.activeElement.id:'';
  const theme=cat.themes.find(x=>x.id===room.theme);
  const host0=room.members.find(m=>m.userId===room.ownerId)||{userId:room.ownerId,name:room.ownerName,displayId:'',role:room.ownerName==='Sahil Khan'?'owner':'member',vip:room.ownerName==='Sahil Khan'?7:0,svip:room.ownerName==='Sahil Khan'?8:0};
  const host=displayUser(host0);
@@ -471,7 +501,7 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
     <span class="demo-count">${icon('users','ic sm')} ${room.members.length}</span>
     <button class="demo-circle" onclick="openMall('Relationship')" aria-label="Relationship">${icon('gem','ic')}</button>
     <span class="demo-member demo-top-av">${avatarHtml(host,'avatar demo-member-av')}<i>${icon('crown','ic sm gold-ic')}</i></span>
-    <button class="demo-top-btn" onclick="toast('Top gifters: ${(room.topGifters||[]).map(x=>esc(x.name)).join(', ')||'—'}')">TOP</button>
+    <button class="demo-top-btn" onclick="openTopGifters()">TOP</button>
     <button class="demo-circle" onclick="editNotice()" aria-label="Notice">${icon('flag','ic')}</button>
     ${extraMembers>0?`<span class="member-more">+${extraMembers}</span>`:''}
   </div>
@@ -495,7 +525,7 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
   <div class="row seat-actions"><button class="mute-btn" onclick="toggleMic()">${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}</button>
    <button class="leave-seat-btn" onclick="leaveSeat()">Leave seat</button></div>
   <div class="row room-toolbar"><button onclick="document.getElementById('chat-input').focus()">Chat</button>
-   <button onclick="toast('Inbox: gift & follow notifications in Profile')">Mail</button>
+   <button onclick="openInbox()">Mail</button>
    <button onclick="openEntertainment()">Apps</button><button onclick="seatTap((room.seats.find(s=>!s.userId)||{}).n||1)">Seat</button>
    <button onclick="openStickers()">Emoji</button><button class="gold" onclick="openGifts()">${icon('gift')} ${t('gift')}</button>
    <button onclick="openThemes()">${icon('palette')} Theme</button></div>
@@ -503,7 +533,10 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
   <div id="chat" class="chat">${old}</div>
   <div class="row"><input id="chat-input" placeholder="Type a message…" maxlength="500"
     onkeydown="if(event.key==='Enter')sendChat()"><button class="gold" onclick="sendChat()">${t('send')}</button></div>
- </div>${seatMenuHtml()}</section></div>${nav()}`;}
+ </div>${seatMenuHtml()}</section></div>${nav()}`;
+ if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
+  const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
+  if(_focusId&&$(_focusId)){$(_focusId).focus();try{const e=$(_focusId);e.setSelectionRange(e.value.length,e.value.length);}catch(_){}}}}
 window._seatMenu=null;window._seatInvite=false;
 function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
  const s=room.seats.find(x=>x.n===n);if(!s)return '';
@@ -551,7 +584,7 @@ window.seatInvite=async(userId)=>{const n=window._seatMenu;
   toast((s&&s.name?s.name:'Member')+' invited to mic '+n);renderRoom(true);}catch(e){toast(e.message)}};
 window.leaveSeat=async()=>{const mine=room.seats.find(s=>s.userId===me.id);if(!mine)return toast('You are not on a seat');
  try{await seatPost(mine.n,{action:'leave'});renderRoom(true);}catch(e){toast(e.message)}};
-window.editNotice=async()=>{const text=prompt('Room notice',room.notice||'');if(text==null)return;
+window.editNotice=async()=>{const text=await askSheet({title:'Room Notice',icon:'bubble',label:'Notice for everyone in the room',value:room.notice||'',multiline:true,okText:'Save Notice'});if(text==null)return;
  try{room=(await post(`/api/rooms/${room.id}/notice`,{text})).room;renderRoom(true);}catch(e){toast(e.message)}};
 let micStream=null;
 window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
@@ -571,7 +604,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name)return;const c=$(
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    b.innerHTML=`<img class="sticker-img" src="assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
  c.appendChild(d);c.scrollTop=c.scrollHeight;}
-window.sendChat=async()=>{const v=$('chat-input').value.trim();if(!v)return;$('chat-input').value='';
+window.sendChat=async()=>{if(!room)return;const v=$('chat-input').value.trim();if(!v)return;$('chat-input').value='';
  try{await post(`/api/rooms/${room.id}/chat`,{text:v});}catch(e){toast(e.message)}};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
@@ -597,10 +630,10 @@ window.ytPlay=async(play)=>{const v=(($('yt-input')||{}).value||'').trim();windo
    if(d.results&&d.results[0])vid=d.results[0].videoId;}catch(_){}}
  if(!vid)return toast('Search a song or paste a YouTube link first');
  try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:play})).room;renderRoom(true);}catch(e){toast(e.message)}};
-function sheet(html){const s=$('sheet');s.innerHTML=html+`<button style="width:100%;margin-top:12px" onclick="closeSheet()">Close</button>`;s.hidden=false;}
-window.closeSheet=()=>{$('sheet').hidden=true;};
+function sheet(html,noClose){const s=$('sheet');s.innerHTML=html+(noClose?'':`<button style="width:100%;margin-top:12px" onclick="closeSheet()">Close</button>`);s.hidden=false;}
+window.closeSheet=()=>{if(_askResolve){const r=_askResolve;_askResolve=null;r(null);}$('sheet').hidden=true;};
 let giftTab='Recommend';window.setGiftTab=c=>{giftTab=c;openGifts(true);};
-window.openGifts=(keep)=>{const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];if(!keep){giftQty=1;giftTo='';}
+window.openGifts=(keep)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];if(!keep){giftQty=1;giftTo='';}
  sheet(`<h2>${icon('gift')} Gifts — ${coinIc()} ${coins()}</h2><div class="gift-receivers">${room.members.map(m=>`<span class="member-chip">${avatarHtml(m,'avatar mini-av')}${esc(m.name)}</span>`).join('')}</div><div class="level-bar"><span>Lv${me.level}</span><i style="width:${Math.min(100,((me.points||0)%100))}%"></i><span>Lv${me.level+1}</span></div>
  <div class="row"><select onchange="giftTo=this.value"><option value="">Send to: Host</option>
  ${room.members.filter(m=>m.userId!==me.id).map(m=>`<option value="${m.userId}">${esc(m.name)} (${esc(m.displayId)})</option>`).join('')}</select>
@@ -611,7 +644,7 @@ window.openGifts=(keep)=>{const cats=['Recently Used','Recommend','Lucky','Event
   if(giftTab==='Bag')list=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));
   return list.map(g=>`<button class="item" onclick="sendGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>';})()}</div>
  <button style="width:100%" onclick="makeCelebrity()">Create my Celebrity gift (2000 coins)</button>`);};
-window.makeCelebrity=async()=>{try{await post('/api/celebrity',{});cat=await api('/api/catalog');giftTab='Celebrity';openGifts(true);toast('Celebrity gift created!');}catch(e){toast(e.message)}};
+window.makeCelebrity=async()=>{try{await post('/api/celebrity',{});cat=await api('/api/catalog');toast('Celebrity gift created!');if(room){giftTab='Celebrity';openGifts(true);}else sheet(`<h2>${icon('gift','ic gold-ic')} Celebrity Gift</h2><p class="hint">Your celebrity gift (2000 coins) is ready. Join a room, tap Gift, open the Celebrity tab to send it.</p><button class="gold" style="width:100%" onclick="closeSheet();go('home')">Go to Rooms</button>`);}catch(e){toast(e.message)}};
 window.sendGift=async(gid)=>{try{const d=await post(`/api/rooms/${room.id}/gift`,{giftId:gid,qty:giftQty,toUserId:giftTo||undefined});
  me=d.user;const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]').filter(x=>x!==gid);r.unshift(gid);localStorage.setItem('sk_recent_gifts',JSON.stringify(r.slice(0,16)));closeSheet();renderRoom(true);toast('Gift sent!');}catch(e){toast(e.message)}};
 window.openStickers=()=>sheet(`<h2>${icon('paw')} Stickers</h2><div class="grid">${cat.stickers.map(s=>
@@ -663,34 +696,74 @@ window.openVip=()=>sheet(`<h2>${icon('crown','ic gold-ic')} VIP / SVIP Center</h
  <button class="gold" style="width:100%" onclick="claimDaily()">Claim daily VIP golds</button><h3 class="shine">SVIP 1–8</h3><div class="grid">${cat.svipNames.slice(1).map((n,i)=>
  `<div class="card center tier-card ${me.svip>=i+1?'tier-on':''}" style="margin:0">${crest(i+1,'S'+(i+1))}
  ${i===6?'<img class="emblem-img" src="assets/svip7-lion-crest.webp" alt="SVIP7 lion crest" loading="lazy">':i===7?'<img class="emblem-img" src="assets/svip8-ice-dragon-crest.webp" alt="SVIP8 ice dragon crest" loading="lazy">':''}<b>SVIP${i+1} ${n}</b><br>${cat.svipT[i+1].toLocaleString()} pts ${me.svip>=i+1?icon('check','ic sm gold-ic'):''}</div>`).join('')}</div>`);
-window.claimDaily=async()=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');openVip();}catch(e){toast(e.message)}};
+window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');if(from==='task')renderProfile();else openVip();}catch(e){toast(e.message)}};
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
+function coinPackArt(coinsAmt){
+ const tier=coinsAmt>=50000?3:coinsAmt>=10000?2:coinsAmt>=3000?1:0;
+ const stack=(x,base,n,w)=>{let out='';for(let i=0;i<n;i++){const y=base-i*7;
+  out+=`<rect x="${x-w/2}" y="${y-6}" width="${w}" height="7" rx="3.5" fill="url(#cgold)" stroke="#b45309" stroke-width="1"/><ellipse cx="${x}" cy="${y-6}" rx="${w/2}" ry="4.5" fill="#ffe27a" stroke="#b45309" stroke-width="1"/>`;}
+  return out;};
+ const coin=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#cgold)" stroke="#b45309" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="none" stroke="#fff3b0" stroke-width="1.4"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-size="${r*1.05}" font-weight="900" fill="#92400e">$</text>`;
+ const bag=(x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-16 22C-22 6-12-6-4-10l-3-8h14l-3 8c8 4 18 16 12 32z" fill="#b45309" stroke="#78350f" stroke-width="2"/><path d="M-7-10h14" stroke="#ffd700" stroke-width="4" stroke-linecap="round"/><text y="14" text-anchor="middle" font-size="17" font-weight="900" fill="#ffe27a">$</text></g>`;
+ const spark=(x,y)=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffb300"/>`;
+ const body=tier===0?stack(50,72,3,44)+coin(78,38,15)+spark(22,26)
+  :tier===1?stack(34,74,4,38)+stack(68,74,6,38)+coin(50,26,14)+spark(86,20)
+  :tier===2?stack(24,76,4,32)+stack(52,76,7,34)+stack(80,76,5,32)+bag(52,58,.72)+spark(14,18)+spark(90,16)
+  :stack(20,78,6,30)+stack(82,78,6,30)+bag(51,52,1.05)+coin(51,18,13)+spark(12,14)+spark(92,12)
+   +`<path d="M38 34l4-9 6 6 5-8 5 8 6-6 4 9z" fill="#ffd700" stroke="#b45309" stroke-width="1.4"/>`;
+ return `<svg class="pack-art" viewBox="0 0 104 86" aria-hidden="true"><defs>
+ <linearGradient id="cgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ffb300"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+ <ellipse cx="52" cy="79" rx="42" ry="5" fill="#f59e0b" opacity=".22"/>${body}</svg>`;}
+let payMethod='easypaisa';
+window.selChannel=(m,el)=>{payMethod=m;const h=$('pay-method');if(h)h.value=m;
+ document.querySelectorAll('.channel-card').forEach(x=>x.classList.toggle('sel',x===el));};
 async function renderWallet(){const s=cat.settings;const mine=await api('/api/recharge/mine').catch(()=>({recharges:[]}));
- $('app').innerHTML=`<div class="wrap">${header()}<section class="card"><h2>${icon('wallet')} Wallet</h2>
- <div class="tabs">${['Gold','Silver','Diamond'].map(c=>`<button class="${walletTab===c?'on':''}" onclick="setWalletTab('${c}')">${c}</button>`).join('')}</div>
- <p class="big">${walletTab==='Diamond'?gemIc()+' '+(me.diamonds||0)+' diamonds':walletTab==='Silver'?coinIc()+' '+(me.silver||0)+' silver':coinIc()+' '+coins()+' gold coins'}</p>
- <p class="hint">Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0} • diamond target ${(s.diamond||{}).target||0}</p>
- <p class="hint">Diamond exchange: ${s.diamond.enabled?`ON • ratio ${s.diamond.ratio} • min ${s.diamond.min}`:'OFF (Owner decides)'}</p>
+ const bal=walletTab==='Diamond'?{n:(me.diamonds||0).toLocaleString(),label:'Diamond balance',ic:'💎'}
+  :walletTab==='Silver'?{n:(me.silver||0).toLocaleString(),label:'Silver balance',ic:'🪙'}
+  :{n:coins(),label:'Gold balance',ic:'🪙'};
+ const maxBonus=Math.max(0,...s.coinPacks.map(p=>p.bonus||0));
+ const channels=[['easypaisa','Easypaisa','#22c55e',s.payments.easypaisa.number,s.payments.easypaisa.title],
+  ['jazzcash','JazzCash','#dc2626',s.payments.jazzcash.number,s.payments.jazzcash.title],
+  ['bank','Bank Account','#2563eb',s.payments.bank.iban,(s.payments.bank.name+' '+s.payments.bank.title).trim()]];
+ $('app').innerHTML=`<div class="wrap recharge-wrap"><section class="recharge-page">
+ <h2 class="recharge-title">Recharge</h2>
+ <div class="recharge-tabs">${['Gold','Silver','Diamond'].map(c=>`<button class="${walletTab===c?'on':''}" onclick="setWalletTab('${c}')">${c}</button>`).join('')}</div>
+ <div class="balance-card"><span class="balance-coin">${bal.ic}</span>
+  <span><small>${bal.label}</small><b>${bal.n}</b></span>
+  <span class="balance-lv">Lv${me.level}</span></div>
+ <div class="rewards-banner"><b>🎁 Recharge Rewards</b><span>${maxBonus?'Bigger packs give up to +'+maxBonus.toLocaleString()+' bonus coins':'Bonus coins on selected packs'}</span></div>
+ ${walletTab==='Diamond'?`<p class="recharge-note">Diamond exchange: ${s.diamond.enabled?`ON • ratio ${s.diamond.ratio} • min ${s.diamond.min}`:'OFF (Owner decides)'} • target ${(s.diamond||{}).target||0}</p>
  ${s.diamond.enabled?`<div class="row"><input id="dia-amt" type="number" placeholder="Diamonds">
- <button class="gold" onclick="diaExchange()">Exchange</button></div>`:''}
- <h3 class="shine">Recharge — choose pack</h3><div class="grid">${s.coinPacks.map(p=>
- `<button class="item pack" data-id="${p.id}" onclick="selPack('${p.id}',this)">${art('Gold Coins','coin')}
- ${p.coins.toLocaleString()} coins${p.bonus?`<br>+${p.bonus.toLocaleString()} bonus`:''}<br><b>Rs ${p.price.toLocaleString()}</b></button>`).join('')}</div>
- <h3 class="shine">Pay to Owner account, then submit</h3>
- <p>${icon('phone','ic sm')} <b>Easypaisa:</b> ${esc(s.payments.easypaisa.number||'Owner will add')} ${esc(s.payments.easypaisa.title||'')}<br>
- ${icon('phone','ic sm')} <b>JazzCash:</b> ${esc(s.payments.jazzcash.number||'Owner will add')} ${esc(s.payments.jazzcash.title||'')}<br>
- ${icon('bank','ic sm')} <b>Bank:</b> ${esc(s.payments.bank.name||'')} ${esc(s.payments.bank.title||'')} ${esc(s.payments.bank.iban||'Owner will add')}</p>
- <select id="pay-method"><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option><option value="bank">Bank</option></select>
- <input id="pay-sender" placeholder="Your sender number"><input id="pay-txn" placeholder="Transaction ID">
- <button class="gold" style="width:100%" onclick="submitRecharge()">Submit recharge</button>
- <h3>My recharges</h3>${mine.recharges.map(r=>`<p class="hint">${esc(r.method)} • ${coinIc()} ${r.coins.toLocaleString()} • Rs ${r.price} • <b>${esc(r.status)}</b></p>`).join('')||'<p class="hint">None yet</p>'}
+ <button class="gold" onclick="diaExchange()">Exchange</button></div>`:''}`:''}
+ <h3 class="recharge-h">Recharge Channels <span>🇵🇰 Pakistan</span></h3>
+ <div class="channel-grid">${channels.map(([m,name,col,num,title])=>`
+  <button class="channel-card ${payMethod===m?'sel':''}" onclick="selChannel('${m}',this)">
+   <span class="channel-logo" style="background:${col}">${name.charAt(0)}</span><b>${name}</b>
+   <small>${esc(num||'Owner will add')}</small>${title?`<small>${esc(title)}</small>`:''}</button>`).join('')}</div>
+ <input type="hidden" id="pay-method" value="${payMethod}">
+ <h3 class="recharge-h">Choose coin pack</h3>
+ <div class="pack-grid">${s.coinPacks.map(p=>`
+  <button class="pack ${selPackId===p.id?'sel':''}" data-id="${p.id}" onclick="selPack('${p.id}',this)">
+   ${p.bonus?`<span class="pack-bonus">+${p.bonus.toLocaleString()} bonus</span>`:''}
+   ${coinPackArt(p.coins+(p.bonus||0))}
+   <b class="pack-coins">🪙 ${p.coins.toLocaleString()}</b>
+   <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
+ <input class="recharge-input" id="pay-sender" placeholder="Your sender number">
+ <input class="recharge-input" id="pay-txn" placeholder="Transaction ID (after paying)">
+ <button class="recharge-btn" onclick="submitRecharge()">Recharge</button>
+ <p class="recharge-note">Pay to the Owner account above, then submit. Coins come after Owner approval.<br>
+ Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
+ <h3 class="recharge-h">My recharges</h3>
+ ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}</span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
  </section></div>${nav()}`;}
-let selPackId=null;window.selPack=(id,el)=>{selPackId=id;document.querySelectorAll('.pack').forEach(x=>x.style.outline='');
- el.style.outline='3px solid #7dff9a';};
+let selPackId=null;window.selPack=(id,el)=>{selPackId=id;
+ document.querySelectorAll('.pack').forEach(x=>x.classList.toggle('sel',x===el));};
 window.submitRecharge=async()=>{if(!selPackId)return toast('Choose a coin pack first');
+ if(!$('pay-sender').value.trim())return toast('Write your sender number');
+ if(!$('pay-txn').value.trim())return toast('Write the transaction ID after paying');
  try{await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender:$('pay-sender').value,txn:$('pay-txn').value});
  toast('Submitted — Owner will approve');renderWallet();}catch(e){toast(e.message)}};
-window.diaExchange=async()=>{try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;renderWallet();}
+window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;renderWallet();}
  catch(e){toast(e.message)}};
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
 const FRUIT={apple:'🍎',banana:'🍌',lemon:'🍋',watermelon:'🍉',bar:'BAR',lucky:'Lucky'};
@@ -742,7 +815,7 @@ async function renderGames(){const g=game||'greedy';game=g;
  <h3 class="shine">Battle Games (12)</h3><div class="grid">${(cat.gamesMeta.battle||[]).map(n=>
  `<button class="item" onclick="playMini('${esc(n)}')">${art(n,'game')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div>
  <h3 class="shine">Party (9)</h3><div class="grid">${(cat.gamesMeta.party||[]).map(n=>
- `<button class="item" onclick="toast('${esc(n)} — open Party inside a room')">${art(n,'party')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div></section>
+ `<button class="item" onclick="partyInfo('${esc(n)}')">${art(n,'party')}<span class="item-name">${esc(n)}</span></button>`).join('')}</div></section>
  <p class="hint center">Server decides result &amp; payout (anti-cheat) • Tap a chip, tap fruit/car, then Bet</p>
  </div>${nav()}`;
  $('g-chips').innerHTML=chipRow(g);
@@ -781,7 +854,7 @@ async function renderGames(){const g=game||'greedy';game=g;
     else if(left<=5&&ticks%2===0){gState.light=(gState.light+1)%16;paintLight();}}}
   if(ticks%5===0)load();},200);}
 window.renderGames=renderGames;
-window.playMini=async(name)=>{const amt=prompt(name+' — bet coins (min 10)','100');if(!amt)return;
+window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
  try{const d=await post('/api/minigame',{game:name,amount:+amt});me=d.user;
  toast(name+': roll '+d.roll+(d.pay?' WIN +'+d.pay.toLocaleString():' LOSE'));renderGames();}catch(e){toast(e.message)}};
 window.betGame=async(g)=>{const entries=Object.entries(gState.staged).filter(([,a])=>a>0);
@@ -809,9 +882,9 @@ async function renderProfile(){const [lb,mom]=await Promise.all([api('/api/leade
  <div class="grid">
  <button class="item" onclick="openTribe()">${art('Tribe')}<span class="item-name">Tribe</span></button>
  <button class="item" onclick="mallBag=true;openMall()">${art('Prop Bag')}<span class="item-name">Prop / Bag</span></button>
- <button class="item" onclick="claimDaily()">${art('Task Reward')}<span class="item-name">Task / Reward</span></button>
- <button class="item" onclick="toast('Title: '+(me.title||'Rising Star')+' • Medals: Gift, Host, Lucky')">${art('Title Medal')}<span class="item-name">Title / Medal</span></button>
- <button class="item" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Invitation link copied — earn golds')">${art('Invitation')}<span class="item-name">Invitation / Earn</span></button>
+ <button class="item" onclick="claimDaily('task')">${art('Task Reward')}<span class="item-name">Task / Reward</span></button>
+ <button class="item" onclick="openTitle()">${art('Title Medal')}<span class="item-name">Title / Medal</span></button>
+ <button class="item" onclick="openInvitation()">${art('Invitation')}<span class="item-name">Invitation / Earn</span></button>
  <button class="item" onclick="makeCelebrity()">${art('Celebrity Gift')}<span class="item-name">Celebrity Gift</span></button>
  <button class="item" onclick="openRelationship()">${art('Relationship')}<span class="item-name">Relationship / CP</span></button>
  <button class="item" onclick="reportIssue()">${art('Report')}<span class="item-name">Report Issue</span></button></div></section>
@@ -828,23 +901,23 @@ async function renderProfile(){const [lb,mom]=await Promise.all([api('/api/leade
 window.openTribe=async()=>{const d=await api('/api/tribe');
  sheet(`<h2>Tribe</h2>${d.tribes.map(t=>`<p>${esc(t.name)} • ${t.members.length} members <button class="small gold" onclick="joinTribe('${t.id}')">Join</button></p>`).join('')||'<p class="hint">No tribes yet</p>'}
  <input id="tribe-name" placeholder="New tribe name"><button class="gold" style="width:100%" onclick="createTribe()">Create Tribe</button>`);};
-window.createTribe=async()=>{await post('/api/tribe',{name:$('tribe-name').value});openTribe();};
-window.joinTribe=async(id)=>{await post('/api/tribe',{action:'join',id});toast('Joined tribe');openTribe();};
+window.createTribe=async()=>{if(!$('tribe-name').value.trim())return toast('Write a tribe name');try{await post('/api/tribe',{name:$('tribe-name').value});toast('Tribe created');openTribe();}catch(e){toast(e.message)}};
+window.joinTribe=async(id)=>{try{await post('/api/tribe',{action:'join',id});toast('Joined tribe');openTribe();}catch(e){toast(e.message)}};
 window.openRelationship=async()=>{const d=await api('/api/relationship/mine').catch(()=>({relationships:[]}));
  sheet(`<h2>Relationship / CP</h2>${d.relationships.map(r=>`<p class="hint">${esc(r.kind)}: ${esc(r.fromName)} → ${esc(r.toName)} • ${esc(r.status)}</p>`).join('')||'<p class="hint">None yet</p>'}
  <input id="rel-id" placeholder="Member ID"><select id="rel-kind"><option>CP Rings</option><option>Close Friend</option><option>Brother and Sister</option><option>Forever Friend</option></select>
  <button class="gold" style="width:100%" onclick="sendRelationship()">Send relationship</button>`);};
 window.sendRelationship=async()=>{try{await post('/api/relationship',{displayId:$('rel-id').value,kind:$('rel-kind').value});toast('Sent');openRelationship();}catch(e){toast(e.message)}};
-window.reportIssue=async()=>{const text=prompt('Describe the issue');if(!text)return;
- await post('/api/report',{text});toast('Report sent to Owner');};
-window.saveProfile=async()=>{me=(await post('/api/profile/update',{name:$('p-name').value})).user;render();};
-window.followUser=async(id)=>{me=(await post('/api/follow',{userId:id})).user;renderProfile();};
-window.logout=async()=>{await post('/api/auth/logout');me=null;room=null;render();};
-window.claimOwner=async()=>{const pin=prompt('Create your Owner PIN (4+ digits). Only if you are Sahil Khan and no owner exists yet.');
+window.reportIssue=async()=>{const text=await askSheet({title:'Report Issue',icon:'flag',hint:'Tell the Owner what went wrong. Your report goes straight to Sahil Khan.',label:'Describe the issue',placeholder:'Write the problem here…',multiline:true,okText:'Send Report'});if(!text||!text.trim())return;
+ try{await post('/api/report',{text:text.trim()});toast('Report sent to Owner');}catch(e){toast(e.message)}};
+window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
+window.followUser=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;renderProfile();}catch(e){toast(e.message)}};
+window.logout=async()=>{try{await post('/api/auth/logout');}catch(_){}closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;view='home';render();};
+window.claimOwner=async()=>{const pin=await askSheet({title:'Owner Claim',icon:'crown',hint:'Only if you are Sahil Khan and no owner exists yet.',label:'Create your Owner PIN (4+ digits)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Claim Owner'});
  if(!pin)return;try{const d=await post('/api/owner/claim',{pin});me=d.user;localStorage.setItem('sk_owner',d.token);
  toast('You are Owner — ID 1111');render();}catch(e){toast(e.message)}};
 window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
- if(!token){const pin=prompt('Enter Owner PIN (first time: create it)');if(!pin)return;
+ if(!token){const pin=await askSheet({title:'Owner Page',icon:'lock',hint:'Only for Sahil Khan.',label:'Enter Owner PIN (first time: create it)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Open Panel'});if(!pin)return;
   try{token=(await post('/api/owner/pin',{pin})).token;localStorage.setItem('sk_owner',token);}catch(e){return toast(e.message);}}
  const h={'x-owner-token':token};window._oh=h;
  try{const d=await api('/api/owner/data',{headers:h});const s=d.settings;window._osettings=s;
@@ -905,9 +978,34 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.games={greedy:$('o-g-greedy').checked,supercar:$('o-g-super').checked,football:$('o-g-foot').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
  toast('Settings saved — applied in the app!');closeSheet();render();}catch(e){toast(e.message)}};
-window.ownerRoom=async(id,action)=>{await post('/api/owner/room/'+action,{roomId:id},window._oh);openOwner();};
-window.decideRecharge=async(id,ok)=>{await post('/api/owner/recharge/decide',{id,approve:ok},window._oh);openOwner();};
-window.ownerUser=async(id,action)=>{await post('/api/owner/user',{userId:id,action,amount:10000},window._oh);openOwner();};
-window.resolveReport=async(id)=>{await post('/api/owner/report/resolve',{id},window._oh);openOwner();};
+window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{roomId:id},window._oh);toast(action==='delete'?'Room deleted':'Room featured');openOwner();}catch(e){toast(e.message)}};
+window.decideRecharge=async(id,ok)=>{try{await post('/api/owner/recharge/decide',{id,approve:ok},window._oh);toast(ok?'Recharge approved — coins sent':'Recharge rejected');openOwner();}catch(e){toast(e.message)}};
+window.ownerUser=async(id,action)=>{try{await post('/api/owner/user',{userId:id,action,amount:10000},window._oh);toast('Done');openOwner();}catch(e){toast(e.message)}};
+window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
+
+window.openTopGifters=()=>{const list=(room&&room.topGifters)||[];
+ sheet(`<h2>${icon('trophy','ic gold-ic')} Top Gifters</h2>${list.map((x,i)=>`<p class="lb-row">${i+1}. <b>${esc(x.name)}</b> — ${coinIc()} ${x.coins.toLocaleString()}</p>`).join('')||'<p class="hint">No gifts yet in this room — send the first gift!</p>'}`);};
+window.openInbox=()=>sheet(`<h2>${icon('bubble','ic gold-ic')} Inbox</h2>
+ <p class="hint">Gift and follow notifications show in your Profile — Moments gift wall and Leaderboard.</p>
+ <button class="gold" style="width:100%" onclick="closeSheet();go('profile')">Open Profile</button>`);
+window.partyInfo=name=>sheet(`<h2>${icon('spark','ic gold-ic')} ${esc(name)}</h2>
+ <p class="hint">${esc(name)} is a Party tool — it plays inside a voice room with everyone sitting there.</p>
+ <button class="gold" style="width:100%" onclick="closeSheet();go('home')">Go to Rooms</button>`);
+window.openTitle=()=>sheet(`<h2>${icon('crown','ic gold-ic')} Title / Medal</h2>
+ <p class="big center">${esc(me.title||'Rising Star')}</p>
+ <p class="hint center">Medals: Gift • Host • Lucky<br>Level Lv${me.level} • ${(me.points||0).toLocaleString()} pts — gift and recharge to rise.</p>
+ <button class="gold" style="width:100%" onclick="openVip()">VIP / SVIP Center</button>`);
+window.openInvitation=()=>{sheet(`<h2>${icon('users','ic gold-ic')} Invitation / Earn</h2>
+ <p class="hint">Share this link — friends who join and recharge earn you golds.</p>
+ <input id="invite-link" readonly value="${esc(location.href)}" onclick="this.select()">
+ <button class="gold" style="width:100%" onclick="copyInvite()">Copy invitation link</button>`);};
+window.copyInvite=()=>{const i=$('invite-link');const done=()=>toast('Invitation link copied — earn golds');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(done).catch(()=>{i.select();toast('Long-press the link to copy');});
+ else{i.select();toast('Long-press the link to copy');}};
+window.roomCoverInfo=()=>sheet(`<h2>${icon('star','ic gold-ic')} Room Cover</h2>
+ <p class="hint">Your DP photo shows big as your room cover outside. Owner DP is the Sahil Khan photo.</p>
+ <button class="gold" style="width:100%" onclick="closeSheet();go('profile')">Open Profile</button>`);
+window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
+ if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
 (async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
  cat=await api('/api/catalog');me=(await api('/api/me')).user;render();})();
