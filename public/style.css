@@ -1098,3 +1098,41 @@ html,body{max-width:100%;overflow-x:hidden}
 .royal-dp .worn-frame-svg{inset:-17%;width:134%;height:134%}
 @media(max-width:380px){.mall-grid{gap:15px 8px}.mall-name{font-size:13.5px}.mall-price{font-size:15px}.mall-tab{font-size:15px;padding:10px 17px}}
 @media(prefers-reduced-motion:reduce){.frame-svg,.frame-orbit,.frame-shine-ring,.frame-spark-path{animation:none}}
+
+/* v34 Mall exact: Sahil Khan chat bubbles, entry banners, profile effect behind profile */
+.mall-badge.star{background:linear-gradient(90deg,#f97316,#fb923c)}
+.mall-badge.days{background:linear-gradient(90deg,#ec4899,#f472b6)}
+.mall-badge.vipreq{background:#111827;border:1px solid #fbbf24;color:#fde68a;font-style:italic}
+.bubble-plaque{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:94%;height:44%;border-radius:12px;overflow:hidden;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--bc) 72%,#fff),var(--bc) 55%,color-mix(in srgb,var(--bc) 65%,#000));
+ border:2px solid color-mix(in srgb,var(--bc) 55%,#fff);box-shadow:0 6px 14px color-mix(in srgb,var(--bc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.65)}
+.bubble-plaque b{color:#fff;font-size:clamp(12px,3.6vw,17px);font-weight:800;letter-spacing:.2px;text-shadow:0 1px 4px rgba(0,0,0,.45);white-space:nowrap}
+.bubble-motif{font-style:normal;font-size:clamp(14px,4vw,20px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.bubble-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-120%);animation:bubbleShine 2.8s ease-in-out infinite}
+@keyframes bubbleShine{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+.entry-banner{display:flex;align-items:center;width:96%;height:34%}
+.entry-banner i{font-style:normal;font-size:clamp(22px,7vw,34px);z-index:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));animation:frameFloat 2.6s ease-in-out infinite}
+.entry-banner b{flex:1;height:62%;margin-left:-8px;border-radius:6px 999px 999px 6px;
+ background:linear-gradient(90deg,var(--bc),color-mix(in srgb,var(--bc) 55%,#fff) 55%,transparent);
+ box-shadow:0 4px 12px color-mix(in srgb,var(--bc) 40%,transparent)}
+.chat-bubble-live{display:inline-block;padding:2px 10px;border-radius:10px;color:#fff;font-weight:700;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--bc) 70%,#fff),var(--bc) 60%,color-mix(in srgb,var(--bc) 65%,#000));
+ border:1.5px solid color-mix(in srgb,var(--bc) 50%,#fff);box-shadow:0 3px 9px color-mix(in srgb,var(--bc) 45%,transparent);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.profile-fx-preview{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(84vw,320px);padding:26px 14px;border-radius:20px;background-size:cover;background-position:center;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.profile-fx-preview b{font-size:19px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.profile-fx-preview small{opacity:.92;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.royal-profile.has-profile-fx{border-color:rgba(255,215,0,.9);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.profile-fx-tag{display:inline-block;margin:2px 0 8px;padding:4px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,215,0,.75);color:#fde68a;font-weight:800;font-size:12.5px}
+.mall-detail-art .bubble-plaque{width:min(80vw,300px);height:84px}
+.mall-detail-art .entry-banner{width:min(80vw,300px);height:84px}
+@media(prefers-reduced-motion:reduce){.bubble-shine,.entry-banner i{animation:none}}
+.seat-ring-art{position:relative;display:grid;place-items:center;width:78%;aspect-ratio:1}
+.seat-ring-art b{font-size:clamp(24px,8vw,40px);filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.seat-ring-spin{position:absolute;inset:0;border-radius:50%;border:5px solid var(--bc);border-top-color:#fff;border-bottom-color:color-mix(in srgb,var(--bc) 40%,#fff);
+ box-shadow:0 0 18px color-mix(in srgb,var(--bc) 70%,transparent),inset 0 0 14px color-mix(in srgb,var(--bc) 45%,transparent);animation:frameOrbit 3.2s linear infinite}
+.face{position:relative}
+.seat-fx-ring{position:absolute;inset:-7%;border-radius:50%;pointer-events:none;z-index:1;
+ border:3.5px solid var(--bc);border-top-color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--bc) 75%,transparent);opacity:.9}
+.seat-fx-ring.speaking{animation:seatFxSpeak .9s ease-in-out infinite}
+@keyframes seatFxSpeak{0%,100%{transform:scale(1) rotate(0deg);opacity:.85}50%{transform:scale(1.1) rotate(24deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.seat-ring-spin,.seat-fx-ring.speaking{animation:none}}
