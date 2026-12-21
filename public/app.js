@@ -282,35 +282,16 @@ function badges(u0){const u=displayUser(u0)||{};return `${lvBadge(u)}${u.role===
    Lv1 chhota pink dil -> Lv3 red shining -> Lv5 gold kinari ->
    Lv7 par (wings) wala dil -> Lv10 royal diamond/gold winged heart MAX.
    Ye winged HEART hai, DP wala patta frame nahi (woh v76 mein khatam). */
-const CP_HEART_TIERS=[null,
- {c1:'#fbcfe8',c2:'#f472b6',c3:'#db2777',size:30,wings:0,trim:''},
- {c1:'#fda4af',c2:'#fb7185',c3:'#e11d48',size:34,wings:0,trim:''},
- {c1:'#fecdd3',c2:'#f43f5e',c3:'#be123c',size:38,wings:0,trim:'#fff1f2'},
- {c1:'#fde68a',c2:'#f97316',c3:'#dc2626',size:42,wings:0,trim:'#fbbf24'},
- {c1:'#fef3c7',c2:'#ef4444',c3:'#b91c1c',size:46,wings:1,trim:'#f59e0b'},
- {c1:'#fae8ff',c2:'#d946ef',c3:'#a21caf',size:50,wings:1,trim:'#f0abfc'},
- {c1:'#e0f2fe',c2:'#ec4899',c3:'#9d174d',size:54,wings:2,trim:'#7dd3fc'},
- {c1:'#fef9c3',c2:'#eab308',c3:'#b45309',size:58,wings:2,trim:'#fde047'},
- {c1:'#ffffff',c2:'#f43f5e',c3:'#881337',size:62,wings:3,trim:'#e2e8f0'},
- {c1:'#ffffff',c2:'#f59e0b',c3:'#dc2626',size:68,wings:3,trim:'#67e8f9'}];
-function cpHeartSvg(lv,px){lv=Math.max(1,Math.min(10,lv||1));const t=CP_HEART_TIERS[lv];
- const size=px||t.size,gid='cph'+lv+'_'+Math.random().toString(36).slice(2,7);
- const wing=(side,scale,dy,col)=>`<path d="M100 ${96+dy} C ${side<0?58:142} ${70+dy} ${side<0?26:174} ${66+dy} ${side<0?8:192} ${44+dy} C ${side<0?34:166} ${52+dy} ${side<0?30:170} ${66+dy} ${side<0?16:184} ${72+dy} C ${side<0?44:156} ${78+dy} ${side<0?52:148} ${92+dy} 100 ${108+dy}Z" fill="${col}" opacity="${.55+.15*scale}"/>`;
- let wings='';
- if(t.wings>=1)wings+=wing(-1,1,0,t.trim||'#fbbf24')+wing(1,1,0,t.trim||'#fbbf24');
- if(t.wings>=2)wings+=wing(-1,2,16,'#ffffff')+wing(1,2,16,'#ffffff');
- if(t.wings>=3)wings+=wing(-1,3,32,t.c2)+wing(1,3,32,t.c2);
- const gem=lv>=9?`<path d="M100 30 L116 52 L100 78 L84 52Z" fill="#a5f3fc" stroke="#ffffff" stroke-width="2.5"/><path d="M84 52 H116 M100 30 L94 52 L100 78 L106 52" stroke="#0891b2" stroke-width="1.6" fill="none"/>`:'';
- const crown=lv>=10?`<path d="M74 26 L86 8 L100 22 L114 8 L126 26 L122 36 H78Z" fill="#fbbf24" stroke="#fff7ed" stroke-width="2"/>`:'';
- return `<span class="cp-heart lv${lv}" style="width:${size}px;height:${Math.round(size*.92)}px" title="CP Lv${lv}${lv>=10?' MAX':''}">
-  <svg viewBox="0 0 200 184" aria-hidden="true"><defs>
-   <radialGradient id="${gid}" cx="36%" cy="24%" r="88%">
-    <stop offset="0" stop-color="${t.c1}"/><stop offset=".48" stop-color="${t.c2}"/><stop offset="1" stop-color="${t.c3}"/>
-   </radialGradient></defs>${wings}
-   <path d="M100 172 C72 140 34 112 34 74 C34 48 52 34 72 34 C87 34 97 43 100 54 C103 43 113 34 128 34 C148 34 166 48 166 74 C166 112 128 140 100 172Z"
-    fill="url(#${gid})" stroke="${t.trim||'#fff1f2'}" stroke-width="${lv>=5?5:3}"/>
-   <path d="M54 62 Q72 46 92 56" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
-   ${gem}${crown}</svg><i class="cp-heart-spark s1"></i><i class="cp-heart-spark s2"></i><i class="cp-heart-spark s3"></i></span>`;}
+const CP_HEART_SIZES=[0,34,38,42,46,52,56,62,68,76,86];
+/* v85 REAL winged heart (Koni: cartoon dil khatam): glossy 3D heart asset +
+   alag left/right feathered wings jo sach mein flap karte hain, crown Lv10,
+   shine sweep + sparkles. Lv<5 wings nahi, Lv5+ wings, Lv9 gem, Lv10 crown. */
+function cpHeartSvg(lv,px){lv=Math.max(1,Math.min(10,lv||1));
+ const size=px||CP_HEART_SIZES[lv];
+ const wings=lv>=5?`<img class="cp-wing wl" src="/assets/cp-wing-left.webp?v=85" alt=""><img class="cp-wing wr" src="/assets/cp-wing-right.webp?v=85" alt="">`:'';
+ const crown=lv>=10?`<img class="cp-crown" src="/assets/cp-crown.webp?v=85" alt="">`:'';
+ const gem=lv>=9?`<i class="cp-gem"></i>`:'';
+ return `<span class="cp-heart lv${lv}" style="width:${size}px;height:${Math.round(size*.96)}px" title="CP Lv${lv}${lv>=10?' MAX':''}">${wings}<img class="cp-heart-img" src="/assets/cp-heart.webp?v=85" alt="">${crown}${gem}<i class="cp-shine"></i><i class="cp-heart-spark s1"></i><i class="cp-heart-spark s2"></i><i class="cp-heart-spark s3"></i></span>`;}
 function cpBadge(cp){if(!cp)return'';
  return `<span class="badge cp-badge" title="CP partner hai">💞 CP Lv${cp.level||1}${cp.level>=10?' MAX':''}</span> `;}
 function cpToast(d){const cp=d&&d.cp;if(!cp)return;
@@ -860,7 +841,7 @@ function cpHeartsHtml(){if(!room)return'';const seated={};
   if(!seated[m.userId]||!seated[cp.partnerId])continue;
   const key=[m.userId,cp.partnerId].sort().join('_');if(done.has(key))continue;done.add(key);
   out+=`<div class="cp-seat-heart" data-seat-a="${seated[m.userId]}" data-seat-b="${seated[cp.partnerId]}">
-   <span class="cp-heart-line"></span>${cpHeartSvg(cp.level)}<b class="cp-seat-lv">CP Lv${cp.level}${cp.level>=10?' MAX':''}</b></div>`;}
+   <span class="cp-heart-line"></span>${cpHeartSvg(cp.level,Math.round(30+cp.level*2.6))}<b class="cp-seat-lv">CP Lv${cp.level}${cp.level>=10?' MAX':''}</b></div>`;}
  return out;}
 function positionCpHearts(){const wrap=document.querySelector('.seats-wrap');if(!wrap)return;
  wrap.querySelectorAll('.cp-seat-heart').forEach(h=>{
@@ -871,11 +852,12 @@ function positionCpHearts(){const wrap=document.querySelector('.seats-wrap');if(
   const ax=ra.left+ra.width/2-wr.left,ay=ra.top+ra.height/2-wr.top;
   const bx=rb.left+rb.width/2-wr.left,by=rb.top+rb.height/2-wr.top;
   const mx=(ax+bx)/2,my=(ay+by)/2,dist=Math.hypot(bx-ax,by-ay);
-  h.style.left=mx+'px';h.style.top=(my-Math.min(46,dist*.16))+'px';
+  /* Koni: dil neeche, dono DP ke beech centre mein, face na chhupe */
+  h.style.left=mx+'px';h.style.top=(my+20)+'px';
   const line=h.querySelector('.cp-heart-line');
   if(line){line.style.width=dist+'px';
    line.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(by-ay,bx-ax)}rad)`;
-   line.style.top=(Math.min(46,dist*.16))+'px';}});}
+   line.style.top='-20px';}});}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
 let _seatsSig='';
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;

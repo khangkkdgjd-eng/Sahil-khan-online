@@ -2328,27 +2328,58 @@ img{decoding:async}
 /* ===== CP (Couple Partner) v77 — shining dil, level ke saath bada/rich/wings ===== */
 .cp-badge{background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff!important;border:1px solid #fbcfe8;
  box-shadow:0 0 8px rgba(244,114,182,.75);font-weight:800}
-.cp-heart{position:relative;display:inline-block;flex:none;vertical-align:middle;
- animation:cpPulse 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 10px rgba(225,29,72,.55))}
-.cp-heart svg{width:100%;height:100%;display:block;overflow:visible}
-.cp-heart.lv7,.cp-heart.lv8{filter:drop-shadow(0 4px 14px rgba(217,70,239,.65))}
-.cp-heart.lv9,.cp-heart.lv10{filter:drop-shadow(0 5px 18px rgba(245,158,11,.85))}
-@keyframes cpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
-.cp-heart-spark{position:absolute;width:9px;height:9px;background:#fff;pointer-events:none;
+.cp-heart{position:relative;display:inline-block;flex:none;vertical-align:middle;overflow:visible;
+ animation:cpFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 4px 12px rgba(225,29,72,.55))}
+.cp-heart-img{position:absolute;left:50%;top:16%;width:96%;transform:translateX(-50%);z-index:2;
+ animation:cpPulse 1.6s ease-in-out infinite;pointer-events:none}
+.cp-heart.lv1 .cp-heart-img{filter:hue-rotate(-18deg) saturate(.75) brightness(1.25)}
+.cp-heart.lv2 .cp-heart-img{filter:hue-rotate(-10deg) saturate(.9) brightness(1.12)}
+.cp-heart.lv3 .cp-heart-img{filter:saturate(1.05)}
+.cp-heart.lv4 .cp-heart-img{filter:hue-rotate(8deg) saturate(1.15)}
+.cp-heart.lv6 .cp-heart-img{filter:hue-rotate(-32deg) saturate(1.2)}
+.cp-heart.lv7 .cp-heart-img{filter:hue-rotate(-14deg) saturate(1.25) brightness(1.08)}
+.cp-heart.lv8 .cp-heart-img{filter:hue-rotate(14deg) saturate(1.3) brightness(1.1)}
+.cp-heart.lv9,.cp-heart.lv10{filter:drop-shadow(0 6px 20px rgba(245,158,11,.9))}
+.cp-wing{position:absolute;top:6%;width:118%;z-index:1;pointer-events:none;
+ filter:drop-shadow(0 3px 7px rgba(0,0,0,.35))}
+.cp-wing.wl{right:52%;transform-origin:96% 78%;animation:cpFlapL 1.15s ease-in-out infinite}
+.cp-wing.wr{left:52%;transform-origin:4% 78%;animation:cpFlapR 1.15s ease-in-out infinite}
+@keyframes cpFlapL{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-13deg)}}
+@keyframes cpFlapR{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(13deg)}}
+.cp-crown{position:absolute;left:50%;top:-30%;width:72%;transform:translateX(-50%) rotate(-4deg);z-index:4;
+ pointer-events:none;filter:drop-shadow(0 4px 9px rgba(245,158,11,.8));animation:cpCrown 2.2s ease-in-out infinite}
+@keyframes cpCrown{0%,100%{transform:translateX(-50%) rotate(-5deg) translateY(0)}50%{transform:translateX(-50%) rotate(3deg) translateY(-4%)}}
+.cp-gem{position:absolute;left:50%;top:34%;width:17%;aspect-ratio:1;z-index:3;transform:translateX(-50%) rotate(45deg);
+ background:linear-gradient(135deg,#fff,#67e8f9 45%,#0891b2);border:1.5px solid #fff;border-radius:22%;
+ box-shadow:0 0 12px #67e8f9,inset 0 0 6px #fff;animation:cpGem 1.4s ease-in-out infinite alternate}
+@keyframes cpGem{from{filter:brightness(.9)}to{filter:brightness(1.45)}}
+.cp-shine{position:absolute;left:8%;top:14%;width:84%;height:82%;z-index:3;overflow:hidden;border-radius:50%;
+ pointer-events:none;mix-blend-mode:screen}
+.cp-shine::after{content:"";position:absolute;top:-20%;left:-70%;width:45%;height:140%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
+ transform:rotate(18deg);animation:cpShine 2.4s ease-in-out infinite}
+@keyframes cpShine{0%,55%{left:-70%}88%,100%{left:135%}}
+@keyframes cpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+@keyframes cpPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
+.cp-heart-spark{position:absolute;width:10px;height:10px;background:#fff;z-index:5;pointer-events:none;
  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
- filter:drop-shadow(0 0 5px #fbbf24);animation:cpSpark 1.4s ease-in-out infinite alternate}
-.cp-heart-spark.s1{top:2%;left:12%}.cp-heart-spark.s2{top:14%;right:8%;animation-delay:.45s}
-.cp-heart-spark.s3{bottom:16%;left:44%;animation-delay:.9s;width:7px;height:7px}
-@keyframes cpSpark{from{opacity:.25;transform:scale(.6) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(40deg)}}
+ filter:drop-shadow(0 0 6px #fbbf24);animation:cpSpark 1.3s ease-in-out infinite alternate}
+.cp-heart-spark.s1{top:-4%;left:-16%}.cp-heart-spark.s2{top:8%;right:-18%;animation-delay:.45s}
+.cp-heart-spark.s3{bottom:2%;left:44%;animation-delay:.9s;width:8px;height:8px}
+@keyframes cpSpark{from{opacity:.2;transform:scale(.55) rotate(0) translateY(3px)}to{opacity:1;transform:scale(1.3) rotate(45deg) translateY(-4px)}}
 /* seats ke beech dil + connecting shine line */
 #cp-hearts{position:absolute;inset:0;pointer-events:none;z-index:6}
-.cp-seat-heart{position:absolute;transform:translate(-50%,-58%);display:flex;flex-direction:column;
+.cp-seat-heart{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
  align-items:center;gap:0;pointer-events:none}
+.cp-seat-heart .cp-wing{width:92%;top:12%}
+.cp-seat-heart .cp-crown{width:54%;top:-24%}
+.seat-badges .cp-badge,.host-badges .cp-badge{font-size:7px!important;padding:0 4px!important;
+ line-height:1.55;border-radius:999px;white-space:nowrap}
 .cp-heart-line{position:absolute;left:50%;height:3px;border-radius:3px;transform-origin:center;
  background:linear-gradient(90deg,transparent,#f9a8d4,#fff,#f43f5e,#f9a8d4,transparent);
  box-shadow:0 0 10px rgba(244,114,182,.9);opacity:.85;animation:cpLine 1.8s ease-in-out infinite}
 @keyframes cpLine{0%,100%{opacity:.45}50%{opacity:1}}
-.cp-seat-lv{margin-top:-4px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:900;color:#fff;
+.cp-seat-lv{margin-top:-3px;padding:0 5px;border-radius:999px;font-size:7.5px;line-height:1.55;letter-spacing:.2px;font-weight:900;color:#fff;
  background:linear-gradient(135deg,#db2777,#7c2d12);border:1px solid #fbcfe8;
  box-shadow:0 2px 10px rgba(219,39,119,.65);white-space:nowrap}
 /* CP card / page */
@@ -2399,7 +2430,7 @@ img{decoding:async}
  display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
 .fx-cp-heart b{color:#fff;font-size:20px;font-weight:900;letter-spacing:.5px;
  text-shadow:0 2px 14px rgba(219,39,119,.95),0 0 26px rgba(245,158,11,.8)}
-@media(prefers-reduced-motion:reduce){.cp-heart,.cp-heart-spark,.cp-heart-line,.fx-hearts span{animation:none}}
+@media(prefers-reduced-motion:reduce){.cp-heart,.cp-heart-img,.cp-wing,.cp-crown,.cp-shine::after,.cp-heart-spark,.cp-heart-line,.fx-hearts span{animation:none}}
 
 /* ===== v78: emoji button mic ke saath + pyara emoji panel (room + DM) ===== */
 .room-dock{gap:5px;padding:5px}
