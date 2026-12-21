@@ -861,7 +861,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
-  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-emoji" onclick="toggleEmojiPanel(event)" aria-label="Emoji" title="Emoji">😊</button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-emoji" onclick="toggleMicEmojiPanel(event)" aria-label="Mic Emoji" title="Mic Emoji — seat par shining emoji bhejein">😍</button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
  </div>${seatMenuHtml()}</section></div>${nav()}`;
  /* YouTube chal raha ho aur wahi video ho to iframe node ko haath nahi lagana:
     poora innerHTML badalne se iframe dobara load hota aur song band ho jata tha
@@ -911,7 +911,8 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
    ${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)} ${lvBadge(m)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
  const items=[
-  ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`]]:[]),
+  ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`],
+           ['💞','Send Emoji',`closeSeatMenu();toggleMicEmojiPanel(event,'${occ.userId}')`]]:[]),
   ...(occ&&occ.userId!==me.id&&myRoomRank()>=2&&roomRankOfId(occ.userId)<myRoomRank()?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[]),
   [s.locked?'🔓':'🔒',s.locked?'Unlock mic':'Lock mic',"seatMenuDo('lock')"],
   [allLocked?'🔓':'🔐',allLocked?'Unlock all':'Lock all',"seatMenuDo('lockall')"],
@@ -1321,6 +1322,17 @@ window.leaveRoom=async()=>{stopSong();stopRtc(true);if(room)await post(`/api/roo
  if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
 window._pendingChats={};
+/* v80: mic seat par BIG shining emoji — pop, float, sparkles, sender pill.
+   Poora room SSE chat event se dekhta hai; purani history par nahi chalta. */
+function showSeatEmoji(m){const seat=document.querySelector(`[data-seat="${m.seat}"]`);if(!seat)return;
+ seat.querySelectorAll('.seat-mic-emoji').forEach(x=>x.remove());
+ const b=document.createElement('div');b.className='seat-mic-emoji';
+ const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker);
+ b.innerHTML=`<span class="sme-glow"></span><span class="sme-spark s1">✦</span><span class="sme-spark s2">✦</span><span class="sme-spark s3">✦</span>`
+  +(_isEmoji?`<span class="sme-emoji">${esc(m.sticker)}</span>`
+   :`<img class="sme-img" src="${stickerImg(m.sticker)}" alt="">`)
+  +`<span class="sme-from">${esc(m.name||'')}</span>`;
+ seat.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450);},4200);}
 function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
  if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
  const key=m.cid||m.id;
@@ -1328,13 +1340,9 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))}${m.pending?' <span class="chat-state">…</span>':''}`;
- if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
-  if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
-   const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker);
-   b.innerHTML=(_isEmoji?`<span class="sticker-emoji-big">${esc(m.sticker)}</span>`
-    :`<img class="sticker-img" src="${stickerImg(m.sticker)}" alt=""><span class="sticker-name">${esc(m.sticker)}</span>`);
-   setTimeout(()=>b.remove(),4500);}}
+ const _micE=m.micEmoji&&m.sticker;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat">💞 → <b>${esc(m.toName||'')}</b> <span class="chat-emoji-big">${esc(m.sticker)}</span></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.pending?' <span class="chat-state">…</span>':''}`;
+ if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
  const _near=c.scrollTop+c.clientHeight>c.scrollHeight-90;c.appendChild(d);while(c.children.length>80)c.firstChild.remove();if(_near||m.pending)requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
@@ -1437,12 +1445,50 @@ window._emojiPanelOpen=false;
 function closeEmojiPanel(){const p=$('room-emoji-panel');if(p)p.remove();window._emojiPanelOpen=false;
  const b=document.querySelector('.dock-emoji');if(b)b.classList.remove('on');}
 window.closeEmojiPanel=closeEmojiPanel;
-window.toggleEmojiPanel=ev=>{if(ev)ev.stopPropagation();
- if(window._emojiPanelOpen){closeEmojiPanel();return;}
- const p=document.createElement('div');p.id='room-emoji-panel';p.className='emoji-panel room-emoji-panel';
- p.innerHTML=emojiPanelHtml('chat-input');p.addEventListener('click',e=>e.stopPropagation());
+/* ===== v80 MIC EMOJI (Koni): typing emoji KHATAM. 😊 button wahi jagah,
+   ab panel se emoji mic seat par BIG shining dikhta hai — khud ko ya
+   seat par baithe doosre member ko, poora room live dekhta hai. ===== */
+const MIC_EMOJI_CATS=[
+ ['💞 Love','❤️ 💖 💕 💞 💓 💗 💘 💝 🫶 💋'],
+ ['😍 Pyar','😍 🥰 😘 😻 🤗 😊 🤩 😇 🥳 😎'],
+ ['😂 Hansna','😂 🤣 😆 😜 🤪 🙃 😋 🫠 🤭 😏'],
+ ['🌹 Phool','🌹 🌷 🌸 💐 🌻 🌺 🍓 🍒 🎀 🦋'],
+ ['👑 Royal','👑 💎 ⭐ 🌟 ✨ 🔥 🏆 🥇 🎉 🎊'],
+ ['👏 Hands','👏 👍 🙏 💪 👌 ✌️ 🫰 👋 🤝 🫡'],
+ ['🎤 Party','🎤 🎧 🎵 🎶 💃 🕺 🪩 🎂 🎁 🎈'],
+ ['🐱 Cute','🐱 🐰 🐼 🦄 🐶 🐸 🦁 🐯 🕊️ 🐾']];
+window._micEmojiTarget=null;
+function micEmojiTargets(){if(!room)return[];
+ return room.seats.filter(x=>x.userId).map(x=>({seat:x.n,member:room.members.find(m=>m.userId===x.userId)})).filter(x=>x.member);}
+function micEmojiPanelHtml(){const targets=micEmojiTargets();
+ const mySeated=targets.some(t=>t.member.userId===me.id);
+ if(!window._micEmojiTarget||(window._micEmojiTarget!==me.id&&!targets.some(t=>t.member.userId===window._micEmojiTarget)))
+  window._micEmojiTarget=mySeated?me.id:(targets[0]?targets[0].member.userId:me.id);
+ const chip=(id,label,av,seatN)=>`<button type="button" class="mic-emoji-target ${window._micEmojiTarget===id?'on':''}" onclick="pickMicEmojiTarget('${id}')">${av}<span>${esc(label)}${seatN?' • Mic '+seatN:''}</span></button>`;
+ return `<div class="emoji-panel-head"><b>💞 Mic Emoji</b><small>Tap karein — mic seat par BIG shining dikhega, poora room dekhega</small><button type="button" class="emoji-panel-x" onclick="closeEmojiPanel()" aria-label="Close mic emoji panel">✕</button></div>
+ <div class="mic-emoji-targets">${chip(me.id,'Me 🎤',avatarHtml(me,'avatar mic-emoji-av'),(targets.find(t=>t.member.userId===me.id)||{}).seat)}
+  ${targets.filter(t=>t.member.userId!==me.id).map(t=>chip(t.member.userId,displayUser(t.member).name,avatarHtml(t.member,'avatar mic-emoji-av'),t.seat)).join('')}</div>
+ ${!targets.length?'<p class="hint center">Pehle kisi ko mic seat par baithao — phir emoji uski seat par chamkega 🎤</p>':''}
+ ${!mySeated&&window._micEmojiTarget===me.id?'<p class="hint center">Aap mic seat par nahi hain — seat par baitho, ya upar se seat wala member chuno 🎤</p>':''}
+ ${MIC_EMOJI_CATS.map(([label,list])=>`<div class="emoji-cat">${label}</div><div class="mic-emoji-grid">${list.split(' ').map(e=>`<button type="button" class="mic-emoji-cell" onclick="sendMicEmoji('${e}')" aria-label="Mic emoji ${e}"><span>${e}</span></button>`).join('')}</div>`).join('')}
+ <div class="emoji-cat">🐱 Cat Stickers</div>
+ <div class="sticker-grid mic-sticker-grid">${(cat.stickers||[]).map(s=>`<button type="button" class="sticker-tile" onclick="sendMicEmoji('${esc(s)}')" title="${esc(s)}"><img src="${stickerImg(s)}" alt="" loading="lazy" decoding="async"><span>${esc(s)}</span></button>`).join('')}</div>`;}
+window.pickMicEmojiTarget=id=>{window._micEmojiTarget=id;
+ const p=$('room-emoji-panel');if(p)p.innerHTML=micEmojiPanelHtml();};
+window.toggleMicEmojiPanel=(ev,presetTarget)=>{if(ev)ev.stopPropagation();
+ if(!room)return toast('Join a room first');
+ if(window._emojiPanelOpen&&!presetTarget){closeEmojiPanel();return;}
+ closeEmojiPanel();
+ if(presetTarget)window._micEmojiTarget=presetTarget;
+ const p=document.createElement('div');p.id='room-emoji-panel';p.className='emoji-panel room-emoji-panel mic-emoji-panel';
+ p.innerHTML=micEmojiPanelHtml();p.addEventListener('click',e=>e.stopPropagation());
  document.body.appendChild(p);window._emojiPanelOpen=true;
  const b=document.querySelector('.dock-emoji');if(b)b.classList.add('on');};
+window.sendMicEmoji=async(s)=>{if(!room)return;
+ const to=window._micEmojiTarget||me.id;
+ try{await post(`/api/rooms/${room.id}/sticker`,{sticker:s,toUserId:to,micEmoji:true});
+  closeEmojiPanel();}
+ catch(e){toast(e.message)}};
 document.addEventListener('click',e=>{if(window._emojiPanelOpen&&!e.target.closest('#room-emoji-panel,.dock-emoji'))closeEmojiPanel();});
 window.pickEmoji=(e,inputId)=>{const i=$(inputId);if(!i)return;
  const a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;
@@ -1459,13 +1505,13 @@ const STICKER_IMG=['bunny','heart','rose','golden-rose','cake','crown','diamond'
 function stickerImg(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;
  return '/assets/gifts/'+STICKER_IMG[h%STICKER_IMG.length]+'.webp';}
 window.openStickers=()=>sheet(`<div class="sticker-head"><span class="sticker-head-ic">${icon('paw','ic')}</span>
- <div><h2>Emoji Stickers</h2><p>Tap karein — sticker aapki mic seat par dikhega</p></div></div>
+ <div><h2>Cat Stickers</h2><p>Tap karein — sticker aapki mic seat par shining dikhega. Doosre ko bhejne ke liye neeche 😍 Mic Emoji button hai</p></div></div>
  <div class="sticker-emoji-row">${['❤️','😍','😂','🥰','😘','👍','🙏','🔥','🌹','👑','💎','🎤'].map(e=>
-  `<button class="sticker-emoji" onclick="sendSticker('${e}')" aria-label="Emoji ${e}">${e}</button>`).join('')}</div>
+  `<button class="sticker-emoji" onclick="closeSheet();window._micEmojiTarget=me.id;sendMicEmoji('${e}')" aria-label="Mic emoji ${e}">${e}</button>`).join('')}</div>
  <div class="sticker-grid">${(cat.stickers||[]).map(s=>
   `<button class="sticker-tile" onclick="sendSticker('${esc(s)}')" title="${esc(s)}">
    <img src="${stickerImg(s)}" alt="" loading="lazy" decoding="async"><span>${esc(s)}</span></button>`).join('')}</div>`);
-window.sendSticker=async(s)=>{try{await post(`/api/rooms/${room.id}/sticker`,{sticker:s});closeSheet();}catch(e){toast(e.message)}};
+window.sendSticker=async(s)=>{try{await post(`/api/rooms/${room.id}/sticker`,{sticker:s,toUserId:me.id,micEmoji:true});closeSheet();}catch(e){toast(e.message)}};
 let themeTab='Free';window.setThemeTab=c=>{themeTab=c;openThemes();};
 window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya Super Admin badal sakta hai');sheet(`<h2>${icon('palette')} Room Themes</h2>
  <div class="tabs">${['Free','Pay','Custom','Get'].map(c=>`<button class="${themeTab===c?'on':''}" onclick="setThemeTab('${c}')">${c}</button>`).join('')}</div>
@@ -2396,6 +2442,7 @@ window.openUserProfile=async(id)=>{
   ${vipStrip(u,false)}
   <div class="row user-profile-btns">
    <button class="gold profile-gift-btn" onclick="giftFromProfile('${u.id}','${esc(u.name).replace(/'/g,"\\'")}')">🎁 Send Gift</button>
+   ${room&&(room.seats||[]).some(x=>x.userId===u.id)?`<button class="gold" onclick="closeSheet();toggleMicEmojiPanel(null,'${u.id}')">💞 Send Emoji</button>`:''}
    ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
   </div>
