@@ -105,7 +105,8 @@ function artKind(n){n=String(n||'').toLowerCase();
  if(/gift|bag|vault|money|gold|coin|tycoon/.test(n))return'gift';
  if(/frame/.test(n))return'gem';
  return'star';}
-const GIFT_IMG={'Rose':'rose','Pink Dragon Pet':'pink-dragon-pet','Pink Dragon in Flight':'pink-dragon-flight','Call of the Dragon':'call-of-dragon','Wild Speed':'wild-speed','Confession Magic':'confession-magic','Emerald Jewelry':'emerald-jewelry','Golden Lion':'golden-lion','Billion-Dollar Vault':'vault',"I'm a Tycoon":'tycoon','Supercar and Beauty':'supercar-beauty','Gold Fountain':'gold-fountain','Handsome Camel':'camel','Ud Player':'oud','Master Falconer':'falconer','Magic Carpet':'magic-carpet','Palace':'palace','Rocket':'rocket','Emperor Dragon S8':'emperor-dragon','Lion King S7':'lion-king','White Tiger S6':'white-tiger','Brown Bear S5':'brown-bear','Giant Elephant S4':'giant-elephant','Silver Wolf S3':'silver-wolf','Falcon S2':'falcon','Cobra S1':'cobra','Grand Wedding':'grand-wedding','Meet':'meet','Dating':'dating-hearts','Passionate Love':'passionate-love','Banquet':'banquet','Marriage Proposal':'proposal','Marriage':'marriage','White Wedding Dress':'wedding-dress','Pure White Suit':'white-suit','Romantic Date':'romantic-date','Diamond Ring':'diamond-ring','Love Flowers':'love-flowers','Money Storm':'money-storm','Sahil Bubu':'bunny','Golden Tiger':'golden-tiger','Golden Rose':'golden-rose','Heart':'heart','Cake':'cake','Strawberry Cake':'cake','Diamond':'diamond','Crown':'crown','Hammer':'hammer','Boxing':'boxing','Surprise':'surprise','Bomb':'bomb','Eagle':'eagle','Golden Sahil Bubu':'bunny','CP Bear':'brown-bear','Power Battle':'golden-tiger','Best Blessing':'gold-fountain',
+const GIFT_THEME_IMG={'CP Couple':'couple-taj','CP Wedding Suits':'couple-heart-sky','Bride & Groom Suits':'couple-taj','Royal Couple Suit':'couple-heart-sky','Pink Couple':'purple-forest-couple','Couple Heart Sky':'couple-heart-sky','Dancing Couple':'neon-dancing-couple'};
+const GIFT_IMG={'Golden CP Rings':'diamond-ring','Rose':'rose','Pink Dragon Pet':'pink-dragon-pet','Pink Dragon in Flight':'pink-dragon-flight','Call of the Dragon':'call-of-dragon','Wild Speed':'wild-speed','Confession Magic':'confession-magic','Emerald Jewelry':'emerald-jewelry','Golden Lion':'golden-lion','Billion-Dollar Vault':'vault',"I'm a Tycoon":'tycoon','Supercar and Beauty':'supercar-beauty','Gold Fountain':'gold-fountain','Handsome Camel':'camel','Ud Player':'oud','Master Falconer':'falconer','Magic Carpet':'magic-carpet','Palace':'palace','Rocket':'rocket','Emperor Dragon S8':'emperor-dragon','Lion King S7':'lion-king','White Tiger S6':'white-tiger','Brown Bear S5':'brown-bear','Giant Elephant S4':'giant-elephant','Silver Wolf S3':'silver-wolf','Falcon S2':'falcon','Cobra S1':'cobra','Grand Wedding':'grand-wedding','Meet':'meet','Dating':'dating-hearts','Passionate Love':'passionate-love','Banquet':'banquet','Marriage Proposal':'proposal','Marriage':'marriage','White Wedding Dress':'wedding-dress','Pure White Suit':'white-suit','Romantic Date':'romantic-date','Diamond Ring':'diamond-ring','Love Flowers':'love-flowers','Money Storm':'money-storm','Sahil Bubu':'bunny','Golden Tiger':'golden-tiger','Golden Rose':'golden-rose','Heart':'heart','Cake':'cake','Strawberry Cake':'cake','Diamond':'diamond','Crown':'crown','Hammer':'hammer','Boxing':'boxing','Surprise':'surprise','Bomb':'bomb','Eagle':'eagle','Golden Sahil Bubu':'bunny','CP Bear':'brown-bear','Power Battle':'golden-tiger','Best Blessing':'gold-fountain',
 'Prince and Princess':'grand-wedding','Patang':'surprise','Teel ke Laddu':'cake','Makar Sankranti':'surprise',
 'Good Morning':'gold-fountain','Good Night':'palace','Black Gold Card':'vault','Full of Love':'love-flowers',
 'Queen':'crown','Modern War':'golden-tiger','King of Beasts':'lion-king','Cleopatra':'emerald-jewelry',
@@ -173,13 +174,13 @@ function keywordImg(name){const n=String(name||'').toLowerCase();
  [/cat|bunny|rabbit|duck|chicken|crab/,'gifts/bunny'],[/ocean|sea|wave|dolphin/,'themes/blue-wave'],
  [/fire|flame|bomb|boom/,'themes/fire-supercar'],[/snow|ice/,'themes/ice-blue'],[/music|oud|guitar|dj|concert/,'gifts/oud'],[/fish|ocean|sea/,'themes/blue-wave'],[/slot|lucky|fruit|chicken|egg/,'gifts/gold-fountain'],[/card|teen|patti|poker|baloot|hakam|okey|domino/,'gifts/diamond'],[/ludo|carrom|chess|snake|ladder|bomb|cat/,'gifts/surprise'],[/football|racing|bounty/,'gifts/wild-speed'],[/entrance|frame|ring|seat/,'gifts/diamond-ring'],[/name|identity|colorful|inbox|ranking|priority|daily|bonus/,'gifts/crown']];
  for(const[r,k]of map)if(r.test(n))return k;return'gifts/palace';}
-function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];
- if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}"><img src="assets/sahil-logo.jpg" alt="" loading="lazy"><i class="frame-gem"></i></span>`;
- if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="assets/${MALL_IMG[id]}.webp" alt="" loading="lazy"></span>`;
- if(gi)return `<span class="art art-img"><img src="assets/gifts/${gi}.webp" alt="" loading="lazy"></span>`;
- if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
- if(cat==='cat')return `<span class="art art-img"><img src="assets/gifts/bunny.webp" alt="" loading="lazy"></span>`;
- if(cat)return `<span class="art art-img"><img src="assets/${keywordImg(name)}.webp" alt="" loading="lazy"></span>`;
+function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}"><img src="/assets/sahil-logo.jpg" alt="" loading="lazy"><i class="frame-gem"></i></span>`;
+ if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
+ if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
+ if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
+ if(cat==='cat')return `<span class="art art-img"><img src="/assets/gifts/bunny.webp" alt="" loading="lazy"></span>`;
+ if(cat)return `<span class="art art-img"><img src="/assets/${keywordImg(name)}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  const k=artKind(name+' '+cat);let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%997;
  const pal=PALETTES[h%PALETTES.length];
  return `<span class="art" style="--a1:${pal[0]};--a2:${pal[1]}"><span class="art-ring"></span>${icon(k,'art-ic')}<i class="art-spark s1"></i><i class="art-spark s2"></i></span>`;}
@@ -250,7 +251,7 @@ function themeImgTag(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0')src=DEFAULT_ROOM_BG;
- return `<img class="room-bg" src="${src}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
+ return `<img class="room-bg" src="${src}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
 let audioCtx=null;
 function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -284,7 +285,7 @@ function fxKey(name){const n=String(name).toLowerCase();
  [/pink car|pink convertible/,'pink-car'],[/convertible/,'convertible'],[/jeep/,'jeep'],[/police/,'police'],[/limousine/,'limo'],
  [/supercar|speed|car/,'supercar-gold'],[/patang|kite/,'kite'],[/sankranti|firework|surprise|celebrat/,'fireworks'],
  [/cake|birthday/,'cake'],[/kiss|lipstick/,'kiss'],[/proposal|ring/,'ring'],
- [/wedding|marriage|dress|suit|prince|princess|queen|cleopatra/,'wedding'],
+ [/cp|couple|suit|bride|groom/,'wedding'],[/wedding|marriage|dress|prince|princess|queen|cleopatra/,'wedding'],
  [/banquet|picnic|dating|date|meet|journey|love|heart|cupid|confession|chocolate|candy|hug|promise/,'couple'],
  [/rose/,'rose'],[/flower|petal/,'petals'],[/diamond|gem|jewel|emerald|crystal/,'diamond'],
  [/vault|tycoon|money|storm|fountain|gold|pot|card|blessing|lucky/,'coins'],[/palace/,'palace'],[/crown|throne/,'crown'],
@@ -294,9 +295,9 @@ function fxKey(name){const n=String(name).toLowerCase();
  for(const[r,k]of map)if(r.test(n))return k;return'magic';}
 function showFx(title,sub,ms){let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
- e.innerHTML=`<div class="fx-card fx-video-card"><video src="assets/fx/${fxKey(title)}.mp4" autoplay playsinline ${snd?'':'muted'}></video>
- <div><b>${esc(title)}</b><div class="hint">${esc(sub)}</div></div></div>`;
- e.hidden=false;e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
+ e.innerHTML=`<div class="fx-card fx-video-card" title="Tap for sound"><video src="/assets/fx/${fxKey(title)}.mp4" autoplay playsinline preload="auto" ${snd?'':'muted'}></video>
+ <div><b>${esc(title)}</b><div class="hint">${esc(sub)}</div><div class="fx-sound">🔊 Real entry sound</div></div></div>`;
+ e.hidden=false;const v=e.querySelector('video');if(v){v.volume=1;const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});const h=e.querySelector('.fx-sound');if(h)h.textContent='🔇 Tap video for sound';});e.onclick=()=>{v.muted=false;v.volume=1;v.play().catch(()=>{});};}e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
  clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true;e.innerHTML='';},ms||5200);}
 window.toggleFav=id=>{let f=JSON.parse(localStorage.getItem('sk_favs')||'[]');
  f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.setItem('sk_favs',JSON.stringify(f));render();};
@@ -416,7 +417,7 @@ window.keepRoom=()=>{closeRoomMenu();window._roomKept=true;view='home';render();
 window.returnRoom=()=>{window._roomKept=false;view='room';renderRoom(true);};
 
 async function render(){const a=$('app');
- if(!me){a.innerHTML=`<div class="wrap">${header()}<img class="splash-img" src="assets/sahil-splash.jpg" alt="Sahil Khan"><section class="card"><h2>Welcome</h2>
+ if(!me){a.innerHTML=`<div class="wrap">${header()}<img class="splash-img" src="/assets/sahil-splash.jpg" alt="Sahil Khan"><section class="card"><h2>Welcome</h2>
   <input id="name" placeholder="Your name" autocomplete="name"><input id="email" type="email" placeholder="Email (for account)" autocomplete="email" inputmode="email">
   <input id="password" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth('login')">
   <select id="country">${(cat.countries||['Pakistan']).map(c=>`<option>${c}</option>`).join('')}</select>
@@ -470,7 +471,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
  const topRoom=[...rooms].sort((a,b)=>(b.giftTotal||0)-(a.giftTotal||0))[0];
  const charmName=topRoom&&topRoom.giftTotal?topRoom.ownerName:'Sahil Khan';
  const ticker=topRoom?`${topRoom.ownerName} · ${topRoom.name}`:(s.announcement||'Sahil Khan · Welcome to voice chat');
- const palace=`<div class="home-palace"><img src="assets/palace-bg.webp" alt=""><span class="home-palace-shade"></span>
+ const palace=`<div class="home-palace"><img src="/assets/palace-bg.webp" alt=""><span class="home-palace-shade"></span>
   <div class="home-palace-row"><div class="home-tabs">${['Me','Party','Discover'].map(x=>`<button class="${homeTab===x?'on':''}" onclick="homeTab='${x}';render()">${x}</button>`).join('')}</div>
   <span class="home-palace-icons"><button class="coin-btn" onclick="go('wallet')" aria-label="Wallet">${icon('coin','ic')}</button>
   <button onclick="openRanking()" aria-label="Ranking">🏆</button>
@@ -478,7 +479,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;roomFilter._searchFocus=true;renderHome()">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img src="assets/sahil-logo.jpg" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img src="/assets/sahil-logo.jpg" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const cats=[['All','🌍 All rooms'],['chat','💬 Chat'],['youtube','▶️ YouTube'],['singing','🎤 Singing'],['party','🎉 Party'],['game','🎮 Game'],['greedy','🍎 Greedy'],['poetry','🌹 Poetry'],['family','🕌 Family'],['sweet','💗 Sweet'],['couple','💞 Couple'],['meeting','🤝 Meeting'],['big','👑 Big Room']];
  const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="homePill('${k}','${l.replace(/^[^ ]+ /,'')}')">${l}</button>`).join('')}</div>`;
@@ -508,7 +509,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <button onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}"><img src="${roomCover(r)}" alt="">
   <span class="home-golden-shade"></span>${rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
   <span class="home-golden-tag">${esc(tag(r).slice(1))}</span><span class="home-golden-flag">${flag(r.country)}</span>
-  <span class="home-golden-host">${r.ownerName==='Sahil Khan'?`<img src="assets/sahil-logo.jpg" alt="">`:`<i>${esc(r.ownerName.charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b></span></button></div>
+  <span class="home-golden-host">${r.ownerName==='Sahil Khan'?`<img src="/assets/sahil-logo.jpg" alt="">`:`<i>${esc(r.ownerName.charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b></span></button></div>
   <p class="home-golden-name"><span>${esc(r.name)}${r.ownerId===me.id?' · Your room':''}</span><b>🔥${Number((r.members||[]).length+(r.giftTotal||0)).toLocaleString('en-IN')}</b></p>
   ${(r.giftTotal||0)>0?`<p class="home-gifted">🎁 ${Number(r.giftTotal).toLocaleString('en-IN')} coins gifted</p>`:''}</div>`;};
  const empty=label=>`<section class="card home-empty"><h3>${label}</h3><p class="hint">Only real rooms made by real members show here — be the first.</p>
@@ -525,7 +526,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    ${mallRow}${pills}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
-   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img src="assets/sahil-logo.jpg" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
+   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img src="/assets/sahil-logo.jpg" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
    <b>#1 ${esc(charmName)}</b></span></button>
    <div class="home-list-tabs">${['Joined','Favorites'].map(x=>`<button class="${roomFilter.list===x?'on':''}" onclick="roomFilter.list='${x}';renderHome()">${x}</button>`).join('')}</div>
    <section class="home-pastel-list">${list.length?list.map(pastel).join(''):empty(roomFilter.list==='Favorites'?'🤍 No favorite room yet — tap 🤍 on a room':'🏠 No room yet')}</section>
@@ -536,7 +537,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
  }else{
   const countries=['Hot','Pakistan','India','Bangladesh'];
   body=`<button class="home-celebration" onclick="openEvents()" aria-label="Sahil Khan Celebration — open events">
-   <img src="assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
+   <img src="/assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
    <span class="home-celebration-text"><b>${esc(s.banner||'Sahil Khan Celebration')}</b><small>Grand celebration — gift, sing and shine</small></span></button>
    <button class="home-ticker" onclick="openEvents()" aria-label="Latest update"><span class="ticker-av">${esc(ticker.charAt(0).toUpperCase())}</span><span class="ticker-txt">${esc(ticker)}</span></button>
    ${mallRow}${pills}
@@ -563,7 +564,7 @@ window.roomTypeChange=sel=>{const seats={big:20,chat:10,youtube:10,couple:2,meet
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,type:$('room-type').value,
  seats:+$('room-seats').value,country:$('room-country').value});roomFilter.create=false;await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
-window.joinRoom=async(id)=>{if(window._joining)return;window._joining=true;try{room=(await post(`/api/rooms/${id}/join`)).room;view='room';
+window.joinRoom=async(id)=>{if(window._joining)return;window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;view='room';window._pendingEntry=jd.entry||null;
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);if(view!=='room')return;const same=prev&&prev.id===room.id&&prev.theme===room.theme&&prev.type===room.type&&prev.name===room.name&&JSON.stringify(prev.yt||{})===JSON.stringify(room.yt||{})&&prev.members.length===room.members.length&&prev.members.every((m,i)=>m.userId===room.members[i].userId);if(!(same&&patchRoomDom()))renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
@@ -573,7 +574,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;window._joining=true;try{r
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200);});
  events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
  events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
- renderRoom();const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
+ renderRoom();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
  }catch(e){toast(e.message)}finally{window._joining=false;}};
 
 function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
@@ -734,7 +735,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span>: ${m.sticker?icon('paw','ic sm')+' ':''}${esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
-   b.innerHTML=`<img class="sticker-img" src="assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
+   b.innerHTML=`<img class="sticker-img" src="/assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
  c.appendChild(d);while(c.children.length>80)c.firstChild.remove();c.scrollTop=c.scrollHeight;}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
@@ -825,6 +826,7 @@ window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
  <p class="price big">${coinIc()} ${x.price.toLocaleString()}${x.days?' / '+x.days+' days':''}${x.levelReq?' • Lv'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?'This frame shines around your DP on profile, mic seat and chat.':x.cat==='Car'||x.cat==='Entrance'?'Plays with real video + sound when you join a room.':x.cat==='Chat Bubbles'?'Styles your room chat messages.':x.cat==='Profile Effects'?'Decorates your profile.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
+ ${x.cat==='Car'||x.cat==='Entrance'?`<button style="width:100%;margin-top:8px" onclick="showFx('${esc(x.name)}','Entry preview — real video + sound')">▶ Preview entry video + sound</button>`:''}
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
 window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')showFx(d.item.name,'Preview — entry effect');if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}openMall();}
  catch(e){toast(e.message)}};
@@ -835,7 +837,7 @@ function tierRow(kind,i){const lv=i+1,isVip=kind==='vip',mine=isVip?me.vip:me.sv
  const col=isVip?VIP_ROWS[i][1]:SVIP_COLORS[i];
  const pts=isVip?cat.vipT[lv]:cat.svipT[lv];
  const dp=(displayUser(me).role==='owner')?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
- const emblem=!isVip&&lv===8?'<img class="emblem-img mini-emblem" src="assets/svip8-ice-dragon-crest.webp" alt="">':!isVip&&lv===7?'<img class="emblem-img mini-emblem" src="assets/svip7-lion-crest.webp" alt="">':isVip&&lv===7?'<img class="emblem-img mini-emblem" src="assets/vip7-royal-emblem.webp" alt="">':'';
+ const emblem=!isVip&&lv===8?'<img class="emblem-img mini-emblem" src="/assets/svip8-ice-dragon-crest.webp" alt="">':!isVip&&lv===7?'<img class="emblem-img mini-emblem" src="/assets/svip7-lion-crest.webp" alt="">':isVip&&lv===7?'<img class="emblem-img mini-emblem" src="/assets/vip7-royal-emblem.webp" alt="">':'';
  return `<button class="vip-row ${unlocked?'tier-on':''}" style="--vc:${col}" onclick="vipFramePreview('${kind}',${lv})">
   <span class="vip-frame-mini"><img src="${dp}" alt=""><i></i></span>
   <span class="vip-badge-pill" style="background:${col}">${isVip?'VIP'+lv:'SVIP'+lv}</span>
@@ -849,10 +851,10 @@ window.openVip=(tab)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=wi
  <button class="${tabNow==='svip'?'gold':''}" onclick="openVip('svip')">SVIP Center</button>
  <button onclick="openMall('Frame')">${icon('bag')} Mall</button></div>
  ${tabNow==='vip'?`<h3 class="shine">VIP Levels 1–7</h3><div class="vip-rows">${VIP_ROWS.map((_,i)=>tierRow('vip',i)).join('')}</div>
- <div class="center"><button class="emblem-btn" onclick="vipFramePreview('vip',7)"><img class="emblem-img shine-float" src="assets/vip7-royal-emblem.webp" alt="VIP7 royal emblem"></button></div>`
+ <div class="center"><button class="emblem-btn" onclick="vipFramePreview('vip',7)"><img class="emblem-img shine-float" src="/assets/vip7-royal-emblem.webp" alt="VIP7 royal emblem"></button></div>`
  :`<h3 class="shine">SVIP 1–8</h3><div class="vip-rows">${cat.svipNames.slice(1).map((_,i)=>tierRow('svip',i)).join('')}</div>
- <div class="row"><button class="emblem-btn" onclick="vipFramePreview('svip',8)"><img class="emblem-img shine-float" src="assets/svip8-ice-dragon-crest.webp" alt="SVIP8"><b class="svip-name">SUPER SVIP8</b></button>
- <button class="emblem-btn" onclick="vipFramePreview('svip',7)"><img class="emblem-img shine-float" src="assets/svip7-lion-crest.webp" alt="SVIP7"><b class="vip-name">SVIP7 Lion King</b></button></div>`}
+ <div class="row"><button class="emblem-btn" onclick="vipFramePreview('svip',8)"><img class="emblem-img shine-float" src="/assets/svip8-ice-dragon-crest.webp" alt="SVIP8"><b class="svip-name">SUPER SVIP8</b></button>
+ <button class="emblem-btn" onclick="vipFramePreview('svip',7)"><img class="emblem-img shine-float" src="/assets/svip7-lion-crest.webp" alt="SVIP7"><b class="vip-name">SVIP7 Lion King</b></button></div>`}
  <h3 class="shine">Exclusive Privileges — tap each</h3>
  <div class="grid">${(cat.vipPrivileges||[]).map(p=>`<button class="item priv-item" onclick="vipPrivilege('${esc(p).replace(/'/g,"\\'")}')">${art(p)}<span class="item-name">${esc(p)}</span></button>`).join('')}</div>
  <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds</button>
@@ -982,7 +984,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  const labels=WHEEL_MULT.map((m,i)=>{const a=(i*36+18)*Math.PI/180;
   const x=50+Math.sin(a)*38.5,y=50-Math.cos(a)*38.5;
   return `<span class="wheel-label" style="left:${x}%;top:${y}%"><span class="wheel-label-in">
-   <img src="assets/${WHEEL_IMG[g][i]}.webp" alt="" loading="lazy"><b>x${m}</b></span></span>`;}).join('');
+   <img src="/assets/${WHEEL_IMG[g][i]}.webp" alt="" loading="lazy"><b>x${m}</b></span></span>`;}).join('');
  const lights=Array.from({length:20},(_,i)=>{const a=i*18*Math.PI/180;
   return `<i class="rim-light" style="left:${50+Math.sin(a)*49}%;top:${50-Math.cos(a)*49}%;animation-delay:${(i%2)*.45}s"></i>`;}).join('');
  return `<div class="greedy-frame wheel-frame ${g}"><div class="greedy-top">
@@ -993,7 +995,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div class="bigwheel" id="g-wheel" style="background:conic-gradient(${grad})"></div>
  <div class="wheel-shine"></div><div class="wheel-labels" id="g-wheel-labels">${labels}</div>
  <div class="wheel-rim">${lights}</div>
- <div class="wheel-hub"><img class="wheel-center-img" src="assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
+ <div class="wheel-hub"><img class="wheel-center-img" src="/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
  <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div></div>
  <div id="g-result"></div><div class="wheel-opts" id="g-opts"></div><div id="g-chips"></div>
  <div class="history-strip" id="g-history"></div></div>`;}
@@ -1089,7 +1091,7 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
  const snd=localStorage.getItem('sk_sound')!=='off';
  sheet(`<div class="gift-bio">
   <h2>${icon('gift','ic gold-ic')} Gift Detail</h2>
-  <div class="gift-bio-media"><video src="assets/fx/${fxKey(g.gift)}.mp4" autoplay playsinline loop ${snd?'':'muted'}></video>
+  <div class="gift-bio-media"><video src="/assets/fx/${fxKey(g.gift)}.mp4" autoplay playsinline loop ${snd?'':'muted'}></video>
    <span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
   <p class="big center gift-bio-name">${esc(g.gift)} <span class="gold-id">×${g.qty||1}</span></p>
   <div class="gift-bio-people">
@@ -1147,14 +1149,14 @@ async function renderProfile(){
    ${me.svip?`<span class="pill-ice">💎 SUPER SVIP${me.svip} FULL</span>`:''}
    <span class="gold-id">ID ${esc(meD.displayId)}</span></p>
   <div class="row royal-emblems">
-   <button class="emblem-btn" onclick="openVip('svip')"><img class="emblem-img shine-float" src="assets/svip8-ice-dragon-crest.webp" alt="SUPER SVIP8"><b class="svip-name">SUPER SVIP8</b></button>
-   <button class="emblem-btn" onclick="openVip('vip')"><img class="emblem-img shine-float delay" src="assets/vip7-royal-emblem.webp" alt="VIP7"><b class="vip-name">VIP7</b></button></div>
+   <button class="emblem-btn" onclick="openVip('svip')"><img class="emblem-img shine-float" src="/assets/svip8-ice-dragon-crest.webp" alt="SUPER SVIP8"><b class="svip-name">SUPER SVIP8</b></button>
+   <button class="emblem-btn" onclick="openVip('vip')"><img class="emblem-img shine-float delay" src="/assets/vip7-royal-emblem.webp" alt="VIP7"><b class="vip-name">VIP7</b></button></div>
  </section>
  <button class="celebration-card" onclick="openEvents()"><b>${esc(cat.settings.banner||'Sahil Khan Celebration')}</b><span>Grand celebration — gift, sing and shine ✨</span></button>
  <button class="wallet-row" onclick="go('wallet')"><span>Wallet</span><b>${coinIc()} ${coins()} ›</b></button>
  <div class="row vip-big-cards">
-  <button class="vip-big gold-card" onclick="openVip('vip')"><img class="emblem-img shine-float" src="assets/vip7-royal-emblem.webp" alt=""><b>VIP${me.vip||''}</b><span>${me.vip?'Activated ›':'Join VIP ›'}</span></button>
-  <button class="vip-big ice-card" onclick="openVip('svip')"><img class="emblem-img shine-float delay" src="assets/svip8-ice-dragon-crest.webp" alt=""><b>SUPER SVIP${me.svip||''}</b><span>${me.svip?'Activated ›':'Join SVIP ›'}</span></button></div>
+  <button class="vip-big gold-card" onclick="openVip('vip')"><img class="emblem-img shine-float" src="/assets/vip7-royal-emblem.webp" alt=""><b>VIP${me.vip||''}</b><span>${me.vip?'Activated ›':'Join VIP ›'}</span></button>
+  <button class="vip-big ice-card" onclick="openVip('svip')"><img class="emblem-img shine-float delay" src="/assets/svip8-ice-dragon-crest.webp" alt=""><b>SUPER SVIP${me.svip||''}</b><span>${me.svip?'Activated ›':'Join SVIP ›'}</span></button></div>
  <section class="card"><div class="profile-icon-row">${iconRow}</div>
   ${menuRow('Task','Reward',"claimDaily('task')",'check')}
   ${menuRow('Title',esc(me.title||'Equip'),'openTitle()','crown')}
