@@ -95,6 +95,36 @@ function giftTotals(){const gs=db.gifts||[];const key=gs.length+'/'+(gs.length?g
   add(g.fromId,'sent',cost);if(g.fromDisplayId&&g.fromDisplayId!==g.fromId)add(g.fromDisplayId,'sent',cost);
   add(g.toId,'received',cost);if(g.toDisplayId&&g.toDisplayId!==g.toId)add(g.toDisplayId,'received',cost);}
  _giftTotalsCache={key,map};return map;}
+/* FREE VIP/SVIP GRANT (Koni): Owner kisi ID ko free VIP/SVIP de sakta hai —
+   permanent (expiry nahi) ya dinon ke liye, coins nahi katte. Grant alag
+   fields mein hai (vipGrant/svipGrant), points inflate nahi hote taake
+   Owner remove kare to level sach mein utar jaye aur leaderboard sach rahe.
+   ID 1003 (MuSkAn Malik) ko Koni ne VIP7 + SVIP8 free permanent diya hai —
+   startup/data-load aur nayi registration dono par idempotent apply hota hai.
+   Owner panel se remove karne par freeGrantRevoked lag jata hai taake
+   restart par grant zabardasti wapas na aaye. */
+const FREE_VIP_GRANTS=[{displayId:'1003',vip:7,svip:8}];
+function grantLevel(g,max){if(!g)return 0;const lv=Math.max(0,Math.min(max,Math.floor(Number(g.level)||0)));
+ return (g.permanent||(g.until&&g.until>now()))?lv:0;}
+function applyVipGrant(u,{vip=0,svip=0,permanent=true,days=0,by='owner',source='owner-panel'}={}){
+ if(!u||u.role==='owner')return false;let changed=false;
+ const mk=(lv,max)=>({level:Math.max(0,Math.min(max,Math.floor(Number(lv)||0))),
+  permanent:!!permanent,until:permanent?0:now()+Math.max(1,Math.floor(Number(days)||30))*864e5,
+  free:true,by,source,at:now()});
+ if(vip>0){const g=mk(vip,7);const cur=grantLevel(u.vipGrant,7);
+  if(g.level>cur||(g.permanent&&!(u.vipGrant&&u.vipGrant.permanent))){u.vipGrant=g;changed=true;}}
+ if(svip>0){const g=mk(svip,8);const cur=grantLevel(u.svipGrant,8);
+  if(g.level>cur||(g.permanent&&!(u.svipGrant&&u.svipGrant.permanent))){u.svipGrant=g;changed=true;}}
+ if(changed){/* Frame pehli baar lagta hai; baad mein user khud frameOff se
+    utaare to grant dobara apply hone par frame zabardasti wapas nahi aata. */
+  u.equipped=u.equipped||{};
+  u.equipped['VIP Frame']=svip>0?'SVIP'+Math.min(8,svip):'VIP'+Math.min(7,vip);
+  delete u.equipped.frameOff;delete u.freeGrantRevoked;}
+ return changed;}
+function applyFreeVipGrants(){let changed=false;
+ for(const fg of FREE_VIP_GRANTS){const u=db.users.find(x=>x.displayId===fg.displayId);
+  if(u&&!u.freeGrantRevoked&&applyVipGrant(u,{vip:fg.vip,svip:fg.svip,permanent:true,by:'1111',source:'koni-free-grant'}))changed=true;}
+ if(changed)saveNow();return changed;}
 function levels(u){const gt=giftTotals();const mine=gt[u.id]||gt[u.displayId]||{sent:0,received:0};
  u.giftSent=Math.max(0,Number(u.giftSent)||0,mine.sent);
  u.giftReceived=Math.max(0,Number(u.giftReceived)||0,mine.received);
@@ -106,10 +136,11 @@ function levels(u){const gt=giftTotals();const mine=gt[u.id]||gt[u.displayId]||{
  u.xp=Math.max(0,Number(u.xp)||0,u.giftSent+u.giftReceived,xpForLevel(storedLv));
  u.points=Math.max(0,Number(u.points)||0,Number(u.giftSent)||0);
  const bought=(u.vipUntil&&u.vipUntil>now())?(u.vipBought||0):0;
- u.vip=Math.max(bought,VIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0));
- u.svip=SVIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0);
+ u.vip=Math.max(bought,grantLevel(u.vipGrant,7),VIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0));
+ u.svip=Math.max(grantLevel(u.svipGrant,8),SVIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0));
  u.level=Math.min(LEVEL_MAX,Math.max(storedLv,levelFromXp(u.xp)));}
 
+applyFreeVipGrants(); /* ID 1003 VIP7+SVIP8 free permanent — data load par */
 /* ===== CP (Couple Partner) — poora process (Koni 2026-12-21) =====
    Proposal -> partner Accept/Reject -> bond. Ek banda, ek hi CP.
    CP level: Lv1 se shuru, CP gifts (poore coins points) + partner ko
@@ -180,7 +211,7 @@ function applyCpGift(sender,recv,gift,cost){if(!sender||!recv||sender.id===recv.
  return{cpGift:isCpGift,partner:true,level:after,points:bond.points,
   levelUp:after>before?{from:before,to:after}:null};}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
- diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,
+ diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
  picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,friendsCount:db.users.filter(x=>(x.following||[]).includes(u.id)&&(u.following||[]).includes(x.id)).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
 function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
@@ -251,7 +282,7 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  const u={id:id(),displayId:isOwner?'1111':String(++db.seq),name:clean(name,40)||'Guest',email:email||null,
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,giftSent:0,giftReceived:0,points:isOwner?99999999:0,
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?100:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
- db.users.push(u);save();return u;}
+ db.users.push(u);applyFreeVipGrants();save();return u;}
 /* Room roles: Owner > Super Admin (sirf ek) > Admin > Member.
    Admin = mic open/lock/mute/invite. Super Admin = Admin + YouTube,
    room mode/settings, theme, notice, kick. Role sirf room Owner deta hai. */
@@ -574,7 +605,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const lv=parseInt(b.level,10)||0;if(lv<1||lv>7)return send(res,400,{error:'VIP level 1-7'});
    let target=u;if(b.toDisplayId||b.toUserId){target=db.users.find(x=>x.id===b.toUserId||x.displayId===String(b.toDisplayId||''));
     if(!target)return send(res,404,{error:'Member not found — ID check karein'});}
-   levels(target);const renew=target.vipBought===lv&&target.vipUntil&&target.vipUntil>now();
+   levels(target);
+   if(target.vipGrant&&target.vipGrant.permanent&&grantLevel(target.vipGrant,7)>=lv)
+    return send(res,409,{error:'VIP'+lv+' pehle se permanent active hai — purchase ki zaroorat nahi'});
+   const renew=target.vipBought===lv&&target.vipUntil&&target.vipUntil>now();
    const price=renew?VIP_RENEW[lv]:VIP_PRICE[lv];
    if(u.role!=='owner'){if((u.coins||0)<price)return send(res,402,{error:'Coins kam hain — VIP'+lv+' ke liye '+price+' golds chahiye, recharge karein'});u.coins-=price;}
    const base=(target.vipUntil&&target.vipUntil>now()&&target.vipBought===lv)?target.vipUntil:now();
@@ -1030,6 +1064,24 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(b.action==='coins')t.coins+=parseInt(b.amount,10)||0;
     if(b.action==='delete'&&t.role!=='owner')db.users=db.users.filter(x=>x.id!==t.id);
     save();return send(res,200,{ok:true});}
+   if(p==='/api/owner/vip-grant'){const t=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
+    if(!t)return send(res,404,{error:'Member not found — ID check karein'});
+    if(t.role==='owner')return send(res,400,{error:'Owner ke paas pehle se VIP7 + SVIP8 hai'});
+    db.audit=db.audit||[];
+    if(b.action==='remove'){delete t.vipGrant;delete t.svipGrant;
+     if(FREE_VIP_GRANTS.some(fg=>fg.displayId===t.displayId))t.freeGrantRevoked=true;
+     if(t.equipped)delete t.equipped['VIP Frame'];
+     db.audit.unshift({action:'vip-grant remove ID '+t.displayId+' ('+t.name+')',at:now(),kind:'vip-grant-remove',to:t.displayId});}
+    else{const vip=Math.max(0,Math.min(7,parseInt(b.vip,10)||0)),svip=Math.max(0,Math.min(8,parseInt(b.svip,10)||0));
+     if(!vip&&!svip)return send(res,400,{error:'VIP ya SVIP level chunein'});
+     const permanent=b.permanent!==false,days=Math.max(1,Math.min(3650,parseInt(b.days,10)||30));
+     /* Owner ka naya grant purane se kam ho to bhi wahi lagega (Owner ki marzi) */
+     delete t.vipGrant;delete t.svipGrant;delete t.freeGrantRevoked;
+     applyVipGrant(t,{vip,svip,permanent,days,by:u.displayId,source:'owner-panel'});
+     db.audit.unshift({action:'vip-grant free ID '+t.displayId+' ('+t.name+') VIP'+vip+' SVIP'+svip+' '+(permanent?'permanent':days+' days'),at:now(),kind:'vip-grant',to:t.displayId,vip,svip,permanent});}
+    levels(t);saveNow();
+    for(const r of db.rooms||[])if((r.members||[]).some(m=>m.userId===t.id)){try{broadcast(r.id,'room',roomView(r));}catch(_){}}
+    return send(res,200,{ok:true,target:pub(t)});}
    if(p==='/api/owner/room/delete'){db.rooms=db.rooms.filter(r=>r.id!==b.roomId);db.audit.unshift({action:'room delete '+b.roomId,at:now()});save();return send(res,200,{ok:true});}
    if(p==='/api/owner/room/feature'){db.settings.featuredRoom=b.roomId||'';db.audit.unshift({action:'feature room',at:now()});save();return send(res,200,{ok:true});}
    if(p==='/api/owner/celebrity'){const c=(db.celebrity||[]).find(x=>x.id===b.id);
