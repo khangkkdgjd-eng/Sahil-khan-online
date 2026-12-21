@@ -18,6 +18,7 @@ const post=(p,b,h)=>api(p,{method:'POST',body:JSON.stringify(b||{}),headers:h});
 
 const OWNER_DP='data:image/jpeg;base64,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';
 const ICONS={
+search:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21',
 crown:'M3 18h18M4 18l-1-9 5 4 4-7 4 7 5-4-1 9z',
 gem:'M7 3h10l4 6-9 12L3 9zM3 9h18M12 21L8 9l2.5-6M12 21l4-12-2.5-6',
 coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v10M15 7.5c-.7-1-4.3-1-5 0-.8 1.2.5 2 2 2.5s2.8 1.3 2 2.5c-.7 1-4.3 1-5 0',
@@ -324,37 +325,99 @@ window.oauthLogin=provider=>{
 window.auth=async(kind)=>{try{const b={name:$('name').value,email:$('email').value,password:$('password').value,country:$('country').value};
  me=(await post('/api/auth/'+kind,b)).user;render();}catch(e){toast(e.message)}};
 async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
- $('app').innerHTML=`<div class="wrap">${header()}
- <div class="banner"><img class="banner-img" src="assets/royal-banner.webp" alt="">${icon('spark','ic')} ${esc(s.banner)}<div class="hint">Going on • Grand celebration event room</div></div>
- <section class="card"><h3 class="shine">Charm Ranking</h3><p class="hint">Top charm members shine here — gift to rise. Country: ${esc(me.country||'Pakistan')}</p></section><p class="center hint">${esc(s.announcement)}</p>
- <div class="tabs">${['Me','Party','Discover'].map(x=>`<button class="${homeTab===x?'on':''}" onclick="homeTab='${x}';render()">${x}</button>`).join('')}</div>
- ${homeTab==='Me'?`<section class="card"><div class="row noflex">${avatarHtml(me)}
-   <div><h2 style="margin:0">${esc(me.name)}</h2><span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}
-   <div class="hint">Welcome to voice chat • ${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0}</div></div></div>
-   <div class="row"><button class="gold" onclick="go('wallet')">Wallet / Recharge</button>
-   <button onclick="openVip()">VIP / SVIP Center</button><button onclick="openMall()">${icon('bag')} Mall</button></div></section>`:''}
- <section class="card"><div class="tabs"><button class="on">Entertainment Room</button><button onclick="document.getElementById('room-type').value='game'">Game Room</button></div><h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p><input id="room-name" placeholder="Room name">
-  <div class="row"><select id="room-type">
-   <option value="big">Big Room (1–20 seats)</option><option value="chat">Chat Room (10)</option>
-   <option value="youtube">YouTube Room (10)</option><option value="couple">Couple Room (2)</option>
-   <option value="meeting">Meeting (4)</option><option value="family">Family (10)</option>
-   <option value="sweet">Sweet (10)</option><option value="party">Party (15)</option><option value="singing">Singing (10)</option><option value="poetry">Poetry (10)</option><option value="video">Video (8)</option><option value="game">Game Room (10)</option></select>
+ roomFilter.type=roomFilter.type||'All';roomFilter.list=roomFilter.list||'Joined';
+ const meD=displayUser(me),isOwner=meD.role==='owner';
+ const favs=JSON.parse(localStorage.getItem('sk_favs')||'[]');
+ const flags={Pakistan:'🇵🇰',India:'🇮🇳',Bangladesh:'🇧🇩','Saudi Arabia':'🇸🇦',UAE:'🇦🇪',Egypt:'🇪🇬',Morocco:'🇲🇦',Algeria:'🇩🇿',Iraq:'🇮🇶',Jordan:'🇯🇴',Kuwait:'🇰🇼',Qatar:'🇶🇦',Oman:'🇴🇲',Yemen:'🇾🇪',Syria:'🇸🇾',Lebanon:'🇱🇧',Palestine:'🇵🇸',Turkey:'🇹🇷',Indonesia:'🇮🇩',Malaysia:'🇲🇾',Philippines:'🇵🇭',Nepal:'🇳🇵', 'Sri Lanka':'🇱🇰',Afghanistan:'🇦🇫',Iran:'🇮🇷',UK:'🇬🇧',USA:'🇺🇸'};
+ const flag=c=>flags[c]||'🌍';
+ const tag=r=>'#'+String(r.type||'Chat').replace(/^./,c=>c.toUpperCase());
+ const mine=r=>r.ownerId===me.id||(r.members||[]).some(m=>m.userId===me.id);
+ const myRooms=rooms.filter(mine),myRoom=rooms.find(r=>r.ownerId===me.id)||myRooms[0];
+ const typeOk=r=>roomFilter.type==='All'||String(r.type).toLowerCase()===roomFilter.type.toLowerCase();
+ const qOk=r=>!roomFilter.q||(r.name+' '+r.ownerName).toLowerCase().includes(roomFilter.q.toLowerCase());
+ const countryOk=r=>roomFilter.country==='All'||roomFilter.country==='Hot'||r.country===roomFilter.country;
+ const live=rooms.filter(r=>typeOk(r)&&qOk(r)&&countryOk(r));
+ const topRoom=[...rooms].sort((a,b)=>(b.giftTotal||0)-(a.giftTotal||0))[0];
+ const charmName=topRoom&&topRoom.giftTotal?topRoom.ownerName:'Sahil Khan';
+ const ticker=topRoom?`${topRoom.ownerName} · ${topRoom.name}`:(s.announcement||'Sahil Khan · Welcome to voice chat');
+ const palace=`<div class="home-palace"><img src="assets/palace-bg.webp" alt=""><span class="home-palace-shade"></span>
+  <div class="home-palace-row"><div class="home-tabs">${['Me','Party','Discover'].map(x=>`<button class="${homeTab===x?'on':''}" onclick="homeTab='${x}';render()">${x}</button>`).join('')}</div>
+  <span class="home-palace-icons"><button class="coin-btn" onclick="go('wallet')" aria-label="Wallet">${icon('coin','ic')}</button>
+  <button onclick="homeTab='Party';render()" aria-label="Ranking">🏆</button>
+  <button onclick="roomFilter.search=!roomFilter.search;renderHome()" aria-label="Search rooms">${icon('search','ic')}</button></span></div></div>
+  ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;renderHome()">`:''}`;
+ const mallRow=`<div class="home-mallrow">
+  <button class="home-mall pink" onclick="openMall()"><b>🛍️ Mall</b><span>Frame · Car · Effects</span></button>
+  <button class="home-mall purple" onclick="openMall('Frame')"><b>🖼️ Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall goldcard" onclick="go('wallet')"><b>🪙 Recharge</b><span>Coins for Mall</span></button></div>`;
+ const cats=[['All','🌍 All rooms'],['chat','💬 Chat'],['youtube','▶️ YouTube'],['singing','🎤 Singing'],['party','🎉 Party'],['game','🎮 Game'],['greedy','🍎 Greedy'],['poetry','🌹 Poetry'],['family','🕌 Family'],['sweet','💗 Sweet'],['couple','💞 Couple'],['meeting','🤝 Meeting'],['big','👑 Big Room']];
+ const pills=`<div class="home-pills">${cats.map(([k,l])=>`<button class="${roomFilter.type===k?'on':''}" onclick="${k==='greedy'?"go('games')":`roomFilter.type='${k}';renderHome()`}">${l}</button>`).join('')}</div>`;
+ const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="on">Entertainment Room</button><button onclick="document.getElementById('room-type').value='game'">Game Room</button></div>
+  <h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p>
+  <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type">
+  <option value="big">Big Room (1–20 seats)</option><option value="chat">Chat Room (10)</option><option value="youtube">YouTube Room (10)</option>
+  <option value="couple">Couple Room (2)</option><option value="meeting">Meeting (4)</option><option value="family">Family (10)</option>
+  <option value="sweet">Sweet (10)</option><option value="party">Party (15)</option><option value="singing">Singing (10)</option>
+  <option value="poetry">Poetry (10)</option><option value="video">Video (8)</option><option value="game">Game Room (10)</option></select>
   <select id="room-seats">${Array.from({length:20},(_,i)=>`<option ${i===19?'selected':''}>${i+1}</option>`).join('')}</select></div>
-  <div class="seat-preview">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}</div><div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}">
-  <button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>
- <div class="row"><input placeholder="Search rooms" value="${esc(roomFilter.q)}" oninput="roomFilter.q=this.value;renderHome()">
- <button class="${roomFilter.fav?'gold':''}" onclick="roomFilter.fav=!roomFilter.fav;renderHome()">Favorites</button></div>
- <div class="chips">${['All',...new Set(rooms.map(r=>r.country))].map(c=>
- `<button class="chipbtn ${roomFilter.country===c?'on':''}" onclick="setRoomFilter('country','${esc(c)}')">${esc(c)}</button>`).join('')}</div>
- <h2 class="shine">${homeTab==='Discover'?'Discover Rooms':'Live Rooms — most gifted on top'}</h2>
- <div class="rooms">${(()=>{const favs=JSON.parse(localStorage.getItem('sk_favs')||'[]');const list=rooms.filter(r=>(roomFilter.country==='All'||r.country===roomFilter.country)&&(!roomFilter.fav||favs.includes(r.id))&&r.name.toLowerCase().includes(roomFilter.q.toLowerCase()));return list.length?list.map((r,i)=>`<div class="room-card"><img class="room-cover" src="${roomCover(r)}" alt="" loading="lazy">
-   ${i<3?`<span class="badge">TOP ${i+1}</span>`:''} <span class="badge">${esc(r.type)}</span>
-   ${r.ownerName==='Sahil Khan'?avatarHtml({role:'owner',name:r.ownerName},'avatar room-av'):`<span class="avatar room-av initial-av">${esc(r.ownerName.charAt(0).toUpperCase())}</span>`}<h3 style="margin:4px 0">${esc(r.name)}</h3>
-   <div class="hint">${icon('globe','ic sm')} ${esc(r.country)} • host ${esc(r.ownerName)}<br>${icon('users','ic sm')} ${r.members.length} • ${icon('flame','ic sm')} ${icon('gift','ic sm')} ${r.giftTotal.toLocaleString()}</div>
-   <div class="row"><button class="gold" onclick="joinRoom('${r.id}')">${t('join')}</button>
-   <button onclick="toggleFav('${r.id}')" title="Favorite">${icon('heart')}</button></div></div>`).join('')
-  :'<p class="hint">No rooms yet — create the first one. Only real members appear.</p>';})()}</div>
- </div>${nav()}`;}
+  <div class="seat-preview">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
+  <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
+ const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
+  <p class="home-create-note">Your room cover photo (DP) shows big outside. The room with the most gifting comes on top 👑</p>${createForm}`;
+ const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=r.ownerName==='Sahil Khan'?105:(host.level||me.level||1);
+  return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
+   <img src="${r.ownerName==='Sahil Khan'?'assets/sahil-logo.jpg':roomCover(r)}" alt=""></button>
+   <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
+   <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
+   <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
+   ${(r.giftTotal||0)>0?`<p class="home-heat">🔥 ${Number(r.giftTotal).toLocaleString('en-IN')}</p>`:''}</div>
+   <span class="home-pastel-tools"><button class="fav-btn ${favs.includes(r.id)?'on':''}" onclick="toggleFav('${r.id}')" aria-label="Favorite">🤍</button>
+   ${r.ownerId===me.id?`<span class="home-tools-row"><button class="camera-btn" onclick="toast('Room cover photo — your DP shows big outside')" aria-label="Room cover">📷</button>
+   <button class="trash-btn" onclick="toast('Delete room from Owner page in Profile')" aria-label="Delete room">🗑️</button></span>`:''}</span></article>`;};
+ const golden=(r,i)=>{const rank=rooms.indexOf(r)+1;return `<div class="home-golden-wrap"><div class="home-golden">
+  <button onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}"><img src="${roomCover(r)}" alt="">
+  <span class="home-golden-shade"></span>${rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
+  <span class="home-golden-tag">${esc(tag(r).slice(1))}</span><span class="home-golden-flag">${flag(r.country)}</span>
+  <span class="home-golden-host">${r.ownerName==='Sahil Khan'?`<img src="assets/sahil-logo.jpg" alt="">`:`<i>${esc(r.ownerName.charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b></span></button></div>
+  <p class="home-golden-name"><span>${esc(r.name)}${r.ownerId===me.id?' · Your room':''}</span><b>🔥${Number((r.members||[]).length+(r.giftTotal||0)).toLocaleString('en-IN')}</b></p>
+  ${(r.giftTotal||0)>0?`<p class="home-gifted">🎁 ${Number(r.giftTotal).toLocaleString('en-IN')} coins gifted</p>`:''}</div>`;};
+ const empty=label=>`<section class="card home-empty"><h3>${label}</h3><p class="hint">Only real rooms made by real members show here — be the first.</p>
+  <button class="gold" onclick="roomFilter.create=true;renderHome()">Create My Room</button></section>`;
+ let body='';
+ if(homeTab==='Me'){
+  const list=(roomFilter.list==='Favorites'?myRooms.filter(r=>favs.includes(r.id)):myRooms).filter(r=>typeOk(r)&&qOk(r));
+  body=`<section class="home-myroom"><button class="home-myroom-dp" onclick="${myRoom?`joinRoom('${myRoom.id}')`:"roomFilter.create=true;renderHome()"}" aria-label="My room">
+   <img src="${isOwner?'assets/sahil-logo.jpg':(me.picture||'assets/sahil-logo.jpg')}" alt="${esc(meD.name)}"></button>
+   <div class="home-myroom-info"><h2>${esc(meD.name)}</h2>
+   <button class="home-myroom-btn" onclick="${myRoom?`joinRoom('${myRoom.id}')`:"roomFilter.create=true;renderHome()"}">🏠 My room</button>
+   <p>Welcome to voice chat</p><p class="home-badges">${isOwner?'<span class="official-badge">Official Owner</span>':''}
+   ${meD.vip?`<span class="vip-home-badge">VIP${meD.vip}</span>`:''}${meD.svip?`<span class="svip-home-badge">SUPER SVIP${meD.svip}</span>`:''}</p></div></section>
+   ${mallRow}${pills}
+   <section class="home-charm"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
+   <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
+   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img src="assets/sahil-logo.jpg" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
+   <b>#1 ${esc(charmName)}</b></span></section>
+   <div class="home-list-tabs">${['Joined','Favorites'].map(x=>`<button class="${roomFilter.list===x?'on':''}" onclick="roomFilter.list='${x}';renderHome()">${x}</button>`).join('')}</div>
+   <section class="home-pastel-list">${list.length?list.map(pastel).join(''):empty(roomFilter.list==='Favorites'?'🤍 No favorite room yet — tap 🤍 on a room':'🏠 No room yet')}</section>
+   ${createBtn}`;
+ }else if(homeTab==='Discover'){
+  body=`<section class="home-discover"><h2>Discover</h2><p>Moments from every country 🌍</p></section>
+   <section class="home-pastel-list">${live.length?live.map(pastel).join(''):empty('No moments yet — create the first room')}</section>${createBtn}`;
+ }else{
+  const countries=['Hot','Pakistan','India','Bangladesh'];
+  body=`<button class="home-celebration" onclick="go('wallet')" aria-label="Sahil Khan Celebration — open wallet">
+   <img src="assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
+   <span class="home-celebration-text"><b>👑 ${esc(s.banner||'Sahil Khan Celebration')}</b><small>Grand celebration — gift, sing and shine</small></span></button>
+   <section class="home-ticker"><span class="ticker-av">${esc(ticker.charAt(0).toUpperCase())}</span><span>${esc(ticker)}</span></section>
+   ${mallRow}${pills}
+   <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
+   <button class="country-more" onclick="roomFilter.allCountries=!roomFilter.allCountries;renderHome()" aria-label="All countries">${roomFilter.allCountries?'▴':'▾'}</button></div>
+   ${roomFilter.allCountries?`<div class="home-all-countries">${(cat.countries||[]).map(c=>`<button class="${roomFilter.country===c?'on':''}" onclick="setRoomFilter('country','${esc(c)}')">${flag(c)} ${esc(c)}</button>`).join('')}</div>`:''}
+   ${createBtn}
+   <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
+   <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
+ }
+ $('app').innerHTML=`<div class="wrap home-wrap">${palace}${body}</div>${nav()}`;}
 
 function roomCover(r){const t=String(r.type||'').toLowerCase();
  if(/sing|poet/.test(t))return'assets/cover-singing.webp';
