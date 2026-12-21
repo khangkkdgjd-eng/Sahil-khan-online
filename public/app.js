@@ -263,6 +263,17 @@ function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
   g.gain.setValueAtTime(.0001,t+i*.16);g.gain.exponentialRampToValueAtTime(.16,t+i*.16+.04);
   g.gain.exponentialRampToValueAtTime(.0001,t+i*.16+.3);o.connect(g).connect(audioCtx.destination);
   o.start(t+i*.16);o.stop(t+i*.16+.32);});}catch(_){}}
+function gameVoice(g,msg){if(localStorage.getItem('sk_sound')==='off')return;
+ try{playFx(g==='football'?'crown':'car');}catch(_){}
+ try{const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';u.rate=1.02;u.pitch=g==='football'?1:.9;u.volume=.9;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch(_){}}
+function tickSnd(final){if(localStorage.getItem('sk_sound')==='off')return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),gn=audioCtx.createGain(),t=audioCtx.currentTime;
+  o.type='sine';o.frequency.value=final?1320:880;
+  gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.12,t+.02);
+  gn.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(gn).connect(audioCtx.destination);
+  o.start(t);o.stop(t+.2);}catch(_){}}
 function fxKey(name){const n=String(name).toLowerCase();
  const map=[[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
  [/bear/,'bear'],[/elephant/,'elephant'],[/wolf/,'wolf'],[/cobra/,'cobra'],[/camel/,'camel'],[/horse|carriage/,'horse'],
@@ -943,13 +954,13 @@ const TILES=[ // clockwise perimeter: [key,x2,gridRow,gridCol]
  ['watermelon',0,5,3],['banana',0,5,2],['apple',0,5,1],['lemon',0,4,1],['lucky',0,3,1],['banana',1,2,1]];
 const BET_ORDER=['bar','watermelon','lemon','banana','apple'];
 const barHtml=cls=>`<span class="bar-premium ${cls||''}"><i>BAR</i><i>BAR</i><i>BAR</i></span>`;
-let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
+let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1};
 function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
 function chipRow(g){return `<div class="chiprow">${[100,500,1000,3000,5000].map(c=>
  `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})">${c>=1000?c/1000+'k':c}</button>`).join('')}
  <button class="betbtn" onclick="betGame('${g}')">Bet</button></div>`;}
 window.setChip=c=>{gState.chip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===(c>=1000?c/1000+'k':''+c)));};
-window.stageBet=key=>{gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();};
+window.stageBet=key=>{gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();tickSnd(false);};
 function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{e.textContent=(gState.staged[e.dataset.amt]||0).toLocaleString();});
  const b=$('g-betting');if(b)b.textContent='Coins '+(gState.confirmed+stagedTotal()).toLocaleString();}
 function greedyBoard(){return `<div class="greedy-frame"><div class="greedy-top">
@@ -962,19 +973,42 @@ function greedyBoard(){return `<div class="greedy-frame"><div class="greedy-top"
  <div class="lf-clock" id="g-clock">30</div><div id="g-result"></div></div></div>
  <div class="betrow" id="g-opts"></div><div id="g-chips"></div>
  <div class="history-strip" id="g-history"></div></div>`;}
-function wheelBoard(g){const cols=g==='football'?['#16a34a','#facc15','#2563eb','#dc2626','#16a34a','#f59e0b','#0ea5e9','#16a34a','#7c3aed','#dc2626']
- :['#1d4ed8','#7c3aed','#db2777','#f59e0b','#2563eb','#0ea5e9','#7c3aed','#dc2626','#facc15','#1d4ed8'];
+const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100];
+const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','entry/blue-supercar','entry/red-supercar','themes/fire-supercar','entry/pink-car','themes/blue-supercar'],
+ football:Array(10).fill('football-center')};
+function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8','#dc2626','#16a34a','#f59e0b','#0284c7','#15803d','#7c3aed','#b91c1c']
+ :['#1e40af','#6d28d9','#be185d','#d97706','#1d4ed8','#0369a1','#7c3aed','#b91c1c','#ca8a04','#1e3a8a'];
  const grad=cols.map((c,i)=>`${c} ${i*36}deg ${(i+1)*36}deg`).join(',');
- return `<div class="greedy-frame ${g}"><div class="greedy-top">
+ const labels=WHEEL_MULT.map((m,i)=>{const a=(i*36+18)*Math.PI/180;
+  const x=50+Math.sin(a)*38.5,y=50-Math.cos(a)*38.5;
+  return `<span class="wheel-label" style="left:${x}%;top:${y}%"><span class="wheel-label-in">
+   <img src="assets/${WHEEL_IMG[g][i]}.webp" alt="" loading="lazy"><b>x${m}</b></span></span>`;}).join('');
+ const lights=Array.from({length:20},(_,i)=>{const a=i*18*Math.PI/180;
+  return `<i class="rim-light" style="left:${50+Math.sin(a)*49}%;top:${50-Math.cos(a)*49}%;animation-delay:${(i%2)*.45}s"></i>`;}).join('');
+ return `<div class="greedy-frame wheel-frame ${g}"><div class="greedy-top">
  <span>Balance <b class="g-pill">${coinIc()} <span id="g-balance">${coins()}</span> »</b></span>
  <span>Betting <b class="g-pill" id="g-betting">Coins 0</b></span></div>
- <h2 class="wheel-title">${g==='football'?icon('trophy')+' Bounty Football':icon('car')+' Supercar'}</h2>
- <div class="wheel-wrap"><div class="wheel-pointer">▼</div>
- <div class="bigwheel" id="g-wheel" style="background:conic-gradient(${grad})">
- ${[2,5,8,18,20,30,50,66,88,100].map((m,i)=>`<span class="wheel-label" style="transform:rotate(${i*36+18}deg) translateY(calc(min(38vw,160px)*-1)) rotate(${-i*36-18}deg)">${icon(g==='football'?'trophy':'car','ic sm')}<br>x${m}</span>`).join('')}
- </div><div class="wheel-hub"><img class="wheel-center-img" src="assets/${g==='football'?'football':'supercar'}-center.webp" alt="" loading="lazy"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div>
+ <h2 class="wheel-title">${g==='football'?'⚽ Bounty Football':'🏎 Supercar'}</h2>
+ <div class="wheel-wrap"><div class="wheel-pointer"></div>
+ <div class="bigwheel" id="g-wheel" style="background:conic-gradient(${grad})"></div>
+ <div class="wheel-shine"></div><div class="wheel-labels" id="g-wheel-labels">${labels}</div>
+ <div class="wheel-rim">${lights}</div>
+ <div class="wheel-hub"><img class="wheel-center-img" src="assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
+ <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div></div>
  <div id="g-result"></div><div class="wheel-opts" id="g-opts"></div><div id="g-chips"></div>
  <div class="history-strip" id="g-history"></div></div>`;}
+function setWheelAngle(deg){gState.wheelAngle=deg;
+ const w=$('g-wheel'),l=$('g-wheel-labels');if(!w)return;
+ w.style.transform=`rotate(${deg}deg)`;
+ if(l){l.style.transform=`rotate(${deg}deg)`;
+  l.querySelectorAll('.wheel-label-in').forEach(e=>e.style.transform=`rotate(${-deg}deg)`);}}
+function spinWheelTo(idx){const start=gState.wheelAngle||0;
+ const target=start+1440+((-(idx*36+18)-start)%360+360)%360;
+ const t0=performance.now(),dur=3400;
+ function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);
+  setWheelAngle(start+(target-start)*e);
+  if(p<1&&view==='games')requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);}
 function winnersPodium(d){const w=d.winners||[];if(!w.length)return `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>No winner this round</div>`;
  return `<div class="winner-podium"><div class="podium-title">🏆 ${esc(d.result.label)} x${d.result.mult}</div><div class="podium-row">${w.map(x=>`
   <div class="podium-card rank-${x.rank}"><div class="podium-rank">${x.rank===1?'🥇 1':x.rank===2?'🥈 2':'🥉 3'}</div>
@@ -982,7 +1016,7 @@ function winnersPodium(d){const w=d.winners||[];if(!w.length)return `<div class=
   <span class="podium-coins">+${Number(x.pay).toLocaleString()} coins</span></div>`).join('')}</div>
   <small class="anticheat-ok">🛡 Anti-Cheat ON • Result verified ✓</small></div>`;}
 async function renderGames(){const g=game||'greedy';game=g;
- gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
+ gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1};
  $('app').innerHTML=`<div class="wrap games-wrap">${header()}
  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
  .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
@@ -1013,25 +1047,28 @@ async function renderGames(){const g=game||'greedy';game=g;
    `<span class="hist-tile" title="${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?(h.result.key==='bar'?'BAR':(FRUIT[h.result.key]||'🍎')):icon(g==='football'?'trophy':'car','ic')}<small>x${h.result.mult}</small></span>`).join('');
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const idx=TILES.findIndex(t=>t[0]===d.result.key&&!t[1]);gState.spinTarget=idx<0?0:idx;gState.spinUntil=Date.now()+2400;}
-   else{const w=$('g-wheel');if(w){const i=d.options.findIndex(o=>o.key===d.result.key);
-     w.style.transform=`rotate(${1440-(i*36+18)}deg)`;}}
+   else{const i=d.options.findIndex(o=>o.key===d.result.key);if(i>=0)spinWheelTo(i);}
    setTimeout(()=>{if(view!=='games')return;const r=$('g-result');if(!r)return;
     r.innerHTML=winnersPodium(d);
     setTimeout(()=>{if(view!=='games')return;const r2=$('g-result');if(r2)r2.innerHTML=
      `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>${
       (d.winners||[]).map(p=>`${p.rank}. ${esc(p.name)} WIN +${Number(p.pay).toLocaleString()}`).join('<br>')||'No winner this round'}</div>`;},3000);},
-    g==='greedy'?2500:600);}
+    g==='greedy'?2500:3450);if(g!=='greedy')setTimeout(()=>gameVoice(g,d.result.label+' wins, times '+d.result.mult+'!'),3450);}
   if(!d.result&&$('g-result'))$('g-result').innerHTML='';
  }catch(e){}}
  window.loadGame=load;load();clearInterval(gameTimer);
  gameTimer=setInterval(()=>{if(view!=='games')return;ticks++;
-  if(data){const left=Math.max(0,Math.ceil((data.endsAt-Date.now())/1000));
-   const c=$('g-clock');if(c)c.textContent=data.result?'★':left;
+  if(data){const msLeft=Math.max(0,data.endsAt-Date.now());
+   const left=Math.max(0,Math.ceil(msLeft/1000));
+   const c=$('g-clock');if(c){c.textContent=data.result?'★':left;
+    c.classList.toggle('clock-final',!data.result&&left<=5);
+    const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',(msLeft/300).toFixed(1)+'%');}
+   if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;tickSnd(left===1);}
    const s=$('g-stage');if(s)s.textContent=data.result?'— Result —':'— Select stage —';
    if(g==='greedy'){if(Date.now()<gState.spinUntil){gState.light=(gState.light+1)%16;paintLight();}
     else if(data.result&&gState.spinTarget>=0){gState.light=gState.spinTarget;paintLight();}
     else if(left<=5){gState.light=(gState.light+1)%16;paintLight();}}}
-  if(ticks%5===0)load();},200);}
+  if(ticks%10===0)load();},100);}
 window.renderGames=renderGames;
 window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
  try{const d=await post('/api/minigame',{game:name,amount:+amt});me=d.user;
@@ -1040,7 +1077,7 @@ window.betGame=async(g)=>{const entries=Object.entries(gState.staged).filter(([,
  if(!entries.length)return toast('Pehle fruit/car par tap karke bet lagao');
  try{for(const [choice,amount] of entries){const d=await post('/api/games/'+g+'/bet',{choice,amount,cid:Date.now().toString(36)+Math.random().toString(36).slice(2)+choice});me=d.user;gState.confirmed+=amount;}
   gState.staged={};paintStaged();if($('g-balance'))$('g-balance').textContent=coins();
-  toast('Bet placed — good luck!');if(window.loadGame)loadGame();
+  toast('Bet placed — good luck!');gameVoice(g,g==='greedy'?'Bet placed! Good luck!':g==='football'?'Bet placed! Kick off, good luck!':'Bet placed! Start your engines, good luck!');if(window.loadGame)loadGame();
  }catch(e){toast(e.message);if(window.loadGame)loadGame();}};
 function giftBioRows(g){const when=g.at?new Date(g.at):null;
  const date=when?when.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';

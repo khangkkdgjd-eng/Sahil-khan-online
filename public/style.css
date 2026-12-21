@@ -995,3 +995,48 @@ html,body{max-width:100%;overflow-x:hidden}
  background:linear-gradient(90deg,#ffe27a,#f59e0b);box-shadow:0 0 20px rgba(245,158,11,.7)}
 @media(max-width:420px){.pro-host-dp,.pro-host-av{width:50px;height:50px}.pro-host-name{font-size:15px}.pro-host-id{font-size:12.5px}
  .pro-trophy{padding:9px 13px;font-size:15px}.pro-wifi{display:none}.room-menu{gap:16px}.room-menu-circle{width:72px;height:72px}}
+
+/* Premium Supercar / Bounty Football wheel v30 */
+.wheel-frame{background:radial-gradient(120% 90% at 50% 0%,#4c1d95,#1e1b4b 55%,#0b0620);border:2px solid #f59e0b}
+.wheel-frame.football{background:radial-gradient(120% 90% at 50% 0%,#14532d,#052e16 55%,#02120a)}
+.wheel-title{font-size:clamp(22px,6.5vw,30px);letter-spacing:.5px}
+.wheel-wrap{width:min(100%,420px,92vw);filter:drop-shadow(0 18px 28px rgba(0,0,0,.65))}
+.bigwheel{border:10px solid #b45309;transition:none;
+ box-shadow:0 0 0 3px #fde68a,0 0 42px rgba(245,158,11,.75),inset 0 0 0 3px rgba(253,230,138,.8),inset 0 0 70px rgba(0,0,0,.65)}
+.wheel-shine{position:absolute;inset:10px;border-radius:50%;pointer-events:none;z-index:1;
+ background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.38),transparent 42%),
+ repeating-conic-gradient(from -1.2deg,rgba(253,230,138,.95) 0 2.4deg,transparent 2.4deg 36deg),
+ radial-gradient(circle,transparent 58%,rgba(0,0,0,.45) 100%)}
+.wheel-labels{position:absolute;inset:0;z-index:2;pointer-events:none;will-change:transform}
+.wheel-label{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px}
+.wheel-label-in{display:flex;flex-direction:column;align-items:center;gap:1px;will-change:transform}
+.wheel-label-in img{width:42px;height:42px;object-fit:cover;border-radius:50%;
+ border:2.5px solid #fde68a;box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 12px rgba(253,224,71,.55);background:#111}
+.wheel-label-in b{font-size:15px;font-weight:900;color:#fff;line-height:1;padding:2px 7px;border-radius:999px;
+ background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.8));border:1px solid rgba(253,230,138,.85);text-shadow:0 1px 3px #000}
+.wheel-rim{position:absolute;inset:0;z-index:3;pointer-events:none}
+.rim-light{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff,#fde047 60%,#b45309);
+ box-shadow:0 0 10px 2px rgba(253,224,71,.9);animation:rimBlink .9s ease-in-out infinite alternate}
+@keyframes rimBlink{from{opacity:.35;filter:brightness(.7)}to{opacity:1;filter:brightness(1.35)}}
+.wheel-pointer{top:-6px;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;
+ border-top:28px solid #facc15;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)) drop-shadow(0 0 8px rgba(250,204,21,.8));z-index:5}
+.wheel-hub{width:40%;padding:0;overflow:hidden;z-index:4;border:4px solid #facc15;
+ background:#160a2e;box-shadow:0 0 0 3px #92400e,0 0 34px rgba(245,158,11,.9),inset 0 0 24px rgba(0,0,0,.7)}
+.wheel-hub::after{content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
+ background:conic-gradient(#a3e635 var(--tp,100%),transparent 0);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.wheel-center-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:none;border-radius:50%;margin:0}
+.hub-timer{position:relative;z-index:1;margin-top:auto;width:100%;padding:2px 0 7px;text-align:center;
+ background:linear-gradient(180deg,transparent,rgba(5,2,18,.88) 38%)}
+.wheel-hub #g-clock{font-size:clamp(28px,8.5vw,42px);transition:color .25s}
+.wheel-hub #g-clock.clock-final{color:#f87171;text-shadow:0 0 14px #dc2626;animation:clockPulse .5s ease-in-out infinite alternate}
+@keyframes clockPulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+.wheel-hub small{display:block;font-size:10.5px}
+.wheel-opt{border-radius:14px;background:linear-gradient(180deg,#5b21b6,#2e1065);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.wheel-frame.football .wheel-opt{background:linear-gradient(180deg,#166534,#052e16)}
+.wheel-opt:active{transform:scale(.95)}
+@media(max-width:380px){.wheel-label{width:54px;height:54px;margin:-27px 0 0 -27px}
+ .wheel-label-in img{width:34px;height:34px}.wheel-label-in b{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.rim-light,.wheel-hub #g-clock.clock-final{animation:none}}
