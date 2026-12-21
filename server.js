@@ -161,7 +161,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);save();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete))?$/.exec(p);
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -174,11 +174,16 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{messages:db.messages.filter(m=>m.roomId===room.id&&m.at>since).slice(-100)});}
    if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});
    const b=req.method==='POST'?await readBody(req):{};
-   if(action==='join'){if(!room.members.some(m=>m.userId===u.id))
-     levels(u);room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,picture:u.picture||'',equipped:u.equipped||{}});
+   if(action==='join'){levels(u);
+     room.members=room.members.filter((m,i,a)=>a.findIndex(x=>x.userId===m.userId)===i);
+     if(!room.members.some(m=>m.userId===u.id))
+      room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,picture:u.picture||'',equipped:u.equipped||{}});
     save();broadcast(room.id,'room',roomView(room));
     {const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);if(ei)broadcast(room.id,'entry',{name:u.name,item:ei.name});}
     return send(res,200,{room:roomView(room)});}
+   if(action==='delete'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
+    db.rooms=db.rooms.filter(r=>r.id!==room.id);save();broadcast(room.id,'room',roomView(room));
+    return send(res,200,{ok:true});}
    if(action==='leave'){room.members=room.members.filter(m=>m.userId!==u.id);
     room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{ok:true});}
