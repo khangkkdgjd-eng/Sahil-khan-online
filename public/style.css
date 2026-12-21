@@ -244,3 +244,15 @@ body{background:linear-gradient(165deg,rgba(42,10,74,.88),rgba(109,40,168,.82) 3
 .seat-preview{display:flex;gap:6px;justify-content:center;margin:8px 0}
 .seat-preview span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
 background:radial-gradient(circle at 35% 30%,#fde68a,#92400e);border:2px solid #ffd700;font-size:12px;font-weight:800;color:#3a2400}
+
+/* Seat DP clear: photo big on top, badges small below, never over face */
+.seat{aspect-ratio:auto;min-height:124px;justify-content:flex-start;padding:7px 3px 6px;gap:3px;overflow:hidden}
+.seat .face{width:58px;height:58px;flex:none;margin:0 auto}
+.seat-av{width:58px;height:58px;flex:none}
+.seat .dp-frame{border:3px solid #ffd700;border-radius:50%;box-shadow:0 0 0 2px rgba(255,183,0,.55),0 0 18px rgba(255,200,0,.95),inset 0 0 10px rgba(255,255,255,.35)}
+.seat .dp-frame img{object-position:center 18%}
+.seat-name{font-size:11.5px;line-height:1.15;width:100%}
+.seat-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%;line-height:1}
+.seat-badges .badge{font-size:8px;padding:1px 4px;border-radius:6px;white-space:nowrap}
+.seat .mic-on,.seat .mic-off{font-size:9px;line-height:1.1}
+@media(max-width:520px){.seat{min-height:120px}.seat .face,.seat-av{width:54px;height:54px}}
