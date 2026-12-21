@@ -1618,23 +1618,23 @@ function privGrid(kind,lv,col){const n=kind==='vip'?VIP_PRIV_N[lv-1]:SVIP_PRIV_N
 window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=window._vipTab;
  const meD=displayUser(me),dp=meD.role==='owner'?OWNER_DP:(me.picture||DEFAULT_DP);
  if(tabNow==='vip'){const L=Math.min(7,Math.max(1,lv||window._vipLv||Math.max(1,me.vip||1)));window._vipLv=L;
-  const col=VIP_ROWS[L-1][1],active=me.vip>=L,until=me.vipUntil&&me.vipUntil>Date.now()?new Date(me.vipUntil).toLocaleDateString('en-GB'):'';
+  const col=VIP_ROWS[L-1][1],active=me.vip>=L,permGrant=!!(me.vipGrant&&me.vipGrant.permanent&&(me.vipGrant.level||0)>=L),until=me.vipUntil&&me.vipUntil>Date.now()?new Date(me.vipUntil).toLocaleDateString('en-GB'):'';
   sheet(`<div class="vip-page" style="--vc:${col}">
   <div class="vip-topbar"><button onclick="closeSheet()" aria-label="Back">‹</button>
    <div class="vip-tabs">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===L?'on':''}" onclick="openVip('vip',${i})">VIP${i}</button>`).join('')}</div>
    <button onclick="openVip('svip')" aria-label="SVIP">SVIP</button></div>
   <div class="vip-card"><div class="vip-card-dp"><img src="${dp}" alt="">${vipFrameArt('VIP',L,col)}</div>
    <p class="vip-card-name">${esc(meD.name)}</p>
-   <div class="vip-card-row"><div><h2>VIP${L}</h2><span class="vip-state">${active?'Active ✓'+(until?' • till '+until:''):'Not activated yet'}</span></div>
+   <div class="vip-card-row"><div><h2>VIP${L}</h2><span class="vip-state">${active?'Active ✓'+(permGrant?' • Permanent 👑':until?' • till '+until:''):'Not activated yet'}</span></div>
    <div class="vip-crest"><i class="vip-crest-spark sl"></i><b>${L}</b><small>VIP</small><i class="vip-crest-spark sr"></i></div></div></div>
   ${privGrid('vip',L,col)}
   <div class="vip-buybar"><div><b>VIP${L}:${vipPrice(L)} golds /30 day(s)</b><small>Renew: ${vipRenew(L)} golds /30 day(s) • ${vipDaily(L)} golds/day</small></div>
    <button class="vip-send" onclick="sendVip(${L})">Send</button>
-   <button class="vip-buy" onclick="buyVip(${L})">${active&&me.vipBought===L?'Renew':'Purchase'}</button></div>
+   <button class="vip-buy" onclick="${permGrant?`toast('VIP${L} permanent active hai — renew ki zaroorat nahi 👑')`:`buyVip(${L})`}">${permGrant?'Permanent ✓':active&&me.vipBought===L?'Renew':'Purchase'}</button></div>
   <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds (${vipDaily(me.vip)||100})</button>
   <button style="width:100%;margin-top:8px" onclick="closeSheet();go('wallet')">Recharge to purchase</button></div>`);return;}
  const L=Math.min(8,Math.max(1,lv||window._svipLv||Math.max(1,me.svip||1)));window._svipLv=L;
- const col=SVIP_COLORS[L-1],pts=me.points||0,next=cat.svipT[Math.min(8,(me.svip||0)+1)]||cat.svipT[8];
+ const col=SVIP_COLORS[L-1],svipMax=(me.svip||0)>=8,permSvip=!!(me.svipGrant&&me.svipGrant.permanent&&(me.svipGrant.level||0)>=L),pts=svipMax?cat.svipT[8]:(me.points||0),next=cat.svipT[Math.min(8,(me.svip||0)+1)]||cat.svipT[8];
  const nowD=new Date(),settle=new Date(nowD.getFullYear(),nowD.getMonth()+1,1)-nowD;
  const dd=Math.floor(settle/864e5),hh=Math.floor(settle/36e5)%24,mm=Math.floor(settle/6e4)%60,ss=Math.floor(settle/1e3)%60;
  sheet(`<div class="vip-page svip-page" style="--vc:${col}">
@@ -1649,7 +1649,7 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
   ${privGrid('svip',L,col)}
   <div class="svip-progress"><span>S${me.svip||0}</span><div><i style="width:${Math.min(100,pts/next*100)}%"></i><em>${pts}</em></div>
    <span>S${Math.min(8,(me.svip||0)+1)}</span><button class="vip-buy" onclick="closeSheet();go('wallet')">Recharge</button></div>
-  <p class="hint center">To next level: ${Math.max(0,next-pts)} • ${esc(cat.svipNames[L])} — frame mic seat par movement + shining karega</p></div>`);};
+  <p class="hint center">${svipMax?'SVIP8 MAX 👑'+(permSvip?' • Permanent':''):('To next level: '+Math.max(0,next-pts))} • ${esc(cat.svipNames[L])} — frame mic seat par movement + shining karega</p></div>`);};
 window.buyVip=async(lv,toId)=>{try{const d=await post('/api/vip/purchase',{level:lv,toDisplayId:toId||undefined});me=d.user;
  toast('VIP'+lv+' active ✓ — '+d.price+' golds, 30 days. Frame shining on mic seat!');
  showFx(lv>=6?'Golden Lion':lv>=4?'Crown':'VIP Frame','VIP'+lv+' activated — real sound + movement');openVip('vip',lv);}
@@ -2601,7 +2601,16 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
   💎 ${r.diamonds.toLocaleString()} • ${r.amount?'Rs '+r.amount.toLocaleString():'amount set nahi'} • ${esc(r.method)} • ${esc(r.accountTitle)} • ${esc(r.accountNumber)} • <b>${esc(r.status)}</b>
   ${r.status==='pending'?`<button class="small gold" onclick="decideExchange('${r.id}',true)">Approve — paisay bhej diye</button>
   <button class="small" onclick="decideExchange('${r.id}',false)">Reject — diamonds wapas</button>`:''}</p>`).join('')||'<p class="hint">None yet</p>'}
- <h3 class="shine">Users (block / coins)</h3>${d.users.map(u=>`<p class="hint">${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span>
+ <h3 class="shine">👑 VIP / SVIP free grant</h3>
+ <p class="hint">Kisi member ID ko free VIP + SVIP do — coins nahi katega. Permanent rakho to expiry kabhi nahi hogi.</p>
+ <div class="row"><input id="o-grant-id" placeholder="Member ID (e.g. 1003)" inputmode="numeric">
+ <select id="o-grant-vip"><option value="0">VIP —</option>${[1,2,3,4,5,6,7].map(i=>`<option value="${i}"${i===7?' selected':''}>VIP${i}</option>`).join('')}</select>
+ <select id="o-grant-svip"><option value="0">SVIP —</option>${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${i===8?' selected':''}>SVIP${i}</option>`).join('')}</select></div>
+ <label class="setrow">Permanent (no expiry) <input type="checkbox" id="o-grant-perm" style="width:auto" checked></label>
+ <div class="row"><input id="o-grant-days" type="number" min="1" value="30" title="days (permanent off ho to)">
+ <button class="small gold" onclick="ownerVipGrant('grant')">Grant free 👑</button>
+ <button class="small" onclick="ownerVipGrant('remove')">Remove grant</button></div>
+ <h3 class="shine">Users (block / coins)</h3>${d.users.map(u=>`<p class="hint">${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span>${u.vip?` <b>VIP${u.vip}</b>`:''}${u.svip?` <b>SVIP${u.svip}</b>`:''}${(u.vipGrant&&u.vipGrant.permanent)||(u.svipGrant&&u.svipGrant.permanent)?' 👑 Permanent':''}
   ${u.blocked?icon('lock','ic sm'):''} <button class="small" onclick="ownerUser('${u.id}','${u.blocked?'unblock':'block'}')">${u.blocked?'Unblock':'Block'}</button>
   <button class="small" onclick="ownerUser('${u.id}','coins')">+10k coins</button></p>`).join('')}
  <h3 class="shine">Reports</h3>${d.reports.map(r=>`<p class="hint">${esc(r.name)}: ${esc(r.text)} • ${esc(r.status)}
@@ -2624,6 +2633,13 @@ window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{ro
 window.decideExchange=async(id,ok)=>{try{await post('/api/owner/exchange/decide',{id,approve:ok},window._oh);toast(ok?'Exchange approved':'Exchange rejected — diamonds wapas');openOwner();}catch(e){toast(e.message)}};
 window.decideRecharge=async(id,ok)=>{try{await post('/api/owner/recharge/decide',{id,approve:ok},window._oh);toast(ok?'Recharge approved — coins sent':'Recharge rejected');openOwner();}catch(e){toast(e.message)}};
 window.ownerUser=async(id,action)=>{try{await post('/api/owner/user',{userId:id,action,amount:10000},window._oh);toast('Done');openOwner();}catch(e){toast(e.message)}};
+window.ownerVipGrant=async(action)=>{const displayId=($('o-grant-id').value||'').trim();
+ if(!displayId)return toast('Member ID likhein');
+ try{const d=await post('/api/owner/vip-grant',{action,displayId,
+  vip:+$('o-grant-vip').value,svip:+$('o-grant-svip').value,
+  permanent:$('o-grant-perm').checked,days:+$('o-grant-days').value||30},window._oh);
+  toast(action==='remove'?('Grant removed — ID '+displayId):('👑 ID '+displayId+' ko VIP'+d.target.vip+' + SVIP'+d.target.svip+' free lag gaya'));
+  openOwner();}catch(e){toast(e.message)}};
 window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
 
 window.openTopGifters=(period)=>{period=['daily','weekly','monthly'].includes(period)?period:'daily';
