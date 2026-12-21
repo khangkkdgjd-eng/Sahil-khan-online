@@ -805,7 +805,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <input id="room-name" placeholder="Room name">
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
  const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
-  <p class="home-create-note">Your room cover photo (DP) shows big outside. The room with the most gifting comes on top 👑</p>${createForm}`;
+  <p class="home-create-note">Your room cover photo (DP) shows outside. The room with the most gifting comes on top 👑</p>${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
    <img src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'assets/sahil-logo.jpg'):roomCover(r)}" alt=""></button>
@@ -3170,7 +3170,7 @@ window.copyInvite=()=>{const i=$('invite-link');const done=()=>toast('Invitation
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(done).catch(()=>{i.select();toast('Long-press the link to copy');});
  else{i.select();toast('Long-press the link to copy');}};
 window.roomCoverInfo=()=>sheet(`<h2>${icon('star','ic gold-ic')} Room Cover</h2>
- <p class="hint">Choose your room cover — it shows big outside your room.</p>
+ <p class="hint">Choose your room cover — it shows outside your room.</p>
  <div class="grid">${[['My DP','assets/sahil-logo.jpg'],['Party','assets/cover-party.webp'],['Singing','assets/cover-singing.webp'],['Game','assets/cover-game.webp'],['Poetry','assets/cover-poetry.webp'],['Palace','assets/palace-bg.webp']]
  .map(c=>`<button class="item" onclick="pickRoomCover('${c[1]}','${c[0]}')"><img class="theme-thumb" src="${c[1]}" alt=""><span class="item-name">${c[0]}</span></button>`).join('')}</div>`);
 window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toast('Room cover set: '+name);closeSheet();if(view==='home')renderHome();};

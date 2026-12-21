@@ -2919,3 +2919,36 @@ body:has(.room-wrap) .toast{bottom:132px}
 @media(max-height:700px){.room-content>.chat{max-height:24dvh;min-height:44px}
  .sweet-heart{width:min(280px,76%);top:-12px}}
 @media(prefers-reduced-motion:reduce){.sweet-heart,.sweet-wing{animation:none}}
+
+/* ===== v96 Koni: home room cards chhote balanced 2-column (1 2 / 3 4 saath dikhein) ===== */
+.home-wrap{overflow-x:clip}
+.home-create-btn{margin-top:10px;padding:12px 14px;border-radius:15px;font-size:17px}
+.home-create-note{font-size:12.5px;line-height:1.35;margin:6px 6px 0}
+.home-live{margin-top:12px}
+.home-golden-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;width:100%}
+.home-golden-wrap{min-width:0;max-width:100%;overflow:hidden}
+.home-golden{padding:2.5px;border-radius:17px}
+.home-golden>button{border-radius:15px;min-width:0}
+.home-golden>button>img{aspect-ratio:16/11;object-position:center 30%}
+.home-golden-tag{left:6px;top:6px;padding:2px 8px;font-size:10px;max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-golden-flag{right:6px;top:6px;padding:1px 5px;font-size:14px}
+.home-golden-online{left:6px;top:31px;padding:2px 7px;font-size:10px;gap:4px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden}
+.home-golden-online .online-dot-live{width:8px;height:8px}
+.home-top{left:auto;right:6px;top:31px;padding:1px 6px;font-size:10px}
+.home-golden-host{left:6px;right:6px;bottom:6px;gap:5px;min-width:0}
+.home-golden-host img,.home-golden-host i{width:26px;height:26px;font-size:12px}
+.home-golden-host b{font-size:12px}
+.home-golden-lv{font-size:9.5px;padding:1px 5px;margin-left:2px;flex:none}
+.home-golden-name{margin:6px 1px 0;font-size:13px;gap:5px;min-width:0}
+.home-golden-name b{font-size:12px;flex:none}
+.home-online-row{margin:5px 1px 0;min-width:0}
+.home-online-row .online-inside.compact{max-width:100%;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:11px;padding:3px 7px;gap:4px}
+.home-online-row .online-inside>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.home-online-row .member-stack{flex:none;overflow:visible}
+.home-online-row .member-stack .stack-av{width:20px;height:20px;font-size:10px}
+.home-gifted{margin:3px 1px 0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){
+ .home-golden-grid{gap:12px 8px}
+ .home-golden-name{font-size:12px}.home-golden-name b{font-size:11px}
+ .home-online-row .online-inside.compact{font-size:10.5px}
+}
