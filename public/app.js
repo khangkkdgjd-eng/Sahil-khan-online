@@ -820,7 +820,7 @@ window.editNotice=async()=>{const text=await askSheet({title:'Room Notice',icon:
 /* ===== Real live voice — WebRTC mesh, signaling via room SSE =====
    Har member dusre har member se direct peer connection banata hai.
    Audience (bina seat) sirf sunta hai; mic seat + Mic on = voice sab ko.
-   Audio: 48kHz Opus, echo-cancel + noise-suppress, 128kbps tak. */
+   Audio: mono Opus speech 32kbps + FEC/DTX — slow net par bhi clear, load halka. */
 let micStream=null;
 const rtcPeers=new Map();let rtcIceCache=null,rtcCtx=null,rtcLevelTimer=null,rtcSyncBusy=false,rtcSyncAgain=false;
 function rtcAudioBox(){let b=$('rtc-audios');if(!b){b=document.createElement('div');b.id='rtc-audios';b.setAttribute('aria-hidden','true');document.body.appendChild(b);}return b;}
@@ -852,8 +852,8 @@ async function ensureMic(){
  try{return await micPromise;}finally{micPromise=null;}}
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
-  const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr)=/.test(x));
-  return 'a=fmtp:'+pt+' '+[...keep,'stereo=1','maxaveragebitrate=128000','useinbandfec=1','usedtx=0'].join(';');});}
+  const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr|minptime|ptime)=/.test(x));
+  return 'a=fmtp:'+pt+' '+[...keep,'stereo=0','maxaveragebitrate=32000','useinbandfec=1','usedtx=1','minptime=20'].join(';');});}
 function rtcAnalyser(stream){try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   const src=rtcCtx.createMediaStreamSource(stream),an=rtcCtx.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.55;
@@ -883,7 +883,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    /* WebRTC se asal awaz aa rahi hai ya nahi — inbound bytes se pata chalta hai.
       Sirf 'connected' dekh kar relay band karne se one-way voice hoti thi:
       connection juda hota tha magar ek taraf ka track khamosh rehta tha. */
-   if(e.pc&&e.pc.connectionState==='connected'&&Date.now()-(e.statsAt||0)>900){e.statsAt=Date.now();
+   if(e.pc&&e.pc.connectionState==='connected'&&Date.now()-(e.statsAt||0)>2000){e.statsAt=Date.now();
     e.pc.getStats().then(st=>{st.forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){
      if(r.bytesReceived>(e.inboundBytes||0)){e.inboundBytes=r.bytesReceived;e.inboundAt=Date.now();}}});}).catch(()=>{});
     if(e.audio&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
@@ -924,7 +924,7 @@ function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
  e.pc=pc;e.audio=audio;
  const tr=pc.addTransceiver('audio',{direction:'sendrecv'});e.sender=tr.sender;
  try{const p=e.sender.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
-  p.encodings[0].maxBitrate=128000;p.encodings[0].priority='high';await e.sender.setParameters(p);}catch(_){}
+  p.encodings[0].maxBitrate=40000;p.encodings[0].priority='high';p.encodings[0].networkPriority='high';await e.sender.setParameters(p);}catch(_){}
  const localTrack=micStream&&micStream.getAudioTracks()[0];
  if(localTrack){try{await e.sender.replaceTrack(localTrack);}catch(_){}}
  pc.ontrack=ev=>{const stream=ev.streams&&ev.streams[0]?ev.streams[0]:new MediaStream([ev.track]);
@@ -990,33 +990,64 @@ function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)
  for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,sendBye);
  if(micStream){micStream.getTracks().forEach(tr=>tr.stop());micStream=null;}
  window._localAnalyser=null;window._rtcTapToast=false;}
-/* ===== Server-relay voice fallback =====
-   WebRTC direct connection mobile CGNAT par fail ho jaye to mic voice
-   server ke through (HTTPS POST + SSE) jati hai — chat/entry jis raaste
-   se chal raha hai, voice bhi usi se chalegi. WebRTC jud jaye to relay
-   khud band ho jata hai (double awaz nahi aati). */
-let relayNode=null,relaySrc=null,relayStream=null,relayBuf=[],relaySeq=0,relayLastSend=0,relaySending=false,relayPeak=0;
-const relayPlay={}; // fromId -> {next:AudioContext time}
-function mulawEncode(sample){const BIAS=132,CLIP=32635;let sign=sample<0?0x80:0;sample=Math.min(Math.abs(sample),CLIP)+BIAS;
- let exp=7;for(let m=0x4000;!(sample&m)&&exp>0;m>>=1)exp--;
- return ~(sign|(exp<<4)|((sample>>(exp+3))&0x0F))&0xFF;}
+/* ===== Server-relay voice fallback (halki + clear, slow-net friendly) =====
+   WebRTC direct na jude to voice server se (HTTPS POST + SSE) jati hai.
+   Pehle 16kHz mu-law = 128kbps+base64 tha — slow net par atak-atak kar aati
+   thi aur hamesha bhejne se load bhi zyada tha. Ab IMA-ADPCM 4-bit:
+   16kHz par sirf 64kbps (clear wideband voice), net slow ho to khud
+   8kHz/32kbps par utar jata hai. Khamoshi bheji hi nahi jati (VAD),
+   backlog bane to purani awaz chhod kar live rehta hai, aur sunne wali
+   taraf adaptive jitter buffer + soft filter/compressor hai taake awaz
+   naram, saaf aur bina kate aaye. */
+let relayNode=null,relaySrc=null,relayStream=null,relayPcm=[],relaySeq=0,relaySending=false;
+let relayRate=16000,relayRtt=0,relaySlowHits=0,relayFastHits=0,relaySpeechUntil=0,relayNoise=0.004,relayGain=1,relayHp=0,relayHpPrev=0;
+const relayPlay={}; // fromId -> {next,jitter,seq,chain}
+const ADPCM_STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+const ADPCM_IDX=[-1,-1,-1,-1,2,4,6,8,-1,-1,-1,-1,2,4,6,8];
+function adpcmEncode(samples){ /* har chunk fresh state — ek chunk kho jaye to agla saaf bajta hai */
+ let pred=0,idx=0;const out=new Uint8Array(Math.ceil(samples.length/2));
+ for(let i=0;i<samples.length;i++){const step=ADPCM_STEP[idx];
+  let diff=Math.round(Math.max(-1,Math.min(1,samples[i]))*32767)-pred;
+  let nib=0;if(diff<0){nib=8;diff=-diff;}
+  let delta=step>>3;
+  if(diff>=step){nib|=4;diff-=step;delta+=step;}
+  if(diff>=step>>1){nib|=2;diff-=step>>1;delta+=step>>1;}
+  if(diff>=step>>2){nib|=1;delta+=step>>2;}
+  pred+=nib&8?-delta:delta;pred=Math.max(-32768,Math.min(32767,pred));
+  idx=Math.max(0,Math.min(88,idx+ADPCM_IDX[nib]));
+  if(i%2===0)out[i>>1]=nib;else out[i>>1]|=nib<<4;}
+ return out;}
+function adpcmDecode(bytes,count){let pred=0,idx=0;const out=new Float32Array(count);
+ for(let i=0;i<count;i++){const nib=i%2===0?bytes[i>>1]&15:(bytes[i>>1]>>4)&15;
+  const step=ADPCM_STEP[idx];let delta=step>>3;
+  if(nib&4)delta+=step;if(nib&2)delta+=step>>1;if(nib&1)delta+=step>>2;
+  pred+=nib&8?-delta:delta;pred=Math.max(-32768,Math.min(32767,pred));
+  idx=Math.max(0,Math.min(88,idx+ADPCM_IDX[nib]));out[i]=pred/32768;}
+ return out;}
 function mulawDecode(u){u=~u&0xFF;const sign=u&0x80,exp=(u>>4)&7,man=u&0x0F;
  let sample=(((man<<3)+132)<<exp)-132;return (sign?-sample:sample)/32768;}
-function anyPeerConnected(){for(const e of rtcPeers.values())if(e.pc&&e.pc.connectionState==='connected')return true;return false;}
-function relayNeeded(){ /* mic on + koi dusra member = relay hamesha bhejo.
-   Pehle WebRTC 'connected' hote hi relay band ho jata tha — connection juda
-   hota tha magar Owner ka track dusri taraf khamosh rehta tha, isliye
-   Owner ko awaz aati thi magar uski awaz nahi jati thi (one-way).
-   Ab receiver asal inbound audio dekh kar duplicate rokta hai. */
+function relayNeeded(){ /* mic on + koi dusra member = relay bhejo (receiver
+   asal WebRTC awaz dekh kar duplicate rokta hai — one-way wala bug na ho).
+   Ab bitrate aadha/chothai hai, isliye hamesha bhejna load nahi banta. */
  if(!room||!me)return false;
  return (room.members||[]).some(m=>m.userId&&m.userId!==me.id);}
+function relayAdapt(rtt){ /* net ki asal speed dekh kar rate badlo */
+ relayRtt=relayRtt?relayRtt*.7+rtt*.3:rtt;
+ if(relayRtt>650||relayPcm.length>relayRate*1.1){relaySlowHits++;relayFastHits=0;}
+ else if(relayRtt<320){relayFastHits++;relaySlowHits=0;}
+ if(relayRate===16000&&relaySlowHits>=2){relayRate=8000;relayPcm=[];relaySlowHits=0;}
+ else if(relayRate===8000&&relayFastHits>=8){relayRate=16000;relayPcm=[];relayFastHits=0;}}
 function relayFlush(){
- if(relaySending||!relayBuf.length||!room)return;
- const chunk=relayBuf.splice(0,12800); /* 0.8s tak ek saath — slow net par bhi awaz nahi kategi */
- relaySending=true;relayLastSend=Date.now();
- let bin='';for(let i=0;i<chunk.length;i+=1024)bin+=String.fromCharCode.apply(null,chunk.slice(i,i+1024));
- post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,data:btoa(bin)})
-  .catch(()=>{}).finally(()=>{relaySending=false;relayFlush();});}
+ if(relaySending||!room)return;
+ const minChunk=relayRate*0.2; /* 200ms */
+ if(relayPcm.length<minChunk)return;
+ if(Date.now()>relaySpeechUntil){relayPcm=relayPcm.slice(-Math.floor(relayRate*0.15));return;} /* khamoshi mat bhejo, sirf pre-roll rakho */
+ const samples=relayPcm.splice(0,Math.floor(relayRate*0.8)); /* 0.8s tak ek POST */
+ const bytes=adpcmEncode(samples),rate=relayRate;
+ relaySending=true;const t0=Date.now();
+ let bin='';for(let i=0;i<bytes.length;i+=1024)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+1024));
+ post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,codec:'adpcm',rate,n:samples.length,data:btoa(bin)})
+  .catch(()=>{}).finally(()=>{relaySending=false;relayAdapt(Date.now()-t0);relayFlush();});}
 function startRelayCapture(){
  if(relayNode||!micStream)return;
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -1024,34 +1055,72 @@ function startRelayCapture(){
   relayStream=micStream;
   relaySrc=rtcCtx.createMediaStreamSource(micStream);
   relayNode=rtcCtx.createScriptProcessor(4096,1,1);
-  const inRate=rtcCtx.sampleRate,ratio=inRate/16000;
+  const inRate=rtcCtx.sampleRate;
   relayNode.onaudioprocess=ev=>{
-   if(!myMicOn()||!relayNeeded()){relayBuf=[];relayPeak=0;return;}
-   const ch=ev.inputBuffer.getChannelData(0);
-   for(let i=0;i<ch.length;i+=16)relayPeak=Math.max(relayPeak,Math.abs(ch[i]));
+   if(!myMicOn()||!relayNeeded()){relayPcm=[];return;}
+   const ch=ev.inputBuffer.getChannelData(0),ratio=inRate/relayRate;
    const outLen=Math.floor(ch.length/ratio);
-   for(let i=0;i<outLen;i++){const v=ch[Math.floor(i*ratio)]||0;
-    relayBuf.push(mulawEncode(Math.max(-1,Math.min(1,v))*32767));}
-   if(relayBuf.length>32000)relayBuf.splice(0,relayBuf.length-32000); /* 2s se purani awaz chhodo */
-   if(relayBuf.length>=3200){ /* ~200ms chunk ready */
-    if(relayPeak<0.004&&Date.now()-relayLastSend<1500){relayBuf.splice(0,3200);relayPeak=0;return;} /* khamoshi skip */
-    relayPeak=0;relayFlush();}};
-  relaySrc.connect(relayNode);relayNode.connect(rtcCtx.destination);
+   let sumSq=0,peak=0;
+   for(let i=0;i<outLen;i++){ /* averaging downsample — harsh aliasing nahi, awaz naram */
+    const a=Math.floor(i*ratio),b=Math.max(a+1,Math.floor((i+1)*ratio));
+    let v=0;for(let j=a;j<b&&j<ch.length;j++)v+=ch[j];v/=(b-a);
+    /* halka high-pass: neeche ki garaj/rumble saaf */
+    relayHp=0.985*(relayHp+v-relayHpPrev);relayHpPrev=v;v=relayHp;
+    v*=relayGain;v=Math.tanh(v*1.15)/1.15; /* soft limiter — phatti awaz nahi */
+    relayPcm.push(v);sumSq+=v*v;const av=Math.abs(v);if(av>peak)peak=av;}
+   const rms=Math.sqrt(sumSq/Math.max(1,outLen));
+   if(rms<relayNoise*1.6)relayNoise=relayNoise*.95+rms*.05; /* noise floor seekho */
+   if(rms>Math.max(0.009,relayNoise*3.2)||peak>0.045)relaySpeechUntil=Date.now()+650; /* bolna + hangover */
+   /* naram auto-gain: halki awaz uthao, tez awaz dabao — ahista ahista */
+   if(peak>0.02){const want=Math.max(.65,Math.min(2.4,0.62/Math.max(peak,.05)));
+    relayGain+=(want-relayGain)*0.04;}
+   const cap=Math.floor(relayRate*1.6);
+   if(relayPcm.length>cap)relayPcm.splice(0,relayPcm.length-Math.floor(relayRate*1.0)); /* backlog = purani awaz chhodo, live raho */
+   relayFlush();};
+  relaySrc.connect(relayNode);
+  /* ScriptProcessor ko destination se jodna zaroori hai kuch WebView mein,
+     magar apni awaz speaker par nahi aani chahiye — silent gain se jodo */
+  const mute=rtcCtx.createGain();mute.gain.value=0;
+  relayNode.connect(mute);mute.connect(rtcCtx.destination);
  }catch(_){relayNode=null;}}
 function stopRelayCapture(){try{if(relayNode){relayNode.onaudioprocess=null;relayNode.disconnect();}}catch(_){}
- try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayStream=null;relayBuf=[];relayPeak=0;}
+ try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayStream=null;relayPcm=[];}
+function relayChain(st){ /* soft playback: lowpass + compressor — saaf, naram awaz */
+ if(st.chain)return st.chain;
+ const lp=rtcCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6800;lp.Q.value=.4;
+ const hp=rtcCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+ const comp=rtcCtx.createDynamicsCompressor();
+ comp.threshold.value=-24;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;
+ const g=rtcCtx.createGain();g.gain.value=1.05;
+ hp.connect(lp);lp.connect(comp);comp.connect(g);g.connect(rtcCtx.destination);
+ return st.chain=hp;}
 function playRelayVoice(d){
  if(!room||!me||!d||d.from===me.id||!d.data)return;
  const peer=rtcPeers.get(d.from);
  if(peer&&peer.inboundAt&&Date.now()-peer.inboundAt<2500)return; /* WebRTC awaz asal mein aa rahi — duplicate roko */
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
-  const bin=atob(d.data),n=bin.length;
-  const buf=rtcCtx.createBuffer(1,n,16000),ch=buf.getChannelData(0);
-  for(let i=0;i<n;i++)ch[i]=mulawDecode(bin.charCodeAt(i));
-  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0});
-  const t0=Math.max(rtcCtx.currentTime+0.12,st.next);
-  const src=rtcCtx.createBufferSource();src.buffer=buf;src.connect(rtcCtx.destination);
+  const bin=atob(d.data),rate=(d.rate===8000?8000:16000);
+  let samples;
+  if(d.codec==='adpcm'){const bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   samples=adpcmDecode(bytes,Math.min(d.n||bytes.length*2,bytes.length*2));}
+  else{samples=new Float32Array(bin.length); /* purana mu-law client */
+   for(let i=0;i<bin.length;i++)samples[i]=mulawDecode(bin.charCodeAt(i));}
+  const n=samples.length;if(!n)return;
+  const fade=Math.min(80,Math.floor(n/4)); /* kinare naram — click/tukda nahi sunega */
+  for(let i=0;i<fade;i++){const f=i/fade;samples[i]*=f;samples[n-1-i]*=f;}
+  const buf=rtcCtx.createBuffer(1,n,rate);buf.getChannelData(0).set(samples);
+  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.22,seq:0,chain:null});
+  if(d.seq&&st.seq&&d.seq<=st.seq)return; /* purana/out-of-order chunk chhodo */
+  if(d.seq)st.seq=d.seq;
+  const nowT=rtcCtx.currentTime;
+  if(st.next>nowT+1.5)return; /* bohat peeche chal raha — live rehne ke liye chhodo */
+  let t0;
+  if(st.next<nowT+0.04){ /* underrun/net hichki — buffer thoda bada karo, phir smooth chalega */
+   st.jitter=Math.min(.75,st.jitter+.12);t0=nowT+st.jitter;}
+  else{t0=st.next;st.jitter=Math.max(.18,st.jitter-.01);} /* smooth hai to ahista delay kam */
+  const src=rtcCtx.createBufferSource();src.buffer=buf;src.connect(relayChain(st));
   src.start(t0);st.next=t0+buf.duration;
   window._relayHeardAt=Date.now();
  }catch(_){}}
