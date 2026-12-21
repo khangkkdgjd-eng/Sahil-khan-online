@@ -102,7 +102,7 @@ const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Appl
 let rounds={};
 const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+r.salt).digest('hex');
 function newRound(g){const opts=GAMES[g].options,win=opts[crypto.randomInt(opts.length)];
- rounds[g]={id:id(),game:g,endsAt:now()+30000,bets:[],result:null,secretKey:win[0],salt:crypto.randomBytes(16).toString('hex')};
+ rounds[g]={id:id(),game:g,startedAt:now(),endsAt:now()+30000,bets:[],result:null,secretKey:win[0],salt:crypto.randomBytes(16).toString('hex')};
  rounds[g].commit=gameHash(rounds[g]);return rounds[g];}
 function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g].options.find(o=>o[0]===r.secretKey);
  r.result={key:win[0],label:win[1],mult:win[2],at:now(),commit:r.commit,reveal:r.salt,verified:gameHash(r)===r.commit};
@@ -111,14 +111,26 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
   if(u)levels(u);
   return{userId:b.userId,name:b.name,displayId:b.displayId||(u&&u.displayId)||'',picture:b.picture||(u&&u.picture)||'',role:b.role||(u&&u.role)||'member',level:u?u.level:0,vip:u?u.vip:0,svip:u?u.svip:0,choice:b.choice,amount:b.amount,won,pay,at:b.at};});
  const agg={};for(const x of r.payouts){const a=agg[x.userId]||(agg[x.userId]={...x,bet:0,pay:0,net:0});a.bet+=x.amount;a.pay+=x.pay;a.net=a.pay-a.bet;}
- r.winners=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).slice(0,3).map((x,i)=>({...x,rank:i+1}));
+ r.allWinners=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).map((x,i)=>({...x,rank:i+1}));
+ r.winners=r.allWinners.slice(0,3);
  r.losers=Object.values(agg).filter(x=>x.pay===0).sort((a,b)=>b.bet-a.bet);
- db.gameHistory.unshift({roundId:r.id,game:g,commit:r.commit,result:r.result,payouts:r.payouts,winners:r.winners,at:now()});db.gameHistory=db.gameHistory.slice(0,100);save();
- setTimeout(()=>newRound(g),5000);return r;}
+ db.gameHistory.unshift({roundId:r.id,game:g,commit:r.commit,result:r.result,payouts:r.payouts,winners:r.winners,allWinners:r.allWinners,
+  startedAt:r.startedAt||null,endsAt:r.endsAt,at:now(),totalBet:r.payouts.reduce((a,x)=>a+x.amount,0),totalPay:r.payouts.reduce((a,x)=>a+x.pay,0),players:Object.keys(agg).length});
+ db.gameHistory=db.gameHistory.slice(0,100);save();
+ setTimeout(()=>newRound(g),g==='greedy'?9000:5000);return r;}
+function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30).map(h=>{
+  let wins=h.allWinners;
+  if(!wins){const agg={};for(const x of (h.payouts||[])){const a=agg[x.userId||x.name]||(agg[x.userId||x.name]={...x,bet:0,pay:0,net:0});a.bet+=x.amount||0;a.pay+=x.pay||0;a.net=a.pay-a.bet;}
+   wins=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).map((x,i)=>({...x,rank:i+1}));}
+  return{roundId:h.roundId,at:h.at,startedAt:h.startedAt||null,endsAt:h.endsAt||null,result:h.result,winners:wins,
+   players:h.players||new Set((h.payouts||[]).map(x=>x.userId||x.name)).size,
+   totalBet:h.totalBet!=null?h.totalBet:(h.payouts||[]).reduce((a,x)=>a+(x.amount||0),0),
+   totalPay:h.totalPay!=null?h.totalPay:(h.payouts||[]).reduce((a,x)=>a+(x.pay||0),0)};});}
 function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
  return{game:g,roundId:r.id,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,options:GAMES[g].options.map(o=>({key:o[0],label:o[1],mult:o[2]})),
- endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],winners:r.winners||[],losers:r.losers||[],bets:r.bets.map(b=>({name:b.name,displayId:b.displayId||'',picture:b.picture||'',choice:b.choice,amount:b.amount})),
- history:db.gameHistory.filter(h=>h.game===g).slice(0,10)};}
+ startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],winners:r.winners||[],allWinners:r.allWinners||r.winners||[],losers:r.losers||[],
+ bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,choice:b.choice,amount:b.amount,at:b.at||null})),
+ history:db.gameHistory.filter(h=>h.game===g).slice(0,10),scoreboard:scoreboardFor(g)};}
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
 // ---- private chat (mutual follow = friends) ----
