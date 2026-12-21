@@ -2170,3 +2170,138 @@ img{decoding:async}
 .royal-dp.no-frame:before{animation:none;opacity:.32;filter:none}
 .royal-dp.no-frame i{border-color:rgba(255,240,180,.3);animation:none}
 .royal-dp.no-frame .frame-spark{display:none}
+
+/* ===== v74: room top host card — bada, shining, naam movement ke saath ===== */
+/* Koni: top par Sahil Khan words shining + movement, card aur DP bade, room khoobsurat lage */
+.pro-room-top{padding-top:20px;gap:10px}
+.pro-host-card{position:relative;overflow:visible;min-height:104px;padding:8px 14px 10px 24px;border-radius:20px;
+ border:2.5px solid #fbbf24;
+ background:radial-gradient(120% 160% at 12% 0%,rgba(255,215,0,.34),transparent 46%),linear-gradient(102deg,#2a0a4a,#6d0f3c 52%,#991b1b 82%,#b45309)!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 22px rgba(251,191,36,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -12px 24px rgba(0,0,0,.35);
+ animation:hostCardGlow 2.8s ease-in-out infinite}
+@keyframes hostCardGlow{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 16px rgba(251,191,36,.42),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -12px 24px rgba(0,0,0,.35)}
+ 50%{box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 32px rgba(251,191,36,.85),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 24px rgba(0,0,0,.35)}}
+/* card ke andar ghoomti hui light + chamakte sitare (DP frame bahar tak dikhta rahe, is liye alag layer) */
+.pro-host-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:1;
+ background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.95) 0 1.6px,transparent 3px),
+  radial-gradient(circle at 72% 16%,rgba(255,240,180,.95) 0 1.4px,transparent 3px),
+  radial-gradient(circle at 88% 68%,rgba(255,255,255,.9) 0 1.6px,transparent 3px),
+  radial-gradient(circle at 44% 84%,rgba(255,215,0,.9) 0 1.3px,transparent 3px),
+  radial-gradient(circle at 58% 38%,rgba(255,255,255,.75) 0 1.1px,transparent 2.6px);
+ animation:hostSparkle 2.2s ease-in-out infinite alternate}
+@keyframes hostSparkle{from{opacity:.45}to{opacity:1}}
+.pro-host-shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:46%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.42) 45%,rgba(255,215,0,.5) 55%,transparent);
+ animation:shineSweep 3.2s ease-in-out infinite}
+/* DP bada — frame ke wings ke liye container mein jagah, naam ke upar nahi chadhta */
+.pro-host-dp{width:100px;height:88px;margin:0;flex:none;display:flex;align-items:center;justify-content:center;z-index:2}
+.pro-host-av{width:84px;height:84px;border-radius:50%}
+.pro-host-av.worn-frame>img{border-radius:50%}
+.pro-host-av .vip-frame-svg{width:162%;height:130%}
+.pro-lv{bottom:-8px;font-size:13px;padding:2px 11px;background:linear-gradient(90deg,#991b1b,#dc2626,#991b1b);
+ border:1.5px solid #fde68a;box-shadow:0 0 12px rgba(220,38,38,.75),0 3px 8px rgba(0,0,0,.5)}
+.pro-host-info{position:relative;z-index:3;padding:4px 2px 4px 12px;gap:3px;justify-content:center}
+/* naam: bada, gold shining words, shine chalti hui + halki movement */
+.pro-host-name{font-size:24px;line-height:1.12;letter-spacing:.3px;
+ background:linear-gradient(90deg,#fff3b0,#ffb300 28%,#ffffff 50%,#ffd700 72%,#fff3b0);
+ background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:nameShine 2.6s linear infinite,hostNameFloat 2.8s ease-in-out infinite;
+ filter:drop-shadow(0 2px 7px rgba(255,180,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+@keyframes hostNameFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+.pro-host-id{font-size:14.5px;color:#ffe27a;text-shadow:0 0 10px rgba(255,190,0,.65),0 2px 4px rgba(0,0,0,.7)}
+.pro-heat{color:#fff;text-shadow:0 0 9px rgba(255,120,0,.8),0 2px 4px rgba(0,0,0,.7)}
+.pro-wifi{display:none}
+.pro-trophy{position:relative;overflow:hidden;padding:13px 20px;font-size:18px;border-radius:999px;
+ box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 20px rgba(245,158,11,.75),inset 0 1px 0 rgba(255,255,255,.55)}
+.pro-trophy::after{content:"";position:absolute;top:0;bottom:0;left:0;width:48%;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:shineSweep 3.6s ease-in-out infinite}
+.pro-trophy .ic{width:24px;height:24px}
+@media(max-width:560px){
+ /* mobile: trophy right column mein (Back + dots ke neeche), host card ko poori jagah */
+ .pro-room-top{padding-top:18px;padding-right:62px}
+ .pro-host-card{min-height:98px;padding:8px 8px 10px 20px;border-radius:18px}
+ .pro-host-dp{width:92px;height:84px}
+ .pro-host-av{width:78px;height:78px}
+ .pro-host-info{padding-left:10px}
+ .pro-host-name{font-size:21px}
+ .pro-host-id{font-size:12.5px;gap:4px}
+ .pro-trophy{position:absolute;right:0;top:58px;width:60px;max-width:60px;flex-direction:column;gap:2px;
+  padding:8px 3px;border-radius:16px;font-size:12.5px;line-height:1.1}
+ .pro-trophy .ic{width:20px;height:20px}
+ .pro-trophy b{max-width:100%}
+ .pro-dots{top:38px}
+ .pro-room-sub{padding-right:66px;padding-top:6px}
+ .pro-no{font-size:16px}
+ .pro-audience{font-size:13.5px;gap:5px}
+ .pro-aud-av{margin:0 10px}
+ .pro-aud-img{width:36px;height:36px}
+}
+@media(max-width:360px){
+ .pro-host-dp{width:84px}
+ .pro-host-av{width:72px;height:72px}
+ .pro-host-name{font-size:19.5px}
+ .pro-host-id{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .pro-host-card,.pro-host-shine,.pro-host-shine::after,.pro-host-name,.pro-trophy::after{animation:none}
+}
+
+/* ===== v75: mic seats chhote, tarteeb se, pyare — background saaf dikhe ===== */
+/* Koni: bare bare mic gandagi lag rahe the; ab chhote shining circles, barabar grid */
+.demo-room .seats{gap:14px 4px;margin:10px 0 2px;justify-items:center;align-items:start}
+.demo-room .seat{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0;padding:2px 0;gap:1px}
+.demo-room .seat .face,.demo-room .seat-av{width:42px;height:42px;flex:none}
+.demo-room .seat .face{border-width:2.5px;box-shadow:0 4px 12px rgba(0,0,0,.45),0 0 0 2px rgba(255,190,0,.5),0 0 14px rgba(255,200,0,.55),inset 0 2px 6px rgba(255,255,255,.5),inset 0 -6px 10px rgba(0,0,0,.3)}
+.demo-room .seat-ic{width:20px;height:20px}
+.seat-mic-ic{width:18px;height:18px;right:-4px;bottom:-4px;border-width:1.5px}
+.seat-mic-ic .ic{width:11px;height:11px}
+.demo-room .seat-name{font-size:11.5px;font-weight:800;line-height:1.15;margin-top:5px;max-width:100%}
+.demo-room .seat-badges{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:1px}
+.demo-room .seat-badges .badge{font-size:8px;padding:1px 5px;border-radius:6px;line-height:1.25}
+.seat-num{font-size:10px;line-height:1.2}
+.demo-room .mic-on,.demo-room .mic-off{font-size:9.5px;line-height:1.2;font-weight:800}
+.seat-av .vip-frame-svg{width:192%;height:154%}
+.seat-sticker{width:46px;top:0}
+.seat.micon .face{box-shadow:0 0 0 2.5px #7dff9a,0 0 16px rgba(125,255,154,.95)}
+/* Sweet / Family: heart aur majlis waisi hi, seats chhoti aur centre */
+.sweet-seats-wrap,.family-seats-wrap{padding:14px 6px 6px}
+.sweet-heart{width:min(262px,72%)}
+.sweet-room .seats,.family-room .seats{gap:13px 6px;margin:6px 0 0;justify-items:center}
+.sweet-room .seat .face,.family-room .seat .face,.sweet-room .seat-av,.family-room .seat-av{width:44px;height:44px}
+.sweet-room .seat-ic,.family-room .seat-ic{width:22px;height:22px}
+.sweet-room .seat-name,.family-room .seat-name{font-size:11.5px}
+/* Chat: host top-centre waisa hi, 8 seats chhoti do rows mein */
+.chat-room .seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 6px;margin:8px 0 2px;justify-items:center}
+.chat-room .seat .face,.chat-room .seat-av{width:44px;height:44px}
+/* YouTube: screen saaf bada, neeche 8 chhoti seats, red block gaya */
+.yt-room .seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 6px;margin:8px 0 2px;justify-items:center}
+.yt-room .seat{padding-top:2px}
+.yt-room .seat:before{display:none}
+.yt-room .seat .face,.yt-room .seat-av{width:38px;height:38px}
+.yt-room .seat-name{font-size:11px;margin-top:5px}
+/* Couple: sirf 2 seats, centre mein thodi badi magar saaf suthri */
+.couple-room .seats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px;margin:12px auto 4px;gap:16px 24px;justify-items:center}
+.couple-room .seat .face,.couple-room .seat-av{width:56px;height:56px}
+.couple-room .seat-ic{width:26px;height:26px}
+.couple-room .seat-name{font-size:13px}
+/* Meeting: 4 seats ek saaf row mein */
+.meeting-room .seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 6px;justify-items:center}
+.meeting-room .seat .face,.meeting-room .seat-av{width:44px;height:44px}
+@media(max-width:520px){
+ .demo-room .seat .face,.demo-room .seat-av{width:39px;height:39px}
+ .demo-room .seats{gap:12px 3px}
+ .sweet-room .seat .face,.family-room .seat .face,.sweet-room .seat-av,.family-room .seat-av{width:40px;height:40px}
+ .sweet-room .seats,.family-room .seats{gap:12px 4px}
+ .sweet-heart{width:min(238px,70%)}
+ .chat-room .seat .face,.chat-room .seat-av{width:40px;height:40px}
+ .chat-room .seats{gap:12px 4px}
+ .yt-room .seat .face,.yt-room .seat-av{width:35px;height:35px}
+ .yt-room .seats{gap:10px 4px}
+ .couple-room .seat .face,.couple-room .seat-av{width:52px;height:52px}
+ .couple-room .seats{max-width:240px}
+ .meeting-room .seat .face,.meeting-room .seat-av{width:40px;height:40px}
+}
+@media(max-width:360px){
+ .demo-room .seat .face,.demo-room .seat-av{width:36px;height:36px}
+ .demo-room .seat-name{font-size:10.5px}
+}

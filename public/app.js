@@ -342,8 +342,9 @@ function themeImgTag(th){return `<img class="room-bg" src="${themeSrc(th)}" alt=
 function patchThemeDom(){if(!room||view!=='room')return false;const img=document.querySelector('.room-stage .room-bg');if(!img)return false;
  const th=cat&&cat.themes?cat.themes.find(x=>x.id===room.theme):null;const src=themeSrc(th);
  if(img.getAttribute('src')!==src)img.setAttribute('src',src);return true;}
+function fmtTrophy(n){n=+n||0;if(n<10000)return n.toLocaleString();let u=n<1e6?['K',1e3]:n<1e9?['M',1e6]:['B',1e9];let v=n/u[1];if(v>=999.5&&u[0]!=='B'){u=u[0]==='K'?['M',1e6]:['B',1e9];v=n/u[1];}return (v>=100?Math.round(v):(Math.round(v*10)/10).toString().replace(/\.0$/,''))+u[0];}
 function patchRoomMeta(){if(!room)return;const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
- set('room-trophy-count',room.giftTotal?room.giftTotal.toLocaleString():'0');
+ set('room-trophy-count',fmtTrophy(room.giftTotal));
  const heat=$('room-heat');if(heat)heat.innerHTML=icon('flame','ic sm')+' '+(room.giftTotal||0).toLocaleString();
  set('room-no','NO.'+(room.giftTotal?'1':'30+'));
  set('room-online-count',roomOnline(room).online+' online');
@@ -785,12 +786,13 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
  <section class="card room-stage demo-room ${esc(room.type||'chat')}-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
   <div class="pro-room-top">
     <button class="pro-host-card" onclick="openTopGifters()" title="Top gifters">
+      <span class="pro-host-shine" aria-hidden="true"></span>
       <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||0}</span></span>
       <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
       <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat" id="room-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
       <span class="pro-wifi" title="Online">📶</span>
     </button>
-    <button class="pro-trophy" onclick="openTopGifters()" aria-label="Top gifters">${icon('trophy','ic')}<b id="room-trophy-count">${room.giftTotal?room.giftTotal.toLocaleString():'0'}</b></button>
+    <button class="pro-trophy" onclick="openTopGifters()" aria-label="Top gifters ${(room.giftTotal||0).toLocaleString()}">${icon('trophy','ic')}<b id="room-trophy-count">${fmtTrophy(room.giftTotal)}</b></button>
     <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
   </div>
   <div class="pro-room-sub">
