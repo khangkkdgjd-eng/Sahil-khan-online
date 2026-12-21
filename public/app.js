@@ -387,7 +387,7 @@ function fmtTrophy(n){n=+n||0;if(n<10000)return n.toLocaleString();let u=n<1e6?[
 function patchRoomMeta(){if(!room)return;const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
  set('room-trophy-count',fmtTrophy(room.giftTotal));
  const heat=$('room-heat');if(heat)heat.innerHTML=icon('flame','ic sm')+' '+(room.giftTotal||0).toLocaleString();
- set('room-no','NO.'+(room.giftTotal?'1':'30+'));
+ set('room-no',room.rank?'NO.'+room.rank:'NO.30+');
  set('room-online-count',roomOnline(room).online+' online');
  set('room-inside-count','• '+roomOnline(room).total+' inside');}
 let audioCtx=null;
@@ -755,9 +755,9 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <span class="home-pastel-tools"><button class="fav-btn ${favs.includes(r.id)?'on':''}" onclick="toggleFav('${r.id}')" aria-label="Favorite">🤍</button>
    ${r.ownerId===me.id?`<span class="home-tools-row"><button class="camera-btn" onclick="roomCoverInfo()" aria-label="Room cover">📷</button>
    <button class="trash-btn" onclick="deleteMyRoom('${r.id}')" aria-label="Delete room">🗑️</button></span>`:''}</span></article>`;};
- const golden=(r,i)=>{const rank=rooms.indexOf(r)+1;return `<div class="home-golden-wrap"><div class="home-golden">
+ const golden=(r,i)=>{const rank=r.rank||0;return `<div class="home-golden-wrap"><div class="home-golden">
   <button onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}"><img src="${roomCover(r)}" alt="">
-  <span class="home-golden-shade"></span>${rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
+  <span class="home-golden-shade"></span>${rank&&rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
   <span class="home-golden-tag">${esc(tag(r).slice(1))}</span><span class="home-golden-flag">${flag(r.country)}</span>
   <span class="home-golden-online"><span class="online-dot-live"></span>${roomOnline(r).online} online</span>
   <span class="home-golden-host">${r.ownerPicture?`<img src="${esc(r.ownerPicture)}" alt="">`:`<i>${esc((r.ownerName||'S').charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b><em class="home-golden-lv">Lv${r.ownerLevel||0}</em></span></button></div>
@@ -812,7 +812,7 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  return'assets/cover-party.webp';}
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
-window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;view='room';window._pendingEntry=jd.entry||null;
+window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
   events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
@@ -914,7 +914,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
     <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
   </div>
   <div class="pro-room-sub">
-    <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">NO.${room.giftTotal?'1':'30+'}</span></span>
+    <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">${room.rank?'NO.'+room.rank:'NO.30+'}</span></span>
     <span class="pro-audience" title="Tap to see room members" onclick="openRoomMembers()" style="cursor:pointer"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${roomOnline(room).total} inside</small></span>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
@@ -1404,7 +1404,7 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();syncRtc();
   toast(on?'Mic on — voice live hai 🎤':'Mic muted — song phir bhi chalega 🎵');}
  catch(e){mine.mic=!on;if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=!on);patchRoomDom();toast(e.message)}};
-window.leaveRoom=async()=>{stopSong();stopRtc(true);if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
+window.leaveRoom=async()=>{stopSong();stopRtc(true);window._lastRoomId=null;if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
 window._pendingChats={};
@@ -1497,7 +1497,7 @@ window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, the
  <div class="gift-ids">${giftIdCardsHtml()}</div>
  <p class="gift-to-summary" id="gift-to-summary">${sel?'🎁 Gift jayega: <b>'+esc(displayUser(sel).name)+'</b> <span class="gold-id">ID '+esc(sel.displayId)+'</span> — ab gift tap karein':'Pehle upar se ek ID select karein'}</p>
  <div class="level-bar"><span>Lv${me.level}</span><i style="width:${(()=>{const lo=me.levelXp||0,hi=me.nextLevelXp||lo;return Math.max(0,Math.min(100,Math.round(((me.xp||0)-lo)/Math.max(1,hi-lo)*100)));})()}%"></i><span>${me.level>=100?'MAX':'Lv'+(me.level+1)}</span></div>
- <p class="hint center" style="margin:2px 0 6px">${me.level>=100?'👑 MAX Level 100 — is se upar level nahi, aap sab se top par hain!':`${(me.xp||0).toLocaleString()} XP • Lv${me.level+1} ke liye ${Math.max(0,(me.nextLevelXp||0)-(me.xp||0)).toLocaleString()} XP aur — Lv20 tak asaan, uske baad mushkil, max Lv100. Gift bhejne aur milne dono se level badhta hai, aur level kabhi kam nahi hota 👑`}</p>
+ <p class="hint center" style="margin:2px 0 6px">${me.level>=100?'👑 MAX Level 100 — is se upar level nahi, aap sab se top par hain!':`${(me.xp||0).toLocaleString()} XP • ${Math.max(0,(me.nextLevelXp||0)-(me.xp||0)).toLocaleString()} XP to Lv${me.level+1} — easy till Lv20, harder after, max Lv100. Your level grows only when YOU send gifts, and the room you send in grows too. Level never drops 👑`}</p>
  <div class="gift-qty-row"><span>Quantity</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
  <div class="chips">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
  <div class="grid">${(()=>{let list=cat.gifts.filter(g=>g.cat===giftTab);
@@ -2569,7 +2569,7 @@ window.giftFromProfile=(id,name)=>{
  <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
  <div class="grid">${list.map(g=>`<button class="item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Gifts loading…</p>'}</div>
  <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
-window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo});
+window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo,roomId:(room&&room.id)||window._lastRoomId||undefined});
  me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);cpToast(d);
  if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,d.cp&&d.cp.cpGift?{cp:true,cpLevel:d.cp.partner?d.cp.level:0}:null);if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
@@ -3041,7 +3041,7 @@ window.openDmGifts=()=>{const cats=['CP','Recommend','Relation','Lucky','Event',
   <div class="grid">${list.map(g=>`<button class="item" onclick="sendDmGift('${g.id}')">${art(g.name,g.cat)}
    <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
    ||'<p class="hint">Nothing here yet</p>'}</div>`);};
-window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty});
+window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty,roomId:(room&&room.id)||window._lastRoomId||undefined});
  if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName==='Pyara Song'?16000:undefined,d.cp&&d.cp.cpGift?{cp:true,cpLevel:d.cp.partner?d.cp.level:0}:null);}};
 window.followUser=async(id,after)=>{try{const d=await post('/api/follow',{userId:id});me=d.user;
   await refreshDmSummary();
