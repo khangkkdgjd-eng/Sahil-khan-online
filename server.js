@@ -63,17 +63,24 @@ const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Appl
  supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
  football:{name:'Bounty Football',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'⚽ x'+m,m])}};
 let rounds={};
-function newRound(g){rounds[g]={id:id(),game:g,endsAt:now()+30000,bets:[],result:null};return rounds[g];}
-function settle(g){const r=rounds[g];if(!r||r.result)return r;const opts=GAMES[g].options;
- const win=opts[crypto.randomInt(opts.length)];r.result={key:win[0],label:win[1],mult:win[2],at:now()};
+const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+r.salt).digest('hex');
+function newRound(g){const opts=GAMES[g].options,win=opts[crypto.randomInt(opts.length)];
+ rounds[g]={id:id(),game:g,endsAt:now()+30000,bets:[],result:null,secretKey:win[0],salt:crypto.randomBytes(16).toString('hex')};
+ rounds[g].commit=gameHash(rounds[g]);return rounds[g];}
+function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g].options.find(o=>o[0]===r.secretKey);
+ r.result={key:win[0],label:win[1],mult:win[2],at:now(),commit:r.commit,reveal:r.salt,verified:gameHash(r)===r.commit};
  r.payouts=r.bets.map(b=>{const won=b.choice===win[0];const pay=won?b.amount*win[2]:0;
   const u=db.users.find(x=>x.id===b.userId);if(u&&pay&&u.role!=='owner')u.coins+=pay;if(u&&pay)u.xp=(u.xp||0)+pay;
-  return{name:b.name,choice:b.choice,amount:b.amount,won,pay};});
- db.gameHistory.unshift({game:g,result:r.result,payouts:r.payouts,at:now()});db.gameHistory=db.gameHistory.slice(0,100);save();
+  if(u)levels(u);
+  return{userId:b.userId,name:b.name,displayId:b.displayId||(u&&u.displayId)||'',picture:b.picture||(u&&u.picture)||'',role:b.role||(u&&u.role)||'member',level:u?u.level:0,vip:u?u.vip:0,svip:u?u.svip:0,choice:b.choice,amount:b.amount,won,pay,at:b.at};});
+ const agg={};for(const x of r.payouts){const a=agg[x.userId]||(agg[x.userId]={...x,bet:0,pay:0,net:0});a.bet+=x.amount;a.pay+=x.pay;a.net=a.pay-a.bet;}
+ r.winners=Object.values(agg).filter(x=>x.pay>0).sort((a,b)=>b.pay-a.pay||b.net-a.net).slice(0,3).map((x,i)=>({...x,rank:i+1}));
+ r.losers=Object.values(agg).filter(x=>x.pay===0).sort((a,b)=>b.bet-a.bet);
+ db.gameHistory.unshift({roundId:r.id,game:g,commit:r.commit,result:r.result,payouts:r.payouts,winners:r.winners,at:now()});db.gameHistory=db.gameHistory.slice(0,100);save();
  setTimeout(()=>newRound(g),5000);return r;}
 function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
- return{game:g,name:GAMES[g].name,options:GAMES[g].options.map(o=>({key:o[0],label:o[1],mult:o[2]})),
- endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],bets:r.bets.map(b=>({name:b.name,choice:b.choice,amount:b.amount})),
+ return{game:g,roundId:r.id,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,options:GAMES[g].options.map(o=>({key:o[0],label:o[1],mult:o[2]})),
+ endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],winners:r.winners||[],losers:r.losers||[],bets:r.bets.map(b=>({name:b.name,displayId:b.displayId||'',picture:b.picture||'',choice:b.choice,amount:b.amount})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10)};}
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
@@ -274,7 +281,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{message:msg});}
    if(action==='chat'||action==='sticker'){const text=action==='sticker'?'🐱 '+clean(b.sticker,40):clean(b.text,500);
     if(!text)return send(res,400,{error:'Empty'});
-    const msg={id:id(),roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,text,
+    const cid=clean(b.cid,40);
+    if(cid){const dup=db.messages.find(m=>m.cid===cid&&m.roomId===room.id&&m.userId===u.id);
+     if(dup)return send(res,200,{message:dup});}
+    const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,text,
      sticker:action==='sticker'?clean(b.sticker,40):null,seat:(room.seats.find(s=>s.userId===u.id)||{}).n||null,at:now()};
     db.messages.push(msg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
     save();broadcast(room.id,'chat',msg);return send(res,200,{message:msg});}
@@ -331,14 +341,16 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   const gm=/^\/api\/games\/(greedy|supercar|football)(\/bet)?$/.exec(p);
   if(gm){const g=gm[1];
    if(!gm[2])return send(res,200,roundView(g));
-   if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
    if(db.settings.games&&db.settings.games[g]===false)return send(res,403,{error:'Game disabled by Owner'});
    let r=rounds[g]||newRound(g);if(r.result||now()>=r.endsAt-1000)return send(res,409,{error:'Round closing — wait for next round'});
    const opt=GAMES[g].options.find(o=>o[0]===b.choice);if(!opt)return send(res,400,{error:'Choose an option'});
-   const amount=Math.floor(Number(b.amount)||0);const mn=(db.settings.games||{}).minBet||10,mx=(db.settings.games||{}).maxBet||1000000;if(amount<mn||amount>mx)return send(res,400,{error:'Bet '+mn+'–'+mx+' coins'});
+   const amount=Number(b.amount);const mn=(db.settings.games||{}).minBet||10,mx=(db.settings.games||{}).maxBet||1000000;
+   if(!Number.isSafeInteger(amount)||amount<mn||amount>mx)return send(res,400,{error:'Bet '+mn+'–'+mx+' coins'});
+   const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g)});
    if(u.role!=='owner'&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
    if(u.role!=='owner')u.coins-=amount;
-   r.bets.push({userId:u.id,name:u.name,choice:b.choice,amount,at:now()});save();
+   r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,choice:b.choice,amount,at:now()});save();
    return send(res,200,{ok:true,user:pub(u),round:roundView(g)});}
   if(p==='/api/minigame'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const amount=Math.min(100000,Math.max(10,Math.floor(Number(b.amount)||100)));
