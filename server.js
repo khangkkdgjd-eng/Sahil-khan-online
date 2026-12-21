@@ -142,6 +142,28 @@ function cpStateFor(u){if(!u)return{cp:null,incoming:[],outgoing:[]};
  return{cp:cpViewFor(u.id),
   incoming:(db.cpRequests||[]).filter(r=>r.toId===u.id&&r.status==='pending').map(cpRequestView),
   outgoing:(db.cpRequests||[]).filter(r=>r.fromId===u.id&&r.status==='pending').map(cpRequestView)};}
+/* CP proposal PM (Koni): proposal partner ke Private Message mein jata hai —
+   Chat tab -> sender ka naam -> card par Accept/Reject. Friend hona zaroori
+   nahi, warna partner proposal dekh hi nahi sakta. Purane pending proposals
+   (v81 se pehle bheje hue) bhi PM mein backfill ho jate hain. */
+function pushCpPm(fromId,toId,request,kind,text,at){
+ db.privateMessages=db.privateMessages||[];
+ const msg={id:id(),cid:null,fromId,toId,type:'cp',cpKind:kind,
+  cpRequestId:request?request.id:null,text,at:at||now(),readAt:null};
+ db.privateMessages.push(msg);
+ if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);
+ return msg;}
+function ensureCpProposalPms(){let changed=false;
+ for(const r of db.cpRequests||[]){if(r.status!=='pending')continue;
+  const has=(db.privateMessages||[]).some(m=>m.type==='cp'&&m.cpKind==='proposal'&&m.cpRequestId===r.id);
+  if(!has){const from=db.users.find(x=>x.id===r.fromId);
+   pushCpPm(r.fromId,r.toId,r,'proposal',
+    '💞 CP Proposal — '+(from?from.name:'Member')+' aapko CP partner banana chahta hai',r.at);
+   changed=true;}}
+ if(changed)save();return changed;}
+function cpPmView(m){if(!m||m.type!=='cp')return m;
+ const r=(db.cpRequests||[]).find(x=>x.id===m.cpRequestId);
+ return{...m,cpStatus:r?r.status:(m.cpKind==='proposal'?'pending':m.cpKind)};}
 function broadcastCpRooms(userIds,text){for(const room of db.rooms||[]){
   if(!(room.members||[]).some(m=>userIds.includes(m.userId)))continue;
   try{broadcast(room.id,'room',roomView(room));if(text)broadcast(room.id,'party',{tool:'CP',text,by:'Sahil Khan'});}catch(_){}}}
@@ -172,16 +194,31 @@ function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.fi
   fromCp:from?cpLite(from.id):null,toCp:to?cpLite(to.id):null};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
+/* Room members ki safai — count hamesha sach (Koni glitch: 2 bande, count 3).
+   Duplicate entry (ek hi userId dobara), unknown user, explicit offline
+   (Exit/Logout) aur grace (5 minute) se purana ghost — sab hat jata hai,
+   uski seat bhi khaali. Minimize wala banda grace ke andar rehta hai. */
+function pruneRoomMembers(room){if(!room)return false;
+ const seen=new Set(),kept=[];let changed=false;
+ for(const m of room.members||[]){
+  if(!m||!m.userId||seen.has(m.userId)){changed=true;continue;}
+  const usr=db.users.find(x=>x.id===m.userId);
+  if(!usr||explicitOffline.has(m.userId)){changed=true;continue;}
+  const ts=presence.get(m.userId)||usr.lastSeen||0;
+  if(now()-ts>ONLINE_GRACE_MS){changed=true;continue;}
+  seen.add(m.userId);kept.push(m);}
+ if(kept.length!==(room.members||[]).length)changed=true;
+ room.members=kept;
+ const seatSeen=new Set();
+ for(const st of room.seats||[]){if(!st.userId)continue;
+  if(!seen.has(st.userId)||seatSeen.has(st.userId)){st.userId=null;st.name=null;st.mic=false;changed=true;}
+  else seatSeen.add(st.userId);}
+ return changed;}
 /* Ghost cleanup: grace period (5 minute) se zyada heartbeat na aaye to hi
    room se leave + seat khaali + offline. Us se pehle banda room mein baitha
    online nazar aata hai. Room khud saved rehta hai. */
 setInterval(()=>{let changed=false;for(const room of db.rooms||[]){
-  const stale=(room.members||[]).filter(m=>{const usr=db.users.find(x=>x.id===m.userId);
-   const ts=presence.get(m.userId)||(usr&&usr.lastSeen)||0;return now()-ts>ONLINE_GRACE_MS;});
-  if(!stale.length)continue;const ids=new Set(stale.map(m=>m.userId));
-  room.members=room.members.filter(m=>!ids.has(m.userId));
-  room.seats.forEach(s=>{if(ids.has(s.userId)){s.userId=null;s.name=null;s.mic=false;}});
-  changed=true;try{broadcast(room.id,'room',roomView(room));}catch(_){}}
+  if(pruneRoomMembers(room)){changed=true;try{broadcast(room.id,'room',roomView(room));}catch(_){}}}
  if(changed)save();},20000);
 const rtcSignals=new Map(); // roomId -> recent voice signals, replayed when a member's SSE (re)connects so an offer sent before they were listening is never lost
 function storeRtcSignal(roomId,sig){const arr=rtcSignals.get(roomId)||[];arr.push(sig);
@@ -225,13 +262,15 @@ function roomRankOf(room,user){const r=roomRoleOf(room,user);return r==='owner'?
 function roomRankById(room,userId){if(!userId)return 0;if(room.ownerId===userId)return 3;
  const u=db.users.find(x=>x.id===userId);if(u&&u.role==='owner')return 3;
  const a=(room.admins||{})[userId];return a==='super'?2:a==='admin'?1:0;}
-function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
+function roomView(r){if(pruneRoomMembers(r))save();
+ const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
+ const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
-  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,roomRole:m.roomRole||null,vip:m.vip,svip:m.svip,level:m.level||0,equipped:m.equipped||{}})),admins:r.admins||{},ownerLevel:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return !!(o&&o.customDp);})(),
- seatedCount:(r.seats||[]).filter(s=>s.userId).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
+ memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,roomRole:m.roomRole||null,vip:m.vip,svip:m.svip,level:m.level||0,equipped:m.equipped||{},seat:m.seat||null,audience:!!m.audience})),admins:r.admins||{},ownerLevel:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return !!(o&&o.customDp);})(),
+ seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:(()=>{const g=generousFor(r.id);return g.daily.slice(0,3);})(),generous:generousFor(r.id)};}
 // ---- games (server decides result; bets locked before result) ----
 const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Apple',3],['banana','🍌 Banana',6],['lemon','🍋 Lemon',8],['watermelon','🍉 Watermelon',12],['bar','⭐ BAR',30]]},
@@ -301,8 +340,9 @@ function dmIntimacy(a,b){const msgs=dmBetween(a,b).length;
  return msgs+Math.floor(giftCoins/100)+relPts;}
 function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]||null;
  return{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),
+  cpProposal:(db.cpRequests||[]).some(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending'),
   unread:msgs.filter(m=>m.toId===u.id&&!m.readAt).length,
-  lastMessage:last?{type:last.type,text:last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
+  lastMessage:last?{type:last.type,text:last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
 const staticCache=new Map();
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
@@ -375,7 +415,13 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/me'){const mu=currentUser(req);touchPresence(mu,false);return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
   const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false);
   if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   if(b.online===false){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();save();}else touchPresence(u,true); /* away:true = minimize, grace yahin se shuru */
+   if(b.online===false){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();
+     for(const r of db.rooms||[]){if((r.members||[]).some(m=>m.userId===u.id)||(r.seats||[]).some(x=>x.userId===u.id)){
+      r.members=(r.members||[]).filter(m=>m.userId!==u.id);
+      r.seats.forEach(x=>{if(x.userId===u.id){x.userId=null;x.name=null;x.mic=false;}});
+      try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
+     save();}else touchPresence(u,true); /* away:true = minimize, grace yahin se shuru */
+   ensureCpProposalPms();
    const cpPend=(db.cpRequests||[]).filter(r=>r.toId===u.id&&r.status==='pending');
    return send(res,200,{ok:true,online:isOnline(u),unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length,
     cpPending:cpPend.length,cpLatest:cpPend.length?cpRequestView(cpPend[cpPend.length-1]):null});}
@@ -412,6 +458,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      incoming:(()=>{const r=(db.cpRequests||[]).find(x=>x.fromId===t.id&&x.toId===u.id&&x.status==='pending');return r?cpRequestView(r):null;})(),
      outgoing:(()=>{const r=(db.cpRequests||[]).find(x=>x.fromId===u.id&&x.toId===t.id&&x.status==='pending');return r?cpRequestView(r):null;})()}:null});}
   if(p==='/api/dm/inbox'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
+   ensureCpProposalPms();
    const ids=new Set([...(u.following||[]),
     ...db.users.filter(x=>(x.following||[]).includes(u.id)).map(x=>x.id),
     ...(db.privateMessages||[]).filter(m=>m.fromId===u.id||m.toId===u.id).map(m=>m.fromId===u.id?m.toId:m.fromId)]);
@@ -425,13 +472,19 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(dmm&&(req.method==='GET'||req.method==='POST')){if(!u)return send(res,401,{error:'Login required'});
    const t=db.users.find(x=>x.id===dmm[1]);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
    if(req.method==='GET'){const since=parseInt(url.searchParams.get('since')||'0',10);
+    ensureCpProposalPms();
     let changed=false;for(const m of db.privateMessages||[])if(m.fromId===t.id&&m.toId===u.id&&!m.readAt){m.readAt=now();changed=true;}
     if(changed)save();
-    const msgs=dmBetween(u.id,t.id).filter(m=>m.at>since).slice(-200);
-    return send(res,200,{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),messages:msgs,me:pub(u)});}
+    const msgs=dmBetween(u.id,t.id).filter(m=>m.at>since||m.type==='cp').slice(-200).map(cpPmView);
+    const relG=relationOf(u,t);
+    relG.cpThread=!!cpBondOf(u.id)&&cpPartnerId(cpBondOf(u.id),u.id)===t.id
+     ||(db.cpRequests||[]).some(r=>((r.fromId===u.id&&r.toId===t.id)||(r.fromId===t.id&&r.toId===u.id))&&['pending','accepted'].includes(r.status));
+    return send(res,200,{user:pub(t),relation:relG,intimacy:dmIntimacy(u.id,t.id),messages:msgs,me:pub(u)});}
    const b=await readBody(req);const rel=relationOf(u,t);
    if(u.blocked||t.blocked)return send(res,403,{error:'Blocked by Owner'});
-   if(!rel.friend)return send(res,403,{error:rel.follower?'Follow back first — phir chat hogi':'Friend banein pehle — dono follow karein, phir chat hogi',relation:rel});
+   const cpThread=!!cpBondOf(u.id)&&cpPartnerId(cpBondOf(u.id),u.id)===t.id
+    ||(db.cpRequests||[]).some(r=>((r.fromId===u.id&&r.toId===t.id)||(r.fromId===t.id&&r.toId===u.id))&&['pending','accepted'].includes(r.status));
+   if(!rel.friend&&!cpThread)return send(res,403,{error:rel.follower?'Follow back first — phir chat hogi':'Friend banein pehle — dono follow karein, phir chat hogi',relation:rel});
    const type=['text','voice','image','gift'].includes(b.type)?b.type:'text';
    const cid=clean(b.cid,80);
    if(cid){const dup=(db.privateMessages||[]).find(m=>m.cid===cid&&m.fromId===u.id&&m.toId===t.id);
@@ -570,10 +623,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{messages:db.messages.filter(m=>m.roomId===room.id&&m.at>since).slice(-100)});}
    if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});
    const b=req.method==='POST'?await readBody(req):{};
-   if(action==='join'){levels(u);
-     room.members=room.members.filter((m,i,a)=>a.findIndex(x=>x.userId===m.userId)===i);
+   if(action==='join'){levels(u);pruneRoomMembers(room);
      if(!room.members.some(m=>m.userId===u.id))
-      levels(u);room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}});
+      room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}});
     save();broadcast(room.id,'room',roomView(room));
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=ei?{name:u.name,item:ei.name}:null;if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
@@ -636,6 +688,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const canTouch=targetId=>targetId===u.id||u.role==='owner'||roomRankById(room,targetId)<rank;
     if(b.action==='take'){if(seat.locked&&!isHost)return send(res,403,{error:'Seat locked by host'});if(seat.userId&&seat.userId!==u.id)return send(res,409,{error:'Seat taken'});
      room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
+     pruneRoomMembers(room);
+     if(!room.members.some(m=>m.userId===u.id)){levels(u);
+      room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}});}
      seat.userId=u.id;seat.name=u.name;seat.mic=true;seat.locked=false;seat.ownerMuted=false;}
     else if(b.action==='leave'||b.action==='down'){
      if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Down sirf Admin/Super Admin/Owner kar sakta hai'});
@@ -863,7 +918,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
 
   /* ===== CP process: propose / accept / reject / cancel / break ===== */
   if(p==='/api/cp/mine'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
-   return send(res,200,cpStateFor(u));}
+   ensureCpProposalPms();return send(res,200,cpStateFor(u));}
   if(p==='/api/cp/propose'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const b=await readBody(req);
    const t=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
@@ -875,9 +930,11 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if((db.cpRequests||[]).some(r=>r.fromId===u.id&&r.toId===t.id&&r.status==='pending'))
     return send(res,409,{error:'Proposal pehle se bheja hua hai — jawab ka wait karein'});
    const rev=(db.cpRequests||[]).find(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending');
-   if(rev)return send(res,409,{error:t.name+' ne aapko pehle hi CP proposal bheja hai — Profile mein Accept karein',request:cpRequestView(rev)});
+   if(rev)return send(res,409,{error:t.name+' ne aapko pehle hi CP proposal bheja hai — Chat (PM) mein Accept karein',request:cpRequestView(rev)});
    const r={id:id(),fromId:u.id,toId:t.id,status:'pending',at:now()};
-   db.cpRequests=db.cpRequests||[];db.cpRequests.push(r);saveNow();
+   db.cpRequests=db.cpRequests||[];db.cpRequests.push(r);
+   pushCpPm(u.id,t.id,r,'proposal','💞 CP Proposal — '+u.name+' aapko CP partner banana chahta hai');
+   saveNow();
    return send(res,200,{request:cpRequestView(r),cpState:cpStateFor(u)});}
   if(p==='/api/cp/respond'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const b=await readBody(req);
@@ -885,7 +942,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(!r||r.status!=='pending')return send(res,404,{error:'Proposal nahi mila ya khatam ho gaya'});
    if(r.toId!==u.id)return send(res,403,{error:'Sirf jisko proposal mila hai wohi jawab de sakta hai'});
    const from=db.users.find(x=>x.id===r.fromId);
-   if(!b.accept){r.status='rejected';r.respondedAt=now();saveNow();
+   if(!b.accept){r.status='rejected';r.respondedAt=now();
+    pushCpPm(u.id,r.fromId,r,'rejected','💔 CP Proposal reject ho gaya — '+u.name+' ne mana kar diya');
+    saveNow();
     return send(res,200,{ok:true,rejected:true,cpState:cpStateFor(u)});}
    if(cpBondOf(u.id))return send(res,409,{error:'Aapka CP pehle se hai'});
    if(cpBondOf(r.fromId))return send(res,409,{error:(from?from.name:'Member')+' ka CP pehle se ban gaya hai'});
@@ -894,6 +953,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    db.cpBonds=db.cpBonds||[];db.cpBonds.push(bond);
    /* baaki pending proposals dono ke khatam — ek CP rule */
    for(const x of db.cpRequests)if(x.status==='pending'&&(x.fromId===u.id||x.toId===u.id||x.fromId===r.fromId||x.toId===r.fromId))x.status='cancelled';
+   pushCpPm(u.id,r.fromId,r,'accepted','💞 CP Accepted! '+((from&&from.name)||'Member')+' aur '+u.name+' ab CP partners hain — CP Lv1 💞');
    saveNow();
    broadcastCpRooms([u.id,r.fromId],'💞 '+((from&&from.name)||'Member')+' aur '+u.name+' ab CP partners hain! CP Lv1 💞');
    return send(res,200,{ok:true,cp:cpViewFor(u.id),cpState:cpStateFor(u),user:pub(u)});}
@@ -902,7 +962,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const r=(db.cpRequests||[]).find(x=>x.id===b.id&&x.status==='pending');
    if(!r)return send(res,404,{error:'Proposal nahi mila'});
    if(r.fromId!==u.id)return send(res,403,{error:'Sirf bhejne wala proposal cancel kar sakta hai'});
-   r.status='cancelled';saveNow();return send(res,200,{ok:true,cpState:cpStateFor(u)});}
+   r.status='cancelled';
+   pushCpPm(u.id,r.toId,r,'cancelled','💞 CP Proposal cancel ho gaya — '+u.name+' ne wapas le liya');
+   saveNow();return send(res,200,{ok:true,cpState:cpStateFor(u)});}
   if(p==='/api/cp/break'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const bond=cpBondOf(u.id);if(!bond)return send(res,404,{error:'Aapka koi CP nahi hai'});
    const pid=cpPartnerId(bond,u.id),partner=db.users.find(x=>x.id===pid);
