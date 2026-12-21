@@ -853,7 +853,6 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   body=`<button class="home-celebration" onclick="openEvents()" aria-label="Sahil Khan Monthly Time-limit Bonus — open events">
    <img src="/assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
    <span class="home-celebration-text"><b>Sahil Khan Monthly<br>Time-limit Bonus</b><small>Receive for free on 1st, 10th, 20th day of each month</small></span></button>
-   <div class="home-moments-strip">${(live.length?live:rooms).slice(0,3).map(r=>`<button onclick="joinRoom('${r.id}')"><img src="${roomCover(r)}" alt=""><span>🤍 ${esc(r.name)} — ${esc(r.ownerName)}</span></button>`).join('')||`<button onclick="openEvents()"><span>🤍 ${esc(ticker)}</span></button>`}</div>
    <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
    <button class="country-more" onclick="roomFilter.allCountries=!roomFilter.allCountries;renderHome()" aria-label="All countries">${roomFilter.allCountries?'▴':'▾'}</button></div>
    ${roomFilter.allCountries?`<div class="home-all-countries">${(cat.countries||[]).map(c=>`<button class="${roomFilter.country===c?'on':''}" onclick="setRoomFilter('country','${esc(c)}')">${flag(c)} ${esc(c)}</button>`).join('')}</div>`:''}

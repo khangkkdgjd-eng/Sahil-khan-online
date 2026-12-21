@@ -1529,16 +1529,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .svip-progress div i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe27a,#fff)}
 .svip-progress em{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-style:normal;
  background:#fff;color:#92400e;font-size:11px;padding:1px 8px;border-radius:99px}
-/* Home moments strip (yellow, screenshot) */
-.home-moments-strip{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:14px;border-radius:24px;
- background:linear-gradient(165deg,#fbbf24,#f59e0b);box-shadow:0 12px 30px rgba(245,158,11,.4)}
-.home-moments-strip button{display:flex;align-items:center;gap:10px;background:#ffffff55;border:none;text-align:left;
- border-radius:99px;padding:6px 14px 6px 6px;font-weight:700;color:#451a03}
-.home-moments-strip img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff}
-.home-moments-strip button:nth-child(2){margin-left:36px}.home-moments-strip button:nth-child(3){margin-left:72px}
-@media(max-width:520px){.vip-card-row h2{font-size:36px}.vip-crest{width:78px;height:78px}
- .home-moments-strip button:nth-child(3){margin-left:36px}.svip-crest-big{width:168px;height:168px}}
 
+@media(max-width:520px){.vip-card-row h2{font-size:36px}.vip-crest{width:78px;height:78px}.svip-crest-big{width:168px;height:168px}}
+/* v94: home Party clean — yellow moments strip removed, pills/rooms move up */
+.home-countries{margin-top:14px}
 /* v41 Greedy scoreboard + last-5-seconds player DPs + 5s winner podium */
 .podium-when{text-align:center;font-weight:900;font-size:10.5px;color:#7c2d12;margin-top:2px}
 .scoreboard-btn{display:block;width:100%;margin-top:10px;padding:12px;border:none;border-radius:14px;cursor:pointer;
