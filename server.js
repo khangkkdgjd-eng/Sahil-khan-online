@@ -27,16 +27,17 @@ function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+
 function checkPw(pw,stored){const[s,h]=String(stored||'').split(':');if(!s||!h)return false;try{return crypto.timingSafeEqual(Buffer.from(h,'hex'),crypto.scryptSync(pw,s,64));}catch(_){return false;}}
 const sign=v=>crypto.createHmac('sha256',SECRET).update(v).digest('hex');
 const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2592000}; SameSite=Lax`;
-function currentUser(req){const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');if(!m)return null;const[uid,sig]=decodeURIComponent(m[1]).split('.');if(!uid||sig!==sign(uid))return null;return db.users.find(u=>u.id===uid)||null;}
+const sessionToken=uid=>uid+'.'+sign(uid);
+function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return db.users.find(u=>u.id===uid)||null;}
 function send(res,code,body,type){res.writeHead(code,{'Content-Type':type||'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(type?body:JSON.stringify(body));}
 function readBody(req){return new Promise(r=>{let s='';req.on('data',c=>{s+=c;if(s.length>2e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(s||'{}'))}catch(_){r({})}});});}
 // VIP/SVIP by points (recharge+gifting)
 const VIP_T=[0,1000,5000,15000,40000,100000,250000,600000]; // index=vip level
 const SVIP_T=[0,400000,900000,2000000,6000000,12000000,20000000,30000000,40000000];
 const SVIP_NAMES=['','Cobra','Falcon','Silver Wolf','Giant Elephant','Brown Bear','White Tiger','Lion King','Emperor Dragon'];
-function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;return;}
+function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;u.level=105;return;}
  u.vip=VIP_T.reduce((a,t,i)=>u.points>=t?i:a,0);u.svip=SVIP_T.reduce((a,t,i)=>u.points>=t?i:a,0);
- u.level=1+Math.floor(Math.sqrt((u.xp||0)/100));}
+ u.level=Math.floor(Math.sqrt((u.xp||0)/100));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,
  picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0};}
@@ -51,7 +52,7 @@ const ROOM_TYPES={big:20,chat:10,youtube:10,meeting:4,couple:2,family:10,sweet:1
 function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNER_EMAIL&&email===OWNER_EMAIL;
  const u={id:id(),displayId:isOwner?'1111':String(++db.seq),name:clean(name,40)||'Guest',email:email||null,
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,points:isOwner?99999999:0,
- role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:1,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now()};
+ role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
   if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}};});
@@ -131,16 +132,16 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const rooms=[...db.rooms].sort((a,b)=>b.giftTotal-a.giftTotal).slice(0,10).map(roomView);return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
    if(p.endsWith('/guest')){const u=makeUser({name:b.name||'Guest '+Math.floor(1000+Math.random()*9000),guest:true,country:b.country});
-    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u)});}
+    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/register')){const email=clean(b.email,120).toLowerCase();
     if(!email.includes('@')||String(b.password||'').length<6)return send(res,400,{error:'Valid email + password 6+ chars'});
     if(db.users.some(u=>u.email===email))return send(res,409,{error:'Email already registered'});
-    const u=makeUser({name:b.name||email.split('@')[0],email,password:b.password,country:b.country});
-    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u)});}
+    const u=makeUser({name:clean(b.name,40)||email.split('@')[0],email,password:b.password,country:b.country});
+    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=db.users.find(x=>x.email===email);
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
     if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
-    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u)});}
+    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/logout')){res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
   if(p==='/api/me')return send(res,200,{user:pub(currentUser(req))});
   const u=currentUser(req);
