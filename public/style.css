@@ -1951,6 +1951,8 @@ img{decoding:async}
 .voice-status{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:90;background:rgba(20,16,40,.92);color:#fde68a;border:1px solid rgba(245,197,66,.65);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
 .voice-status.ok{color:#86efac;border-color:rgba(74,222,128,.7)}
 .voice-status.warn{color:#fca5a5;border-color:rgba(248,113,113,.7)}
+.voice-status.tap{pointer-events:auto;cursor:pointer;padding:11px 20px;font-size:14px;white-space:normal;text-align:center;max-width:92vw;animation:vspulse 1.2s ease-in-out infinite}
+@keyframes vspulse{0%,100%{box-shadow:0 4px 18px rgba(0,0,0,.45)}50%{box-shadow:0 0 22px rgba(248,113,113,.85)}}
 
 /* ===== v55: dock Gift button + room IDs in gift panel + smooth ===== */
 .dock-gift{flex:none;width:46px;height:46px;border-radius:50%!important;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;border:2px solid #fbcfe8;background:radial-gradient(circle at 35% 28%,#f9a8d4,#db2777 58%,#9d174d);box-shadow:0 6px 18px rgba(219,39,119,.55),inset 0 1px 0 rgba(255,255,255,.55)}

@@ -830,16 +830,24 @@ async function rtcIceServers(){if(rtcIceCache)return rtcIceCache;
 function rtcSignal(to,kind,data){if(!room||!me)return Promise.resolve();
  return post(`/api/rooms/${room.id}/rtc`,{to,kind,data}).catch(()=>{});}
 function myMicOn(){return !!(room&&me&&room.seats.some(s=>s.userId===me.id&&s.mic));}
+let micPromise=null;
 async function ensureMic(){
  if(micStream&&micStream.getAudioTracks().some(tr=>tr.readyState==='live')){
   micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());return micStream;}
+ if(micPromise)return micPromise;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Mic is browser mein available nahi');
- micStream=await navigator.mediaDevices.getUserMedia({audio:{
+ micPromise=(async()=>{
+ try{micStream=await navigator.mediaDevices.getUserMedia({audio:{
   echoCancellation:true,noiseSuppression:true,autoGainControl:true,
-  sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:0.01}},video:false});
+  sampleRate:{ideal:48000},channelCount:{ideal:1}},video:false});}
+ catch(e1){ /* kuch WebView fancy settings reject kar dete hain — saada mic try karo */
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});}
+  catch(e2){window._micError=(e2&&e2.name)||'error';throw e2;}}
+ window._micError=null;
  micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';
   tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())syncRtc();}};});
- startRtcLevels();if(myMicOn())startRelayCapture();return micStream;}
+ startRtcLevels();if(myMicOn())startRelayCapture();return micStream;})();
+ try{return await micPromise;}finally{micPromise=null;}}
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
   const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr)=/.test(x));
@@ -1046,7 +1054,10 @@ function playRelayVoice(d){
   window._relayHeardAt=Date.now();
  }catch(_){}}
 function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement('div');
- b.id='voice-status';b.className='voice-status';document.body.appendChild(b);}return b;}
+ b.id='voice-status';b.className='voice-status';document.body.appendChild(b);
+ b.onclick=()=>{if(room&&view==='room'&&myMicOn()&&!micStream)
+  ensureMic().then(()=>{syncRtc();toast('Mic on — voice live hai 🎤');updateVoiceStatus();})
+  .catch(()=>{toast('Mic Allow nahi hua — phone Settings > Apps > Sahil Khan > Permissions > Microphone ON karein');updateVoiceStatus();});};}return b;}
 function updateVoiceStatus(){
  const b=voiceStatusEl();
  if(!room||view!=='room'){b.hidden=true;return;}
@@ -1054,7 +1065,7 @@ function updateVoiceStatus(){
  if(!others){b.hidden=true;return;}
  b.hidden=false;
  let _t,_c;
- if(myMicOn()&&!micStream){_t='🎤 Mic permission ke liye screen tap karein';_c='voice-status warn';}
+ if(myMicOn()&&!micStream){_t=window._micError?'🎤 Mic band hai — yahan tap karein, Allow dabayein':'🎤 Mic permission ke liye yahan tap karein — Allow dabayein';_c='voice-status warn tap';}
  else if(myMicOn()&&micStream){_t='🔊 Mic live hai — aapki voice ja rahi hai, bol sakte hain';_c='voice-status ok';}
  else if(anyPeerConnected()||(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000)){_t='🔊 Voice connect hai — sun sakte hain';_c='voice-status ok';}
  else{_t='⏳ Voice connect ho rahi hai…';_c='voice-status';}
