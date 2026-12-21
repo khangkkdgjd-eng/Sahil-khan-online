@@ -208,16 +208,16 @@ const ENTRY_ICON={'CAT':'🐱','Cool drinks':'🍹','Little dinosaur':'🦖','Li
 function entryBannerArt(name,color){return `<span class="entry-banner" style="--bc:${color||'#2563eb'}"><i>${ENTRY_ICON[name]||'✨'}</i><b></b></span>`;}
 const SEAT_ICON={'Golden Ring':'🟡','Fire Ring':'🔥','Ice Ring':'❄️','Rainbow Ring':'🌈','Dragon Ring':'🐲','Flower Ring':'🌸'};
 function seatRingArt(name,color){return `<span class="seat-ring-art" style="--bc:${color||'#f59e0b'}"><i class="seat-ring-spin"></i><b>${SEAT_ICON[name]||'🎤'}</b></span>`;}
-function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
+function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance'&&ENTRY_ICON[name])return entryBannerArt(name,color);
  if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}">${frameArt(id,name,color)}</span>`;
- if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
- if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
+ if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
+ if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
  if(cat==='cat')return `<span class="art art-img"><img src="/assets/gifts/bunny.webp" alt="" loading="lazy"></span>`;
- if(cat)return `<span class="art art-img"><img src="/assets/${keywordImg(name)}.webp" alt="${esc(name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
+ if(cat)return `<span class="art art-img"><img src="/assets/${keywordImg(name)}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  const k=artKind(name+' '+cat);let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%997;
  const pal=PALETTES[h%PALETTES.length];
  return `<span class="art" style="--a1:${pal[0]};--a2:${pal[1]}"><span class="art-ring"></span>${icon(k,'art-ic')}<i class="art-spark s1"></i><i class="art-spark s2"></i></span>`;}
@@ -282,8 +282,8 @@ function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(
  const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true)
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
- if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan">${deco}</span>`;
- if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="">${deco}</span>`;
+ if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
+ if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="" loading="lazy" decoding="async">${deco}</span>`;
  const ch=esc(String((u&&u.name)||'S').trim().charAt(0).toUpperCase()||'S');
  return `<span class="${cls} initial-av${fc}">${ch}${deco}</span>`;}
 
@@ -660,7 +660,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
   events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
- events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);syncRtc();if(view!=='room')return;const same=prev&&prev.id===room.id&&prev.theme===room.theme&&prev.type===room.type&&prev.name===room.name&&JSON.stringify(prev.yt||{})===JSON.stringify(room.yt||{})&&prev.members.length===room.members.length&&prev.members.every((m,i)=>m.userId===room.members[i].userId);if(!(same&&patchRoomDom()))renderRoom(true);});
+ events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const same=prev&&prev.id===room.id&&prev.theme===room.theme&&prev.type===room.type&&prev.name===room.name&&JSON.stringify(prev.yt||{})===JSON.stringify(room.yt||{})&&prev.members.length===room.members.length&&prev.members.every((m,i)=>m.userId===room.members[i].userId);if(!(same&&patchRoomDom()))renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
@@ -685,8 +685,8 @@ function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false
  const sig=room.seats.map(s=>s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)).join('|')+'#'+room.members.length;
  if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();}
  const mySeat=room.seats.find(s=>s.userId===me.id);
- const mb=document.querySelector('.mute-btn');if(mb)mb.innerHTML=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;
- const track=document.querySelector('.mic-track i');if(track)track.style.width=(mySeat&&mySeat.mic?42:8)+'%';
+ const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
+ const track=document.querySelector('.mic-track i');if(track&&!(mySeat&&mySeat.mic))track.style.width='8%';
  const tb=document.querySelector('.treasure-pct');if(tb)tb.textContent=(Math.min(100,Math.floor(room.giftTotal/1000))||10)+'%';
  return true;}
 function refreshSeatMenu(){const old=document.querySelector('.seat-menu-backdrop');const html=seatMenuHtml();
@@ -730,7 +730,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
-  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-options" onclick="openRoomOptions()"><span class="dock-grid"><i></i><i></i><i></i><i></i></span>Options</button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
  </div>${seatMenuHtml()}</section></div>${nav()}`;
  if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
   const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
@@ -847,7 +847,7 @@ function rtcAnalyser(stream){try{rtcCtx=rtcCtx||new (window.AudioContext||window
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   const src=rtcCtx.createMediaStreamSource(stream),an=rtcCtx.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.55;
   src.connect(an);return an;}catch(_){return null;}}
-function analyserLevel(an){if(!an)return 0;const buf=new Uint8Array(an.frequencyBinCount);an.getByteTimeDomainData(buf);
+function analyserLevel(an){if(!an)return 0;const buf=an._buf||(an._buf=new Uint8Array(an.frequencyBinCount));an.getByteTimeDomainData(buf);
  let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;}
  return Math.min(1,Math.sqrt(sum/buf.length)*3.2);}
 function startRtcLevels(){if(rtcLevelTimer)return;
@@ -855,7 +855,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
   const track=document.querySelector('.mic-track i');
   if(micStream&&myMicOn()){if(!window._localAnalyser)window._localAnalyser=rtcAnalyser(micStream);
    const lv=analyserLevel(window._localAnalyser);
-   if(track)track.style.width=Math.max(8,Math.round(lv*100))+'%';
+   if(track){const _w=Math.max(8,Math.round(lv*100));if(Math.abs(_w-(track._w||0))>3){track._w=_w;track.style.width=_w+'%';}}
    const mine=room.seats.find(s=>s.userId===me.id);
    const el=mine&&document.querySelector(`[data-seat="${mine.n}"]`);if(el)el.classList.toggle('speaking-live',lv>.14);}
   else if(track)track.style.width='8%';
@@ -870,7 +870,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const seat=room.seats.find(s=>s.userId===pid);
    const el=seat&&document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
    el.classList.toggle('speaking-live',!!(seat.mic&&analyserLevel(e.analyser)>.14));}
- },220);}
+ },350);}
 async function rtcMakeOffer(pid,e,restart){if(!e.pc||e.makingOffer||e.pc.signalingState!=='stable')return;
  e.makingOffer=true;try{const offer=await e.pc.createOffer(restart?{iceRestart:true}:undefined);
   offer.sdp=tuneOpusSdp(offer.sdp);await e.pc.setLocalDescription(offer);
@@ -1034,10 +1034,12 @@ function updateVoiceStatus(){
  const others=(room.members||[]).filter(m=>m.userId&&m.userId!==me.id).length;
  if(!others){b.hidden=true;return;}
  b.hidden=false;
- if(anyPeerConnected()){b.textContent='🔊 Voice connect hai — bol sakte hain';b.className='voice-status ok';}
- else if(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000){b.textContent='🔊 Voice chal rahi hai (server relay)';b.className='voice-status ok';}
- else if(myMicOn()&&!micStream){b.textContent='🎤 Mic permission ke liye screen tap karein';b.className='voice-status warn';}
- else{b.textContent='⏳ Voice connect ho rahi hai…';b.className='voice-status';}}
+ let _t,_c;
+ if(anyPeerConnected()){_t='🔊 Voice connect hai — bol sakte hain';_c='voice-status ok';}
+ else if(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000){_t='🔊 Voice chal rahi hai (server relay)';_c='voice-status ok';}
+ else if(myMicOn()&&!micStream){_t='🎤 Mic permission ke liye screen tap karein';_c='voice-status warn';}
+ else{_t='⏳ Voice connect ho rahi hai…';_c='voice-status';}
+ if(b.textContent!==_t)b.textContent=_t;if(b.className!==_c)b.className=_c;}
 
 document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});
  if(rtcCtx&&rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
@@ -1069,7 +1071,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    b.innerHTML=`<img class="sticker-img" src="/assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
- c.appendChild(d);while(c.children.length>80)c.firstChild.remove();c.scrollTop=c.scrollHeight;}
+ const _near=c.scrollTop+c.clientHeight>c.scrollHeight-90;c.appendChild(d);while(c.children.length>80)c.firstChild.remove();if(_near||m.pending)requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
  }catch(e){const el=document.querySelector(`[data-cid="${cid}"]`);
@@ -1111,11 +1113,33 @@ window.ytPlay=async(play)=>{const v=(($('yt-input')||{}).value||'').trim();windo
 function sheet(html,noClose){const s=$('sheet');s.innerHTML=html+(noClose?'':`<button style="width:100%;margin-top:12px" onclick="closeSheet()">Close</button>`);s.hidden=false;syncBackBtn();}
 window.closeSheet=()=>{if(_askResolve){const r=_askResolve;_askResolve=null;r(null);}$('sheet').hidden=true;syncBackBtn();};
 let giftTab='Recommend';window.setGiftTab=c=>{giftTab=c;openGifts(true);};
-window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];if(!keep){giftQty=1;giftTo=presetTo||'';}
- sheet(`<h2>${icon('gift')} Gifts — ${coinIc()} ${coins()}</h2><div class="gift-receivers">${room.members.map(m=>`<span class="member-chip">${avatarHtml(m,'avatar mini-av')}${esc(m.name)}</span>`).join('')}</div><div class="level-bar"><span>Lv${me.level}</span><i style="width:${Math.min(100,((me.points||0)%100))}%"></i><span>Lv${me.level+1}</span></div>
- <div class="row"><select onchange="giftTo=this.value"><option value="">Send to: Host</option>
- ${room.members.filter(m=>m.userId!==me.id).map(m=>`<option value="${m.userId}" ${giftTo===m.userId?'selected':''}>${esc(m.name)} (${esc(m.displayId)})</option>`).join('')}</select>
- <select onchange="giftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
+window.pickGiftTo=id=>{giftTo=id;
+ document.querySelectorAll('.gift-id-card').forEach(el=>el.classList.toggle('on',el.dataset.uid===id));
+ const m=(room.members||[]).find(x=>x.userId===id),sum=$('gift-to-summary');
+ if(sum&&m)sum.innerHTML='🎁 Gift jayega: <b>'+esc(displayUser(m).name)+'</b> <span class="gold-id">ID '+esc(m.displayId)+'</span> — ab gift tap karein';};
+window.pickGiftQty=q=>{giftQty=q;document.querySelectorAll('.gift-qty-btn').forEach(el=>el.classList.toggle('on',+el.dataset.q===q));};
+function giftIdCardsHtml(){
+ const seatOf=id=>room.seats.find(x=>x.userId===id);
+ const rank=m=>m.userId===room.ownerId?0:(seatOf(m.userId)&&seatOf(m.userId).mic)?1:seatOf(m.userId)?2:m.online?3:4;
+ const list=[...room.members].sort((a,b)=>rank(a)-rank(b));
+ return list.map(m=>{const d=displayUser(m),seat=seatOf(m.userId),isMe=m.userId===me.id;
+  const status=m.userId===room.ownerId?'👑 Host':seat?(seat.mic?'🎤 Mic '+seat.n+' • on':'🎤 Mic '+seat.n):(m.online?'● Online':'Audience');
+  return `<button class="gift-id-card ${giftTo===m.userId?'on':''} ${isMe?'is-me':''}" data-uid="${m.userId}" ${isMe?'disabled':''} onclick="pickGiftTo('${m.userId}')" title="${esc(d.name)} — ID ${esc(m.displayId)}">
+   <span class="gift-id-dp">${avatarHtml(m,'avatar gift-id-av')}${m.online?'<i class="gift-id-dot"></i>':''}</span>
+   <span class="gift-id-name">${esc(d.name)}${isMe?' (You)':''}</span>
+   <span class="gift-id-num">ID ${esc(m.displayId)}</span>
+   <span class="gift-id-status">${status}${d.vip?' • VIP'+d.vip:''}${d.svip?' • SVIP'+d.svip:''}</span>
+   <span class="gift-id-check">✓</span></button>`;}).join('');}
+window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Country','Celebrity','SVIP','Fun','Bag'];
+ if(!keep){giftQty=1;giftTo=presetTo||(room.ownerId!==me.id?room.ownerId:'');}
+ if(giftTo&&!(room.members||[]).some(m=>m.userId===giftTo))giftTo=room.ownerId!==me.id?room.ownerId:'';
+ const sel=(room.members||[]).find(m=>m.userId===giftTo);
+ sheet(`<h2>${icon('gift')} Gifts — ${coinIc()} ${coins()}</h2>
+ <div class="gift-ids-head"><b>🎁 Gift kisko bhejein?</b><span>Room ki saari IDs (${room.members.length}) — ID tap karo, phir gift tap karo</span></div>
+ <div class="gift-ids">${giftIdCardsHtml()}</div>
+ <p class="gift-to-summary" id="gift-to-summary">${sel?'🎁 Gift jayega: <b>'+esc(displayUser(sel).name)+'</b> <span class="gold-id">ID '+esc(sel.displayId)+'</span> — ab gift tap karein':'Pehle upar se ek ID select karein'}</p>
+ <div class="level-bar"><span>Lv${me.level}</span><i style="width:${Math.min(100,((me.points||0)%100))}%"></i><span>Lv${me.level+1}</span></div>
+ <div class="gift-qty-row"><span>Quantity</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
  <div class="chips">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
  <div class="grid">${(()=>{let list=cat.gifts.filter(g=>g.cat===giftTab);
   if(giftTab==='Recently Used'){const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]');list=r.map(id=>cat.gifts.find(g=>g.id===id)).filter(Boolean);}
