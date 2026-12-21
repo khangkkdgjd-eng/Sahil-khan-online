@@ -588,3 +588,57 @@ background:linear-gradient(90deg,#ffb300,#ffd700,#ffb300);box-shadow:0 12px 28px
 .event-live{flex:none;background:linear-gradient(90deg,#ef4444,#db2777);color:#fff;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;box-shadow:0 0 10px rgba(239,68,68,.7)}
 .event-progress{height:12px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin:4px 0 8px}
 .event-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb300,#ffe27a,#ffb300);box-shadow:0 0 12px rgba(255,179,0,.8)}
+
+/* Greedy / Supercar / Football: phone center-fit, no overflow, smooth lighting */
+html,body{max-width:100%;overflow-x:hidden}
+#app,.wrap,.games-wrap{min-width:0;max-width:100%}
+.games-wrap{overflow-x:hidden}
+.games-wrap .tabs{min-width:0}
+.games-wrap .tabs button{flex:1 1 0;min-width:0;padding:10px 3px;font-size:13px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.greedy-frame{width:min(100%,560px);min-width:0;margin-inline:auto;padding:8px;overflow:hidden}
+.greedy-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px 8px;font-size:12.5px}
+.greedy-top>span{min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.greedy-top>span:last-child{justify-content:flex-end;text-align:right}
+.g-pill{min-width:0;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greedy-grid{width:100%;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;padding:6px}
+.tile{min-width:0;min-height:0;overflow:hidden;font-size:clamp(20px,7vw,42px);line-height:1.05;transition:box-shadow .18s ease,transform .18s ease,background .18s ease}
+.tile small{font-size:clamp(11px,3.4vw,15px)}
+.tile.lucky{font-size:clamp(11px,3.6vw,20px)}
+.tile.lit{transform:scale(1.045);box-shadow:0 0 0 3px #fff,0 0 22px 7px rgba(255,215,0,.95),inset 0 0 18px rgba(255,255,255,.75)}
+.bartext{max-width:100%;font-size:clamp(10px,3.4vw,19px);padding:3px 4px}
+.greedy-center{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;animation:greedyCenterGlow 2.4s ease-in-out infinite}
+@keyframes greedyCenterGlow{0%,100%{box-shadow:inset 0 0 26px rgba(255,215,0,.22),0 0 10px rgba(255,190,0,.25)}50%{box-shadow:inset 0 0 44px rgba(255,215,0,.42),0 0 24px rgba(255,190,0,.55)}}
+.lf-title{font-size:clamp(21px,6.8vw,40px);line-height:1.05;white-space:nowrap}
+.lf-stage{font-size:clamp(11px,3.4vw,15px);margin:1px 0 5px;white-space:nowrap}
+.lf-clock{font-size:clamp(30px,10vw,58px);line-height:1.12;padding:0 12px;box-shadow:0 0 18px rgba(249,115,22,.55),inset 0 0 16px rgba(163,230,53,.25)}
+.greedy-center #g-result{min-width:0;max-width:100%;max-height:42%;overflow-y:auto}
+.greedy-center .win-banner{font-size:11.5px;line-height:1.35;padding:6px;margin-top:5px;overflow-wrap:anywhere}
+.betrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 4px}
+.betcol{min-width:0}
+.bet-mult{font-size:14px;line-height:1.2}
+.betfruit{min-width:0;padding:0;font-size:clamp(20px,7vw,40px);line-height:1}
+.bet-amt{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:2px}
+.chiprow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(52px,1.25fr);gap:5px;width:100%;min-width:0}
+.chip{width:100%;max-width:52px;height:auto;aspect-ratio:1;justify-self:center;padding:0;font-size:13px}
+.betbtn{min-width:0;width:100%;height:48px;padding:0 4px;font-size:17px}
+.history-strip{max-width:100%;min-width:0}
+.wheel-title{font-size:clamp(19px,6vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wheel-wrap{width:min(100%,400px,86vw);margin-inline:auto}
+.wheel-label{width:42px;margin:-20px 0 0 -21px;font-size:clamp(14px,4.6vw,19px)}
+.wheel-hub{width:34%;padding:4px;overflow:hidden}
+.wheel-center-img{width:42%;margin-bottom:0}
+.wheel-hub #g-clock{font-size:clamp(22px,7.5vw,40px)}
+.wheel-hub small{font-size:10px;line-height:1.1;white-space:nowrap}
+.wheel-opts{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wheel-opt{min-width:0;padding:8px 1px;font-size:12.5px;overflow-wrap:anywhere}
+.wheel-opt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#g-result .win-banner{overflow-wrap:anywhere}
+@media(max-width:380px){
+ .wrap.games-wrap{padding-inline:7px}
+ .greedy-frame{padding:6px;border-radius:18px}
+ .greedy-top{font-size:11.5px;padding:6px}
+ .g-pill{padding-inline:6px}
+ .games-wrap .tabs{gap:5px}.games-wrap .tabs button{font-size:12px}
+ .bet-mult{font-size:12.5px}.bet-amt{font-size:11px}
+ .chip{font-size:12px}.betbtn{height:44px;font-size:15px}
+}

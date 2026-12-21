@@ -818,7 +818,7 @@ function wheelBoard(g){const cols=g==='football'?['#16a34a','#facc15','#2563eb',
  <div class="history-strip" id="g-history"></div></div>`;}
 async function renderGames(){const g=game||'greedy';game=g;
  gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:''};
- $('app').innerHTML=`<div class="wrap">${header()}
+ $('app').innerHTML=`<div class="wrap games-wrap">${header()}
  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
  .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
  ${g==='greedy'?greedyBoard():wheelBoard(g)}
@@ -863,7 +863,7 @@ async function renderGames(){const g=game||'greedy';game=g;
    const s=$('g-stage');if(s)s.textContent=data.result?'— Result —':'— Select stage —';
    if(g==='greedy'){if(Date.now()<gState.spinUntil){gState.light=(gState.light+1)%16;paintLight();}
     else if(data.result&&gState.spinTarget>=0){gState.light=gState.spinTarget;paintLight();}
-    else if(left<=5&&ticks%2===0){gState.light=(gState.light+1)%16;paintLight();}}}
+    else if(left<=5){gState.light=(gState.light+1)%16;paintLight();}}}
   if(ticks%5===0)load();},200);}
 window.renderGames=renderGames;
 window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
