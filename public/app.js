@@ -939,6 +939,7 @@ function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false
  if(cpSig!==_cpSig){_cpSig=cpSig;const hw=$('cp-hearts');if(hw)hw.innerHTML=cpHeartsHtml();}
  requestAnimationFrame(positionCpHearts);
  const mySeat=room.seats.find(s=>s.userId===me.id);
+ const tbm=document.querySelector('.tb-mic');if(tbm){const _on=!!(mySeat&&mySeat.mic);tbm.classList.toggle('on',_on);tbm.classList.toggle('muted',!_on);tbm.setAttribute('aria-label',_on?'Mute mic':'Unmute mic');}
  const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
  const track=document.querySelector('.mic-track i');if(track&&!(mySeat&&mySeat.mic))track.style.width='8%';
  const tb=document.querySelector('.treasure-pct');if(tb)tb.textContent=(Math.min(100,Math.floor(room.giftTotal/1000))||10)+'%';
@@ -985,8 +986,17 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
-  <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-emoji" onclick="toggleMicEmojiPanel(event)" aria-label="Stickers" title="Stickers — seat par cat sticker bhejein"><span class="dock-cat" aria-hidden="true">🐱</span></button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
- </div>${seatMenuHtml()}</section></div>${nav()}`;
+  <div class="room-chatbar"><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-toolbar">
+   <button class="tb-btn" onclick="document.getElementById('chat-input')?.focus()" aria-label="Chat" title="Chat">${icon('bubble','ic')}</button>
+   <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
+   <button class="tb-btn" onclick="openRoomOptions()" aria-label="Options" title="Options"><span class="tb-grid"><i></i><i></i><i></i><i></i></span></button>
+   <button class="tb-btn tb-mic ${mySeat&&mySeat.mic?'on':'muted'}" onclick="toggleMic()" aria-label="${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}" title="Mic mute / unmute">${icon('mic','ic')}<span class="tb-slash" aria-hidden="true"></span></button>
+   <button class="tb-btn tb-sticker" onclick="toggleMicEmojiPanel(event)" aria-label="Stickers" title="Stickers"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></button>
+   <button class="tb-btn tb-voice" onclick="openEntertainment()" aria-label="Voice and sound settings" title="Voice / Sound"><span class="tb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+   <button class="tb-btn tb-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs" title="Gift">${icon('gift','ic')}</button>
+  </div>
+ </div>${seatMenuHtml()}</section></div>`;
  /* YouTube chal raha ho aur wahi video ho to iframe node ko haath nahi lagana:
     poora innerHTML badalne se iframe dobara load hota aur song band ho jata tha
     (theme/gift/chat-filter par yahi hota tha). Baaki sab in-place morph. */

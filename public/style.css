@@ -2790,3 +2790,111 @@ body.fx-open .bottomnav *,body.fx-open .bottomnav *:before,body.fx-open .bottomn
 .sig-bad .sig-fan path.on{stroke:#ef4444}
 .sig-bad .sig-fan circle.on{fill:#ef4444}
 @media(max-width:560px){.sig-slot{padding-right:4px}.sig-bars i{width:3.5px}.sig-fan{width:21px}}
+
+/* ===== v91: room ek hi screen par fit (Koni screenshot) — page scroll khatam,
+   chat andar scroll, neeche screenshot wali toolbar fixed. Global bottom nav
+   room mein nahi (Back upar right se Home). ===== */
+body:has(.room-wrap){overflow:hidden;height:100dvh}
+#app:has(.room-wrap){height:100dvh}
+.room-wrap{height:100dvh;max-width:900px;margin:0 auto;padding:0}
+.room-stage{height:100dvh;min-height:0;border-radius:0}
+.room-content{display:flex;flex-direction:column;height:100%;overflow:hidden;
+ padding:4px 8px calc(6px + env(safe-area-inset-bottom));gap:1px}
+.room-content>*{flex:none;min-width:0}
+.room-content>.chat{flex:1 1 auto;min-height:44px;height:auto;max-height:none;margin:4px 0;overflow-y:auto}
+.room-content>.seats-wrap{flex:0 1 auto;min-height:0}
+/* top host card compact — screenshot jaisa, shining look waisa hi */
+.pro-room-top{padding-top:8px}
+.pro-host-card{min-height:78px;padding:5px 10px 6px 18px;border-radius:17px}
+.pro-host-dp{width:80px;height:68px}
+.pro-host-av{width:64px;height:64px}
+.pro-host-name{font-size:20px}
+.pro-host-id{font-size:12.5px}
+.pro-room-sub{padding:2px 66px 0 4px}
+.pro-no{font-size:15px}
+.pro-aud-img{width:32px;height:32px}
+.pro-trophy{top:44px;padding:6px 3px}
+.pro-dots{top:30px}
+/* seats compact, DP phir bhi badi; naam/badge ek line mein */
+.demo-room .seats{gap:8px 2px;margin:4px 0 0}
+.demo-room .seat{padding:0;min-height:0}
+.demo-room .seat .face,.demo-room .seat-av{width:52px;height:52px}
+.demo-room .seat.taken .face,.demo-room .seat.taken .seat-av,
+.sweet-room .seat.taken .face,.sweet-room .seat.taken .seat-av,
+.family-room .seat.taken .face,.family-room .seat.taken .seat-av,
+.chat-room .seat.taken .face,.chat-room .seat.taken .seat-av,
+.meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:min(64px,8.6dvh);height:min(64px,8.6dvh)}
+.yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:min(54px,7.4dvh);height:min(54px,7.4dvh)}
+.couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:min(84px,11dvh);height:min(84px,11dvh)}
+.seat.taken .seat-name{margin-top:13px;font-size:12px;line-height:1.15}
+.demo-room .seat-name{font-size:12px;margin-top:2px;line-height:1.15}
+.seat-badges{display:flex;flex-wrap:nowrap;justify-content:center;gap:2px;max-width:100%;overflow:hidden}
+.seat-badges .badge{font-size:7.5px;padding:0 4px;line-height:1.5;white-space:nowrap}
+.room-content .seat-num,.room-content .mic-on,.room-content .mic-off{display:none}
+.sweet-room .seats,.family-room .seats{gap:6px 4px;margin:2px 0 0}
+.chat-room .seats,.yt-room .seats{gap:6px 4px;margin:2px 0 0}
+.chat-host-centre{margin:0 auto;gap:0}
+.chat-host-ring,.chat-host-av{width:56px;height:56px}
+.chat-host-centre b{font-size:13px}
+.chat-host-centre small{font-size:10px}
+/* mic level + tabs patli patti */
+.mic-level{margin:4px 2px 0;font-size:13px;gap:8px}
+.mic-track{height:10px}
+.treasure-box{width:44px}
+.demo-chat-tabs{margin:0}
+.demo-chat-tabs .chipbtn{font-size:14px!important;padding:2px 9px!important}
+/* YouTube: video shrink ho jata hai, page scroll nahi */
+.yt-box{margin:2px 0 0}
+.yt-screen iframe.yt,.yt-screen .yt-empty{max-height:23dvh}
+.yt-controls{margin-top:4px;gap:6px}
+.yt-results{max-height:18dvh;overflow-y:auto}
+/* chat input patti (toolbar ke upar) */
+.room-chatbar{display:flex;align-items:center;gap:6px;margin-top:4px;padding:4px 4px 4px 12px;
+ border-radius:999px;background:rgba(10,4,24,.72);border:1.5px solid rgba(250,204,21,.65);
+ box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.room-chatbar input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;
+ font-size:14px;height:34px;padding:0}
+.room-chatbar input::placeholder{color:rgba(255,255,255,.65)}
+.room-chatbar .dock-send{width:36px;height:36px;flex:none}
+/* screenshot wali bottom toolbar: gol icon button, gift bada rang-biranga */
+.room-toolbar{display:flex;align-items:center;justify-content:space-between;gap:4px;
+ margin-top:6px;padding:2px 2px 0}
+.tb-btn{position:relative;flex:none;width:46px;height:46px;border-radius:50%!important;padding:0;
+ display:flex;align-items:center;justify-content:center;color:#fff;
+ background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.28),rgba(30,16,54,.88) 62%);
+ border:1.5px solid rgba(255,255,255,.4);
+ box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.45)}
+.tb-btn:active{transform:scale(.9)}
+.tb-btn .ic{width:24px;height:24px}
+.tb-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:19px;height:19px}
+.tb-grid i{background:#fff;border-radius:4px;box-shadow:0 0 6px rgba(255,215,0,.8)}
+.tb-mail .dm-nav-badge{position:absolute;top:-4px;right:-4px;left:auto}
+.tb-mic.on{background:radial-gradient(circle at 35% 28%,#6ee7b7,#059669 65%);border-color:#a7f3d0;
+ box-shadow:0 0 18px rgba(16,185,129,.85),inset 0 1px 0 rgba(255,255,255,.6)}
+.tb-mic .tb-slash{display:none;position:absolute;left:7px;right:7px;top:50%;height:3px;border-radius:99px;
+ background:#ef4444;transform:rotate(-42deg);box-shadow:0 0 7px rgba(239,68,68,.95)}
+.tb-mic.muted .tb-slash{display:block}
+.tb-wave{display:flex;align-items:center;gap:2.5px;height:22px}
+.tb-wave i{width:3.5px;border-radius:99px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.tb-wave i:nth-child(1){height:8px}.tb-wave i:nth-child(2){height:16px}
+.tb-wave i:nth-child(3){height:22px}.tb-wave i:nth-child(4){height:14px}
+.tb-wave i:nth-child(5){height:9px}
+.tb-gift{width:54px;height:54px;color:#fff;border:2px solid #fde68a;
+ background:radial-gradient(circle at 32% 24%,#f0abfc,#d946ef 38%,#7c3aed 72%,#4c1d95);
+ box-shadow:0 0 22px rgba(217,70,239,.75),0 8px 20px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.65)}
+.tb-gift .ic{width:29px;height:29px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+/* sticker panel toolbar+input ke upar khule, toast bhi */
+.room-emoji-panel.mic-emoji-panel{bottom:122px;max-height:56dvh}
+body:has(.room-wrap) .toast{bottom:132px}
+@media(max-width:380px){
+ .tb-btn{width:42px;height:42px}.tb-btn .ic{width:22px;height:22px}
+ .tb-gift{width:50px;height:50px}
+ .pro-host-name{font-size:18px}.pro-host-dp{width:72px}.pro-host-av{width:58px;height:58px}
+}
+@media(max-height:700px){
+ .pro-host-card{min-height:68px}.pro-host-av{width:54px;height:54px}.pro-host-dp{height:58px}
+ .demo-room .seat .face,.demo-room .seat-av{width:46px;height:46px}
+ .mic-level{display:none}
+}
+.family-room .seat.taken .face,.family-room .seat.taken .seat-av{width:min(56px,7dvh);height:min(56px,7dvh)}
+.sweet-room .seat.taken .face,.sweet-room .seat.taken .seat-av{width:min(62px,8dvh);height:min(62px,8dvh)}
