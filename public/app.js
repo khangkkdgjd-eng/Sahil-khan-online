@@ -205,7 +205,13 @@ async function render(){const a=$('app');
   <select id="country">${(cat.countries||['Pakistan']).map(c=>`<option>${c}</option>`).join('')}</select>
   <div class="row"><button class="gold" onclick="auth('register')">Create account</button>
   <button onclick="auth('login')">Login</button><button onclick="auth('guest')">Continue as Guest</button></div>
-  <p class="hint">Facebook / Google / X login: add developer keys in Owner panel (OAuth phase).</p>
+  <div class="oauth-divider"><span>or continue with</span></div>
+  <div class="oauth">
+   <button class="oauth-btn fb" onclick="oauthLogin('facebook')"><span class="oauth-ic">f</span> Continue with Facebook</button>
+   <button class="oauth-btn gg" onclick="oauthLogin('google')"><span class="oauth-ic">G</span> Continue with Google</button>
+   <button class="oauth-btn xx" onclick="oauthLogin('x')"><span class="oauth-ic">X</span> Continue with X (Twitter)</button>
+  </div>
+  <p class="hint" id="oauth-hint"></p>
   <select onchange="setLang(this.value)">${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['tr','Türkçe'],['id','Indonesia'],['es','Español'],['fr','Français']].map(x=>`<option value="${x[0]}" ${lang===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
   </section></div>`;return;}
  if(room)return renderRoom();
@@ -214,6 +220,20 @@ async function render(){const a=$('app');
  if(view==='profile')return renderProfile();
  return renderHome();}
 window.setLang=v=>{lang=v;localStorage.setItem('sk_lang',v);document.dir=(v==='ur'||v==='ar')?'rtl':'ltr';render();};
+window.oauthLogin=provider=>{
+ const names={facebook:'Facebook',google:'Google',x:'X'};
+ const key=(((cat||{}).settings||{}).loginKeys||{})[provider];
+ if(!key){const msg=names[provider]+' login is not switched on yet — Owner must add the '+names[provider]+' developer key in the Owner panel first.';
+  const h=$('oauth-hint');if(h)h.textContent=msg;toast(msg);return;}
+ const state=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ sessionStorage.setItem('sk_oauth_state',state);
+ const redirect=location.origin+'/auth/'+provider+'/callback';
+ const q=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+ const urls={
+  facebook:'https://www.facebook.com/v19.0/dialog/oauth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'email,public_profile',state}),
+  google:'https://accounts.google.com/o/oauth2/v2/auth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'openid email profile',state}),
+  x:'https://twitter.com/i/oauth2/authorize?'+q({response_type:'code',client_id:key,redirect_uri:redirect,scope:'tweet.read users.read',state,code_challenge:state,code_challenge_method:'plain'})};
+ location.href=urls[provider];};
 window.auth=async(kind)=>{try{const b={name:$('name').value,email:$('email').value,password:$('password').value,country:$('country').value};
  me=(await post('/api/auth/'+kind,b)).user;render();}catch(e){toast(e.message)}};
 async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
