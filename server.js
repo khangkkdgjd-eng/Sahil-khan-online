@@ -19,8 +19,8 @@ let db={users:[],rooms:[],messages:[],gifts:[],recharges:[],reports:[],gameHisto
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
  games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000},
- vipDaily:[0,100,300,700,1500,4000,8000,15000]},audit:[],celebrity:[],tribes:[],relationships:[]};
-try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];}catch(_){}
+ vipDaily:[0,100,300,700,1500,4000,8000,15000]},audit:[],celebrity:[],tribes:[],relationships:[],posts:[]};
+try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];}catch(_){}
 let st=null;function save(){clearTimeout(st);st=setTimeout(()=>{try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});fs.writeFileSync(DATA_FILE,JSON.stringify(db));}catch(e){console.error(e.message)}},100);}
 const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n)=>String(s||'').trim().slice(0,n);
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
@@ -40,7 +40,7 @@ function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;u.level=105;return;}
  u.level=Math.floor(Math.sqrt((u.xp||0)/100));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
 const G=(id,name,price,emoji,cat)=>({id,name,price,emoji,cat});
@@ -55,7 +55,7 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
-  if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}};});
+  if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{}};});
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
  seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:Object.entries(db.gifts.filter(g=>g.roomId===r.id).reduce((a,g)=>(a[g.fromName]=(a[g.fromName]||0)+g.cost,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>({name:x[0],coins:x[1]}))};}
 // ---- games (server decides result; bets locked before result) ----
@@ -151,7 +151,44 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    u.following=u.following||[];const i=u.following.indexOf(b.userId);
    if(i>=0)u.following.splice(i,1);else if(b.userId&&b.userId!==u.id)u.following.push(b.userId);
    save();return send(res,200,{user:pub(u)});}
-  if(p==='/api/moments')return send(res,200,{gifts:db.gifts.slice(-100).reverse()});
+  if(p==='/api/moments'&&req.method==='GET')return send(res,200,{gifts:db.gifts.slice(-200).reverse(),
+   posts:(db.posts||[]).slice(-50).reverse().map(x=>({...x,likes:(x.likedBy||[]).length,likedByMe:!!(u&&(x.likedBy||[]).includes(u.id))})),
+   reports:u?db.reports.filter(r=>r.userId===u.id).slice(-10).reverse():[]});
+  if(p==='/api/moments/post'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const text=clean(b.text,500);if(!text)return send(res,400,{error:'Write something first'});
+   const post={id:id(),userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',text,likedBy:[],at:now()};
+   db.posts=db.posts||[];db.posts.push(post);if(db.posts.length>500)db.posts=db.posts.slice(-500);save();
+   return send(res,200,{post:{...post,likes:0,likedByMe:false}});}
+  if(p==='/api/moments/like'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const post=(db.posts||[]).find(x=>x.id===b.id);if(!post)return send(res,404,{error:'Moment not found'});
+   post.likedBy=post.likedBy||[];const i=post.likedBy.indexOf(u.id);
+   if(i>=0)post.likedBy.splice(i,1);else post.likedBy.push(u.id);save();
+   return send(res,200,{post:{...post,likes:post.likedBy.length,likedByMe:i<0}});}
+  if(p==='/api/profile/title'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const titles={'Rising Star':0,'Voice Star':5,'Party King':20,'Gift King':50,'Royal Legend':100};
+   if(!(b.title in titles))return send(res,400,{error:'Unknown title'});levels(u);
+   if(u.level<titles[b.title])return send(res,403,{error:'Locked — Level '+titles[b.title]+' needed'});
+   u.title=b.title;save();return send(res,200,{user:pub(u)});}
+  if(p==='/api/profile/picture'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   if(!b.picture){u.customDp=false;save();return send(res,200,{user:pub(u)});}
+   if(typeof b.picture!=='string'||!b.picture.startsWith('data:image/')||b.picture.length>900000)
+    return send(res,400,{error:'Photo too big — chhoti photo try karein'});
+   u.picture=b.picture;u.customDp=true;save();return send(res,200,{user:pub(u)});}
+  if(p==='/api/profile/background'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const BGS={royal:0,ice:5000,purple:3000,rose:3000,emerald:4000,midnight:4000};
+   if(!(b.bg in BGS))return send(res,400,{error:'Unknown background'});
+   u.ownedBgs=u.ownedBgs||['royal'];let bought=false;
+   if(!u.ownedBgs.includes(b.bg)){const price=BGS[b.bg];
+    if(u.role!=='owner'){if((u.coins||0)<price)return send(res,402,{error:'Coins kam hain — recharge karein ('+price.toLocaleString()+' coins chahiye)'});u.coins-=price;}
+    u.ownedBgs.push(b.bg);bought=true;}
+   u.profileBg=b.bg;save();return send(res,200,{user:pub(u),bought});}
+  if(p==='/api/profile/frame'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const lv=parseInt(b.level,10)||0;levels(u);
+   if(b.kind==='vip'){if(lv<1||lv>7||u.vip<lv)return send(res,403,{error:'VIP frame locked'});}
+   else if(b.kind==='svip'){if(lv<1||lv>8||u.svip<lv)return send(res,403,{error:'SVIP frame locked'});}
+   else return send(res,400,{error:'Unknown frame'});
+   u.equipped=u.equipped||{};u.equipped['VIP Frame']=(b.kind==='vip'?'VIP':'SVIP')+lv;save();
+   return send(res,200,{user:pub(u)});}
   if(p==='/api/rooms'&&req.method==='GET')return send(res,200,{rooms:[...db.rooms].sort((a,b)=>b.giftTotal-a.giftTotal).map(roomView)});
   if(p==='/api/rooms'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
@@ -264,7 +301,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const recv=db.users.find(x=>x.id===b.toUserId)||db.users.find(x=>x.id===room.ownerId);
     u.giftSent=(u.giftSent||0)+cost;if(recv){recv.giftReceived=(recv.giftReceived||0)+cost;if(recv.id!==u.id)recv.diamonds=(recv.diamonds||0)+cost;}
     room.giftTotal+=cost;
-    const rec={id:id(),roomId:room.id,fromId:u.id,fromName:u.name,toName:recv?recv.name:room.ownerName,
+    const rec={id:id(),roomId:room.id,roomName:room.name,fromId:u.id,fromName:u.name,toId:recv?recv.id:null,toName:recv?recv.name:room.ownerName,
      gift:gift.name,emoji:gift.emoji,qty,cost,at:now()};
     db.gifts.push(rec);save();broadcast(room.id,'gift',rec);broadcast(room.id,'room',roomView(room));
     return send(res,200,{gift:rec,user:pub(u)});}}
