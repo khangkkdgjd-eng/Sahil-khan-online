@@ -39,7 +39,7 @@ function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;return;}
  u.level=1+Math.floor(Math.sqrt((u.xp||0)/100));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,
- inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
 const G=(id,name,price,emoji,cat)=>({id,name,price,emoji,cat});
@@ -53,8 +53,10 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,points:isOwner?99999999:0,
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:1,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now()};
  db.users.push(u);save();return u;}
-function roomView(r){return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- seats:r.seats,members:r.members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:Object.entries(db.gifts.filter(g=>g.roomId===r.id).reduce((a,g)=>(a[g.fromName]=(a[g.fromName]||0)+g.cost,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>({name:x[0],coins:x[1]}))};}
+function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
+  if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,picture:u.picture||'',equipped:u.equipped||{}};});
+ return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
+ seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:Object.entries(db.gifts.filter(g=>g.roomId===r.id).reduce((a,g)=>(a[g.fromName]=(a[g.fromName]||0)+g.cost,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>({name:x[0],coins:x[1]}))};}
 // ---- games (server decides result; bets locked before result) ----
 const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Apple',3],['banana','🍌 Banana',6],['lemon','🍋 Lemon',8],['watermelon','🍉 Watermelon',12],['bar','⭐ BAR',30]]},
  supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
@@ -99,6 +101,20 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     gu.googleId=prof.sub;gu.provider='google';if(prof.picture)gu.picture=prof.picture;save();
     res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(gu.id)});return res.end();
    }catch(e){console.error('google oauth',e.message);return fail('google-error');}}
+  if(p==='/api/youtube/search'){const q=clean(url.searchParams.get('q'),120);
+   if(!q)return send(res,400,{error:'Write a song name'});
+   try{const r=await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q),
+     {headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9','Cookie':'CONSENT=YES+cb; SOCS=CAI'}});
+    const html=await r.text();const seen=new Set(),results=[];
+    const re=/"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"[\s\S]{0,1200}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g;let m;
+    while((m=re.exec(html))&&results.length<10){if(seen.has(m[1]))continue;seen.add(m[1]);
+     let title=m[2];try{title=JSON.parse('"'+title.replace(/"/g,'\\"')+'"');}catch(_){}
+     results.push({videoId:m[1],title,thumb:'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg'});}
+    if(!results.length){const re2=/"videoId":"([A-Za-z0-9_-]{11})"/g;
+     while((m=re2.exec(html))&&results.length<10){if(seen.has(m[1]))continue;seen.add(m[1]);
+      results.push({videoId:m[1],title:'YouTube video',thumb:'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg'});}}
+    return send(res,200,{results});}
+   catch(e){return send(res,502,{error:'YouTube search failed'});}}
   if(p==='/api/catalog'){const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
    return send(res,200,{gifts:[...GIFTS.map(g=>({...g,price:gp[g.id]!=null?gp[g.id]:g.price})),...celeb],
@@ -141,7 +157,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const type=ROOM_TYPES[b.type]?b.type:'big';
    const seatCount=type==='big'?Math.min(20,Math.max(1,parseInt(b.seats,10)||20)):ROOM_TYPES[type];
    const room={id:id(),name:clean(b.name,60)||u.name+"'s Room",type,country:clean(b.country,40)||u.country||'Pakistan',
-    ownerId:u.id,ownerName:u.name,theme:'theme0',yt:null,
+    ownerId:u.id,ownerName:u.name,theme:'theme38',yt:null,
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);save();return send(res,200,{room:roomView(room)});}
@@ -159,7 +175,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});
    const b=req.method==='POST'?await readBody(req):{};
    if(action==='join'){if(!room.members.some(m=>m.userId===u.id))
-     room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,equipped:u.equipped||{}});
+     levels(u);room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,picture:u.picture||'',equipped:u.equipped||{}});
     save();broadcast(room.id,'room',roomView(room));
     {const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);if(ei)broadcast(room.id,'entry',{name:u.name,item:ei.name});}
     return send(res,200,{room:roomView(room)});}
