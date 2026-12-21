@@ -1,10 +1,11 @@
 'use strict';
 /* Sahil Khan Online — zero-dependency Node >=18.
    Auth, rooms/seats/chat(SSE), gifts, wallet manual recharge (Easypaisa/
-   JazzCash/bank, owner-approved), owner panel+PIN, Mall, themes, stickers,
+   JazzCash/UPaisa, owner-approved), owner panel+PIN, Mall, themes, stickers,
    YouTube room, VIP/SVIP, Greedy/Supercar/Bounty Football (server-side
    results/payouts = anti-cheat), moderation, reports, leaderboard.
-   Limits: live voice needs RTC (Agora/LiveKit); social OAuth needs dev keys;
+   Live voice: WebRTC mesh (STUN; optional TURN via TURN_URL/TURN_USERNAME/
+   TURN_CREDENTIAL env) with signaling over SSE. Social OAuth needs dev keys;
    JSON file persistence (DATA_FILE) — use Postgres + paid disk at scale. */
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret-change-me';
@@ -14,7 +15,7 @@ const PUBLIC_DIR=path.join(__dirname,'public');
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
-  payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},bank:{name:'',title:'',iban:''}},
+  payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},upaisa:{number:'',title:''},bank:{name:'',title:'',iban:''}},
   diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
@@ -34,6 +35,7 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
   c.startTime=cleanTime(c.startTime);c.endTime=cleanTime(c.endTime);}
  g.minBet=Math.max(1,Math.round(clampNum(g.minBet,1,1000000,10)));
  g.maxBet=Math.max(g.minBet,Math.round(clampNum(g.maxBet,g.minBet,100000000,1000000)));return g;}
+db.settings.payments=db.settings.payments||{};for(const k of['easypaisa','jazzcash','upaisa'])db.settings.payments[k]=Object.assign({number:'',title:''},db.settings.payments[k]||{});db.settings.payments.bank=Object.assign({name:'',title:'',iban:''},db.settings.payments.bank||{});
 normalizeGameSettings();
 let st=null;function saveNow(){clearTimeout(st);try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});const tmp=DATA_FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(db));fs.renameSync(tmp,DATA_FILE);}catch(e){console.error(e.message)}}
 function save(){clearTimeout(st);st=setTimeout(saveNow,100);}
@@ -108,8 +110,11 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
-  if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{}};});
+  if(!u)return{...m,online:false};levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0};});
+ const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
+ memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,vip:m.vip,svip:m.svip,equipped:m.equipped||{}})),
+ seatedCount:(r.seats||[]).filter(s=>s.userId).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:(()=>{const g=generousFor(r.id);return g.daily.slice(0,3);})(),generous:generousFor(r.id)};}
 // ---- games (server decides result; bets locked before result) ----
 const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Apple',3],['banana','🍌 Banana',6],['lemon','🍋 Lemon',8],['watermelon','🍉 Watermelon',12],['bar','⭐ BAR',30]]},
@@ -252,6 +257,11 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    if(b.online===false){presence.delete(u.id);u.lastSeen=now();save();}else touchPresence(u,true);
    return send(res,200,{ok:true,online:isOnline(u),unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length});}
+  if(p==='/api/rtc/config'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
+   const iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}];
+   if(process.env.TURN_URL)iceServers.push({urls:process.env.TURN_URL.split(',').map(x=>x.trim()).filter(Boolean),
+    username:process.env.TURN_USERNAME||undefined,credential:process.env.TURN_CREDENTIAL||undefined});
+   return send(res,200,{iceServers,turn:!!process.env.TURN_URL});}
   if(p==='/api/profile/update'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    if(b.name&&clean(b.name,40))u.name=clean(b.name,40);if('bio' in b)u.bio=clean(b.bio,160);if(b.country)u.country=clean(b.country,40);save();return send(res,200,{user:pub(u)});}
   if(p==='/api/follow'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
@@ -398,7 +408,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc))?$/.exec(p);
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -418,6 +428,15 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     save();broadcast(room.id,'room',roomView(room));
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=ei?{name:u.name,item:ei.name}:null;if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
+   if(action==='rtc'){ /* WebRTC signaling: offer/answer/ice/bye to one member, via SSE */
+    const kind=clean(b.kind,10),to=clean(b.to,40);
+    if(!['offer','answer','ice','bye'].includes(kind))return send(res,400,{error:'Unknown rtc kind'});
+    if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Join the room first'});
+    if(!to||to===u.id||!room.members.some(m=>m.userId===to))return send(res,400,{error:'Member is not in this room'});
+    const data=b.data==null?null:b.data;
+    if(data!=null&&JSON.stringify(data).length>60000)return send(res,413,{error:'Signal too big'});
+    broadcast(room.id,'rtc',{from:u.id,fromName:u.name,to,kind,data,at:now()});
+    return send(res,200,{ok:true});}
    if(action==='delete'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
     db.rooms=db.rooms.filter(r=>r.id!==room.id);save();broadcast(room.id,'room',roomView(room));
     return send(res,200,{ok:true});}
@@ -511,7 +530,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   // wallet / recharge (manual, owner approves)
   if(p==='/api/recharge'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const pack=db.settings.coinPacks.find(x=>x.id===b.packId);if(!pack)return send(res,400,{error:'Choose a coin pack'});
-   if(!['easypaisa','jazzcash','bank'].includes(b.method))return send(res,400,{error:'Choose Easypaisa / JazzCash / Bank'});
+   if(!['easypaisa','jazzcash','upaisa'].includes(b.method))return send(res,400,{error:'Choose Easypaisa / JazzCash / UPaisa'});
    if(!clean(b.txn,60))return send(res,400,{error:'Enter transaction ID after paying'});
    const r={id:id(),userId:u.id,name:u.name,packId:pack.id,coins:pack.coins+(pack.bonus||0),price:pack.price,
     method:b.method,sender:clean(b.sender,40),txn:clean(b.txn,60),status:'pending',at:now()};
@@ -531,7 +550,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if((db.exchangeRequests||[]).some(r=>r.userId===u.id&&r.status==='pending'))
     return send(res,409,{error:'Your previous exchange request is pending — Owner will decide first'});
    if((u.diamonds||0)<need)return send(res,402,{error:'Target complete nahi — '+need.toLocaleString()+' diamonds chahiye, aapke paas '+(u.diamonds||0).toLocaleString()+' hain'});
-   const method=['easypaisa','jazzcash','bank'].includes(b.method)?b.method:'easypaisa';
+   const method=['easypaisa','jazzcash','upaisa'].includes(b.method)?b.method:'easypaisa';
    const title=clean(b.accountTitle,60),number=clean(b.accountNumber,40);
    if(!title||!number)return send(res,400,{error:'Account title aur number likhein — paisay wahi bheje jayenge'});
    u.diamonds-=need; // hold diamonds so they cannot be spent twice while pending
