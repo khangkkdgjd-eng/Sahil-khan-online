@@ -298,6 +298,7 @@ function pushNav(){const cur=room&&!window._roomKept?'room':view;if(navStack[nav
 function syncBackBtn(){let b=$('global-back');if(!b){b=document.createElement('button');b.id='global-back';b.className='global-back';
   b.innerHTML='‹ <span>Back</span>';b.setAttribute('aria-label','Back');b.onclick=()=>goBack();document.body.appendChild(b);}
  const sheetOpen=$('sheet')&&!$('sheet').hidden;
+ b.classList.toggle('in-room',!!(room&&!window._roomKept&&view==='room'));
  b.hidden=!(me&&(sheetOpen||(room&&!window._roomKept)||!['home','messages','chat'].includes(view)));}
 window.goBack=async()=>{const sh=$('sheet');if(sh&&!sh.hidden){closeSheet();syncBackBtn();return;}
  if(room&&!window._roomKept){await leaveRoom();syncBackBtn();return;}
@@ -1061,14 +1062,12 @@ function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement
 function updateVoiceStatus(){
  const b=voiceStatusEl();
  if(!room||view!=='room'){b.hidden=true;return;}
- const others=(room.members||[]).filter(m=>m.userId&&m.userId!==me.id).length;
- if(!others){b.hidden=true;return;}
+ /* Koni: mic live/connect wala green pill nahi dikhana — status andar secret rahe.
+    Sirf mic permission ka asal masla ho tab tap wala pill aaye, warna simple Mic on/off hi dikhe. */
+ if(!(myMicOn()&&!micStream)){b.hidden=true;return;}
  b.hidden=false;
- let _t,_c;
- if(myMicOn()&&!micStream){_t=window._micError?'🎤 Mic band hai — yahan tap karein, Allow dabayein':'🎤 Mic permission ke liye yahan tap karein — Allow dabayein';_c='voice-status warn tap';}
- else if(myMicOn()&&micStream){_t='🔊 Mic live hai — aapki voice ja rahi hai, bol sakte hain';_c='voice-status ok';}
- else if(anyPeerConnected()||(window._relayHeardAt&&Date.now()-window._relayHeardAt<4000)){_t='🔊 Voice connect hai — sun sakte hain';_c='voice-status ok';}
- else{_t='⏳ Voice connect ho rahi hai…';_c='voice-status';}
+ const _t=window._micError?'🎤 Mic band hai — yahan tap karein, Allow dabayein':'🎤 Mic permission ke liye yahan tap karein — Allow dabayein';
+ const _c='voice-status warn tap';
  if(b.textContent!==_t)b.textContent=_t;if(b.className!==_c)b.className=_c;}
 
 document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});
