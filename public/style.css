@@ -956,3 +956,42 @@ html,body{max-width:100%;overflow-x:hidden}
 .royal-dp.bought-frame:before{filter:drop-shadow(0 0 26px var(--fc,#ffd700))}
 .royal-dp.bought-frame img{border:3.5px solid var(--fc,#ffd700);box-shadow:0 0 24px var(--fc,#ffd700)}
 @media(prefers-reduced-motion:reduce){.worn-frame::before,.worn-frame::after,.frame-gem-live,.frame-spark-live{animation:none}}
+
+/* v29 clean professional room top + Share/Keep/Exit */
+.pro-room-top{display:flex;align-items:center;gap:8px;padding:10px 2px 4px}
+.pro-host-card{flex:1;min-width:0;display:flex;align-items:center;gap:0;text-align:left;color:#fff;padding:0;overflow:hidden;
+ background:linear-gradient(100deg,#991b1b,#dc2626 55%,#ea580c);border:2px solid #fbbf24;border-radius:14px;
+ box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 16px rgba(249,115,22,.55)}
+.pro-host-card:active{transform:scale(.985)}
+.pro-host-dp{position:relative;width:58px;height:58px;flex:none}
+.pro-host-av{width:58px;height:58px;border-radius:0;border:none;display:block}
+.pro-host-av img{object-position:center 15%}
+.pro-lv{position:absolute;left:0;bottom:0;background:#7f1d1d;color:#fff;font-size:12px;font-weight:900;padding:1px 6px;border-radius:0 7px 0 0}
+.pro-host-info{flex:1;min-width:0;padding:5px 8px;line-height:1.15;display:flex;flex-direction:column}
+.pro-host-name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.pro-host-id{font-size:14px;font-weight:900;color:#fde68a;white-space:nowrap}
+.pro-heat{color:#fff;margin-left:4px}
+.pro-wifi{flex:none;font-size:19px;padding-right:9px;filter:drop-shadow(0 0 6px #22c55e)}
+.pro-trophy{flex:none;display:flex;align-items:center;gap:7px;border:none;border-radius:999px;padding:11px 18px;
+ background:linear-gradient(90deg,#f59e0b,#f97316)!important;color:#fff;font-size:17px;font-weight:900;
+ box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 16px rgba(245,158,11,.65)}
+.pro-trophy .ic{width:22px;height:22px;color:#fff7cc}
+.pro-dots{flex:none;background:none!important;border:none;color:#fff;font-size:24px;font-weight:900;letter-spacing:2px;padding:6px 2px;text-shadow:0 2px 6px #000}
+.pro-room-sub{display:flex;align-items:center;justify-content:space-between;padding:7px 4px 2px;color:#fff}
+.pro-no{font-size:19px;font-weight:900;text-shadow:0 2px 6px #000;display:flex;align-items:center;gap:5px}
+.pro-audience{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900;text-shadow:0 2px 6px #000}
+.pro-aud-av{position:relative;display:inline-flex}
+.pro-aud-img{width:42px;height:42px;border:2.5px solid #facc15;box-shadow:0 0 14px rgba(250,204,21,.8)}
+.pro-aud-av i{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-style:normal}
+.room-menu-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.room-menu{display:flex;gap:26px;padding:26px 18px 92px;animation:podiumPop .25s ease}
+.room-menu-item{background:none!important;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:17px;text-shadow:0 2px 6px #000}
+.room-menu-circle{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#92400e;
+ background:radial-gradient(circle at 35% 28%,#fff,#fef3c7 55%,#fde68a);border:3px solid #fff;
+ box-shadow:0 0 26px rgba(253,224,71,.95),0 12px 28px rgba(0,0,0,.55)}
+.room-menu-circle .ic{width:38px;height:38px}
+.room-menu-item:active .room-menu-circle{transform:scale(.93)}
+.kept-room-bar{width:100%;margin:0 0 10px;padding:13px;border-radius:14px;border:2px solid #ffd700;color:#3a2400;font-size:15px;
+ background:linear-gradient(90deg,#ffe27a,#f59e0b);box-shadow:0 0 20px rgba(245,158,11,.7)}
+@media(max-width:420px){.pro-host-dp,.pro-host-av{width:50px;height:50px}.pro-host-name{font-size:15px}.pro-host-id{font-size:12.5px}
+ .pro-trophy{padding:9px 13px;font-size:15px}.pro-wifi{display:none}.room-menu{gap:16px}.room-menu-circle{width:72px;height:72px}}

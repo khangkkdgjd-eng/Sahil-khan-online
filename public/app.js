@@ -56,7 +56,7 @@ mic:'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12
 lock:'M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3M12 15v2',
 gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z',
 bag:'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
-trophy:'M7 4h10v5a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8 21h8M10 18h4v3h-4z',
+share:'M9 15l6-6M11 5l1.5-1.5a4 4 0 0 1 6 6L17 11M13 19l-1.5 1.5a4 4 0 0 1-6-6L7 13',expand:'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6',power:'M12 3v8M6.3 6.5a8 8 0 1 0 11.4 0',trophy:'M7 4h10v5a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8 21h8M10 18h4v3h-4z',
 star:'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z',
 heart:'M12 20S4 15 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15 12 20 12 20z',
 car:'M4 16l2-6a2 2 0 0 1 2-1.4h8A2 2 0 0 1 18 10l2 6M4 16h16v4h-2.5M4 20h2.5M7 20a1.8 1.8 0 1 0 0-.01M17 20a1.8 1.8 0 1 0 0-.01M4 16v2h2M20 16v2h-2',
@@ -389,9 +389,20 @@ window.partyDice=()=>partySay('Dice rolled: '+(1+Math.floor(Math.random()*6)));
 window.partyLucky=()=>{const m=room.members[Math.floor(Math.random()*room.members.length)];
  partySay('Lucky Winner: '+(m?m.name:'—'));};
 window.partyVote=async()=>{const q=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'});if(q)partySay('Vote: '+q+' (reply Yes / No)');};
-window.shareRoom=()=>{const txt='Join my Sahil Khan room: '+room.name+' '+location.href;
- if(navigator.share)navigator.share({title:'Sahil Khan',text:txt,url:location.href}).catch(()=>{});
- else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Room link copied');}};
+window.shareRoom=async()=>{if(!room)return;const txt='Join my Sahil Khan room: '+room.name+' '+location.origin;
+ try{if(navigator.share){await navigator.share({title:'Sahil Khan — '+room.name,text:txt,url:location.origin});return;}}catch(_){}
+ try{await navigator.clipboard.writeText(txt);toast('Room link copied — doston ko bhejein');}catch(_){toast(txt);}};
+window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop');if(old){old.remove();return;}
+ const st=document.querySelector('.room-stage');if(!st)return;
+ st.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
+  <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
+  <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep</b></button>
+  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Exit</b></button>
+ </div></div>`);};
+window.closeRoomMenu=()=>{const o=document.querySelector('.room-menu-backdrop');if(o)o.remove();};
+window.roomMenuShare=async()=>{closeRoomMenu();await shareRoom();};
+window.keepRoom=()=>{closeRoomMenu();window._roomKept=true;view='home';render();toast('Room Keep — aap room mein hi hain, wapas jaane ke liye upar wala button dabayein');};
+window.returnRoom=()=>{window._roomKept=false;view='room';renderRoom(true);};
 
 async function render(){const a=$('app');
  if(!me){a.innerHTML=`<div class="wrap">${header()}<img class="splash-img" src="assets/sahil-splash.jpg" alt="Sahil Khan"><section class="card"><h2>Welcome</h2>
@@ -409,7 +420,7 @@ async function render(){const a=$('app');
   <p class="hint" id="oauth-hint"></p>
   <select onchange="setLang(this.value)">${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['tr','Türkçe'],['id','Indonesia'],['es','Español'],['fr','Français']].map(x=>`<option value="${x[0]}" ${lang===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
   </section></div>`;return;}
- if(room)return renderRoom();
+ if(room&&!window._roomKept)return renderRoom();
  if(view==='games')return renderGames();
  if(view==='wallet')return renderWallet();
  if(view==='profile')return renderProfile();
@@ -525,7 +536,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
- $('app').innerHTML=`<div class="wrap home-wrap">${palace}${body}</div>${nav()}`;
+ $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room Keep hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${body}</div>${nav()}`;
  if(roomFilter.search&&roomFilter._searchFocus){const i=document.querySelector('.home-search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}}
  return live.length;}
 
@@ -585,22 +596,19 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
  const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
  $('app').innerHTML=`<div class="wrap room-wrap">
  <section class="card room-stage demo-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
-  <div class="demo-room-head"><button class="round-btn" onclick="leaveRoom()" aria-label="Back">‹</button><h2>${esc(room.name)}</h2><button class="round-btn" onclick="openEntertainment()" aria-label="More">•••</button></div>
-  <div class="demo-host-card">
-    <div class="demo-host-dp">${avatarHtml(host,'avatar demo-host-av')}<span class="demo-lv">Lv${host.level||105}</span></div>
-    <div class="demo-host-info"><div class="demo-host-name">${esc(host.name||room.ownerName)} ${icon('crown','ic gold-ic')}</div>
-    <div class="demo-host-id">ID:${esc(host.displayId||'1111')} <span class="demo-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></div>
-    <div class="demo-host-badges"><span class="badge owner-badge">Owner</span>${host.vip?`<span class="badge vip-badge">VIP${host.vip}</span>`:''}${host.svip?`<span class="badge svip-badge">SUPER SVIP${host.svip}</span>`:''}</div></div>
-    <div class="demo-no1">${icon('crown','ic')}<b>NO.1</b></div>
+  <div class="pro-room-top">
+    <button class="pro-host-card" onclick="openTopGifters()" title="Top gifters">
+      <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||105}</span></span>
+      <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
+      <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
+      <span class="pro-wifi" title="Online">📶</span>
+    </button>
+    <button class="pro-trophy" onclick="openTopGifters()" aria-label="Top gifters">${icon('trophy','ic')}<b>${room.giftTotal?room.giftTotal.toLocaleString():'0'}</b></button>
+    <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
   </div>
-  <div class="demo-members-row">
-    ${shownMembers.map(m0=>{const m=displayUser(m0);return `<span class="demo-member" title="${esc(m.name)} ID ${esc(m.displayId||'')}">${avatarHtml(m,'avatar demo-member-av')}</span>`;}).join('')}
-    <span class="demo-count">${icon('users','ic sm')} ${room.members.length}</span>
-    <button class="demo-circle" onclick="openMall('Relationship')" aria-label="Relationship">${icon('gem','ic')}</button>
-    <span class="demo-member demo-top-av">${avatarHtml(host,'avatar demo-member-av')}<i>${icon('crown','ic sm gold-ic')}</i></span>
-    <button class="demo-top-btn" onclick="openTopGifters()">TOP</button>
-    <button class="demo-circle" onclick="editNotice()" aria-label="Notice">${icon('flag','ic')}</button>
-    ${extraMembers>0?`<span class="member-more">+${extraMembers}</span>`:''}
+  <div class="pro-room-sub">
+    <span class="pro-no">${icon('crown','ic sm gold-ic')} NO.${room.giftTotal?'1':'30+'}</span>
+    <span class="pro-audience"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span>${icon('users','ic sm')} ${room.members.length}</span>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty">▶ Search a song, tap a result — it plays here for the whole room.</div>`}
@@ -703,7 +711,7 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();
   toast(on?'Mic on':'Mic muted — song phir bhi chalega 🎵');}catch(e){toast(e.message)}};
 window.leaveRoom=async()=>{stopSong();if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
- if(events)events.close();room=null;window._seatMenu=null;window._seatInvite=false;view='home';render();};
+ if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
 window._pendingChats={};
 function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
