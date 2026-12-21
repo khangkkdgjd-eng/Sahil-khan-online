@@ -63,30 +63,56 @@ const VIP_DAILY=[0,150,500,2000,5000,10000,15000,20000];
 const VIP_T=VIP_PRICE; // points tier = same golds
 const SVIP_T=[0,400000,900000,2000000,6000000,12000000,20000000,30000000,40000000];
 const SVIP_NAMES=['','Cobra','Falcon','Silver Wolf','Giant Elephant','Brown Bear','White Tiger','Lion King','Emperor Dragon'];
-/* PERMANENT LEVEL (Koni): gifting se XP milta hai, level = floor(sqrt(xp/100)).
-   Level kabhi kam nahi hota — offline/online, logout/login, server restart,
-   kuch bhi ho. XP/points sirf badhte hain; agar purane data mein xp kho gaya
-   ho to lifetime giftSent aur stored level se wapas restore ho jata hai. */
-function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;u.level=105;return;}
- const storedLv=Math.max(0,Math.floor(Number(u.level)||0));
- u.xp=Math.max(0,Number(u.xp)||0,Number(u.giftSent)||0,storedLv*storedLv*100);
+/* PERMANENT LEVEL (Koni): max Lv100. Lv20 tak ASAAN (25*L^2 XP:
+   Lv1=25, Lv5=625, Lv10=2,500, Lv20=10,000 coins gifting), uske baad
+   MUSHKIL (10,000 + 1,000*(L-20)^2: Lv30=110,000, Lv50=910,000,
+   Lv80=3,610,000, Lv100=6,410,000). Level kabhi kam nahi hota —
+   offline/online, logout/login, server restart, kuch bhi ho. XP/points
+   sirf badhte hain; purane data mein xp kho gaya ho to lifetime giftSent
+   aur stored level se restore ho jata hai (stored level 100 par cap). */
+const LEVEL_MAX=100;
+function xpForLevel(L){L=Math.max(0,Math.min(LEVEL_MAX,Math.floor(L)||0));
+ return L<=20?25*L*L:10000+1000*(L-20)*(L-20);}
+function levelFromXp(xp){let lo=0,hi=LEVEL_MAX;
+ while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(xpForLevel(mid)<=xp)lo=mid;else hi=mid-1;}return lo;}
+/* Gift totals hamesha online server ke gift records se derive hote hain —
+   profile par level/gifted/received kabhi zero nahi atke ga, chahe purane
+   data mein giftSent/giftReceived/xp fields kho gaye hon ya gift kisi aur
+   raaste se aaya ho. Cache sirf tab banta hai jab naya gift record jude. */
+let _giftTotalsCache={key:'',map:null};
+function giftTotals(){const gs=db.gifts||[];const key=gs.length+'/'+(gs.length?gs[gs.length-1].id:'');
+ if(_giftTotalsCache.map&&_giftTotalsCache.key===key)return _giftTotalsCache.map;
+ const map={};const add=(k,field,cost)=>{if(!k)return;const e=map[k]=map[k]||{sent:0,received:0};e[field]+=cost;};
+ for(const g of gs){const cost=Math.max(0,Number(g.cost)||0);if(!cost)continue;
+  add(g.fromId,'sent',cost);if(g.fromDisplayId&&g.fromDisplayId!==g.fromId)add(g.fromDisplayId,'sent',cost);
+  add(g.toId,'received',cost);if(g.toDisplayId&&g.toDisplayId!==g.toId)add(g.toDisplayId,'received',cost);}
+ _giftTotalsCache={key,map};return map;}
+function levels(u){const gt=giftTotals();const mine=gt[u.id]||gt[u.displayId]||{sent:0,received:0};
+ u.giftSent=Math.max(0,Number(u.giftSent)||0,mine.sent);
+ u.giftReceived=Math.max(0,Number(u.giftReceived)||0,mine.received);
+ if(u.role==='owner'){u.vip=7;u.svip=8;u.level=LEVEL_MAX;
+  u.xp=Math.max(Number(u.xp)||0,u.giftSent+u.giftReceived,xpForLevel(LEVEL_MAX));return;}
+ const storedLv=Math.min(LEVEL_MAX,Math.max(0,Math.floor(Number(u.level)||0)));
+ /* Level XP = bheje hue + mile hue gifts dono — jisko gift mile uski
+    profile par bhi level/XP badhta dikhe, sirf bhejne wale ka nahi. */
+ u.xp=Math.max(0,Number(u.xp)||0,u.giftSent+u.giftReceived,xpForLevel(storedLv));
  u.points=Math.max(0,Number(u.points)||0,Number(u.giftSent)||0);
  const bought=(u.vipUntil&&u.vipUntil>now())?(u.vipBought||0):0;
  u.vip=Math.max(bought,VIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0));
  u.svip=SVIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0);
- u.level=Math.max(storedLv,Math.floor(Math.sqrt(u.xp/100)));}
+ u.level=Math.min(LEVEL_MAX,Math.max(storedLv,levelFromXp(u.xp)));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,nextLevelXp:(u.level+1)*(u.level+1)*100,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
 function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
   fromPicture:from?(from.picture||''):(g.fromPicture||''),fromDisplayId:from?from.displayId:(g.fromDisplayId||''),
   fromRole:from?from.role:'member',fromVip:from?from.vip||0:0,fromSvip:from?from.svip||0:0,
-  fromEquipped:from?from.equipped||{}:{},fromCustomDp:!!(from&&from.customDp),
+  fromEquipped:from?from.equipped||{}:{},fromCustomDp:!!(from&&from.customDp),fromLevel:from?(levels(from),from.level):0,
   toPicture:to?(to.picture||''):(g.toPicture||''),toDisplayId:to?to.displayId:(g.toDisplayId||''),
   toRole:to?to.role:'member',toVip:to?to.vip||0:0,toSvip:to?to.svip||0:0,
-  toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp)};}
+  toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp),toLevel:to?(levels(to),to.level):0};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
 /* Ghost cleanup: app kill / net band ho jaye to banda mic seat par atka na
@@ -129,13 +155,13 @@ function generousFor(roomId){const PKT=5*3600e3,t=Date.now(),d=new Date(t+PKT);
 function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNER_EMAIL&&email===OWNER_EMAIL;
  const u={id:id(),displayId:isOwner?'1111':String(++db.seq),name:clean(name,40)||'Guest',email:email||null,
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,giftSent:0,giftReceived:0,points:isOwner?99999999:0,
- role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
+ role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?100:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
   if(!u)return{...m,online:false};levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,vip:m.vip,svip:m.svip,equipped:m.equipped||{}})),
+ memberCount:members.length,onlineCount:onlineMembers.length,onlineMembers:onlineMembers.map(m=>({userId:m.userId,name:m.name,displayId:m.displayId,picture:m.picture||'',customDp:!!m.customDp,role:m.role,vip:m.vip,svip:m.svip,level:m.level||0,equipped:m.equipped||{}})),ownerLevel:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(levels(o),o.level):0;})(),
  seatedCount:(r.seats||[]).filter(s=>s.userId).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,members,giftTotal:r.giftTotal,theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:(()=>{const g=generousFor(r.id);return g.daily.slice(0,3);})(),generous:generousFor(r.id)};}
 // ---- games (server decides result; bets locked before result) ----
@@ -304,7 +330,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(upm&&req.method==='GET'){const key=decodeURIComponent(upm[1]);
    const t=db.users.find(x=>x.id===key||x.displayId===key);
    if(!t)return send(res,404,{error:'Member not found'});
+   const gifts=db.gifts.filter(g=>g.toId===t.id||g.fromId===t.id);
    return send(res,200,{user:pub(t),isMe:!!(u&&u.id===t.id),
+    gifts:gifts.slice(-2000).reverse().map(giftView),giftTotalTypes:GIFTS.length,
     relation:u&&u.id!==t.id?relationOf(u,t):null});}
   if(p==='/api/dm/inbox'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
    const ids=new Set([...(u.following||[]),
@@ -349,7 +377,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     levels(u);const lvBefore=u.level;
     if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
     giftLevelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
-    u.giftSent=(u.giftSent||0)+cost;t.giftReceived=(t.giftReceived||0)+cost;t.diamonds=(t.diamonds||0)+cost;
+    u.giftSent=(u.giftSent||0)+cost;t.giftReceived=(t.giftReceived||0)+cost;t.diamonds=(t.diamonds||0)+cost;levels(t);
     db.gifts.push({id:id(),roomId:null,roomName:'Private chat',fromId:u.id,fromName:u.name,toId:t.id,toName:t.name,
      giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
      fromPicture:u.picture||'',toPicture:t.picture||'',fromDisplayId:u.displayId,toDisplayId:t.displayId});
@@ -364,7 +392,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    reports:u?db.reports.filter(r=>r.userId===u.id).slice(-10).reverse():[]});}
   if(p==='/api/moments/post'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const text=clean(b.text,500);if(!text)return send(res,400,{error:'Write something first'});
-   const post={id:id(),userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',text,likedBy:[],at:now()};
+   levels(u);const post={id:id(),userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',level:u.level,vip:u.vip,svip:u.svip,role:u.role,text,likedBy:[],at:now()};
    db.posts=db.posts||[];db.posts.push(post);if(db.posts.length>500)db.posts=db.posts.slice(-500);save();
    return send(res,200,{post:{...post,likes:0,likedByMe:false}});}
   if(p==='/api/moments/like'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
@@ -462,7 +490,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(action==='join'){levels(u);
      room.members=room.members.filter((m,i,a)=>a.findIndex(x=>x.userId===m.userId)===i);
      if(!room.members.some(m=>m.userId===u.id))
-      room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,picture:u.picture||'',equipped:u.equipped||{}});
+      levels(u);room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}});
     save();broadcast(room.id,'room',roomView(room));
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=ei?{name:u.name,item:ei.name}:null;if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
@@ -548,7 +576,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const cid=clean(b.cid,40);
     if(cid){const dup=db.messages.find(m=>m.cid===cid&&m.roomId===room.id&&m.userId===u.id);
      if(dup)return send(res,200,{message:dup});}
-    const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,text,
+    const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:(levels(u),u.level),text,
      sticker:action==='sticker'?clean(b.sticker,40):null,seat:(room.seats.find(s=>s.userId===u.id)||{}).n||null,at:now()};
     db.messages.push(msg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
     save();broadcast(room.id,'chat',msg);return send(res,200,{message:msg});}
@@ -575,7 +603,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
     const levelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
     const recv=db.users.find(x=>x.id===b.toUserId)||db.users.find(x=>x.id===room.ownerId);
-    u.giftSent=(u.giftSent||0)+cost;if(recv){recv.giftReceived=(recv.giftReceived||0)+cost;if(recv.id!==u.id)recv.diamonds=(recv.diamonds||0)+cost;}
+    u.giftSent=(u.giftSent||0)+cost;if(recv){recv.giftReceived=(recv.giftReceived||0)+cost;if(recv.id!==u.id)recv.diamonds=(recv.diamonds||0)+cost;levels(recv);}
     room.giftTotal+=cost;
     const rec={id:id(),roomId:room.id,roomName:room.name,fromId:u.id,fromName:u.name,toId:recv?recv.id:null,toName:recv?recv.name:room.ownerName,
      giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
@@ -596,7 +624,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    levels(u);const lvBefore=u.level;
    if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
    const levelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
-   u.giftSent=(u.giftSent||0)+cost;recv.giftReceived=(recv.giftReceived||0)+cost;recv.diamonds=(recv.diamonds||0)+cost;
+   u.giftSent=(u.giftSent||0)+cost;recv.giftReceived=(recv.giftReceived||0)+cost;recv.diamonds=(recv.diamonds||0)+cost;levels(recv);
    const rec={id:id(),roomId:null,roomName:'Profile',fromId:u.id,fromName:u.name,toId:recv.id,toName:recv.name,
     giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
     fromPicture:u.picture||'',toPicture:recv.picture||'',fromDisplayId:u.displayId,toDisplayId:recv.displayId};
