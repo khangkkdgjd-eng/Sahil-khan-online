@@ -234,21 +234,23 @@ function displayUser(u){if(!u)return u;const uid=u.userId||u.id;
  if(me&&uid===me.id&&(me.role==='owner'||localStorage.getItem('sk_owner')))
   return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111',equipped:{...(me.equipped||{}),...(u.equipped||{})},picture:(me.customDp&&me.picture)?me.picture:(u.customDp?u.picture:''),customDp:!!(me.customDp||u.customDp)};
  return u;}
-const VIP_FRAME_COLS=['#cbd5e1','#38bdf8','#22c55e','#a855f7','#ec4899','#f59e0b','#ffd700'];
+const VIP_FRAME_COLS=['#d97706','#38bdf8','#f59e0b','#c084fc','#60a5fa','#22c55e','#ffd700'];
 const SVIP_FRAME_COLS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
 function frameInfo(u){if(!u)return null;const eq=u.equipped||{};
  /* Purchased Mall frame wins — it must be seen everywhere. */
  if(eq.Frame){const item=cat&&cat.mall?cat.mall.find(x=>x.id===eq.Frame):null;
   return{color:(item&&item.color)||'#ffd700',name:(item&&item.name)||'Premium Frame',id:eq.Frame,bought:true};}
  const vf=String(eq['VIP Frame']||'');const m=/^(VIP|SVIP)([1-8])$/.exec(vf);
- if(m)return{color:m[1]==='VIP'?VIP_FRAME_COLS[+m[2]-1]:SVIP_FRAME_COLS[+m[2]-1],name:m[1]+m[2]+' Frame',bought:false};
- if(u.svip)return{color:SVIP_FRAME_COLS[Math.min(8,u.svip)-1],name:'SVIP'+u.svip+' Frame',bought:false};
- if(u.vip)return{color:VIP_FRAME_COLS[Math.min(7,u.vip)-1],name:'VIP'+u.vip+' Frame',bought:false};
+ if(m)return{color:m[1]==='VIP'?VIP_FRAME_COLS[+m[2]-1]:SVIP_FRAME_COLS[+m[2]-1],name:m[1]+m[2]+' Frame',bought:false,kind:m[1],lv:+m[2]};
+ if(u.svip)return{color:SVIP_FRAME_COLS[Math.min(8,u.svip)-1],name:'SVIP'+u.svip+' Frame',bought:false,kind:'SVIP',lv:Math.min(8,u.svip)};
+ if(u.vip)return{color:VIP_FRAME_COLS[Math.min(7,u.vip)-1],name:'VIP'+u.vip+' Frame',bought:false,kind:'VIP',lv:Math.min(7,u.vip)};
  if(u.role==='owner')return{color:'#ffd700',name:'Owner Frame',bought:false};
  return null;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true):'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
+ const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true)
+  :fr.kind?`<i class="vip-wing wl"></i><i class="vip-wing wr"></i><i class="frame-gem-live"></i><span class="vip-lv-tag">${fr.kind}${fr.lv}</span><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>`
+  :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan">${deco}</span>`;
  if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="">${deco}</span>`;
  const ch=esc(String((u&&u.name)||'S').trim().charAt(0).toUpperCase()||'S');
@@ -521,12 +523,12 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
  const createForm=roomFilter.create?`<section class="card home-create"><div class="tabs"><button class="${roomFilter.preset==='game'?'':'on'}" onclick="createTab('ent',this)">Entertainment Room</button><button class="${roomFilter.preset==='game'?'on':''}" onclick="createTab('game',this)">Game Room</button></div>
   <h2>${t('create')}</h2><p class="hint">Chat Room • Family • Sweet • Video • YouTube • Couple • Meeting • Big Room — seat preview below, Confirm creates.</p>
   <input id="room-name" placeholder="Room name"><div class="row"><select id="room-type" onchange="roomTypeChange(this)">
-  <option value="big" ${roomFilter.preset==='big'?'selected':''}>Big Room (1–20 seats)</option><option value="chat" ${roomFilter.preset==='chat'?'selected':''}>Chat Room (10)</option><option value="youtube" ${roomFilter.preset==='youtube'?'selected':''}>YouTube Room (10)</option>
+  <option value="big" ${roomFilter.preset==='big'?'selected':''}>Big Room (1–20 seats)</option><option value="chat" ${roomFilter.preset==='chat'?'selected':''}>Chat Room (8)</option><option value="youtube" ${roomFilter.preset==='youtube'?'selected':''}>YouTube Room (8)</option>
   <option value="couple" ${roomFilter.preset==='couple'?'selected':''}>Couple Room (2)</option><option value="meeting" ${roomFilter.preset==='meeting'?'selected':''}>Meeting (4)</option><option value="family" ${roomFilter.preset==='family'?'selected':''}>Family (8)</option>
   <option value="sweet" ${roomFilter.preset==='sweet'?'selected':''}>Sweet (10)</option><option value="party" ${roomFilter.preset==='party'?'selected':''}>Party (15)</option><option value="singing" ${roomFilter.preset==='singing'?'selected':''}>Singing (10)</option>
   <option value="poetry" ${roomFilter.preset==='poetry'?'selected':''}>Poetry (10)</option><option value="video" ${roomFilter.preset==='video'?'selected':''}>Video (8)</option><option value="game" ${roomFilter.preset==='game'?'selected':''}>Game Room (10)</option></select>
-  <select id="room-seats" ${roomFilter.preset&&roomFilter.preset!=='big'?'disabled':''}>${Array.from({length:20},(_,i)=>`<option ${i+1===({big:20,chat:10,youtube:10,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||20)?'selected':''}>${i+1}</option>`).join('')}</select></div>
-  <div class="seat-preview" id="seat-preview">${Array.from({length:({big:20,chat:10,youtube:10,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||10)},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
+  <select id="room-seats" ${roomFilter.preset&&roomFilter.preset!=='big'?'disabled':''}>${Array.from({length:20},(_,i)=>`<option ${i+1===({big:20,chat:8,youtube:8,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||20)?'selected':''}>${i+1}</option>`).join('')}</select></div>
+  <div class="seat-preview" id="seat-preview">${Array.from({length:({big:20,chat:8,youtube:8,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10}[roomFilter.preset]||10)},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
  const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
   <p class="home-create-note">Your room cover photo (DP) shows big outside. The room with the most gifting comes on top 👑</p>${createForm}`;
@@ -571,16 +573,16 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    <section class="home-pastel-list">${live.length?live.map(pastel).join(''):empty('No moments yet — create the first room')}</section>${createBtn}`;
  }else{
   const countries=['Hot','Pakistan','India','Bangladesh'];
-  body=`<button class="home-celebration" onclick="openEvents()" aria-label="Sahil Khan Celebration — open events">
+  body=`<button class="home-celebration" onclick="openEvents()" aria-label="Sahil Khan Monthly Time-limit Bonus — open events">
    <img src="/assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
-   <span class="home-celebration-text"><b>${esc(s.banner||'Sahil Khan Celebration')}</b><small>Grand celebration — gift, sing and shine</small></span></button>
-   <button class="home-ticker" onclick="openEvents()" aria-label="Latest update"><span class="ticker-av">${esc(ticker.charAt(0).toUpperCase())}</span><span class="ticker-txt">${esc(ticker)}</span></button>
-   ${mallRow}${pills}
+   <span class="home-celebration-text"><b>Sahil Khan Monthly<br>Time-limit Bonus</b><small>Receive for free on 1st, 10th, 20th day of each month</small></span></button>
+   <div class="home-moments-strip">${(live.length?live:rooms).slice(0,3).map(r=>`<button onclick="joinRoom('${r.id}')"><img src="${roomCover(r)}" alt=""><span>🤍 ${esc(r.name)} — ${esc(r.ownerName)}</span></button>`).join('')||`<button onclick="openEvents()"><span>🤍 ${esc(ticker)}</span></button>`}</div>
    <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
    <button class="country-more" onclick="roomFilter.allCountries=!roomFilter.allCountries;renderHome()" aria-label="All countries">${roomFilter.allCountries?'▴':'▾'}</button></div>
    ${roomFilter.allCountries?`<div class="home-all-countries">${(cat.countries||[]).map(c=>`<button class="${roomFilter.country===c?'on':''}" onclick="setRoomFilter('country','${esc(c)}')">${flag(c)} ${esc(c)}</button>`).join('')}</div>`:''}
    ${createBtn}
    <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
+   ${mallRow}${pills}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
  $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room Keep hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${body}</div>${nav()}`;
@@ -594,7 +596,7 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  return'assets/cover-party.webp';}
 window.createTab=(kind,btn)=>{const sel=$('room-type');if(sel){sel.value=kind==='game'?'game':'big';roomTypeChange(sel);}
  if(btn&&btn.parentElement)[...btn.parentElement.children].forEach(b=>b.classList.toggle('on',b===btn));};
-window.roomTypeChange=sel=>{const seats={big:20,chat:10,youtube:10,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
+window.roomTypeChange=sel=>{const seats={big:20,chat:8,youtube:8,couple:2,meeting:4,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
  const ss=$('room-seats');if(ss){ss.value=seats[sel.value]||10;ss.disabled=sel.value!=='big';}const pv=$('seat-preview');if(pv)pv.innerHTML=Array.from({length:seats[sel.value]||10},(_,i)=>`<span>${i+1}</span>`).join('');};
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,type:$('room-type').value,
@@ -659,12 +661,12 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
     <span class="pro-audience"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span>${icon('users','ic sm')} ${room.members.length}</span>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div class="yt-box">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty">▶ Search a song, tap a result — it plays here for the whole room.</div>`}
-   <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div>
-   <div class="row yt-controls"><input id="yt-input" placeholder="Search song or paste link" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()">
-   <button onclick="ytSearch()">Search</button>
-   <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button></div>
+  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
+   <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="Search video in YouTube" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()">Search</button></div></div>
+   <div class="row yt-controls"><button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button>
+   <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
+  ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
   <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats" id="seats">${seatsHtml()}</div></div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
@@ -869,55 +871,76 @@ window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
 window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')showFx(d.item.name,'Preview — entry effect');if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}openMall();}
  catch(e){toast(e.message)}};
-const VIP_ROWS=[['Silver badge + car entry','#cbd5e1'],['Blue frame + name colour in chat','#38bdf8'],['Green frame + sports car entry','#22c55e'],['Purple frame + faster entry effect','#a855f7'],['Pink frame + sparkle entry','#ec4899'],['Gold frame + crown entry','#f59e0b'],['Royal gold frame + grand entry, top badge','#ffd700']];
-const SVIP_COLORS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
+const VIP_ROWS=[['Aristocrat frame + entrance effect','#b45309'],['Blue aristocrat frame + name card','#2563eb'],['Bronze aristocrat frame + ranking priority','#92400e'],['Purple aristocrat frame + grand entrance','#9333ea'],['Royal blue frame + shining entrance','#1d4ed8'],['Emerald aristocrat frame + royal entrance','#16a34a'],['Royal gold frame + grand entry, top badge','#b91c1c']];
+const SVIP_COLORS=['#38bdf8','#22c55e','#7dd3fc','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
+const SVIP_BEAST=['🐍','🦅','🐺','🐘','🐻','🐯','🦁','🐉'];
+const VIP_PRIV=['Customized inbox theme','VIP identity','Entrance effect','Aristocrat avatar frame','Colorful user name','Exclusive message frame','golds/day','VIP name card','Ranking priority','Mic ring glow','Room decoration','Gift discount','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Private room lock','Celebrity gift access','All privileges'];
+const VIP_PRIV_N=[7,9,12,16,19,21,21],SVIP_PRIV_N=[9,10,12,13,14,17,18,20];
+const vipPrice=lv=>(cat.vipPrices||[])[lv]||0,vipRenew=lv=>(cat.vipRenew||[])[lv]||0,vipDaily=lv=>(cat.vipDaily||[])[lv]||0;
 function tierRow(kind,i){const lv=i+1,isVip=kind==='vip',mine=isVip?me.vip:me.svip,unlocked=mine>=lv;
- const name=isVip?VIP_ROWS[i][0]:cat.svipNames[lv]+' beast gift, roaring entry, top badge';
+ const name=isVip?VIP_ROWS[i][0]:cat.svipNames[lv]+' beast frame, roaring entry, top badge';
  const col=isVip?VIP_ROWS[i][1]:SVIP_COLORS[i];
- const pts=isVip?cat.vipT[lv]:cat.svipT[lv];
+ const sub=isVip?('VIP'+lv+':'+vipPrice(lv)+' golds /30 day(s) • '+vipDaily(lv)+' golds/day'+(unlocked?' • Active ✓':''))
+  :(cat.svipT[lv]+' points'+(unlocked?' • Active ✓':' • locked'));
  const dp=(displayUser(me).role==='owner')?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
- const emblem=!isVip&&lv===8?'<img class="emblem-img mini-emblem" src="/assets/svip8-ice-dragon-crest.webp" alt="">':!isVip&&lv===7?'<img class="emblem-img mini-emblem" src="/assets/svip7-lion-crest.webp" alt="">':isVip&&lv===7?'<img class="emblem-img mini-emblem" src="/assets/vip7-royal-emblem.webp" alt="">':'';
- return `<button class="vip-row ${unlocked?'tier-on':''}" style="--vc:${col}" onclick="vipFramePreview('${kind}',${lv})">
-  <span class="vip-frame-mini"><img src="${dp}" alt=""><i></i></span>
+ return `<button class="vip-row ${unlocked?'tier-on':''}" style="--vc:${col}" onclick="openVip('${kind}',${lv})">
+  <span class="vip-frame-mini"><img src="${dp}" alt=""><i class="vip-wing wl"></i><i class="vip-wing wr"></i></span>
   <span class="vip-badge-pill" style="background:${col}">${isVip?'VIP'+lv:'SVIP'+lv}</span>
-  <span class="vip-row-txt"><b>${esc(name)}</b><small>${unlocked?'Frame unlocked ✓ — tap to see it big':'Locked • '+pts.toLocaleString()+' pts — tap to preview'}</small></span>
-  ${emblem}<span class="vip-chev">›</span></button>`;}
-window.openVip=(tab)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=window._vipTab;
- sheet(`<h2>${icon('crown','ic gold-ic')} VIP / SVIP Center</h2>
- <p>Your level: <b class="gold-id">VIP${me.vip}</b> • <b class="gold-id">SVIP S${me.svip}</b> • ${(me.points||0).toLocaleString()} pts<br>
- <span class="hint">Points rise by recharge + gifting. Tap any frame to see it big and wear it.</span></p>
- <div class="row vip-center-btns"><button class="${tabNow==='vip'?'gold':''}" onclick="openVip('vip')">VIP Center</button>
- <button class="${tabNow==='svip'?'gold':''}" onclick="openVip('svip')">SVIP Center</button>
- <button onclick="openMall('Frame')">${icon('bag')} Mall</button></div>
- ${tabNow==='vip'?`<h3 class="shine">VIP Levels 1–7</h3><div class="vip-rows">${VIP_ROWS.map((_,i)=>tierRow('vip',i)).join('')}</div>
- <div class="center"><button class="emblem-btn" onclick="vipFramePreview('vip',7)"><img class="emblem-img shine-float" src="/assets/vip7-royal-emblem.webp" alt="VIP7 royal emblem"></button></div>`
- :`<h3 class="shine">SVIP 1–8</h3><div class="vip-rows">${cat.svipNames.slice(1).map((_,i)=>tierRow('svip',i)).join('')}</div>
- <div class="row"><button class="emblem-btn" onclick="vipFramePreview('svip',8)"><img class="emblem-img shine-float" src="/assets/svip8-ice-dragon-crest.webp" alt="SVIP8"><b class="svip-name">SUPER SVIP8</b></button>
- <button class="emblem-btn" onclick="vipFramePreview('svip',7)"><img class="emblem-img shine-float" src="/assets/svip7-lion-crest.webp" alt="SVIP7"><b class="vip-name">SVIP7 Lion King</b></button></div>`}
- <h3 class="shine">Exclusive Privileges — tap each</h3>
- <div class="grid">${(cat.vipPrivileges||[]).map(p=>`<button class="item priv-item" onclick="vipPrivilege('${esc(p).replace(/'/g,"\\'")}')">${art(p)}<span class="item-name">${esc(p)}</span></button>`).join('')}</div>
- <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds</button>
- <button style="width:100%;margin-top:8px" onclick="closeSheet();go('wallet')">Recharge to rise faster</button>`);};
-window.vipPrivilege=name=>{const acts={'Entrance effect':"openMall('Entrance')",'Aristocrat avatar frame':"openMall('Frame')",'Exclusive message frame':"openMall('Chat Bubbles')",'Daily golds bonus':'claimDaily()','Mic ring glow':"openMall('Mic Seat Effects')",'Customized inbox theme':"openMall('Profile Effects')"};
+  <span class="vip-row-txt"><b>${esc(name)}</b><small>${sub}</small></span>
+  <span class="vip-chev">›</span></button>`;}
+function privGrid(kind,lv,col){const n=kind==='vip'?VIP_PRIV_N[lv-1]:SVIP_PRIV_N[lv-1];
+ const list=kind==='vip'?VIP_PRIV:['SVIP Label','SVIP Medal','SVIP Mall Props','Beast avatar frame','Colorful user name','Exclusive message frame','Entrance effect','Mic ring glow','Ranking priority','VIP name card','Customized inbox theme','Room decoration','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Celebrity gifts','All privileges'];
+ return `<div class="vip-priv-head">✦ Exclusive Privileges ✦<small>(${n}/${list.length})</small></div>
+ <div class="vip-priv-grid">${list.map((x,i)=>`<button class="vip-priv ${i<n?'':'locked'}" style="--vc:${col}" onclick="vipPrivilege('${esc(x==='golds/day'?vipDaily(lv)+' golds/day':x).replace(/'/g,"\\'")}')">
+  <span>${i<n?'✦':'🔒'}</span><b>${x==='golds/day'?vipDaily(lv)+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
+window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=window._vipTab;
+ const meD=displayUser(me),dp=meD.role==='owner'?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
+ if(tabNow==='vip'){const L=Math.min(7,Math.max(1,lv||window._vipLv||Math.max(1,me.vip||1)));window._vipLv=L;
+  const col=VIP_ROWS[L-1][1],active=me.vip>=L,until=me.vipUntil&&me.vipUntil>Date.now()?new Date(me.vipUntil).toLocaleDateString('en-GB'):'';
+  sheet(`<div class="vip-page" style="--vc:${col}">
+  <div class="vip-topbar"><button onclick="closeSheet()" aria-label="Back">‹</button>
+   <div class="vip-tabs">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===L?'on':''}" onclick="openVip('vip',${i})">VIP${i}</button>`).join('')}</div>
+   <button onclick="openVip('svip')" aria-label="SVIP">SVIP</button></div>
+  <div class="vip-card"><div class="vip-card-dp"><i class="vip-wing wl big"></i><img src="${dp}" alt=""><i class="vip-wing wr big"></i></div>
+   <p class="vip-card-name">${esc(meD.name)}</p>
+   <div class="vip-card-row"><div><h2>VIP${L}</h2><span class="vip-state">${active?'Active ✓'+(until?' • till '+until:''):'Not activated yet'}</span></div>
+   <div class="vip-crest"><i class="vip-wing wl"></i><b>${L}</b><small>VIP</small><i class="vip-wing wr"></i></div></div></div>
+  ${privGrid('vip',L,col)}
+  <div class="vip-buybar"><div><b>VIP${L}:${vipPrice(L)} golds /30 day(s)</b><small>Renew: ${vipRenew(L)} golds /30 day(s) • ${vipDaily(L)} golds/day</small></div>
+   <button class="vip-send" onclick="sendVip(${L})">Send</button>
+   <button class="vip-buy" onclick="buyVip(${L})">${active&&me.vipBought===L?'Renew':'Purchase'}</button></div>
+  <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds (${vipDaily(me.vip)||100})</button>
+  <button style="width:100%;margin-top:8px" onclick="closeSheet();go('wallet')">Recharge to purchase</button></div>`);return;}
+ const L=Math.min(8,Math.max(1,lv||window._svipLv||Math.max(1,me.svip||1)));window._svipLv=L;
+ const col=SVIP_COLORS[L-1],pts=me.points||0,next=cat.svipT[Math.min(8,(me.svip||0)+1)]||cat.svipT[8];
+ const nowD=new Date(),settle=new Date(nowD.getFullYear(),nowD.getMonth()+1,1)-nowD;
+ const dd=Math.floor(settle/864e5),hh=Math.floor(settle/36e5)%24,mm=Math.floor(settle/6e4)%60,ss=Math.floor(settle/1e3)%60;
+ sheet(`<div class="vip-page svip-page" style="--vc:${col}">
+  <div class="vip-topbar"><button onclick="openVip('vip')" aria-label="VIP">‹ VIP</button>
+   <div class="vip-tabs">${[1,2,3,4,5,6,7,8].map(i=>`<button class="${i===L?'on':''}" onclick="openVip('svip',${i})">SVIP${i}</button>`).join('')}</div></div>
+  <p class="svip-congrats">🎉 Congratulations to honorable SVIP members of Sahil Khan</p>
+  <div class="svip-crest-big"><span>${SVIP_BEAST[L-1]}</span><b>SVIP${L}</b></div>
+  <p class="svip-threshold">${cat.svipT[L]}</p>
+  <p class="svip-settle">SVIP Points Pending Settlement<br><b>Settlement countdown</b></p>
+  <div class="svip-count">${[[dd,'Day'],[hh,'Hour'],[mm,'Minute'],[ss,'Second']].map(x=>`<span><b>${String(x[0]).padStart(2,'0')}</b><small>${x[1]}</small></span>`).join('<i>:</i>')}</div>
+  <p class="svip-note">Note: Charges under 25 hours will be settled in the next period.</p>
+  ${privGrid('svip',L,col)}
+  <div class="svip-progress"><span>S${me.svip||0}</span><div><i style="width:${Math.min(100,pts/next*100)}%"></i><em>${pts}</em></div>
+   <span>S${Math.min(8,(me.svip||0)+1)}</span><button class="vip-buy" onclick="closeSheet();go('wallet')">Recharge</button></div>
+  <p class="hint center">To next level: ${Math.max(0,next-pts)} • ${esc(cat.svipNames[L])} — frame mic seat par movement + shining karega</p></div>`);};
+window.buyVip=async(lv,toId)=>{try{const d=await post('/api/vip/purchase',{level:lv,toDisplayId:toId||undefined});me=d.user;
+ toast('VIP'+lv+' active ✓ — '+d.price+' golds, 30 days. Frame shining on mic seat!');
+ showFx(lv>=6?'Golden Lion':lv>=4?'Crown':'VIP Frame','VIP'+lv+' activated — real sound + movement');openVip('vip',lv);}
+ catch(e){toast(e.message);if(/Coins kam/.test(e.message)){closeSheet();go('wallet');}}};
+window.sendVip=lv=>{const id=prompt('Friend ki ID likhein — VIP'+lv+' ('+vipPrice(lv)+' golds/30 days) gift bhejna hai');if(id)buyVip(lv,id.trim());};
+window.vipPrivilege=name=>{const acts={'Entrance effect':"openMall('Entrance')",'Aristocrat avatar frame':"openMall('Frame')",'Beast avatar frame':"openMall('Frame')",'Exclusive message frame':"openMall('Chat Bubbles')",'Mic ring glow':"openMall('Mic Seat Effects')",'Customized inbox theme':"openMall('Profile Effects')"};
  sheet(`<div class="center"><h2>${esc(name)}</h2><div class="mall-detail-art">${art(name)}</div>
- <p class="hint">VIP${me.vip} • SVIP${me.svip} — ${me.vip||me.svip?'this privilege is active on your ID in rooms, chat and gifting.':'recharge or gift coins to unlock VIP privileges.'}</p>
+ <p class="hint">VIP${me.vip} • SVIP${me.svip} — ${me.vip||me.svip?'this privilege is active on your ID in rooms, chat and gifting.':'purchase VIP to unlock privileges.'}</p>
  <button class="gold" style="width:100%" onclick="${acts[name]||'openVip()'}">${acts[name]?'Open it now':'Back to VIP Center'}</button>
  <button style="width:100%;margin-top:8px" onclick="openVip()">Back</button></div>`);};
-window.vipFramePreview=(kind,lv)=>{const isVip=kind==='vip',mine=isVip?me.vip:me.svip,unlocked=mine>=lv;
- const col=isVip?VIP_ROWS[lv-1][1]:SVIP_COLORS[lv-1];
- const name=isVip?VIP_ROWS[lv-1][0]:cat.svipNames[lv]+' — SVIP'+lv;
- const pts=isVip?cat.vipT[lv]:cat.svipT[lv];
- const dp=(displayUser(me).role==='owner')?OWNER_DP:(me.picture||'assets/sahil-logo.jpg');
- const equipped=(me.equipped||{})['VIP Frame']===(isVip?'VIP':'SVIP')+lv;
- sheet(`<div class="center"><h2>${isVip?'VIP':'SUPER SVIP'}${lv} Frame</h2>
- <div class="vip-frame-big" style="--vc:${col}"><img src="${dp}" alt=""><i class="frame-gem-big"></i><span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="frame-spark f3"></span></div>
- <p class="big">${esc(name)}</p>
- <p class="hint">${unlocked?'Frame unlocked ✓ — shining on your DP, mic seat and profile.':'Locked — need '+pts.toLocaleString()+' pts. You have '+(me.points||0).toLocaleString()+' pts (recharge + gifting).'}</p>
- ${unlocked?`<button class="gold" style="width:100%" onclick="equipVipFrame('${kind}',${lv})">${equipped?'Equipped ✓ — wear again':'Wear this frame'}</button>`
- :`<button class="gold" style="width:100%" onclick="closeSheet();go('wallet')">Recharge to unlock</button>`}
- <button style="width:100%;margin-top:8px" onclick="openVip('${kind}')">Back to ${isVip?'VIP':'SVIP'} Center</button></div>`);};
+window.vipFramePreview=(kind,lv)=>openVip(kind,lv);
 window.equipVipFrame=async(kind,lv)=>{try{const d=await post('/api/profile/frame',{kind,level:lv});me=d.user;
- toast((kind==='vip'?'VIP':'SVIP')+lv+' frame equipped — shining!');showFx('Crown','Frame equipped');vipFramePreview(kind,lv);}catch(e){toast(e.message)}};
+ toast((kind==='vip'?'VIP':'SVIP')+lv+' frame equipped — shining movement!');openVip(kind,lv);}catch(e){toast(e.message)}};
 window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');if(from==='task')renderProfile();else openVip();}catch(e){toast(e.message)}};
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
 function coinPackArt(coinsAmt){
@@ -1590,8 +1613,20 @@ window.decideRecharge=async(id,ok)=>{try{await post('/api/owner/recharge/decide'
 window.ownerUser=async(id,action)=>{try{await post('/api/owner/user',{userId:id,action,amount:10000},window._oh);toast('Done');openOwner();}catch(e){toast(e.message)}};
 window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
 
-window.openTopGifters=()=>{const list=(room&&room.topGifters)||[];
- sheet(`<h2>${icon('trophy','ic gold-ic')} Top Gifters</h2>${list.map((x,i)=>`<p class="lb-row">${i+1}. <b>${esc(x.name)}</b> — ${coinIc()} ${x.coins.toLocaleString()}</p>`).join('')||'<p class="hint">No gifts yet in this room — send the first gift!</p>'}`);};
+window.openTopGifters=(period)=>{period=['daily','weekly','monthly'].includes(period)?period:'daily';
+ const gen=(room&&room.generous)||{};const list=gen[period]||(period==='daily'?(room&&room.topGifters)||[]:[]);
+ const label={daily:'Today',weekly:'This Week',monthly:'This Month'}[period];
+ const pk=new Date(Date.now()+5*3600e3);const remain=86400-(pk.getUTCHours()*3600+pk.getUTCMinutes()*60+pk.getUTCSeconds());
+ const hh=String(Math.floor(remain/3600)).padStart(2,'0'),mm=String(Math.floor(remain%3600/60)).padStart(2,'0'),ss=String(remain%60).padStart(2,'0');
+ const podium=(x,rank,cls)=>`<div class="gen-pod ${cls}"><span class="gen-crown">${rank===1?'👑':rank===2?'💎':'🌸'}</span><span class="gen-av">${x?avatarHtml(x,'avatar gen-img'):'<span class="gen-empty-av">🐱</span>'}</span><span class="gen-top">TOP${rank}</span><b>${x?esc(x.name):'Empty'}</b>${x?`<small>${coinIc()} ${x.coins.toLocaleString()}</small><small>ID:${esc(x.displayId||'')}</small>`:''}</div>`;
+ sheet(`<div class="generous"><button class="gen-x" onclick="closeSheet()" aria-label="Close">✕</button>
+ <h2>Generous</h2>
+ <div class="gen-tabs">${[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([k,l])=>`<button class="${period===k?'on':''}" onclick="openTopGifters('${k}')">${l}</button>`).join('')}</div>
+ <div class="gen-meta"><span class="gen-clock">🕐 ${hh}:${mm}:${ss}</span><span class="gen-today">⇄ ${label}</span></div>
+ <div class="gen-podium">${podium(list[1],2,'gen-2')}${podium(list[0],1,'gen-1')}${podium(list[2],3,'gen-3')}</div>
+ <p class="gen-refresh">Data is refreshed every 5 minutes</p>
+ <div class="gen-rows">${list.slice(3).map((x,i)=>`<div class="gen-row"><span class="gen-rank">${i+4}</span>${avatarHtml(x,'avatar gen-row-av')}<span class="gen-row-name"><b>${esc(x.name)}</b><small>ID:${esc(x.displayId||'')}</small></span><b class="gen-coins">${coinIc()} ${x.coins.toLocaleString()}</b></div>`).join('')||[4,5].map(n=>`<div class="gen-row"><span class="gen-rank">${n}</span><span class="gen-empty-av sm">🐱</span><span class="gen-row-name"><b>Empty</b></span></div>`).join('')}</div>
+ </div>`,true);};
 window.openEvents=()=>{const st=(cat&&cat.settings)||{};const pct=room?Math.min(100,Math.floor(room.giftTotal/1000))||10:10;
  const rows=[
   ['crown',st.banner||'Sahil Khan Celebration','Grand celebration — gift, sing and shine in the room.','LIVE'],
