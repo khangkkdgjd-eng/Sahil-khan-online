@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Khan — Voice Club</title>
+<link rel="stylesheet" href="/style.css"></head>
+<body>
+<header>
+  <div class="logo">👑</div>
+  <div><h1>Sahil Khan</h1><p>Voice Club • Live Rooms</p></div>
+  <div id="me" class="me"></div>
+</header>
+
+<section id="auth" class="card">
+  <h2>Welcome</h2>
+  <input id="name" placeholder="Your name">
+  <input id="email" type="email" placeholder="Email (for account)">
+  <input id="password" type="password" placeholder="Password (6+ chars)">
+  <div class="row">
+    <button id="btn-register" class="gold">Create account</button>
+    <button id="btn-login">Login</button>
+    <button id="btn-guest">Continue as Guest</button>
+  </div>
+  <p class="hint">Facebook / Google / X login will be added with developer keys.</p>
+</section>
+
+<main id="app" hidden>
+  <section class="card">
+    <h2>Create my room</h2>
+    <input id="room-name" placeholder="Room name">
+    <div class="row">
+      <select id="room-type">
+        <option value="big">Big Room (up to 20 seats)</option>
+        <option value="chat">Chat Room (10)</option>
+        <option value="youtube">YouTube Room (10)</option>
+        <option value="meeting">Meeting (4)</option>
+        <option value="couple">Couple (2)</option>
+      </select>
+      <input id="room-country" placeholder="Country" value="Pakistan">
+      <button id="btn-create" class="gold">Create Room</button>
+    </div>
+  </section>
+
+  <section class="card"><h2>Live Rooms <span class="hint">(most gifted on top)</span></h2>
+    <div id="rooms" class="rooms"></div>
+  </section>
+
+  <section id="room" class="card" hidden>
+    <div class="row space"><h2 id="room-title"></h2>
+      <button id="btn-leave">Leave room</button></div>
+    <p class="hint" id="room-meta"></p>
+    <div id="members" class="members"></div>
+    <div id="seats" class="seats"></div>
+    <div id="gift-banner" class="banner" hidden></div>
+    <div id="chat" class="chat"></div>
+    <div class="row">
+      <input id="chat-input" placeholder="Type a message…" maxlength="500">
+      <button id="btn-send" class="gold">Send</button>
+    </div>
+    <h3>Gifts 🎁</h3><div id="gifts" class="gifts"></div>
+  </section>
+
+  <section id="owner" class="card" hidden>
+    <h2>👑 Owner Page — Sahil Khan <span class="gold-id">ID 1111</span></h2>
+    <div id="owner-stats"></div>
+    <p class="hint">Placeholder: moderation, coin-pack prices, Easypaisa/JazzCash/bank settings come in the next phase.</p>
+  </section>
+</main>
+<p id="toast" class="toast" hidden></p>
+<script src="/app.js"></script>
+</body></html>
