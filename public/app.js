@@ -12,8 +12,14 @@ es:{home:'Inicio',games:'Juegos',wallet:'Cartera',profile:'Perfil',create:'Crear
 fr:{home:'Accueil',games:'Jeux',wallet:'Portefeuille',profile:'Profil',create:'Créer ma salle',join:'Rejoindre',send:'Envoyer',gift:'Cadeau',leave:'Quitter'}};
 const t=k=>(L[lang]||L.en)[k]||L.en[k];
 function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout(()=>e.hidden=true,3400);}
-async function api(p,o={}){const tok=localStorage.getItem('sk_token');const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
- const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d;}
+async function api(p,o={}){const tok=localStorage.getItem('sk_token');const canRetry=!o.method||o.method==='GET'||o.retry;let lastErr;
+ for(let i=0;i<(canRetry?6:1);i++){try{const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
+  const d=await r.json().catch(()=>({}));if(r.ok)return d;
+  const e=new Error(d.error||'Error '+r.status);e.status=r.status;
+  if(!canRetry||![502,503,504].includes(r.status))throw e;lastErr=e;
+ }catch(e){if(e.status&&![502,503,504].includes(e.status))throw e;if(!canRetry)throw e;lastErr=e;}
+  await new Promise(r=>setTimeout(r,1200*(i+1)));}
+ throw lastErr||new Error('Network error — try again');}
 const post=(p,b,h)=>api(p,{method:'POST',body:JSON.stringify(b||{}),headers:h});
 
 /* In-app pretty input sheet — replaces browser dialogs */
@@ -289,7 +295,7 @@ window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${labe
  <button class="item" onclick="openThemes()">${art('Theme','palette')}<span class="item-name">Theme</span></button>
  <button class="item" onclick="partyTool('Decoration')">${art('Decoration','spark')}<span class="item-name">Decoration</span></button>
  <button class="item" onclick="openMall('Mic Seat Effects')">${art('Mic Ring','ring')}<span class="item-name">Mic Ring</span></button>
- <button class="item" onclick="partyTool('Music')">${art('Music','guitar')}<span class="item-name">Music</span></button>
+ <button class="item" onclick="openAudioPlayer()">${art('Music','guitar')}<span class="item-name">Music</span></button>
  <button class="item" onclick="openCalc()">${art('Calc','coin')}<span class="item-name">Calc</span></button>
  <button class="item" onclick="shareRoom()">${art('Share','users')}<span class="item-name">Share</span></button></div>
  ${tog('sk_sound','Sound Effects')}
@@ -305,6 +311,7 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  sheet(`<div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Gift • Theme • Emoji • Apps — sab ek jagah</p></div></div>
  <div class="opt-grid">
  ${tile('gift','Gift','openGifts()','#f59e0b')}
+ ${tile('guitar','Music / Radio','openAudioPlayer()','#db2777')}
  ${tile('palette','Theme','openThemes()','#a855f7')}
  ${tile('paw','Emoji','openStickers()','#ec4899')}
  ${tile('game','Apps / Party','openEntertainment()','#38bdf8')}
@@ -317,6 +324,43 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  ${tile('mic',mine&&mine.mic?'Mute Mic':'Unmute Mic','closeSheet();toggleMic()','#10b981')}
  ${tile('lock','Leave Seat','closeSheet();leaveSeat()','#94a3b8')}
  </div>`);};
+
+/* ===== Room Audio Player — gallery/downloaded songs, separate from mic ===== */
+let songAudio=null,songList=[],songIdx=-1,songWasPlaying=false;
+function songEl(){if(!songAudio){songAudio=new Audio();songAudio.preload='auto';
+ songAudio.addEventListener('ended',()=>songNext(1,true));
+ songAudio.addEventListener('timeupdate',songProgress);
+ songAudio.addEventListener('loadedmetadata',songProgress);}return songAudio;}
+function ownerMutedMe(){const mine=room&&me&&room.seats.find(s=>s.userId===me.id);return !!(mine&&mine.ownerMuted);}
+function syncSongOwnerMute(){if(!songAudio)return;
+ if(ownerMutedMe()){if(!songAudio.paused){songWasPlaying=true;songAudio.pause();toast('Owner ne mute kiya — song band 🔇');}songUi();}
+ else if(songWasPlaying&&songIdx>=0){songWasPlaying=false;songAudio.play().catch(()=>{});toast('Owner ne unmute kiya — song phir chala 🎵');songUi();}}
+window.openAudioPlayer=()=>{sheet(`<div class="opt-head"><span class="opt-head-logo">🎵</span><div><h2>Music / Radio Player</h2><p>Gallery ke downloaded gaane room mein bajao</p></div></div>
+ <label class="song-pick">📁 Gallery se gaane chunein<input id="song-files" type="file" accept="audio/*" multiple hidden onchange="songPick(this)"></label>
+ <p class="hint">Mic mute karne se gaana nahi rukega. Lekin room owner mute kare to gaana band ho jayega.</p>
+ <div id="song-now" class="song-now">${songIdx>=0?esc(songList[songIdx].name):'Koi gaana select nahi'}</div>
+ <input id="song-seek" type="range" min="0" max="100" value="0" oninput="songSeek(this.value)">
+ <div class="song-controls"><button onclick="songNext(-1)">⏮</button><button id="song-play" class="song-main" onclick="songToggle()">${songAudio&&!songAudio.paused?'⏸':'▶'}</button><button onclick="songNext(1)">⏭</button><button onclick="stopSong();openAudioPlayer()">⏹</button></div>
+ <div class="song-vol"><span>🔊</span><input type="range" min="0" max="100" value="${Math.round((songAudio?songAudio.volume:.8)*100)}" oninput="songVolume(this.value)"></div>
+ <div id="song-list" class="song-list">${songList.map((s,i)=>`<button class="${i===songIdx?'on':''}" onclick="songPlay(${i})">🎵 ${esc(s.name)}</button>`).join('')||'<p class="hint">Abhi playlist khaali hai</p>'}</div>`);};
+window.songPick=input=>{const files=[...input.files];if(!files.length)return;
+ songList.forEach(s=>URL.revokeObjectURL(s.url));
+ songList=files.map(f=>({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));
+ toast(songList.length+' gaane add ho gaye 🎵');songPlay(0);};
+window.songPlay=i=>{if(!songList[i])return;if(ownerMutedMe())return toast('Owner ne mute kiya hai — song nahi chalega');
+ songIdx=i;const el=songEl();el.src=songList[i].url;el.play().catch(()=>toast('Play dabayein'));openAudioPlayer();};
+window.songToggle=()=>{if(songIdx<0)return toast('Pehle gallery se gaana chunein');
+ if(ownerMutedMe())return toast('Owner ne mute kiya hai — song band hai');
+ const el=songEl();if(el.paused)el.play().catch(()=>{});else el.pause();setTimeout(songUi,60);};
+window.songNext=(d,auto)=>{if(!songList.length)return;let n=songIdx+d;
+ if(n<0)n=songList.length-1;if(n>=songList.length){if(auto)return stopSong();n=0;}songPlay(n);};
+window.songSeek=v=>{const el=songEl();if(el.duration)el.currentTime=el.duration*v/100;};
+window.songVolume=v=>{songEl().volume=v/100;};
+window.stopSong=()=>{if(songAudio){songAudio.pause();songAudio.removeAttribute('src');}songWasPlaying=false;songUi();};
+function songProgress(){const el=songAudio,seek=$('song-seek');if(el&&seek&&el.duration)seek.value=el.currentTime/el.duration*100;}
+function songUi(){const b=$('song-play');if(b)b.textContent=songAudio&&!songAudio.paused?'⏸':'▶';
+ const n=$('song-now');if(n&&songIdx>=0)n.textContent=songList[songIdx].name+(ownerMutedMe()?' — owner muted 🔇':'');}
+
 window.partyTool=async(tool)=>{let text='';
  if(tool==='Vote'){text=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'})||'';if(!text)return;}
  if(tool==='Dare')text=['Sing a song','Tell a joke','Say a shayari','Dance 10 seconds'][Math.floor(Math.random()*4)];
@@ -487,6 +531,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;window._joining=true;try{r
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);if(view!=='room')return;const same=prev&&prev.id===room.id&&prev.theme===room.theme&&prev.type===room.type&&prev.name===room.name&&JSON.stringify(prev.yt||{})===JSON.stringify(room.yt||{})&&prev.members.length===room.members.length&&prev.members.every((m,i)=>m.userId===room.members[i].userId);if(!(same&&patchRoomDom()))renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
+ events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${art(g.gift)}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200);});
@@ -503,7 +548,7 @@ function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.u
  ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
  </div>`;}).join('');}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
-function patchRoomDom(){if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
+function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
  const html=seatsHtml();if(box.innerHTML!==html)box.innerHTML=html;
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');if(mb)mb.innerHTML=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;
@@ -637,24 +682,39 @@ window.editNotice=async()=>{const text=await askSheet({title:'Room Notice',icon:
  try{room=(await post(`/api/rooms/${room.id}/notice`,{text})).room;renderRoom(true);}catch(e){toast(e.message)}};
 let micStream=null;
 window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
- if(!mine)return toast('Take a mic seat first');
+ if(!mine)return toast('Take a mic seat first');if(mine.ownerMuted&&!mine.mic)return toast('Owner ne mute kiya hai — song bhi band hai');
  const on=!mine.mic;mine.mic=on;patchRoomDom();
  try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true});
   micStream.getAudioTracks().forEach(tr=>tr.enabled=on);}catch(_){}
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();
-  toast(on?'Mic on':'Mic muted — YouTube volume separate');}catch(e){toast(e.message)}};
-window.leaveRoom=async()=>{if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
+  toast(on?'Mic on':'Mic muted — song phir bhi chalega 🎵');}catch(e){toast(e.message)}};
+window.leaveRoom=async()=>{stopSong();if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
-function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name)return;const c=$('chat');if(!c)return;const d=document.createElement('div');
+window._pendingChats={};
+function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
+ if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
+ const key=m.cid||m.id;
+ if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();return;}}
+ const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
- d.innerHTML=`<b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span>: ${m.sticker?icon('paw','ic sm')+' ':''}${esc(txt)}`;
+ d.innerHTML=`<b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span>: ${m.sticker?icon('paw','ic sm')+' ':''}${esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
    b.innerHTML=`<img class="sticker-img" src="assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
- c.appendChild(d);c.scrollTop=c.scrollHeight;}
-window.sendChat=async()=>{if(!room)return;const v=$('chat-input').value.trim();if(!v)return;$('chat-input').value='';
- try{await post(`/api/rooms/${room.id}/chat`,{text:v});}catch(e){toast(e.message)}};
+ c.appendChild(d);while(c.children.length>80)c.firstChild.remove();c.scrollTop=c.scrollHeight;}
+async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
+  delete window._pendingChats[cid];addChat(d.message);
+ }catch(e){const el=document.querySelector(`[data-cid="${cid}"]`);
+  if(el){el.classList.remove('chat-pending');el.classList.add('chat-failed');
+   const st=el.querySelector('.chat-state');if(st)st.textContent=' ⚠ tap to retry';
+   el.onclick=()=>{el.classList.remove('chat-failed');el.classList.add('chat-pending');const s2=el.querySelector('.chat-state');if(s2)s2.textContent=' …';deliverChat(cid,text);};}
+  toast('Message nahi gaya — message par tap karke dobara bhejein');}}
+window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';inp.focus();
+ const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ window._pendingChats[cid]=v;
+ addChat({cid,name:me.name,displayId:me.displayId,role:me.role,text:v,pending:true,at:Date.now()});
+ deliverChat(cid,v);};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
 window._ytVol=Math.min(100,Math.max(0,+(localStorage.getItem('sk_yt_vol')??80)||0));
