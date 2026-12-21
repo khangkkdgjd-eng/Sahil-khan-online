@@ -48,6 +48,7 @@ const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2
 const sessionToken=uid=>uid+'.'+sign(uid);
 function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return db.users.find(u=>u.id===uid)||null;}
 const presence=new Map(); // userId -> last heartbeat (ms)
+const lastMicEmojiAt=new Map(); // userId -> last mic-emoji/sticker ms (spam rokne ke liye)
 /* GRACE PERIOD (Koni): zara sa idhar-udhar (WhatsApp/call/minimize) ho jaye to
    banda foran offline/room-leave nahi hota — 5 minute tak online dikhta hai,
    room mein baitha nazar aata hai, mic seat bhi usi ki rehti hai. Wapas aaye
@@ -684,13 +685,39 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const msg={id:id(),roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,text,at:now()};
     db.messages.push(msg);save();broadcast(room.id,'chat',msg);broadcast(room.id,'party',{tool,text,by:u.name});
     return send(res,200,{message:msg});}
-   if(action==='chat'||action==='sticker'){const text=action==='sticker'?'🐱 '+clean(b.sticker,40):clean(b.text,500);
+   if(action==='chat'||action==='sticker'){
+    /* v80 MIC EMOJI (Koni): typing emoji nahi — mic seat par shining emoji.
+       Sender room member ho, target (khud ya doosra) mic seat par baitha ho,
+       emoji poore room ko live dikhta hai. Cat stickers bhi isi raaste target
+       seat par ja sakte hain; bina target ke purana behaviour (apni seat). */
+    const isSticker=action==='sticker';
+    const stickerVal=isSticker?clean(b.sticker,40):null;
+    const micEmoji=isSticker&&!!b.micEmoji;
+    let target=null,targetSeat=null;
+    if(isSticker){
+     if(!stickerVal)return send(res,400,{error:'Empty'});
+     const isEmoji=/^\p{Extended_Pictographic}/u.test(stickerVal);
+     if(!isEmoji&&!STICKERS.includes(stickerVal))return send(res,400,{error:'Unknown sticker'});
+     if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Join the room first'});
+     const last=lastMicEmojiAt.get(u.id)||0;
+     if(now()-last<900)return send(res,429,{error:'Ek pal rukein — emoji ja raha hai 💞'});
+     const toId=clean(b.toUserId,40)||u.id;
+     target=db.users.find(x=>x.id===toId);
+     if(!target||!room.members.some(m=>m.userId===target.id))
+      return send(res,400,{error:'Ye member is room mein nahi hai'});
+     targetSeat=room.seats.find(x=>x.userId===target.id)||null;
+     if(micEmoji&&!targetSeat)
+      return send(res,400,{error:target.id===u.id?'Pehle mic seat par baitho, phir emoji chamkega 🎤':target.name+' mic seat par nahi hai — seat wale ko emoji bhejein'});
+     lastMicEmojiAt.set(u.id,now());}
+    const text=isSticker?(micEmoji?stickerVal:'🐱 '+stickerVal):clean(b.text,500);
     if(!text)return send(res,400,{error:'Empty'});
     const cid=clean(b.cid,40);
     if(cid){const dup=db.messages.find(m=>m.cid===cid&&m.roomId===room.id&&m.userId===u.id);
      if(dup)return send(res,200,{message:dup});}
     const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,roomRole:roomRoleOf(room,u),picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:(levels(u),u.level),text,
-     cp:cpLite(u.id),sticker:action==='sticker'?clean(b.sticker,40):null,seat:(room.seats.find(s=>s.userId===u.id)||{}).n||null,at:now()};
+     cp:cpLite(u.id),sticker:stickerVal,micEmoji:micEmoji||null,
+     toUserId:isSticker&&target?target.id:null,toName:isSticker&&target?target.name:null,
+     seat:isSticker?(targetSeat?targetSeat.n:null):((room.seats.find(s=>s.userId===u.id)||{}).n||null),at:now()};
     db.messages.push(msg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
     save();broadcast(room.id,'chat',msg);return send(res,200,{message:msg});}
    if(action==='theme'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Theme sirf Owner ya Super Admin badal sakta hai'});
