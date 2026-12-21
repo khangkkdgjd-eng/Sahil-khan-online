@@ -38,7 +38,7 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
 db.settings.payments=db.settings.payments||{};for(const k of['easypaisa','jazzcash','upaisa'])db.settings.payments[k]=Object.assign({number:'',title:''},db.settings.payments[k]||{});db.settings.payments.bank=Object.assign({name:'',title:'',iban:''},db.settings.payments.bank||{});
 normalizeGameSettings();
 let st=null;function saveNow(){clearTimeout(st);try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});const tmp=DATA_FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(db));fs.renameSync(tmp,DATA_FILE);}catch(e){console.error(e.message)}}
-function save(){clearTimeout(st);st=setTimeout(saveNow,100);}
+function save(){clearTimeout(st);st=setTimeout(saveNow,700);}
 process.on('SIGTERM',()=>{saveNow();process.exit(0);});process.on('SIGINT',()=>{saveNow();process.exit(0);});
 const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n)=>String(s||'').trim().slice(0,n);
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
@@ -189,6 +189,7 @@ function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]|
  return{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),
   unread:msgs.filter(m=>m.toId===u.id&&!m.readAt).length,
   lastMessage:last?{type:last.type,text:last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
+const staticCache=new Map();
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
   if(p==='/api/health')return send(res,200,{ok:true,app:'sahil-khan-online',time:now()});
@@ -709,7 +710,19 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   const full=path.join(PUBLIC_DIR,file);
   if(full.startsWith(PUBLIC_DIR)&&fs.existsSync(full)&&fs.statSync(full).isFile()){
    const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4'};
-   const ct=types[path.extname(full)]||'application/octet-stream';res.setHeader('Cache-Control',file.startsWith('assets/')?'public, max-age=86400':'no-cache');return send(res,200,fs.readFileSync(full),ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct);}
+   const ct=types[path.extname(full)]||'application/octet-stream';
+   const stat=fs.statSync(full),etag='"'+stat.size+'-'+Math.floor(stat.mtimeMs)+'"';
+   const cache=file.startsWith('assets/')?'public, max-age=2592000, immutable':'no-cache';
+   if(req.headers['if-none-match']===etag){res.writeHead(304,{'ETag':etag,'Cache-Control':cache});return res.end();}
+   let body=staticCache.get(full);
+   if(!body||body.mtime!==stat.mtimeMs||body.size!==stat.size){
+    const raw=fs.readFileSync(full);
+    const gz=(ct.startsWith('text')||ct.includes('javascript')||ct.includes('svg'))&&raw.length>1024?require('zlib').gzipSync(raw,{level:6}):null;
+    body={mtime:stat.mtimeMs,size:stat.size,raw,gz};staticCache.set(full,body);}
+   const useGz=body.gz&&/gzip/.test(req.headers['accept-encoding']||'');
+   const headers={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,'Cache-Control':cache,'ETag':etag,'Vary':'Accept-Encoding'};
+   if(useGz)headers['Content-Encoding']='gzip';
+   res.writeHead(200,headers);return res.end(useGz?body.gz:body.raw);}
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
