@@ -473,7 +473,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!seat||!seat.mic)return send(res,403,{error:'Mic seat par mic on karein'});
     const data=typeof b.data==='string'?b.data:'';
     if(!data||data.length>40000)return send(res,400,{error:'Bad voice chunk'});
-    broadcast(room.id,'voice',{from:u.id,seq:parseInt(b.seq,10)||0,rate:16000,data,at:now()});
+    const codec=b.codec==='adpcm'?'adpcm':'mulaw';
+    const rate=b.rate===8000?8000:16000;
+    const n=Math.max(0,Math.min(32000,parseInt(b.n,10)||0));
+    broadcast(room.id,'voice',{from:u.id,seq:parseInt(b.seq,10)||0,codec,rate,n,data,at:now()});
     return send(res,200,{ok:true});}
    if(action==='delete'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
     db.rooms=db.rooms.filter(r=>r.id!==room.id);save();broadcast(room.id,'room',roomView(room));
