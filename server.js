@@ -63,14 +63,21 @@ const VIP_DAILY=[0,150,500,2000,5000,10000,15000,20000];
 const VIP_T=VIP_PRICE; // points tier = same golds
 const SVIP_T=[0,400000,900000,2000000,6000000,12000000,20000000,30000000,40000000];
 const SVIP_NAMES=['','Cobra','Falcon','Silver Wolf','Giant Elephant','Brown Bear','White Tiger','Lion King','Emperor Dragon'];
+/* PERMANENT LEVEL (Koni): gifting se XP milta hai, level = floor(sqrt(xp/100)).
+   Level kabhi kam nahi hota — offline/online, logout/login, server restart,
+   kuch bhi ho. XP/points sirf badhte hain; agar purane data mein xp kho gaya
+   ho to lifetime giftSent aur stored level se wapas restore ho jata hai. */
 function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;u.level=105;return;}
+ const storedLv=Math.max(0,Math.floor(Number(u.level)||0));
+ u.xp=Math.max(0,Number(u.xp)||0,Number(u.giftSent)||0,storedLv*storedLv*100);
+ u.points=Math.max(0,Number(u.points)||0,Number(u.giftSent)||0);
  const bought=(u.vipUntil&&u.vipUntil>now())?(u.vipBought||0):0;
  u.vip=Math.max(bought,VIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0));
  u.svip=SVIP_T.reduce((a,t,i)=>(u.points||0)>=t?i:a,0);
- u.level=Math.floor(Math.sqrt((u.xp||0)/100));}
+ u.level=Math.max(storedLv,Math.floor(Math.sqrt(u.xp/100)));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,nextLevelXp:(u.level+1)*(u.level+1)*100,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
 function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
@@ -121,7 +128,7 @@ function generousFor(roomId){const PKT=5*3600e3,t=Date.now(),d=new Date(t+PKT);
  out.refreshedAt=t;return out;}
 function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNER_EMAIL&&email===OWNER_EMAIL;
  const u={id:id(),displayId:isOwner?'1111':String(++db.seq),name:clean(name,40)||'Guest',email:email||null,
- pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,points:isOwner?99999999:0,
+ pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,giftSent:0,giftReceived:0,points:isOwner?99999999:0,
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
@@ -324,6 +331,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const cid=clean(b.cid,80);
    if(cid){const dup=(db.privateMessages||[]).find(m=>m.cid===cid&&m.fromId===u.id&&m.toId===t.id);
     if(dup)return send(res,200,{message:dup,user:pub(u),relation:rel,intimacy:dmIntimacy(u.id,t.id)});}
+   let giftLevelUp=null;
    const msg={id:id(),cid:cid||null,fromId:u.id,toId:t.id,type,at:now(),readAt:null};
    if(type==='text'){msg.text=clean(b.text,1000);if(!msg.text)return send(res,400,{error:'Write a message first'});}
    if(type==='image'){if(typeof b.data!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b.data)||b.data.length>900000)
@@ -338,7 +346,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(db.settings.giftPrices&&db.settings.giftPrices[gift.id]!=null)gift={...gift,price:db.settings.giftPrices[gift.id]};
     const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
     if(u.role!=='owner'&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
+    levels(u);const lvBefore=u.level;
     if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+    giftLevelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
     u.giftSent=(u.giftSent||0)+cost;t.giftReceived=(t.giftReceived||0)+cost;t.diamonds=(t.diamonds||0)+cost;
     db.gifts.push({id:id(),roomId:null,roomName:'Private chat',fromId:u.id,fromName:u.name,toId:t.id,toName:t.name,
      giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
@@ -346,7 +356,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     msg.giftId=gift.id;msg.giftName=gift.name;msg.qty=qty;msg.cost=cost;}
    db.privateMessages=db.privateMessages||[];db.privateMessages.push(msg);
    if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);
-   save();return send(res,200,{message:msg,user:pub(u),relation:rel,intimacy:dmIntimacy(u.id,t.id)});}
+   if(type==='gift')saveNow();else save(); /* gift XP/level foran disk par — restart par bhi level waisa hi */
+   return send(res,200,{message:msg,user:pub(u),relation:rel,intimacy:dmIntimacy(u.id,t.id),levelUp:giftLevelUp});}
   if(p==='/api/moments'&&req.method==='GET'){const mine=u?db.gifts.filter(g=>g.fromId===u.id||g.toId===u.id):db.gifts.slice(-200);
    return send(res,200,{gifts:mine.slice(-2000).reverse().map(giftView),giftTotalTypes:GIFTS.length,
    posts:(db.posts||[]).slice(-50).reverse().map(x=>({...x,likes:(x.likedBy||[]).length,likedByMe:!!(u&&(x.likedBy||[]).includes(u.id))})),
@@ -560,15 +571,17 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(db.settings.giftPrices&&db.settings.giftPrices[gift.id]!=null)gift={...gift,price:db.settings.giftPrices[gift.id]};
     const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
     if(u.role!=='owner'&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
+    levels(u);const lvBefore=u.level;
     if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+    const levelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
     const recv=db.users.find(x=>x.id===b.toUserId)||db.users.find(x=>x.id===room.ownerId);
     u.giftSent=(u.giftSent||0)+cost;if(recv){recv.giftReceived=(recv.giftReceived||0)+cost;if(recv.id!==u.id)recv.diamonds=(recv.diamonds||0)+cost;}
     room.giftTotal+=cost;
     const rec={id:id(),roomId:room.id,roomName:room.name,fromId:u.id,fromName:u.name,toId:recv?recv.id:null,toName:recv?recv.name:room.ownerName,
      giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
      fromPicture:u.picture||'',toPicture:recv?recv.picture||'':'',fromDisplayId:u.displayId,toDisplayId:recv?recv.displayId:''};
-    db.gifts.push(rec);save();broadcast(room.id,'gift',giftView(rec));broadcast(room.id,'room',roomView(room));
-    return send(res,200,{gift:giftView(rec),user:pub(u)});}}
+    db.gifts.push(rec);saveNow();broadcast(room.id,'gift',giftView(rec));broadcast(room.id,'room',roomView(room));
+    return send(res,200,{gift:giftView(rec),user:pub(u),levelUp});}}
   if(p==='/api/gift/direct'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    let gift=GIFTS.find(g=>g.id===b.giftId);
    if(!gift&&String(b.giftId).startsWith('celeb-')){const c=(db.celebrity||[]).find(x=>'celeb-'+x.id===b.giftId);
@@ -580,12 +593,14 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(recv.id===u.id)return send(res,400,{error:'Apne aap ko gift nahi bhej sakte'});
    const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
    if(u.role!=='owner'&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
+   levels(u);const lvBefore=u.level;
    if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+   const levelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
    u.giftSent=(u.giftSent||0)+cost;recv.giftReceived=(recv.giftReceived||0)+cost;recv.diamonds=(recv.diamonds||0)+cost;
    const rec={id:id(),roomId:null,roomName:'Profile',fromId:u.id,fromName:u.name,toId:recv.id,toName:recv.name,
     giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
     fromPicture:u.picture||'',toPicture:recv.picture||'',fromDisplayId:u.displayId,toDisplayId:recv.displayId};
-   db.gifts.push(rec);save();return send(res,200,{gift:giftView(rec),user:pub(u)});}
+   db.gifts.push(rec);saveNow();return send(res,200,{gift:giftView(rec),user:pub(u),levelUp});}
   // wallet / recharge (manual, owner approves)
   if(p==='/api/recharge'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const pack=db.settings.coinPacks.find(x=>x.id===b.packId);if(!pack)return send(res,400,{error:'Choose a coin pack'});
