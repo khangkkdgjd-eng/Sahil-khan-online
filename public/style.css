@@ -458,3 +458,36 @@ background:radial-gradient(circle at 35% 30%,#fde68a,#92400e);border:2px solid #
 .home-charm{padding:13px}.home-charm-flag{width:50px;height:60px;font-size:33px}.home-charm-top img,.home-charm-top i{width:64px;height:64px}
 .home-pastel{gap:11px;padding:13px}.home-pastel-cover img{width:96px;height:96px}.home-room-title{font-size:22px}
 .home-pastel-tools button{width:46px;height:46px}.home-list-tabs{gap:44px}}
+
+/* YouTube room compact layout: screen, seats, chat, toolbar all visible */
+.yt-room .room-content{gap:6px;padding:8px}
+.yt-room .demo-host-card{padding:5px 8px}.yt-room .demo-host-av{width:40px;height:40px}
+.yt-room .demo-members-row{margin:2px 0}.yt-room .demo-member-av{width:28px;height:28px}
+.yt-room .yt-box{margin:0}
+.yt-room iframe.yt{width:100%;aspect-ratio:16/9;max-height:36vh;display:block}
+.yt-room .yt-empty{padding:26px 10px}
+.yt-controls{flex-wrap:nowrap;gap:5px;margin-top:6px}
+.yt-controls input{flex:1;min-width:0}.yt-controls button{flex:none;padding:8px 10px}
+.yt-volume{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.45);color:#ffe27a;font-weight:700;font-size:13px}
+.yt-volume input[type=range]{flex:1;accent-color:#ffd700;height:28px}
+.yt-vol-btn{padding:4px 8px}
+.yt-room .yt-results{display:flex;overflow-x:auto;gap:8px;margin-top:6px;padding-bottom:2px}
+.yt-room .yt-result{flex:0 0 118px}.yt-room .yt-result img{aspect-ratio:16/9}
+.yt-room .seats{grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0 2px}
+.yt-room .seat{padding:4px 2px;min-height:0}
+.yt-room .seat .face{width:46px;height:46px;margin:0 auto}
+.yt-room .seat-av{width:46px;height:46px}
+.yt-room .seat-name{font-size:11px;line-height:1.1}
+.yt-room .seat-badges,.yt-room .seat-num{display:none}
+.yt-room .unlock-btn{padding:2px 8px;font-size:11px}
+.yt-room .treasure-box{transform:scale(.72);transform-origin:bottom right}
+.yt-room .mic-level{margin:2px 0}
+.yt-room .seat-actions button{padding:7px 14px}
+.yt-room .room-toolbar{flex-wrap:nowrap;overflow-x:auto;gap:5px}
+.yt-room .room-toolbar button{flex:none;padding:7px 10px}
+.yt-room .demo-chat-tabs{margin:2px 0}
+.yt-room .chat{max-height:118px;min-height:64px;overflow-y:auto}
+@media(max-width:520px){.yt-room iframe.yt{max-height:32vh}.yt-room .seat .face,.yt-room .seat-av{width:42px;height:42px}.yt-room .chat{max-height:104px}}
+
+.seat{position:relative}.seat-lock-btn{position:absolute;top:2px;right:2px;z-index:3;padding:2px 6px;font-size:13px;border-radius:999px;background:rgba(0,0,0,.55)}
+.seat-locked-tag{font-size:10px;color:#ffd700;font-weight:800}

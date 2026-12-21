@@ -453,11 +453,11 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
  const host0=room.members.find(m=>m.userId===room.ownerId)||{userId:room.ownerId,name:room.ownerName,displayId:'',role:room.ownerName==='Sahil Khan'?'owner':'member',vip:room.ownerName==='Sahil Khan'?7:0,svip:room.ownerName==='Sahil Khan'?8:0};
  const host=displayUser(host0);
  const shownMembers=room.members.slice(0,8),extraMembers=room.members.length-shownMembers.length;
- const mySeat=room.seats.find(s=>s.userId===me.id);
+ const mySeat=room.seats.find(s=>s.userId===me.id);const isHost=room.ownerId===me.id||me.role==='owner';
  const heat=room.giftTotal?room.giftTotal:863277;
  const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
  $('app').innerHTML=`<div class="wrap room-wrap">
- <section class="card room-stage demo-room">${themeImgTag(theme)}<div class="room-content">
+ <section class="card room-stage demo-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
   <div class="demo-room-head"><button class="round-btn" onclick="leaveRoom()" aria-label="Back">‹</button><h2>${esc(room.name)}</h2><button class="round-btn" onclick="openEntertainment()" aria-label="More">•••</button></div>
   <div class="demo-host-card">
     <div class="demo-host-dp">${avatarHtml(host,'avatar demo-host-av')}<span class="demo-lv">Lv${host.level||105}</span></div>
@@ -476,22 +476,23 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
     ${extraMembers>0?`<span class="member-more">+${extraMembers}</span>`:''}
   </div>
   <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div class="yt-box">${room.yt&&room.yt.videoId?`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="yt-empty">Search a song below, tap a result — it plays here for the whole room.</div>`}
-   <div class="row"><input id="yt-input" placeholder="Search song or paste YouTube link" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()">
+  ${room.type==='youtube'?`<div class="yt-box">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty">▶ Search a song, tap a result — it plays here for the whole room.</div>`}
+   <div class="row yt-controls"><input id="yt-input" placeholder="Search song or paste link" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()">
    <button onclick="ytSearch()">Search</button>
    <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button></div>
+   <div class="yt-volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="Mute">🔊</button><span>YouTube volume</span><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)"><b id="yt-vol-num">${window._ytVol}%</b></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   <div class="seats-wrap"><div class="seats">${room.seats.map(s=>{const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
     return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
     <div class="face">${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
-    <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
+    ${isHost?`<button class="seat-lock-btn" title="${s.locked?'Unlock mic':'Lock mic'}" onclick="event.stopPropagation();seatLock(${s.n})">${s.locked?'🔒':'🔓'}</button>`:s.locked?'<span class="seat-locked-tag">🔒 Locked</span>':''}<div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
     ${m?`<div class="seat-badges">${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
     ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:`<button class="unlock-btn" onclick="event.stopPropagation();seatTap(${s.n})">${s.locked?'Unlock':'Take'}</button>`}
     </div>`;}).join('')}</div>
     <div class="treasure-box" title="Treasure Box"><img src="assets/svip8-ice-dragon-crest.webp" alt=""><div class="treasure-chest">${icon('gift','ic')}</div><span>${treasure}%</span></div>
   </div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div></div>
-  <div class="row seat-actions"><button class="mute-btn" onclick="toggleMic()">${icon('mic')} ${mySeat&&mySeat.mic?'Mute':'Unmute'}</button>
+  <div class="row seat-actions"><button class="mute-btn" onclick="toggleMic()">${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}</button>
    <button class="leave-seat-btn" onclick="leaveSeat()">Leave seat</button></div>
   <div class="row room-toolbar"><button onclick="document.getElementById('chat-input').focus()">Chat</button>
    <button onclick="toast('Inbox: gift & follow notifications in Profile')">Mail</button>
@@ -503,6 +504,7 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
   <div class="row"><input id="chat-input" placeholder="Type a message…" maxlength="500"
     onkeydown="if(event.key==='Enter')sendChat()"><button class="gold" onclick="sendChat()">${t('send')}</button></div>
  </div></section></div>${nav()}`;}
+window.seatLock=async(n)=>{try{room=(await post(`/api/rooms/${room.id}/seat`,{seat:n,action:'lock'})).room;const s=room.seats.find(x=>x.n===n);toast(s&&s.locked?'Seat '+n+' mic locked 🔒':'Seat '+n+' mic unlocked 🔓');renderRoom(true);}catch(e){toast(e.message)}};
 window.leaveSeat=async()=>{const mine=room.seats.find(s=>s.userId===me.id);if(!mine)return toast('You are not on a seat');
  try{room=(await post(`/api/rooms/${room.id}/seat`,{seat:mine.n,action:'leave'})).room;renderRoom(true);}catch(e){toast(e.message)}};
 window.editNotice=async()=>{const text=prompt('Room notice',room.notice||'');if(text==null)return;
@@ -512,7 +514,7 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  if(!mine)return toast('Take a mic seat first');
  try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true});
   const on=!mine.mic;micStream.getAudioTracks().forEach(tr=>tr.enabled=on);}catch(_){}
- seatTap(mine.n);};
+ toast(on?'Mic on':'Mic muted — YouTube volume separate');seatTap(mine.n);};
 window.leaveRoom=async()=>{if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;view='home';render();};
 window.seatTap=async(n)=>{const s=room.seats.find(x=>x.n===n);
@@ -529,6 +531,12 @@ window.sendChat=async()=>{const v=$('chat-input').value.trim();if(!v)return;$('c
  try{await post(`/api/rooms/${room.id}/chat`,{text:v});}catch(e){toast(e.message)}};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
+window._ytVol=Math.min(100,Math.max(0,+(localStorage.getItem('sk_yt_vol')??80)||0));
+function ytCmd(func,args){const f=$('yt-frame');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}
+window.ytVolume=(v,quiet)=>{v=Math.min(100,Math.max(0,+v||0));window._ytVol=v;localStorage.setItem('sk_yt_vol',v);
+ const sl=$('yt-vol');if(sl&&+sl.value!==v)sl.value=v;const n=$('yt-vol-num');if(n)n.textContent=v+'%';
+ ytCmd('setVolume',[v]);if(v>0)ytCmd('unMute');else ytCmd('mute');};
+window.ytMuteToggle=()=>{ytVolume(window._ytVol>0?0:80);toast(window._ytVol>0?'Volume '+window._ytVol+'%':'Muted');};
 window.ytSearch=async()=>{const q=(($('yt-input')||{}).value||'').trim();window._ytQ=q;
  const box=$('yt-results');if(!q)return toast('Write a song name first');
  if(box)box.innerHTML='<p class="hint">Searching YouTube…</p>';
