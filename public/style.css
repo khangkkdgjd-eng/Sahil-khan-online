@@ -115,3 +115,74 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;z-i
 .wheel-opt{display:flex;flex-direction:column;gap:3px;padding:10px 2px;font-weight:800;border-color:#facc15;
 background:linear-gradient(180deg,#4c1d95,#2e1065)}
 .wheel-opt span{background:#111;color:#fde047;border-radius:6px;padding:2px 0}
+/* Premium SVG artwork (no cartoon emoji) */
+.ic{width:20px;height:20px;vertical-align:-4px;display:inline-block}
+.ic.sm{width:15px;height:15px;vertical-align:-2px}
+.gold-ic{color:#ffd700;filter:drop-shadow(0 0 5px rgba(255,190,0,.9))}
+.gem-ic{color:#7dd3fc;filter:drop-shadow(0 0 5px rgba(56,189,248,.9))}
+button .ic{margin-right:4px}
+.logo-dp{display:inline-block;width:44px;height:44px;border-radius:50%;overflow:hidden;vertical-align:-10px;margin-right:10px;
+border:3px solid #ffd700;box-shadow:0 0 18px rgba(255,190,0,.85)}
+.logo-dp img,.dp-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.dp-frame{overflow:hidden;padding:0;background:#000}
+.initial-av{font-weight:900;color:#3a2400;font-size:28px;text-shadow:0 1px 0 #fff8}
+.big-av{margin:auto;width:104px;height:104px;font-size:44px}
+.room-av{margin:10px 0;color:#ffe27a}
+.room-av .art-ic{width:34px;height:34px}
+.seat-ic{width:24px;height:24px;color:#ffe27a;filter:drop-shadow(0 0 6px rgba(255,190,0,.8))}
+.seat-ic.dim{opacity:.55}
+.owner-badge{display:inline-flex;align-items:center;gap:3px;box-shadow:0 0 12px rgba(255,190,0,.8)}
+.item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:16px;
+background:linear-gradient(165deg,rgba(255,215,0,.14),rgba(30,10,60,.92));border:1.5px solid rgba(255,215,0,.55);
+box-shadow:inset 0 0 22px rgba(255,215,0,.08),0 4px 14px rgba(0,0,0,.35)}
+.item:active{border-color:#ffd700;box-shadow:0 0 18px rgba(255,200,0,.65)}
+.item-name{font-weight:700;line-height:1.2}
+.price{color:#ffe27a;font-weight:800}
+.art{position:relative;width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;
+background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.95),var(--a1) 34%,var(--a2) 78%);
+border:3px solid #ffd700;box-shadow:0 0 20px rgba(255,200,0,.65),inset 0 0 18px rgba(255,255,255,.45),inset 0 -10px 18px rgba(0,0,0,.45);overflow:hidden}
+.art:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px dashed rgba(255,240,180,.9)}
+.art:after{content:"";position:absolute;top:-30%;left:-70%;width:45%;height:170%;transform:rotate(22deg);
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:artshine 3.2s ease-in-out infinite}
+@keyframes artshine{0%,55%{left:-70%}85%,100%{left:130%}}
+.art-ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(120,70,0,.55)}
+.art-ic{width:38px;height:38px;color:#fff;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65)) drop-shadow(0 0 8px rgba(255,230,150,.8));position:relative;z-index:1}
+.art-spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 9px 3px rgba(255,230,150,.95);z-index:1}
+.art-spark.s1{top:12px;right:15px}.art-spark.s2{bottom:13px;left:14px;width:3.5px;height:3.5px}
+#gift-banner{display:flex;align-items:center;justify-content:center;gap:12px}
+#gift-banner .art{width:58px;height:58px}
+.crest{display:block;width:76px;height:76px;margin:0 auto 4px;filter:drop-shadow(0 0 14px var(--cc))}
+.crest svg{width:100%;height:100%}
+.tier-card{background:linear-gradient(165deg,rgba(255,215,0,.15),rgba(25,8,50,.92))}
+.tier-on{border-color:#ffd700;box-shadow:0 0 22px rgba(255,200,0,.7)}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
+.bottomnav .ic{width:23px;height:23px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:5px}
+/* Parity: overlays, room top, filters, settings */
+#fx-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:60}
+#fx-overlay[hidden]{display:none}
+.fx-card{display:flex;align-items:center;gap:14px;max-width:86vw;padding:14px 20px;border-radius:22px;color:#fff;
+background:linear-gradient(150deg,rgba(88,28,135,.94),rgba(69,10,10,.94));border:2.5px solid #ffd700;
+box-shadow:0 0 34px rgba(255,200,0,.8),inset 0 0 26px rgba(255,215,0,.25)}
+.fx-card .art{width:84px;height:84px}.fx-card b{font-size:19px;color:#ffe27a}
+.fx-in .fx-card{animation:fxpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fxpop{from{transform:scale(.55) translateY(34px);opacity:0}to{transform:scale(1);opacity:1}}
+body.no-anim .art:after{animation:none}
+.room-stage{box-shadow:0 0 30px rgba(255,200,0,.4),inset 0 0 46px rgba(255,215,0,.18)}
+.room-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:8px 0}
+.members-left{display:flex;flex-wrap:wrap;gap:6px;max-width:62%}
+.member-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.42);border:1px solid rgba(255,215,0,.6);
+border-radius:999px;padding:3px 10px 3px 4px;font-size:12.5px}
+.mini-av{width:28px;height:28px;border-width:2px;font-size:14px}
+.host-card{display:flex;align-items:center;gap:8px;background:linear-gradient(120deg,rgba(255,183,0,.9),rgba(255,226,122,.92));
+color:#3a2400;border-radius:16px;padding:7px 12px 7px 7px;box-shadow:0 0 18px rgba(255,200,0,.75);text-align:left}
+.host-card .hint{color:#6b4e00}
+.seat{position:relative}
+.seat-sticker{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+background:radial-gradient(circle,rgba(255,215,0,.88),rgba(88,28,135,.82));border-radius:16px;color:#fff;font-weight:800;
+font-size:11.5px;z-index:3;animation:fxpop .35s ease-out;padding:3px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 0 8px}
+.chipbtn{flex:none;border-radius:999px;padding:7px 15px;font-size:13.5px}
+.chipbtn.on{background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,215,0,.3)}
+iframe.yt{box-shadow:0 0 24px rgba(255,200,0,.55)}
