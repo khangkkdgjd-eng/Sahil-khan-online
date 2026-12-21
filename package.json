@@ -1,0 +1,1 @@
+{"description":"Sahil Khan voice-chat app — deployable foundation (auth, rooms, chat, coins/gifts, owner placeholder)","engines":{"node":">=18"},"main":"server.js","name":"sahil-khan-online","private":true,"scripts":{"dev":"node --watch server.js","start":"node server.js"},"version":"0.1.0"}

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sahil-khan-online
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OWNER_EMAIL
+        sync: false
+      - key: DATA_FILE
+        value: /var/data/data.json
+    disk:
+      name: sahil-data
+      mountPath: /var/data
+      sizeGB: 1
