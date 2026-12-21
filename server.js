@@ -11,16 +11,16 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-let db={users:[],rooms:[],messages:[],gifts:[],recharges:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
+let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
   payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},bank:{name:'',title:'',iban:''}},
-  diamond:{enabled:false,ratio:1,min:100,target:100000},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:''},
+  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
  games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000},
  vipDaily:[0,100,300,700,1500,4000,8000,15000]},audit:[],celebrity:[],tribes:[],relationships:[],posts:[]};
-try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];}catch(_){}
+try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 let st=null;function save(){clearTimeout(st);st=setTimeout(()=>{try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});fs.writeFileSync(DATA_FILE,JSON.stringify(db));}catch(e){console.error(e.message)}},100);}
 const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n)=>String(s||'').trim().slice(0,n);
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
@@ -29,6 +29,9 @@ const sign=v=>crypto.createHmac('sha256',SECRET).update(v).digest('hex');
 const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2592000}; SameSite=Lax`;
 const sessionToken=uid=>uid+'.'+sign(uid);
 function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return db.users.find(u=>u.id===uid)||null;}
+const presence=new Map(); // userId -> last heartbeat (ms); online = seen in last 45s
+function touchPresence(u,persist){if(!u)return;const t=now();presence.set(u.id,t);u.lastSeen=t;if(persist)save();}
+function isOnline(u){if(!u||!presence.has(u.id))return false;return now()-presence.get(u.id)<45000;}
 function send(res,code,body,type){res.writeHead(code,{'Content-Type':type||'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(type?body:JSON.stringify(body));}
 function readBody(req){return new Promise(r=>{let s='';req.on('data',c=>{s+=c;if(s.length>2e6)req.destroy();});req.on('end',()=>{try{r(JSON.parse(s||'{}'))}catch(_){r({})}});});}
 // VIP/SVIP by points (recharge+gifting)
@@ -40,7 +43,16 @@ function levels(u){if(u.role==='owner'){u.vip=7;u.svip=8;u.level=105;return;}
  u.level=Math.floor(Math.sqrt((u.xp||0)/100));}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:u.profilePhotos||[],profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal']};}
+function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
+ const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
+ return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
+  fromPicture:from?(from.picture||''):(g.fromPicture||''),fromDisplayId:from?from.displayId:(g.fromDisplayId||''),
+  fromRole:from?from.role:'member',fromVip:from?from.vip||0:0,fromSvip:from?from.svip||0:0,
+  fromEquipped:from?from.equipped||{}:{},fromCustomDp:!!(from&&from.customDp),
+  toPicture:to?(to.picture||''):(g.toPicture||''),toDisplayId:to?to.displayId:(g.toDisplayId||''),
+  toRole:to?to.role:'member',toVip:to?to.vip||0:0,toSvip:to?to.svip||0:0,
+  toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp)};}
 const subs=new Map();
 function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
 const G=(id,name,price,emoji,cat)=>({id,name,price,emoji,cat});
@@ -48,11 +60,14 @@ const GIFTS=[G('rose',"Rose",0,'🎁','Recommend'),G('pink-dragon-pet',"Pink Dra
 const MALL=[{id:"frame-lv41",name:"Frame for LV41",price:12000,emoji:'🎁',cat:"Frame",days:0,levelReq:41,color:"#a855f7"},{id:"honor-frame",name:"Honor Frame",price:12000,emoji:'🎁',cat:"Frame",days:0,levelReq:46,color:"#38bdf8"},{id:"game-console",name:"Game Console",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f472b6"},{id:"knight",name:"Knight",price:8000,emoji:'🎁',cat:"Frame",days:15,levelReq:0,color:"#0ea5e9"},{id:"lady",name:"Lady",price:8000,emoji:'🎁',cat:"Frame",days:15,levelReq:0,color:"#ec4899"},{id:"fantasy-elf",name:"Fantasy Elf",price:20000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#34d399"},{id:"noble-carriage",name:"Noble Carriage",price:7200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#b45309"},{id:"golden-wolf",name:"Golden Wolf",price:10000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f59e0b"},{id:"carousel",name:"Carousel",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#8b5cf6"},{id:"peace",name:"Peace",price:399996,emoji:'🎁',cat:"Frame",days:20,levelReq:0,color:"#22c55e"},{id:"arab-turban",name:"Arab Turban",price:399996,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#dc2626"},{id:"summer-coconut",name:"Summer Coconut",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#06b6d4"},{id:"yellow-duck",name:"Yellow Duck",price:7200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#eab308"},{id:"armor",name:"Armor",price:5200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#2563eb"},{id:"butterfly-elf",name:"Butterfly Elf",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#c084fc"},{id:"butterfly-jasmine",name:"Butterfly Jasmine",price:9200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#4ade80"},{id:"butterfly-rose",name:"Butterfly Rose",price:9200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f9a8d4"},{id:"red-headpiece",name:"Red Headpiece",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#e11d48"},{id:"blue-girl",name:"Blue Girl",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#3b82f6"},{id:"captain-hero",name:"Captain Hero",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#1d4ed8"},{id:"green-plumber",name:"Green Plumber",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#16a34a"},{id:"thunder-hero",name:"Thunder Hero",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#64748b"},{id:"green-headpiece",name:"Green Headpiece",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#059669"},{id:"purple-headpiece",name:"Purple Headpiece",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#9333ea"},{id:"magic",name:"Magic",price:10000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#6366f1"},{id:"purple-flower",name:"Purple Flower",price:5600,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#a78bfa"},{id:"silver-veil",name:"Silver Veil",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#94a3b8"},{id:"purple-wing",name:"Purple Wing",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#7c3aed"},{id:"deep-sea",name:"Deep Sea Treasure",price:5600,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#0891b2"},{id:"bride",name:"Bride",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#fda4af"},{id:"bridegroom",name:"Bridegroom",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#334155"},{id:"noble-lady",name:"Noble Lady",price:8000,emoji:'🎁',cat:"Frame",days:20,levelReq:0,color:"#0d9488"},{id:"magician",name:"The Magician",price:10000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#6d28d9"},{id:"masked-man",name:"Masked Man",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#dc2626"},{id:"mask-party",name:"Mask Party",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#d97706"},{id:"game-player",name:"Game Player",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#16a34a"},{id:"pink-heart",name:"Pink Heart",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f472b6"},{id:"blue-heart",name:"Blue Heart",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#60a5fa"},{id:"dolphin",name:"Dolphin",price:5200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#06b6d4"},{id:"lucky-star",name:"Lucky Star",price:20000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#6366f1"},{id:"angel-star",name:"Angel Star",price:7200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f59e0b"},{id:"purple-diamond",name:"Purple Diamond",price:10000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#9333ea"},{id:"red-diamond",name:"Red Diamond",price:10000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#e11d48"},{id:"philanthropist",name:"Philanthropist",price:12000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#b45309"},{id:"hello",name:"Hello",price:4000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#0d9488"},{id:"pretty-girl",name:"Pretty Girl",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f472b6"},{id:"cool-boy",name:"Cool Boy",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#38bdf8"},{id:"rainbow",name:"Rainbow",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#a855f7"},{id:"crab-star",name:"Crab Star",price:5200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f97316"},{id:"chicken",name:"Chicken",price:4800,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#ef4444"},{id:"lucky-cat",name:"Lucky Cat",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f59e0b"},{id:"cool",name:"COOL",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#2563eb"},{id:"forever-love",name:"Forever Love",price:6400,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#e11d48"},{id:"space-cat",name:"Space Cat",price:7200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#0891b2"},{id:"phoenix",name:"Phoenix",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#ea580c"},{id:"pink-bird",name:"Pink Bird",price:7200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#f472b6"},{id:"blue-bird",name:"Blue Bird",price:7200,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#38bdf8"},{id:"christmas",name:"Christmas",price:8000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#16a34a"},{id:"ocean-heart",name:"Ocean Heart",price:12000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#0284c7"},{id:"dj",name:"DJ",price:6000,emoji:'🎁',cat:"Frame",days:0,levelReq:0,color:"#7c3aed"},{id:"e-bike",name:"E-bike",price:8000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#0d9488"},{id:"king-throne",name:"King",price:22220,emoji:'🎁',cat:"Car",days:0,levelReq:42,color:"#b45309"},{id:"angel-ride",name:"Angel",price:22220,emoji:'🎁',cat:"Car",days:0,levelReq:42,color:"#f59e0b"},{id:"pink-car",name:"Pink car",price:20000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#ec4899"},{id:"tiger-ride",name:"TIGER",price:31108,emoji:'🎁',cat:"Car",days:25,levelReq:0,color:"#ea580c"},{id:"plane",name:"plane",price:14000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#0284c7"},{id:"blue-supercar",name:"Sahil Bugatti",price:12000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#2563eb"},{id:"royal-carriage",name:"Royal carriage",price:15000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#b45309"},{id:"red-supercar",name:"Red sportcar",price:20000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#dc2626"},{id:"dream-sportcar",name:"Dream sportcar",price:10000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#ec4899"},{id:"guitar-motorbike",name:"Guitar motorbike",price:8000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#7c3aed"},{id:"bicycle",name:"Bicycle",price:6000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#06b6d4"},{id:"love-spaceship",name:"Love spaceship",price:12000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#ec4899"},{id:"sahil-tricycle",name:"Sahil tricycle",price:9200,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#f59e0b"},{id:"thunder-motorcycle",name:"Thunder motorcycle",price:6000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#64748b"},{id:"strong-wind",name:"Strong wind",price:6000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#0d9488"},{id:"bugatti-veyron",name:"Bugatti Veyron",price:10000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#f59e0b"},{id:"mclaren",name:"Mclaren",price:12000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#0284c7"},{id:"golden-supercar",name:"Golden Ferrari",price:15552,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#f59e0b"},{id:"tribe-airship",name:"Tribe Airship",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#b45309"},{id:"tribe-vehicle",name:"Tribe Vehicle",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#7f1d1d"},{id:"camel",name:"Camel",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#d97706"},{id:"jeep",name:"Jeep",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#365314"},{id:"fighter-jet",name:"Fighter",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#334155"},{id:"rocket",name:"Rocket",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#dc2626"},{id:"space-battleship",name:"Space battleship",price:399996,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#1d4ed8"},{id:"water-gun-bubble",name:"Water Gun",price:3000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#06b6d4"},{id:"radio-bubble",name:"Radio",price:3500,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#0284c7"},{id:"game-console-bubble",name:"Game Console",price:4000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#2563eb"},{id:"envelope-bubble",name:"Envelope",price:4000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#f472b6"},{id:"birthday-bubble",name:"Birthday party",price:4000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#f97316"},{id:"skateboard-bubble",name:"Skateboard",price:3000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#4f46e5"},{id:"sleepy-bear-bubble",name:"Sleepy Bear",price:3500,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#a21caf"},{id:"flower-love-bubble",name:"Flower love",price:6000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#6366f1"},{id:"cowboy-bubble",name:"Cowboy",price:3000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#b45309"},{id:"lipstick-bubble",name:"Lipstick",price:3000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#c026d3"},{id:"cat-ears-bubble",name:"Cat ears",price:6800,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#0891b2"},{id:"astronaut-bubble",name:"Astronaut",price:6000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:5,color:"#2563eb"},{id:"rainbow-bubble2",name:"Rainbow",price:6000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:5,color:"#6366f1"},{id:"cool-bubble",name:"Cool",price:6000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:7,color:"#0284c7"},{id:"balloon-bubble",name:"Balloon",price:4000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#9333ea"},{id:"cat-entry",name:"CAT",price:6000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#f59e0b"},{id:"cool-drinks-entry",name:"Cool drinks",price:4800,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#0284c7"},{id:"dino-entry",name:"Little dinosaur",price:6000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#65a30d"},{id:"lipstick-entry",name:"Lipstick",price:4000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#c026d3"},{id:"blue-diamond-crown-entry",name:"Blue diamond crown",price:8000,emoji:'🎁',cat:"Entrance",days:0,levelReq:5,color:"#2563eb"},{id:"boom-entry",name:"Boom",price:8000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#7c3aed"},{id:"planet-entry",name:"Planet",price:4800,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#0369a1"},{id:"disco-profile",name:"Disco",price:6800,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#7c3aed"},{id:"love-profile",name:"Love",price:6000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#ec4899"},{id:"rabbit-profile",name:"Rabbit",price:4800,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#22c55e"},{id:"candy-rain-profile",name:"Candy rain",price:8000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#06b6d4"},{id:"gift-balloons-profile",name:"Gift Balloons",price:8000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#8b5cf6"},{id:"love-planet-profile",name:"Love planet",price:20000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#db2777"},{id:"guardian-wings-profile",name:"Guardian Wings",price:14000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#1e3a8a",vipReq:1},{id:"holiday-profile",name:"Holiday",price:14000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#0d9488"},{id:"snow-profile",name:"Snow",price:6000,emoji:'🎁',cat:"Profile Effects",days:0,levelReq:0,color:"#3b82f6"},{id:"lion-ride",name:"Lion",price:31108,emoji:'🎁',cat:"Car",days:25,levelReq:0,color:"#b45309"},{id:"eagle-ride",name:"Eagle",price:22220,emoji:'🎁',cat:"Car",days:25,levelReq:0,color:"#92400e"},{id:"yellow-supercar",name:"Yellow Supercar",price:10000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#eab308"},{id:"dragon-car",name:"Dragon Car",price:30000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#dc2626"},{id:"pink-convertible",name:"Pink Convertible",price:8000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#ec4899"},{id:"police-car",name:"Police Car",price:6000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#1e40af"},{id:"limousine",name:"Limousine",price:25000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#111827"},{id:"rocket-car",name:"Rocket Car",price:50000,emoji:'🎁',cat:"Car",days:0,levelReq:0,color:"#7c3aed"},{id:"golden-bubble",name:"Golden Bubble",price:3000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#f59e0b"},{id:"pink-heart-bubble",name:"Pink Heart Bubble",price:2000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#ec4899"},{id:"ocean-bubble",name:"Ocean Bubble",price:2500,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#0284c7"},{id:"royal-purple-bubble",name:"Royal Purple Bubble",price:4000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#7c3aed"},{id:"fire-bubble",name:"Fire Bubble",price:3500,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#ea580c"},{id:"rainbow-bubble",name:"Rainbow Bubble",price:5000,emoji:'🎁',cat:"Chat Bubbles",days:0,levelReq:0,color:"#db2777"},{id:"brother",name:"Brother",price:19996,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#2563eb"},{id:"sister",name:"Sister",price:19996,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#f43f5e"},{id:"brother-sister",name:"Brother and Sister",price:23996,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#0d9488"},{id:"close-friend",name:"Close Friend",price:4800,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#06b6d4"},{id:"confidant",name:"Confidant",price:8000,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#a855f7"},{id:"forever-friend",name:"Forever Friend",price:15996,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#f97316"},{id:"cp-rings",name:"CP Rings",price:31996,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#ec4899"},{id:"expandable-card",name:"Expandable Card",price:12000,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#16a34a"},{id:"recovery-card",name:"Recovery Card",price:39996,emoji:'🎁',cat:"Relationship",days:0,levelReq:0,color:"#6366f1"},{id:"golden-ring-seat",name:"Golden Ring",price:6000,emoji:'🎁',cat:"Mic Seat Effects",days:0,levelReq:0,color:"#f59e0b"},{id:"fire-ring-seat",name:"Fire Ring",price:8000,emoji:'🎁',cat:"Mic Seat Effects",days:0,levelReq:0,color:"#ea580c"},{id:"ice-ring-seat",name:"Ice Ring",price:8000,emoji:'🎁',cat:"Mic Seat Effects",days:0,levelReq:0,color:"#38bdf8"},{id:"rainbow-ring-seat",name:"Rainbow Ring",price:10000,emoji:'🎁',cat:"Mic Seat Effects",days:0,levelReq:0,color:"#db2777"},{id:"dragon-ring-seat",name:"Dragon Ring",price:20000,emoji:'🎁',cat:"Mic Seat Effects",days:0,levelReq:0,color:"#dc2626"},{id:"flower-ring-seat",name:"Flower Ring",price:6000,emoji:'🎁',cat:"Mic Seat Effects",days:0,levelReq:0,color:"#f472b6"},{id:"fireworks",name:"Fireworks Entrance",price:10000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#f59e0b"},{id:"dragon-entrance",name:"Dragon Entrance",price:30000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#dc2626"},{id:"flower-rain",name:"Flower Rain",price:8000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#ec4899"},{id:"lightning",name:"Lightning Entrance",price:12000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#eab308"},{id:"crown-entrance",name:"Crown Entrance",price:20000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#b45309"},{id:"star-shower",name:"Star Shower",price:6000,emoji:'🎁',cat:"Entrance",days:0,levelReq:0,color:"#6366f1"}];
 const THEMES=[{id:'theme0',name:"Original",img:"assets/themes/original.webp",price:0,currency:'free',tab:'Free'},{id:'theme1',name:"Blue Butterfly",img:"assets/themes/blue-butterfly.webp",price:0,currency:'free',tab:'Free'},{id:'theme2',name:"Sunset Lighthouse",img:"assets/themes/sunset-lighthouse.webp",price:0,currency:'free',tab:'Free'},{id:'theme3',name:"Red Heart",img:"assets/themes/red-heart.webp",price:0,currency:'free',tab:'Free'},{id:'theme4',name:"Coffee",img:"assets/themes/coffee.webp",price:0,currency:'free',tab:'Free'},{id:'theme5',name:"Blue Lantern",img:"assets/themes/blue-lantern.webp",price:0,currency:'free',tab:'Free'},{id:'theme6',name:"Golden Shore",img:"assets/themes/golden-shore.webp",price:0,currency:'free',tab:'Free'},{id:'theme7',name:"Golden City",img:"assets/themes/golden-city.webp",price:0,currency:'free',tab:'Free'},{id:'theme8',name:"Purple City",img:"assets/themes/purple-city.webp",price:0,currency:'free',tab:'Free'},{id:'theme9',name:"Mountain Sunset",img:"assets/themes/mountain-sunset.webp",price:0,currency:'free',tab:'Free'},{id:'theme10',name:"Starry Oud",img:"assets/themes/starry-oud.webp",price:0,currency:'free',tab:'Free'},{id:'theme11',name:"Ice Blue",img:"assets/themes/ice-blue.webp",price:0,currency:'free',tab:'Free'},{id:'theme12',name:"Blue Wave",img:"assets/themes/blue-wave.webp",price:0,currency:'free',tab:'Free'},{id:'theme13',name:"Emerald Night",img:"assets/themes/emerald-night.webp",price:0,currency:'free',tab:'Free'},{id:'theme14',name:"Gold Streak",img:"assets/themes/gold-streak.webp",price:0,currency:'free',tab:'Free'},{id:'theme15',name:"Blue Feathers",img:"assets/themes/blue-feathers.webp",price:0,currency:'free',tab:'Free'},{id:'theme16',name:"Palm Sunset",img:"assets/themes/palm-sunset.webp",price:2,currency:'diamond',tab:'Pay'},{id:'theme17',name:"Sky Clouds",img:"assets/themes/sky-clouds.webp",price:2,currency:'diamond',tab:'Pay'},{id:'theme18',name:"Blue Supercar",img:"assets/themes/blue-supercar.webp",price:5,currency:'diamond',tab:'Pay'},{id:'theme19',name:"Fire Supercar",img:"assets/themes/fire-supercar.webp",price:6,currency:'diamond',tab:'Pay'},{id:'theme20',name:"Fire Guitar",img:"assets/themes/fire-guitar.webp",price:7,currency:'diamond',tab:'Pay'},{id:'theme21',name:"Blue Stage",img:"assets/themes/blue-stage.webp",price:8,currency:'diamond',tab:'Pay'},{id:'theme22',name:"Tiger",img:"assets/themes/tiger.webp",price:8,currency:'diamond',tab:'Pay'},{id:'theme23',name:"Couple Taj Mahal",img:"assets/themes/couple-taj.webp",price:10,currency:'diamond',tab:'Pay'},{id:'theme24',name:"Roaring Lion",img:"assets/themes/roaring-lion.webp",price:10,currency:'diamond',tab:'Pay'},{id:'theme25',name:"Angel Statue",img:"assets/themes/angel-statue.webp",price:15,currency:'diamond',tab:'Pay'},{id:'theme26',name:"Crowned Lion",img:"assets/themes/crowned-lion.webp",price:11,currency:'diamond',tab:'Pay'},{id:'theme27',name:"Couple Heart Sky",img:"assets/themes/couple-heart-sky.webp",price:12,currency:'diamond',tab:'Pay'},{id:'theme28',name:"Neon Dancing Couple",img:"assets/themes/neon-dancing-couple.webp",price:2000,currency:'coins',tab:'Pay'},{id:'theme29',name:"Dancing Couple",img:"assets/themes/dancing-couple.webp",price:1600,currency:'coins',tab:'Pay'},{id:'theme30',name:"Happy Birthday",img:"assets/themes/happy-birthday.webp",price:1200,currency:'coins',tab:'Pay'},{id:'theme31',name:"Fire Horse",img:"assets/themes/fire-horse.webp",price:1200,currency:'coins',tab:'Pay'},{id:'theme32',name:"Purple Forest Couple",img:"assets/themes/purple-forest-couple.webp",price:1200,currency:'coins',tab:'Pay'},{id:'theme33',name:"Underwater Coral",img:"assets/themes/underwater-coral.webp",price:1600,currency:'coins',tab:'Pay'},{id:'theme34',name:"Pink Desert Mosque",img:"assets/themes/pink-desert.webp",price:1200,currency:'coins',tab:'Pay'},{id:'theme35',name:"Magic Lamp",img:"assets/themes/magic-lamp.webp",price:1600,currency:'coins',tab:'Pay'},{id:'theme36',name:"Future City",img:"assets/themes/future-city.webp",price:1200,currency:'coins',tab:'Pay'},{id:'theme37',name:"Custom Photo (3 days)",img:"",price:2800,currency:'coins',tab:'Custom'},{id:'theme38',name:"Golden Palace",img:"assets/themes/golden-palace.webp",price:0,currency:'free',tab:'Get'}];
 const STICKERS=['Welcome','Half for You','Too Hot','Panic','Break','Hammer','Goodbye','Celebrate','No','Victory','Red Card','Come On','Laugh','Startle','Funny Face','Guitar','Bass','Fitness','Oud','Tambourine','Hug','Burger','Sway','Drink','Run','Ouch','Be Touched','Like','High-five','Cool','Got You','Clap','Angry','Dance','Shisha','Right Kiss','Left Kiss','Laugh Cry','Trick','Speechless','Heart','Ignore','Dizzy','Let Down','Yeah','Sob','Whimper'];
-const ROOM_TYPES={big:20,chat:10,youtube:10,meeting:4,couple:2,family:10,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
+const ROOM_TYPES={big:20,chat:10,youtube:10,meeting:4,couple:2,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10};
+/* Sweet = heart room with exactly 10 mics; Family = majlis with exactly 8.
+   Normalize rooms created before this rule so old Family rooms do not keep 10. */
+(function normalizeSweetFamilySeats(){for(const r of db.rooms||[]){const want=r.type==='sweet'?10:r.type==='family'?8:0;if(!want)continue;r.seats=Array.isArray(r.seats)?r.seats.slice(0,want):[];while(r.seats.length<want)r.seats.push({n:r.seats.length+1,userId:null,name:null,mic:false,locked:false});r.seats.forEach((x,i)=>x.n=i+1);}})();
 function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNER_EMAIL&&email===OWNER_EMAIL;
  const u={id:id(),displayId:isOwner?'1111':String(++db.seq),name:clean(name,40)||'Guest',email:email||null,
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,points:isOwner?99999999:0,
- role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now()};
+ role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?105:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);save();return u;}
 function roomView(r){const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
   if(!u)return m;levels(u);return{...m,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{}};});
@@ -84,6 +99,18 @@ function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10)};}
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
+// ---- private chat (mutual follow = friends) ----
+function relationOf(u,t){const following=!!(u.following||[]).includes(t.id),follower=!!(t.following||[]).includes(u.id);
+ return{following,follower,friend:following&&follower};}
+function dmBetween(a,b){return (db.privateMessages||[]).filter(m=>(m.fromId===a&&m.toId===b)||(m.fromId===b&&m.toId===a));}
+function dmIntimacy(a,b){const msgs=dmBetween(a,b).length;
+ const giftCoins=(db.gifts||[]).filter(g=>(g.fromId===a&&g.toId===b)||(g.fromId===b&&g.toId===a)).reduce((s,g)=>s+(g.cost||0),0);
+ const relPts=(db.relationships||[]).filter(r=>(r.fromId===a&&r.toId===b)||(r.fromId===b&&r.toId===a)).reduce((s,r)=>s+(r.points||0),0);
+ return msgs+Math.floor(giftCoins/100)+relPts;}
+function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]||null;
+ return{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),
+  unread:msgs.filter(m=>m.toId===u.id&&!m.readAt).length,
+  lastMessage:last?{type:last.type,text:last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
   if(p==='/api/health')return send(res,200,{ok:true,app:'sahil-khan-online',time:now()});
@@ -139,28 +166,81 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const rooms=[...db.rooms].sort((a,b)=>b.giftTotal-a.giftTotal).slice(0,10).map(roomView);return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
    if(p.endsWith('/guest')){const u=makeUser({name:b.name||'Guest '+Math.floor(1000+Math.random()*9000),guest:true,country:b.country});
-    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
+    touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/register')){const email=clean(b.email,120).toLowerCase();
     if(!email.includes('@')||String(b.password||'').length<6)return send(res,400,{error:'Valid email + password 6+ chars'});
     if(db.users.some(u=>u.email===email))return send(res,409,{error:'Email already registered'});
     const u=makeUser({name:clean(b.name,40)||email.split('@')[0],email,password:b.password,country:b.country});
-    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
+    touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=db.users.find(x=>x.email===email);
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
     if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
-    res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
-   if(p.endsWith('/logout')){res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
-  if(p==='/api/me')return send(res,200,{user:pub(currentUser(req))});
-  const u=currentUser(req);
+    touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
+   if(p.endsWith('/logout')){const lu=currentUser(req);if(lu){presence.delete(lu.id);lu.lastSeen=now();save();}res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
+  if(p==='/api/me'){const mu=currentUser(req);touchPresence(mu,false);return send(res,200,{user:pub(mu)});}
+  const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false);
+  if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   if(b.online===false){presence.delete(u.id);u.lastSeen=now();save();}else touchPresence(u,true);
+   return send(res,200,{ok:true,online:isOnline(u),unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length});}
   if(p==='/api/profile/update'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   if(b.name)u.name=clean(b.name,40);if(b.country)u.country=clean(b.country,40);save();return send(res,200,{user:pub(u)});}
+   if(b.name&&clean(b.name,40))u.name=clean(b.name,40);if('bio' in b)u.bio=clean(b.bio,160);if(b.country)u.country=clean(b.country,40);save();return send(res,200,{user:pub(u)});}
   if(p==='/api/follow'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   u.following=u.following||[];const i=u.following.indexOf(b.userId);
-   if(i>=0)u.following.splice(i,1);else if(b.userId&&b.userId!==u.id)u.following.push(b.userId);
-   save();return send(res,200,{user:pub(u)});}
-  if(p==='/api/moments'&&req.method==='GET')return send(res,200,{gifts:db.gifts.slice(-200).reverse(),
+   const t=db.users.find(x=>x.id===b.userId);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
+   u.following=u.following||[];const i=u.following.indexOf(t.id);
+   if(i>=0)u.following.splice(i,1);else u.following.push(t.id);
+   save();return send(res,200,{user:pub(u),target:pub(t),relation:relationOf(u,t)});}
+  if(p==='/api/dm/inbox'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
+   const ids=new Set([...(u.following||[]),
+    ...db.users.filter(x=>(x.following||[]).includes(u.id)).map(x=>x.id),
+    ...(db.privateMessages||[]).filter(m=>m.fromId===u.id||m.toId===u.id).map(m=>m.fromId===u.id?m.toId:m.fromId)]);
+   let people=[...ids].map(id=>db.users.find(x=>x.id===id)).filter(Boolean).map(t=>dmPerson(u,t));
+   const known=new Set(people.map(x=>x.user.id));
+   const suggestions=[...db.users].filter(x=>x.id!==u.id&&!known.has(x.id)&&!x.blocked)
+    .sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(t=>dmPerson(u,t));
+   people.sort((a,b)=>((b.lastMessage||{}).at||0)-((a.lastMessage||{}).at||0)||(b.user.online-a.user.online));
+   return send(res,200,{people,suggestions,unread:people.reduce((s,x)=>s+x.unread,0)});}
+  const dmm=/^\/api\/dm\/([a-z0-9]+)$/.exec(p);
+  if(dmm&&(req.method==='GET'||req.method==='POST')){if(!u)return send(res,401,{error:'Login required'});
+   const t=db.users.find(x=>x.id===dmm[1]);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
+   if(req.method==='GET'){const since=parseInt(url.searchParams.get('since')||'0',10);
+    let changed=false;for(const m of db.privateMessages||[])if(m.fromId===t.id&&m.toId===u.id&&!m.readAt){m.readAt=now();changed=true;}
+    if(changed)save();
+    const msgs=dmBetween(u.id,t.id).filter(m=>m.at>since).slice(-200);
+    return send(res,200,{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),messages:msgs,me:pub(u)});}
+   const b=await readBody(req);const rel=relationOf(u,t);
+   if(u.blocked||t.blocked)return send(res,403,{error:'Blocked by Owner'});
+   if(!rel.friend)return send(res,403,{error:rel.follower?'Follow back first — phir chat hogi':'Friend banein pehle — dono follow karein, phir chat hogi',relation:rel});
+   const type=['text','voice','image','gift'].includes(b.type)?b.type:'text';
+   const cid=clean(b.cid,80);
+   if(cid){const dup=(db.privateMessages||[]).find(m=>m.cid===cid&&m.fromId===u.id&&m.toId===t.id);
+    if(dup)return send(res,200,{message:dup,user:pub(u),relation:rel,intimacy:dmIntimacy(u.id,t.id)});}
+   const msg={id:id(),cid:cid||null,fromId:u.id,toId:t.id,type,at:now(),readAt:null};
+   if(type==='text'){msg.text=clean(b.text,1000);if(!msg.text)return send(res,400,{error:'Write a message first'});}
+   if(type==='image'){if(typeof b.data!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b.data)||b.data.length>900000)
+     return send(res,400,{error:'Photo too big — chhoti photo bhejein'});msg.data=b.data;}
+   if(type==='voice'){if(typeof b.data!=='string'||!/^data:audio\/[a-z0-9.+-]+;base64,/.test(b.data)||b.data.length>900000)
+     return send(res,400,{error:'Voice message too big — chhota record karein'});msg.data=b.data;
+    msg.duration=Math.min(60,Math.max(1,Math.round(Number(b.duration)||1)));}
+   if(type==='gift'){let gift=GIFTS.find(g=>g.id===b.giftId);
+    if(!gift&&String(b.giftId).startsWith('celeb-')){const c=(db.celebrity||[]).find(x=>'celeb-'+x.id===b.giftId);
+     if(c)gift={id:b.giftId,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'};}
+    if(!gift)return send(res,400,{error:'Unknown gift'});
+    if(db.settings.giftPrices&&db.settings.giftPrices[gift.id]!=null)gift={...gift,price:db.settings.giftPrices[gift.id]};
+    const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
+    if(u.role!=='owner'&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
+    if(u.role!=='owner')u.coins-=cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+    u.giftSent=(u.giftSent||0)+cost;t.giftReceived=(t.giftReceived||0)+cost;t.diamonds=(t.diamonds||0)+cost;
+    db.gifts.push({id:id(),roomId:null,roomName:'Private chat',fromId:u.id,fromName:u.name,toId:t.id,toName:t.name,
+     giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
+     fromPicture:u.picture||'',toPicture:t.picture||'',fromDisplayId:u.displayId,toDisplayId:t.displayId});
+    msg.giftId=gift.id;msg.giftName=gift.name;msg.qty=qty;msg.cost=cost;}
+   db.privateMessages=db.privateMessages||[];db.privateMessages.push(msg);
+   if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);
+   save();return send(res,200,{message:msg,user:pub(u),relation:rel,intimacy:dmIntimacy(u.id,t.id)});}
+  if(p==='/api/moments'&&req.method==='GET'){const mine=u?db.gifts.filter(g=>g.fromId===u.id||g.toId===u.id):db.gifts.slice(-200);
+   return send(res,200,{gifts:mine.slice(-2000).reverse().map(giftView),giftTotalTypes:GIFTS.length,
    posts:(db.posts||[]).slice(-50).reverse().map(x=>({...x,likes:(x.likedBy||[]).length,likedByMe:!!(u&&(x.likedBy||[]).includes(u.id))})),
-   reports:u?db.reports.filter(r=>r.userId===u.id).slice(-10).reverse():[]});
+   reports:u?db.reports.filter(r=>r.userId===u.id).slice(-10).reverse():[]});}
   if(p==='/api/moments/post'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const text=clean(b.text,500);if(!text)return send(res,400,{error:'Write something first'});
    const post={id:id(),userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',text,likedBy:[],at:now()};
@@ -181,6 +261,15 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(typeof b.picture!=='string'||!b.picture.startsWith('data:image/')||b.picture.length>900000)
     return send(res,400,{error:'Photo too big — chhoti photo try karein'});
    u.picture=b.picture;u.customDp=true;save();return send(res,200,{user:pub(u)});}
+  if(p==='/api/profile/photos'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   u.profilePhotos=Array.isArray(u.profilePhotos)?u.profilePhotos:[];
+   if(b.action==='remove'){const i=parseInt(b.index,10);if(i>=0&&i<u.profilePhotos.length)u.profilePhotos.splice(i,1);
+    save();return send(res,200,{user:pub(u)});}
+   if(b.action==='clear'){u.profilePhotos=[];save();return send(res,200,{user:pub(u)});}
+   if(typeof b.photo!=='string'||!b.photo.startsWith('data:image/')||b.photo.length>700000)
+    return send(res,400,{error:'Photo too big — chhoti photo try karein'});
+   if(u.profilePhotos.length>=4)return send(res,400,{error:'Maximum 4 background photos — pehle ek remove karein'});
+   u.profilePhotos.push(b.photo);save();return send(res,200,{user:pub(u)});}
   if(p==='/api/profile/background'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const BGS={royal:0,ice:5000,purple:3000,rose:3000,emerald:4000,midnight:4000};
    if(!(b.bg in BGS))return send(res,400,{error:'Unknown background'});
@@ -312,9 +401,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     u.giftSent=(u.giftSent||0)+cost;if(recv){recv.giftReceived=(recv.giftReceived||0)+cost;if(recv.id!==u.id)recv.diamonds=(recv.diamonds||0)+cost;}
     room.giftTotal+=cost;
     const rec={id:id(),roomId:room.id,roomName:room.name,fromId:u.id,fromName:u.name,toId:recv?recv.id:null,toName:recv?recv.name:room.ownerName,
-     gift:gift.name,emoji:gift.emoji,qty,cost,at:now()};
-    db.gifts.push(rec);save();broadcast(room.id,'gift',rec);broadcast(room.id,'room',roomView(room));
-    return send(res,200,{gift:rec,user:pub(u)});}}
+     giftId:gift.id,gift:gift.name,emoji:gift.emoji,qty,cost,at:now(),
+     fromPicture:u.picture||'',toPicture:recv?recv.picture||'':'',fromDisplayId:u.displayId,toDisplayId:recv?recv.displayId:''};
+    db.gifts.push(rec);save();broadcast(room.id,'gift',giftView(rec));broadcast(room.id,'room',roomView(room));
+    return send(res,200,{gift:giftView(rec),user:pub(u)});}}
   // wallet / recharge (manual, owner approves)
   if(p==='/api/recharge'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const pack=db.settings.coinPacks.find(x=>x.id===b.packId);if(!pack)return send(res,400,{error:'Choose a coin pack'});
@@ -330,6 +420,22 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(amt<d.min)return send(res,400,{error:'Minimum '+d.min});
    if((u.diamonds||0)<amt)return send(res,402,{error:'Not enough diamonds'});
    u.diamonds-=amt;u.coins+=Math.floor(amt*d.ratio);save();return send(res,200,{user:pub(u)});}
+  if(p==='/api/diamond/mine')return send(res,200,{requests:u?(db.exchangeRequests||[]).filter(r=>r.userId===u.id).slice(-20).reverse():[]});
+  if(p==='/api/diamond/request'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const targets=(db.settings.diamond&&db.settings.diamond.targets)||[];
+   const t=targets[parseInt(b.targetIndex,10)];if(!t)return send(res,400,{error:'Choose a target'});
+   const need=parseInt(t.diamonds,10)||0;
+   if((db.exchangeRequests||[]).some(r=>r.userId===u.id&&r.status==='pending'))
+    return send(res,409,{error:'Your previous exchange request is pending — Owner will decide first'});
+   if((u.diamonds||0)<need)return send(res,402,{error:'Target complete nahi — '+need.toLocaleString()+' diamonds chahiye, aapke paas '+(u.diamonds||0).toLocaleString()+' hain'});
+   const method=['easypaisa','jazzcash','bank'].includes(b.method)?b.method:'easypaisa';
+   const title=clean(b.accountTitle,60),number=clean(b.accountNumber,40);
+   if(!title||!number)return send(res,400,{error:'Account title aur number likhein — paisay wahi bheje jayenge'});
+   u.diamonds-=need; // hold diamonds so they cannot be spent twice while pending
+   const r={id:id(),userId:u.id,name:u.name,displayId:u.displayId,diamonds:need,amount:parseInt(t.amount,10)||0,
+    method,accountTitle:title,accountNumber:number,status:'pending',at:now()};
+   db.exchangeRequests=db.exchangeRequests||[];db.exchangeRequests.push(r);save();
+   return send(res,200,{request:r,user:pub(u)});}
   // mall
   if(p==='/api/mall/buy'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    let item=MALL.find(x=>x.id===b.itemId);if(!item)return send(res,400,{error:'Unknown item'});if(db.settings.mallPrices&&db.settings.mallPrices[item.id]!=null)item={...item,price:db.settings.mallPrices[item.id]};
@@ -400,7 +506,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     openReports:db.reports.filter(r=>r.status==='open').length});
    if(p==='/api/owner/data')return send(res,200,{settings:db.settings,recharges:db.recharges.slice(-50).reverse(),
     reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(roomView),
-    gameHistory:db.gameHistory.slice(0,30),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[]});
+    gameHistory:db.gameHistory.slice(0,30),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});
    const b=req.method==='POST'?await readBody(req):{};
    if(p==='/api/owner/settings'){db.settings=Object.assign(db.settings,b.settings||{});db.audit.unshift({action:'settings',at:now()});save();
     return send(res,200,{settings:db.settings});}
@@ -409,6 +515,12 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     r.status=b.approve?'approved':'rejected';
     if(b.approve){const t=db.users.find(x=>x.id===r.userId);if(t){t.coins+=r.coins;t.points=(t.points||0)+r.coins;levels(t);}}
     save();return send(res,200,{recharge:r});}
+   if(p==='/api/owner/exchange/decide'){const r=(db.exchangeRequests||[]).find(x=>x.id===b.id);
+    if(!r||r.status!=='pending')return send(res,404,{error:'Not pending'});
+    r.status=b.approve?'approved':'rejected';r.decidedAt=now();
+    if(!b.approve){const t=db.users.find(x=>x.id===r.userId);if(t)t.diamonds=(t.diamonds||0)+r.diamonds;}
+    db.audit.unshift({action:'diamond-exchange-'+r.status+' '+r.displayId+' '+r.diamonds,at:now()});save();
+    return send(res,200,{request:r});}
    if(p==='/api/owner/user'){const t=db.users.find(x=>x.id===b.userId);if(!t)return send(res,404,{error:'No user'});
     if(b.action==='block')t.blocked=true;if(b.action==='unblock')t.blocked=false;
     if(b.action==='coins')t.coins+=parseInt(b.amount,10)||0;
