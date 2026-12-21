@@ -164,12 +164,22 @@ function crest(tier,label){const cols=[,'#94a3b8','#34d399','#cbd5e1','#f59e0b',
  <path d="M32 15l3 7 7 1-5 5 1.2 7L32 31.5 25.8 35 27 28l-5-5 7-1z" fill="${c}"/>
  <text x="32" y="50" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${label}</text></svg></span>`;}
 const coinIc=()=>icon('coin','ic gold-ic'),gemIc=()=>icon('gem','ic gem-ic');
-function avatarHtml(u,cls='avatar'){if(u&&u.role==='owner')return `<span class="${cls} dp-frame"><img src="${OWNER_DP}" alt="Sahil Khan"></span>`;
+function displayUser(u){if(!u)return u;const uid=u.userId||u.id;
+ /* Owner identity lives on the claimed email account. Free-tier resets / Guest
+    sessions lose it server-side, so on the owner's own device (sk_owner token
+    saved at claim) his seat still shows his DP + OWNER/VIP7/SVIP8 instead of
+    a bare Guest initial. Visual only; server permissions unchanged. */
+ if(me&&uid===me.id&&(me.role==='owner'||localStorage.getItem('sk_owner')))
+  return {...u,role:'owner',vip:7,svip:8,name:'Sahil Khan',displayId:'1111'};
+ return u;}
+function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);
+ if(u&&u.role==='owner')return `<span class="${cls} dp-frame"><img src="${OWNER_DP}" alt="Sahil Khan"></span>`;
+ if(u&&u.picture)return `<span class="${cls} dp-frame"><img src="${esc(u.picture)}" alt=""></span>`;
  const ch=esc(String((u&&u.name)||'S').trim().charAt(0).toUpperCase()||'S');
  return `<span class="${cls} initial-av">${ch}</span>`;}
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
-function badges(u){return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
+function badges(u0){const u=displayUser(u0)||{};return `${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}`;}
 function nav(){return `<nav class="bottomnav">${[['home',icon('home')+t('home')],['games',icon('game')+t('games')],['wallet',icon('wallet')+t('wallet')],['profile',icon('user')+t('profile')]]
  .map(x=>`<button class="${view===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`;}
 window.go=v=>{view=v;room=null;if(events)events.close();clearInterval(gameTimer);render();};
@@ -193,8 +203,12 @@ function themeStyle(th){if(room&&room.customTheme&&th&&/custom/i.test(th.name))
  return `background-image:linear-gradient(rgba(20,5,40,.3),rgba(20,5,40,.5)),url(${room.customTheme});background-size:cover;background-position:center;`;
  if(th&&th.img)return `background-image:linear-gradient(rgba(20,5,40,.25),rgba(20,5,40,.45)),url(${th.img});background-size:cover;background-position:center;`;
  const i=cat.themes.indexOf(th);return `background:${THEME_BG[i<0?0:i%THEME_BG.length]};`;}
-function themeImgTag(th){const src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
- return src?`<img class="room-bg" src="${src}" alt="" aria-hidden="true"><span class="room-bg-shade" aria-hidden="true"></span>`:'<span class="room-bg-shade" aria-hidden="true"></span>';}
+const DEFAULT_ROOM_BG='assets/themes/golden-palace.webp';
+function themeImgTag(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
+ /* Default/Original theme is a flat purple abstract = the 'structure' look.
+    Show a real picture behind the seats instead. */
+ if(!src||!th||th.id==='theme0')src=DEFAULT_ROOM_BG;
+ return `<img class="room-bg" src="${src}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
 let audioCtx=null;
 function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -366,19 +380,20 @@ function renderRoom(keepChat){if(!room)return;const old=keepChat&&$('chat')?$('c
   <div><h2 style="margin:0">${esc(room.name)}</h2><span class="hint">${esc(room.type)} • ${icon('globe','ic sm')} ${esc(room.country)} •
   host ${esc(room.ownerName)} • ${icon('gift','ic sm')} ${room.giftTotal.toLocaleString()} • theme ${esc(theme?theme.name:'')}</span></div>
   <button onclick="leaveRoom()">${t('leave')}</button></div>
-  <div class="room-top"><div class="members-left">${room.members.map(m=>`<span class="member-chip">${avatarHtml(m,'avatar mini-av')}${esc(m.name)} <span class="gold-id">${esc(m.displayId)}</span></span>`).join('')||'—'}</div>
+  <div class="room-top"><div class="members-left">${room.members.map(m0=>{const m=displayUser(m0);return `<span class="member-chip">${avatarHtml(m,'avatar mini-av')}${esc(m.name)} <span class="gold-id">${esc(m.displayId)}</span></span>`;}).join('')||'—'}</div>
   <div class="host-card">${room.ownerName==='Sahil Khan'?avatarHtml({role:'owner'},'avatar mini-av'):''}<div><b>${esc(room.ownerName)}</b><div class="hint">Host • ${room.members.length} in room</div></div></div></div>
   <div class="banner">${esc(room.notice||'Welcome')} ${room.ownerId===me.id||me.role==='owner'?`<button class="small" onclick="editNotice()">Edit notice</button>`:''}</div>
  <p class="hint">Top gifters: ${(room.topGifters||[]).map((x,i)=>'👑'+(i+1)+' '+esc(x.name)+' '+x.coins.toLocaleString()).join(' • ')||'—'} • Audience ${room.members.length} • Treasure Box ${Math.min(100,Math.floor(room.giftTotal/1000))}%</p>
  <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div>${room.yt&&room.yt.videoId?`<iframe class="yt" src="https://www.youtube.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`:''}
-   <div class="row"><input id="yt-input" placeholder="Paste YouTube link or video ID">
-   <button onclick="window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(document.getElementById('yt-input').value),'_blank')">Search</button>
-   <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytPlay(false)">⏹ Stop</button></div></div>`:''}
+  ${room.type==='youtube'?`<div class="yt-box">${room.yt&&room.yt.videoId?`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="yt-empty">Search a song below, tap a result — it plays here for the whole room.</div>`}
+   <div class="row"><input id="yt-input" placeholder="Search song or paste YouTube link" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()">
+   <button onclick="ytSearch()">Search</button>
+   <button class="gold" onclick="ytPlay(true)">▶ Play</button><button onclick="ytStop()">⏹ Stop</button></div>
+   <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   <div class="seats">${room.seats.map(s=>{const m=room.members.find(x=>x.userId===s.userId);
     return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
     <div class="face">${s.userId?avatarHtml(m||{name:s.name},'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}</div>
-    <div class="seat-name">${s.name?esc(s.name):'Seat '+s.n}</div>
+    <div class="seat-name">${m?esc(displayUser(m).name):(s.name?esc(s.name):'Seat '+s.n)}</div>
     ${m?`<div class="seat-badges">${badges(m)}</div>`:''}
     ${s.userId?`<div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'● MIC ON':'MIC OFF'}</div>`:''}</div>`;}).join('')}</div>
   <div class="row room-toolbar"><button onclick="document.getElementById('chat-input').focus()">Chat</button>
@@ -418,8 +433,23 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name)return;const c=$(
  c.appendChild(d);c.scrollTop=c.scrollHeight;}
 window.sendChat=async()=>{const v=$('chat-input').value.trim();if(!v)return;$('chat-input').value='';
  try{await post(`/api/rooms/${room.id}/chat`,{text:v});}catch(e){toast(e.message)}};
-window.ytPlay=async(play)=>{let v=($('yt-input')||{}).value||(room.yt&&room.yt.videoId)||'';
- const m=String(v).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);const vid=m?m[1]:String(v).trim();
+function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+ if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
+window.ytSearch=async()=>{const q=(($('yt-input')||{}).value||'').trim();window._ytQ=q;
+ const box=$('yt-results');if(!q)return toast('Write a song name first');
+ if(box)box.innerHTML='<p class="hint">Searching YouTube…</p>';
+ try{const d=await api('/api/youtube/search?q='+encodeURIComponent(q));
+  window._ytResults=(d.results||[]).map(r=>`<button class="yt-result" onclick="ytPick('${r.videoId}')"><img src="${esc(r.thumb)}" alt="" loading="lazy"><span>${esc(r.title)}</span></button>`).join('')||'<p class="hint">No results — paste a YouTube link and press Play.</p>';
+ }catch(e){window._ytResults='<p class="hint">Search failed — paste a YouTube link and press Play.</p>';}
+ const b2=$('yt-results');if(b2)b2.innerHTML=window._ytResults;};
+window.ytPick=async(vid)=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true})).room;renderRoom(true);}catch(e){toast(e.message)}};
+window.ytStop=async()=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:'',playing:false})).room;renderRoom(true);}catch(e){toast(e.message)}};
+window.ytPlay=async(play)=>{const v=(($('yt-input')||{}).value||'').trim();window._ytQ=v;
+ let vid=ytIdFrom(v)||(room.yt&&room.yt.videoId)||'';
+ if(!vid&&v){/* typed a song name, not a link: search in-app and play first result */
+  try{const d=await api('/api/youtube/search?q='+encodeURIComponent(v));
+   if(d.results&&d.results[0])vid=d.results[0].videoId;}catch(_){}}
+ if(!vid)return toast('Search a song or paste a YouTube link first');
  try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:play})).room;renderRoom(true);}catch(e){toast(e.message)}};
 function sheet(html){const s=$('sheet');s.innerHTML=html+`<button style="width:100%;margin-top:12px" onclick="closeSheet()">Close</button>`;s.hidden=false;}
 window.closeSheet=()=>{$('sheet').hidden=true;};

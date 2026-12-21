@@ -256,3 +256,30 @@ background:radial-gradient(circle at 35% 30%,#fde68a,#92400e);border:2px solid #
 .seat-badges .badge{font-size:8px;padding:1px 4px;border-radius:6px;white-space:nowrap}
 .seat .mic-on,.seat .mic-off{font-size:9px;line-height:1.1}
 @media(max-width:520px){.seat{min-height:120px}.seat .face,.seat-av{width:54px;height:54px}}
+
+/* Room background picture clearly visible: light shade, translucent seats/panels */
+.room-bg-shade{background:linear-gradient(180deg,rgba(20,5,40,.05),rgba(20,5,40,.16) 55%,rgba(20,5,40,.34))}
+.room-stage .seat{background:radial-gradient(circle at 50% 28%,rgba(255,230,150,.30),rgba(40,12,80,.34) 68%);backdrop-filter:blur(2px)}
+.room-stage .seat.locked-seat{background:radial-gradient(circle at 50% 28%,rgba(255,120,120,.55),rgba(140,10,20,.55) 68%)}
+.room-stage button{background:rgba(44,21,80,.58)}
+.room-stage .chat{background:rgba(0,0,0,.26)}
+.room-stage .banner{background:linear-gradient(90deg,rgba(255,138,0,.78),rgba(255,215,0,.78),rgba(255,138,0,.78))}
+.room-stage .hint{text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.yt-box{margin:8px 0}.yt-empty{border:2px dashed rgba(255,215,0,.7);border-radius:16px;padding:22px 12px;text-align:center;background:rgba(0,0,0,.35);color:#ffe27a;font-weight:700}
+.yt-results{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.yt-result{display:flex;flex-direction:column;gap:6px;padding:6px;text-align:left;font-size:12.5px;line-height:1.25}
+.yt-result img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+@media(max-width:520px){.yt-results{grid-template-columns:1fr 1fr}}
+
+/* Round DP seats like demo: compact circles, no long boxes */
+.seats{grid-template-columns:repeat(5,1fr);gap:10px 6px;margin:14px 0}
+.seat{min-height:0;aspect-ratio:auto;background:none!important;border:none;box-shadow:none!important;padding:2px 1px;gap:2px;overflow:visible}
+.seat .face{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(253,230,138,.85),rgba(146,64,14,.85));border:2.5px solid #ffd700;box-shadow:0 0 14px rgba(255,200,0,.75),inset 0 0 12px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+.seat-av{width:56px;height:56px}
+.seat .dp-frame{border:3px solid #ffd700}
+.seat.locked-seat .face{background:radial-gradient(circle at 35% 30%,#fca5a5,#991b1b 72%);border-color:#fca5a5}
+.seat.micon .face{box-shadow:0 0 0 3px #7dff9a,0 0 20px rgba(125,255,154,.95)}
+.seat-name{font-size:11px;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+.seat-badges .badge{font-size:7.5px;padding:1px 3px}
+.seat .mic-on,.seat .mic-off{font-size:8.5px;text-shadow:0 1px 3px #000}
+@media(max-width:520px){.seat .face,.seat-av{width:52px;height:52px}.seats{gap:9px 4px}}
