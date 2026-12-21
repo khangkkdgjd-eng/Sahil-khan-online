@@ -848,10 +848,25 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const gz=(ct.startsWith('text')||ct.includes('javascript')||ct.includes('svg'))&&raw.length>1024?require('zlib').gzipSync(raw,{level:6}):null;
     body={mtime:stat.mtimeMs,size:stat.size,raw,gz};staticCache.set(full,body);}
    const useGz=body.gz&&/gzip/.test(req.headers['accept-encoding']||'');
-   const headers={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,'Cache-Control':cache,'ETag':etag,'Vary':'Accept-Encoding'};
+   const headers={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,'Cache-Control':cache,'ETag':etag,'Vary':'Accept-Encoding','Accept-Ranges':'bytes'};
    if(useGz)headers['Content-Encoding']='gzip';
    if(file.endsWith('.apk'))headers['Content-Disposition']='attachment; filename="sahil-khan.apk"';
-   res.writeHead(200,headers);return res.end(useGz?body.gz:body.raw);}
+   /* v72: Range support — gift video slow net par bhi foran chalna shuru ho,
+      poori file download hone ka intezaar na karna pade. */
+   const range=!useGz&&/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');
+   if(range&&(range[1]||range[2])){
+    const total=body.raw.length;
+    let start=range[1]?parseInt(range[1],10):0;
+    let end=range[2]?parseInt(range[2],10):total-1;
+    if(!range[1]){start=Math.max(0,total-parseInt(range[2],10));end=total-1;}
+    if(start>end||start>=total){res.writeHead(416,{'Content-Range':'bytes */'+total});return res.end();}
+    end=Math.min(end,total-1);
+    headers['Content-Range']='bytes '+start+'-'+end+'/'+total;
+    headers['Content-Length']=end-start+1;
+    res.writeHead(206,headers);return res.end(body.raw.subarray(start,end+1));}
+   const out=useGz?body.gz:body.raw;
+   headers['Content-Length']=out.length;
+   res.writeHead(200,headers);return res.end(out);}
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
