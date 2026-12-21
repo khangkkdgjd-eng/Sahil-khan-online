@@ -1110,7 +1110,7 @@ const TILES=[ // clockwise perimeter: [key,x2,gridRow,gridCol]
  ['watermelon',0,5,3],['banana',0,5,2],['apple',0,5,1],['lemon',0,4,1],['lucky',0,3,1],['banana',1,2,1]];
 const BET_ORDER=['bar','watermelon','lemon','banana','apple'];
 const barHtml=cls=>`<span class="bar-premium ${cls||''}"><i>BAR</i><i>BAR</i><i>BAR</i></span>`;
-let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1};
+let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0};
 function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
 function chipRow(g){return `<div class="chiprow">${[100,500,1000,3000,5000].map(c=>
  `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})">${c>=1000?c/1000+'k':c}</button>`).join('')}
@@ -1127,8 +1127,11 @@ function greedyBoard(){return `<div class="greedy-frame"><div class="greedy-top"
  <div class="greedy-center"><div class="lf-title">Lucky Fruits</div>
  <div class="lf-stage" id="g-stage">— Select stage —</div>
  <div class="lf-clock" id="g-clock">30</div><div id="g-result"></div></div></div>
+ <div id="g-live-dps" class="live-dps" hidden></div>
  <div class="betrow" id="g-opts"></div><div id="g-chips"></div>
- <div class="history-strip" id="g-history"></div></div>`;}
+ <div class="history-strip" id="g-history"></div>
+ <button class="scoreboard-btn" onclick="document.getElementById('g-scoreboard').scrollIntoView({behavior:'smooth',block:'start'})">🏆 Greedy Scoreboard — Date • Time • Winners</button>
+ </div><section class="card greedy-scoreboard" id="g-scoreboard"><h3 class="shine">🏆 Greedy Scoreboard</h3><p class="hint">Loading winners…</p></section>`;}
 const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100];
 const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','entry/blue-supercar','entry/red-supercar','themes/fire-supercar','entry/pink-car','themes/blue-supercar'],
  football:Array(10).fill('football-center')};
@@ -1166,13 +1169,38 @@ function spinWheelTo(idx){const start=gState.wheelAngle||0;
   if(p<1&&view==='games')requestAnimationFrame(frame);}
  requestAnimationFrame(frame);}
 function winnersPodium(d){const w=d.winners||[];if(!w.length)return `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>No winner this round</div>`;
- return `<div class="winner-podium"><div class="podium-title">🏆 ${esc(d.result.label)} x${d.result.mult}</div><div class="podium-row">${w.map(x=>`
+ return `<div class="winner-podium"><div class="podium-title">🏆 ${esc(d.result.label)} x${d.result.mult}</div><div class="podium-when">📅 ${pkDate(d.result.at||Date.now())} • 🕐 ${pkTime(d.result.at||Date.now())}</div><div class="podium-row">${w.map(x=>`
   <div class="podium-card rank-${x.rank}"><div class="podium-rank">${x.rank===1?'🥇 1':x.rank===2?'🥈 2':'🥉 3'}</div>
   ${avatarHtml(x,'avatar podium-av')}<b>${esc(x.name)}</b><small>ID ${esc(x.displayId||'')} • Lv${x.level||0}</small>
   <span class="podium-coins">+${Number(x.pay).toLocaleString()} coins</span></div>`).join('')}</div>
   <small class="anticheat-ok">🛡 Anti-Cheat ON • Result verified ✓</small></div>`;}
+
+function pkDate(ts){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',year:'numeric'}).format(new Date(ts));}catch(e){return new Date(ts).toLocaleDateString();}}
+function pkTime(ts){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(ts));}catch(e){return new Date(ts).toLocaleTimeString();}}
+function scoreboardHtml(d){const rows=d.scoreboard||[];
+ if(!rows.length)return `<h3 class="shine">🏆 Greedy Scoreboard</h3><p class="hint center">Abhi koi round finish nahi hua — pehla winner yahan date aur time ke saath aayega.</p>`;
+ return `<h3 class="shine">🏆 Greedy Scoreboard</h3>
+ <p class="hint center">Har round ke winners — sab se zyada coins wala #1, phir #2, phir #3 • Pakistan time</p>
+ ${rows.map(h=>`<div class="sb-round">
+  <div class="sb-head"><span>${h.result.key==='bar'?barHtml('bar-small'):(FRUIT[h.result.key]||'🍎')} <b>${esc(h.result.label)} x${h.result.mult}</b></span>
+  <span class="sb-when">📅 ${pkDate(h.at)}<br>🕐 ${pkTime(h.at)}</span></div>
+  <div class="sb-meta">Players ${h.players||0} • Total bet ${Number(h.totalBet||0).toLocaleString()} • Total win ${Number(h.totalPay||0).toLocaleString()} coins</div>
+  ${(h.winners||[]).length?`<div class="sb-table">${h.winners.map(x=>`<div class="sb-row rank-${x.rank}">
+    <span class="sb-rank">${x.rank===1?'🥇 1':x.rank===2?'🥈 2':x.rank===3?'🥉 3':'#'+x.rank}</span>
+    ${avatarHtml(x,'avatar sb-av')}
+    <span class="sb-who"><b>${esc(x.name)}</b><small>ID ${esc(x.displayId||'')} • Lv${x.level||0}${x.vip?' • VIP'+x.vip:''}${x.svip?' • SVIP'+x.svip:''}</small>
+    <small>📅 ${pkDate(h.at)} • 🕐 ${pkTime(h.at)}</small></span>
+    <span class="sb-coins"><b>+${Number(x.pay).toLocaleString()}</b><small>Bet ${Number(x.bet||x.amount||0).toLocaleString()} • Net ${x.net>=0?'+':''}${Number(x.net||0).toLocaleString()}</small></span>
+   </div>`).join('')}</div>`:'<p class="hint center">Is round mein koi winner nahi tha</p>'}
+ </div>`).join('')}`;}
+function liveDpsHtml(d,left){const agg={};
+ (d.bets||[]).forEach(b=>{const k=b.userId||b.displayId||b.name;const x=agg[k]||(agg[k]={...b,total:0});x.total+=b.amount||0;});
+ const list=Object.values(agg).sort((a,b)=>b.total-a.total);
+ if(!list.length)return `<b>⏳ Last ${left} second${left===1?'':'s'}</b><span>Abhi koi bet nahi lagi</span>`;
+ return `<b>⏳ Last ${left} second${left===1?'':'s'} — Players</b><div class="live-dp-row">${list.map(x=>`
+  <span class="live-dp">${avatarHtml(x,'avatar live-dp-av')}<small>${esc(x.name)}</small><small>${Number(x.total).toLocaleString()} coins</small></span>`).join('')}</div>`;}
 async function renderGames(){const g=game||'greedy';game=g;
- gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1};
+ gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0};
  $('app').innerHTML=`<div class="wrap games-wrap">${header()}
  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
  .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
@@ -1201,16 +1229,17 @@ async function renderGames(){const g=game||'greedy';game=g;
   paintStaged();
   $('g-history').innerHTML='<span class="hist-latest">latest</span>'+d.history.slice(0,8).map(h=>
    `<span class="hist-tile" title="${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?(h.result.key==='bar'?'BAR':(FRUIT[h.result.key]||'🍎')):icon(g==='football'?'trophy':'car','ic')}<small>x${h.result.mult}</small></span>`).join('');
+  const sb=$('g-scoreboard');if(sb&&g==='greedy')sb.innerHTML=scoreboardHtml(d);
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const idx=TILES.findIndex(t=>t[0]===d.result.key&&!t[1]);gState.spinTarget=idx<0?0:idx;gState.spinUntil=Date.now()+2400;}
    else{const i=d.options.findIndex(o=>o.key===d.result.key);if(i>=0)spinWheelTo(i);}
    setTimeout(()=>{if(view!=='games')return;const r=$('g-result');if(!r)return;
-    r.innerHTML=winnersPodium(d);
+    r.innerHTML=winnersPodium(d);gState.podiumUntil=Date.now()+(g==='greedy'?5000:3000);
     setTimeout(()=>{if(view!=='games')return;const r2=$('g-result');if(r2)r2.innerHTML=
-     `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>${
-      (d.winners||[]).map(p=>`${p.rank}. ${esc(p.name)} WIN +${Number(p.pay).toLocaleString()}`).join('<br>')||'No winner this round'}</div>`;},3000);},
+     `<div class="win-banner">${esc(d.result.label)} wins x${d.result.mult}!<br>📅 ${pkDate(d.result.at||Date.now())} • 🕐 ${pkTime(d.result.at||Date.now())}<br>${
+      (d.winners||[]).map(p=>`${p.rank}. ${esc(p.name)} WIN +${Number(p.pay).toLocaleString()}`).join('<br>')||'No winner this round'}</div>`;},g==='greedy'?5000:3000);},
     g==='greedy'?2500:3450);if(g!=='greedy')setTimeout(()=>gameVoice(g,d.result.label+' wins, times '+d.result.mult+'!'),3450);}
-  if(!d.result&&$('g-result'))$('g-result').innerHTML='';
+  if(!d.result&&$('g-result')&&Date.now()>=gState.podiumUntil)$('g-result').innerHTML='';
  }catch(e){}}
  window.loadGame=load;load();clearInterval(gameTimer);
  gameTimer=setInterval(()=>{if(view!=='games')return;ticks++;
@@ -1221,6 +1250,7 @@ async function renderGames(){const g=game||'greedy';game=g;
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',(msLeft/300).toFixed(1)+'%');}
    if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;tickSnd(left===1);}
    const s=$('g-stage');if(s)s.textContent=data.result?'— Result —':'— Select stage —';
+   const ld=$('g-live-dps');if(ld&&g==='greedy'){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show)ld.innerHTML=liveDpsHtml(data,left);}
    if(g==='greedy'){if(Date.now()<gState.spinUntil){gState.light=(gState.light+1)%16;paintLight();}
     else if(data.result&&gState.spinTarget>=0){gState.light=gState.spinTarget;paintLight();}
     else if(left<=5){gState.light=(gState.light+1)%16;paintLight();}}}

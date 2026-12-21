@@ -1549,3 +1549,40 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:520px){.vip-card-row h2{font-size:36px}.vip-crest{width:78px;height:78px}
  .home-moments-strip button:nth-child(3){margin-left:36px}.svip-crest-big{width:168px;height:168px}}
 @media(prefers-reduced-motion:reduce){.vip-wing,.vip-card-dp img,.svip-crest-big{animation:none}}
+
+/* v41 Greedy scoreboard + last-5-seconds player DPs + 5s winner podium */
+.podium-when{text-align:center;font-weight:900;font-size:10.5px;color:#7c2d12;margin-top:2px}
+.scoreboard-btn{display:block;width:100%;margin-top:10px;padding:12px;border:none;border-radius:14px;cursor:pointer;
+ font-weight:1000;font-size:14px;color:#451a03;background:linear-gradient(180deg,#ffe27a,#f59e0b);
+ box-shadow:0 4px 16px #f59e0b88,inset 0 1px 0 #fff}
+.greedy-scoreboard{max-width:560px;margin:14px auto 0}
+.sb-round{margin-top:12px;padding:10px;border-radius:16px;border:2px solid #f59e0b66;
+ background:linear-gradient(165deg,#2a0a4a,#12061f 70%);color:#fff;box-shadow:0 0 18px #f59e0b33}
+.sb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.sb-head .bar-premium{display:inline-flex;vertical-align:middle}
+.sb-when{text-align:right;font-size:11.5px;font-weight:900;color:#ffe27a;white-space:nowrap;line-height:1.5}
+.sb-meta{margin:6px 0 8px;font-size:11.5px;font-weight:800;color:#fde68a}
+.sb-table{display:flex;flex-direction:column;gap:6px}
+.sb-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff22}
+.sb-row.rank-1{background:linear-gradient(90deg,#f59e0b55,#ffffff14);border-color:#ffd700;box-shadow:0 0 14px #f59e0b66}
+.sb-row.rank-2{border-color:#c0c0c0aa}.sb-row.rank-3{border-color:#cd7f32aa}
+.sb-rank{font-weight:1000;font-size:13px;min-width:42px;text-align:center}
+.sb-av{width:44px!important;height:44px!important;border:3px solid #ffd700;box-shadow:0 0 12px #ffd70088;flex:none}
+.sb-who{flex:1;min-width:0;display:flex;flex-direction:column}
+.sb-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-who small{font-size:10.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-coins{text-align:right;display:flex;flex-direction:column}
+.sb-coins b{color:#4ade80;font-size:15px;white-space:nowrap}
+.sb-coins small{font-size:10px;opacity:.85;white-space:nowrap}
+.live-dps{margin:8px 0;padding:9px;border-radius:14px;text-align:center;color:#fff;
+ background:linear-gradient(165deg,#7c2d12,#2a0a4a);border:2px solid #fbbf24;box-shadow:0 0 20px #f59e0b99;
+ animation:liveDpPulse .6s ease-in-out infinite alternate}
+@keyframes liveDpPulse{from{box-shadow:0 0 10px #f59e0b66}to{box-shadow:0 0 26px #fbbf24cc}}
+.live-dps>b{display:block;font-size:13px;color:#ffe27a;margin-bottom:6px}
+.live-dp-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.live-dp{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:76px}
+.live-dp-av{width:48px!important;height:48px!important;border:3px solid #ffd700;box-shadow:0 0 14px #ffd700}
+.live-dp small{font-size:10px;font-weight:800;max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){.sb-rank{min-width:34px;font-size:12px}.sb-av{width:38px!important;height:38px!important}
+ .sb-coins b{font-size:13px}.sb-head{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.live-dps{animation:none}}
