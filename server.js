@@ -88,7 +88,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:db.settings.games},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES});}
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:db.settings.games,loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''}},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES});}
   if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pub);
    const rooms=[...db.rooms].sort((a,b)=>b.giftTotal-a.giftTotal).slice(0,10).map(roomView);return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
