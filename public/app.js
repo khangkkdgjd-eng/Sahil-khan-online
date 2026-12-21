@@ -331,11 +331,23 @@ function themeStyle(th){if(room&&room.customTheme&&th&&/custom/i.test(th.name))
  if(th&&th.img)return `background-image:linear-gradient(rgba(20,5,40,.25),rgba(20,5,40,.45)),url(${th.img});background-size:cover;background-position:center;`;
  const i=cat.themes.indexOf(th);return `background:${THEME_BG[i<0?0:i%THEME_BG.length]};`;}
 const DEFAULT_ROOM_BG='assets/themes/golden-palace.webp';
-function themeImgTag(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
+function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
- return `<img class="room-bg" src="${src}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
+ return src;}
+function themeImgTag(th){return `<img class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
+/* Theme sirf background patch karta hai — poora room re-render nahi,
+   warna YouTube iframe dobara banta aur song band/restart ho jata tha. */
+function patchThemeDom(){if(!room||view!=='room')return false;const img=document.querySelector('.room-stage .room-bg');if(!img)return false;
+ const th=cat&&cat.themes?cat.themes.find(x=>x.id===room.theme):null;const src=themeSrc(th);
+ if(img.getAttribute('src')!==src)img.setAttribute('src',src);return true;}
+function patchRoomMeta(){if(!room)return;const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+ set('room-trophy-count',room.giftTotal?room.giftTotal.toLocaleString():'0');
+ const heat=$('room-heat');if(heat)heat.innerHTML=icon('flame','ic sm')+' '+(room.giftTotal||0).toLocaleString();
+ set('room-no','NO.'+(room.giftTotal?'1':'30+'));
+ set('room-online-count',roomOnline(room).online+' online');
+ set('room-inside-count','• '+room.members.length+' inside');}
 let audioCtx=null;
 function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -707,7 +719,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
   events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
- events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const same=prev&&prev.id===room.id&&prev.theme===room.theme&&prev.type===room.type&&prev.name===room.name&&JSON.stringify(prev.yt||{})===JSON.stringify(room.yt||{})&&prev.members.length===room.members.length&&prev.members.every((m,i)=>m.userId===room.members[i].userId);if(!(same&&patchRoomDom()))renderRoom(true);});
+ events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
@@ -750,24 +762,24 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
  const mySeat=room.seats.find(s=>s.userId===me.id);const isHost=room.ownerId===me.id||me.role==='owner';
  const heat=room.giftTotal||0;
  const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
- $('app').innerHTML=`<div class="wrap room-wrap">
+ const _html=`<div class="wrap room-wrap">
  <section class="card room-stage demo-room ${esc(room.type||'chat')}-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
   <div class="pro-room-top">
     <button class="pro-host-card" onclick="openTopGifters()" title="Top gifters">
       <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||0}</span></span>
       <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
-      <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
+      <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat" id="room-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
       <span class="pro-wifi" title="Online">📶</span>
     </button>
-    <button class="pro-trophy" onclick="openTopGifters()" aria-label="Top gifters">${icon('trophy','ic')}<b>${room.giftTotal?room.giftTotal.toLocaleString():'0'}</b></button>
+    <button class="pro-trophy" onclick="openTopGifters()" aria-label="Top gifters">${icon('trophy','ic')}<b id="room-trophy-count">${room.giftTotal?room.giftTotal.toLocaleString():'0'}</b></button>
     <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
   </div>
   <div class="pro-room-sub">
-    <span class="pro-no">${icon('crown','ic sm gold-ic')} NO.${room.giftTotal?'1':'30+'}</span>
-    <span class="pro-audience" title="Members online inside this room"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span>${roomOnline(room).online} online <small>• ${room.members.length} inside</small></span>
+    <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">NO.${room.giftTotal?'1':'30+'}</span></span>
+    <span class="pro-audience" title="Members online inside this room"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${room.members.length} inside</small></span>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
+  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
    <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'YouTube: Owner / Super Admin'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'}>Search</button></div></div>
    <div class="row yt-controls"><button class="gold yt-ctl-btn" onclick="ytPlay(true)" ${myRoomRank()>=2?'':'disabled'}>▶ Play</button><button class="yt-ctl-btn" onclick="ytStop()" ${myRoomRank()>=2?'':'disabled'}>⏹ Stop</button>
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
@@ -779,6 +791,37 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div id="chat" class="chat">${old}</div>
   <div class="room-dock"><button class="dock-mic ${mySeat&&mySeat.mic?'on':''}" onclick="toggleMic()" aria-label="Mic on off">${icon('mic','ic')}</button><button class="dock-options" onclick="openRoomOptions()" aria-label="Options"><span class="dock-grid"><i></i><i></i><i></i><i></i></span><span class="dock-opt-label">Options</span></button><button class="dock-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs">${icon('gift','ic')}<small>Gift</small></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
  </div>${seatMenuHtml()}</section></div>${nav()}`;
+ /* YouTube chal raha ho aur wahi video ho to iframe node ko haath nahi lagana:
+    poora innerHTML badalne se iframe dobara load hota aur song band ho jata tha
+    (theme/gift/chat-filter par yahi hota tha). Baaki sab in-place morph. */
+ let _morphed=false;
+ try{const _oldStage=document.querySelector('.room-stage'),_oldFrame=$('yt-frame');
+  if(_oldStage&&_oldFrame&&room.type==='youtube'&&room.yt&&room.yt.videoId&&_oldFrame.dataset.video===room.yt.videoId){
+   const _tpl=document.createElement('template');_tpl.innerHTML=_html;
+   const _newStage=_tpl.content.querySelector('.room-stage');
+   const _oldContent=_oldStage.querySelector('.room-content'),_newContent=_newStage.querySelector('.room-content');
+   if(_newStage&&_oldContent&&_newContent&&_oldContent.children.length===_newContent.children.length){
+    _oldStage.className=_newStage.className;
+    const _ob=_oldStage.querySelector('.room-bg'),_nb=_newStage.querySelector('.room-bg');
+    if(_ob&&_nb&&_ob.getAttribute('src')!==_nb.getAttribute('src'))_ob.setAttribute('src',_nb.getAttribute('src'));
+    [..._newContent.children].forEach((nc,i)=>{const oc=_oldContent.children[i];
+     if(nc.classList.contains('yt-box')){
+      const os=oc.querySelector('.yt-searchbar'),ns=nc.querySelector('.yt-searchbar');
+      if(os&&ns)os.replaceWith(ns);
+      const octl=oc.querySelector('.yt-controls'),nctl=nc.querySelector('.yt-controls');
+      if(octl&&nctl)octl.replaceWith(nctl);
+      const ores=oc.querySelector('.yt-results'),nres=nc.querySelector('.yt-results');
+      if(ores&&nres)ores.replaceWith(nres);
+     }else oc.replaceWith(nc);});
+    const _oldMenu=_oldStage.querySelector('.seat-menu-backdrop'),_newMenu=_newStage.querySelector('.seat-menu-backdrop');
+    if(_oldMenu)_oldMenu.remove();if(_newMenu)_oldStage.appendChild(_newMenu);
+    const _oldNav=document.querySelector('#app > nav, #app .bottom-nav'),_newNav=_tpl.content.querySelector('nav');
+    if(_oldNav&&_newNav)_oldNav.replaceWith(_newNav);
+    _seatsSig='';
+    if(window._ytPlayingState!==undefined&&window._ytPlayingState!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');
+    _morphed=true;}}}catch(_){_morphed=false;}
+ if(!_morphed)$('app').innerHTML=_html;
+ window._ytPlayingState=room.yt?!!room.yt.playing:undefined;
  if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
   const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
   if(_focusId&&$(_focusId)){$(_focusId).focus();try{const e=$(_focusId);e.setSelectionRange(e.value.length,e.value.length);}catch(_){}}}}
@@ -1316,21 +1359,41 @@ window.sendSticker=async(s)=>{try{await post(`/api/rooms/${room.id}/sticker`,{st
 let themeTab='Free';window.setThemeTab=c=>{themeTab=c;openThemes();};
 window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya Super Admin badal sakta hai');sheet(`<h2>${icon('palette')} Room Themes</h2>
  <div class="tabs">${['Free','Pay','Custom','Get'].map(c=>`<button class="${themeTab===c?'on':''}" onclick="setThemeTab('${c}')">${c}</button>`).join('')}</div>
- ${themeTab==='Custom'?`<p class="hint">Upload your photo, then Purchase Custom Photo (2,800 coins / 3 days). Photo shows for whole room.</p>
- <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" class="file-overlay" onchange="customThemePhoto(this)"></label>`:''}
+ ${themeTab==='Custom'?`<p class="hint">Apni DP / photo gallery se chunein, phir Purchase dabayein — photo poore room ke background par lagegi (2,800 coins / 3 days).${me.role==='owner'?' Owner ke liye free hai.':''}</p>
+ <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" class="file-overlay" onchange="customThemePhoto(this)"></label>
+ ${(window._customThemePhoto||localStorage.getItem('sk_custom_theme'))?`<img class="custom-theme-preview" src="${window._customThemePhoto||localStorage.getItem('sk_custom_theme')}" alt="Your photo preview">`:''}
+ ${me.customThemeUntil&&me.customThemeUntil>Date.now()?`<p class="hint">✅ Custom Photo active hai — ${new Date(me.customThemeUntil).toLocaleDateString()} tak dobara coins nahi lagenge.</p>`:''}
+ <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
+ <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
  `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}" loading="lazy">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
 window.customThemePhoto=input=>{const f=input.files&&input.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
-  const sc=Math.min(1,900/img.width);c.width=img.width*sc;c.height=img.height*sc;
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  localStorage.setItem('sk_custom_theme',c.toDataURL('image/jpeg',.72));toast('Photo ready — tap Custom Photo theme');};
+ const r=new FileReader();r.onerror=()=>toast('Photo parhi nahi gayi — dobara chunein');
+ r.onload=()=>{const img=new Image();img.onerror=()=>toast('Ye photo nahi khuli — dusri photo chunein');
+  img.onload=()=>{try{const c=document.createElement('canvas');
+   const sc=Math.min(1,1280/Math.max(img.width,img.height));
+   c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   let data='';for(const q of[.82,.72,.62,.52,.42]){data=c.toDataURL('image/jpeg',q);if(data.length<520000)break;}
+   window._customThemePhoto=data;
+   try{localStorage.setItem('sk_custom_theme',data);}catch(_){/* memory mein hai, purchase phir bhi hoga */}
+   toast('Photo ready — ab Purchase & Apply dabayein');themeTab='Custom';openThemes();
+  }catch(e){toast('Photo ready nahi hui — dusri photo chunein');}};
   img.src=r.result;};r.readAsDataURL(f);};
-window.setTheme=async(id)=>{try{const d=await post(`/api/rooms/${room.id}/theme`,{themeId:id,photo:localStorage.getItem('sk_custom_theme')||undefined});
- room=d.room;me=d.user;closeSheet();renderRoom(true);}catch(e){toast(e.message)}};
+window.setTheme=async(id)=>{
+ const photo=window._customThemePhoto||localStorage.getItem('sk_custom_theme')||'';
+ if(id==='theme37'&&!photo&&!(me.customThemeUntil&&me.customThemeUntil>Date.now())){
+  themeTab='Custom';openThemes();return toast('Pehle gallery se apni photo chunein — photo ke baghair coins nahi katega');}
+ if(id==='theme37'&&me.role!=='owner'&&!(me.customThemeUntil&&me.customThemeUntil>Date.now())&&Number(me.coins)<2800)
+  return toast('Coins kam hain — Custom Photo ke liye 2,800 coins chahiye, balance '+coins()+' hai. Wallet se recharge karein.');
+ try{const d=await post(`/api/rooms/${room.id}/theme`,{themeId:id,photo:id==='theme37'?(photo||undefined):undefined});
+  room=d.room;me=d.user;closeSheet();
+  if(!patchThemeDom())renderRoom(true);patchRoomMeta();
+  toast(id==='theme37'?'✅ Aapki photo room background par lag gayi':'Theme lag gaya — YouTube chal raha rahega 🎵');
+ }catch(e){toast(e.message)}};
 let mallTab='Frame',mallBag=false;
 window.setMallTab=c=>{mallTab=c;openMall();};
 window.openMall=(tab)=>{if(tab)mallTab=tab;const cats=['Frame','Car','Chat Bubbles','Entrance','Profile Effects','Relationship','Mic Seat Effects'];

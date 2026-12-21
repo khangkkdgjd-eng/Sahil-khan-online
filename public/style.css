@@ -2118,3 +2118,5 @@ img{decoding:async}
 .seat-sticker .sticker-name{font-size:9px;font-weight:900;color:#fff;background:linear-gradient(90deg,#db2777,#7c3aed);border:1px solid rgba(250,204,21,.8);border-radius:999px;padding:1px 7px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sticker-emoji-big{font-size:40px;line-height:1;filter:drop-shadow(0 0 10px rgba(250,204,21,.85))}
 .dm-emoji-row button{width:38px;height:38px;flex:none;border-radius:50%;font-size:20px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#fffbeb,#fde68a 78%);border:1.5px solid #f59e0b;box-shadow:0 2px 7px rgba(0,0,0,.18)}
+
+.custom-theme-preview{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin:10px 0;border:2px solid rgba(250,204,21,.65);box-shadow:0 8px 24px rgba(0,0,0,.35)}
