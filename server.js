@@ -19,7 +19,7 @@ let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],e
   diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
- games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
+ games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
  vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
 try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 const GAME_KEYS=['greedy','supercar','football'];
@@ -28,7 +28,7 @@ const cleanTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v):'00
 function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{};g.controls=g.controls||{};
  for(const k of GAME_KEYS){const c=g.controls[k]=g.controls[k]||{};
   c.winPercent=Math.round(clampNum(c.winPercent,10,100,80));
-  c.roundSeconds=Math.round(clampNum(c.roundSeconds,10,180,30));
+  c.roundSeconds=Math.round(clampNum(c.roundSeconds,10,180,k==='greedy'?35:30));
   c.resultSeconds=Math.round(clampNum(c.resultSeconds,3,20,5));
   c.lockSeconds=Math.round(clampNum(c.lockSeconds,1,10,1));
   if(c.lockSeconds>=c.roundSeconds)c.lockSeconds=Math.max(1,c.roundSeconds-1);
@@ -450,6 +450,22 @@ function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false)
 const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Apple',3],['banana','🍌 Banana',6],['lemon','🍋 Lemon',8],['watermelon','🍉 Watermelon',12],['bar','⭐ BAR',30]]},
  supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
  football:{name:'Bounty Football',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'⚽ x'+m,m])}};
+/* v97 Greedy ring — clockwise from top-left, same layout as client TILES.
+   Row1: apple lemonx2 BAR lemon apple | right: applex2 Lucky banana |
+   bottom R->L: apple watermelonx2 watermelon banana apple |
+   left bottom->up: lemon Lucky bananax2 */
+const GREEDY_TILES=[['apple',0],['lemon',1],['bar',0],['lemon',0],['apple',0],
+ ['apple',1],['lucky',0],['banana',0],['apple',0],['watermelon',1],
+ ['watermelon',0],['banana',0],['apple',0],['lemon',0],['lucky',0],['banana',1]];
+const greedyX2Factor=key=>{const ts=GREEDY_TILES.filter(t=>t[0]===key);
+ const w=t=>t[1]?1:2;return ts.reduce((a,t)=>a+w(t)*(t[1]?2:1),0)/ts.reduce((a,t)=>a+w(t),0);};
+function greedyPickTile(winKey){
+ if(crypto.randomInt(1000)<110){const li=GREEDY_TILES.map((t,i)=>t[0]==='lucky'?i:-1).filter(i=>i>=0);
+  return{tileIndex:li[crypto.randomInt(li.length)],lucky:true};}
+ const cand=GREEDY_TILES.map((t,i)=>({t,i})).filter(x=>x.t[0]===winKey);
+ let x=crypto.randomInt(cand.reduce((a,c)=>a+(c.t[1]?1:2),0));
+ for(const c of cand){x-=(c.t[1]?1:2);if(x<0)return{tileIndex:c.i,lucky:false};}
+ return{tileIndex:cand[cand.length-1].i,lucky:false};}
 let rounds={};
 const gameControl=g=>{normalizeGameSettings();return{...db.settings.games.controls[g]};};
 const baseRtp=g=>100/GAMES[g].options.reduce((a,o)=>a+1/o[2],0);
@@ -459,16 +475,28 @@ function gameOpen(c){if(c.startTime===c.endTime)return true;
  const cur=(+parts.find(x=>x.type==='hour').value%24)*60+(+parts.find(x=>x.type==='minute').value);
  const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;};const a=toMin(c.startTime),b=toMin(c.endTime);
  return a<b?cur>=a&&cur<b:cur>=a||cur<b;}
-const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+r.salt+':'+r.control.winPercent).digest('hex');
+const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+(r.secretTile==null?'':r.secretTile)+':'+r.salt+':'+r.control.winPercent).digest('hex');
 function pickWeighted(g){const opts=GAMES[g].options,weights=opts.map(o=>1/o[2]),total=weights.reduce((a,b)=>a+b,0);
  let x=(crypto.randomInt(1000000000)/1000000000)*total;
  for(let i=0;i<opts.length;i++){x-=weights[i];if(x<0)return opts[i];}return opts[opts.length-1];}
 function newRound(g){const control=gameControl(g),win=pickWeighted(g);
- rounds[g]={id:id(),game:g,startedAt:now(),endsAt:now()+control.roundSeconds*1000,bets:[],result:null,secretKey:win[0],salt:crypto.randomBytes(16).toString('hex'),control};
+ db.gameRoundSeq=db.gameRoundSeq||{};db.gameRoundSeq[g]=(db.gameRoundSeq[g]||0)+1;
+ const pick=g==='greedy'?greedyPickTile(win[0]):null;
+ rounds[g]={id:id(),game:g,roundNo:db.gameRoundSeq[g],startedAt:now(),endsAt:now()+control.roundSeconds*1000,bets:[],result:null,secretKey:win[0],
+  secretTile:pick?pick.tileIndex:null,secretLucky:pick?pick.lucky:false,salt:crypto.randomBytes(16).toString('hex'),control};
  rounds[g].commit=gameHash(rounds[g]);return rounds[g];}
 function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g].options.find(o=>o[0]===r.secretKey);
- const eff=effectiveMult(g,win[2],r.control.winPercent);
- r.result={key:win[0],label:win[1],mult:eff,baseMult:win[2],winPercent:r.control.winPercent,at:now(),commit:r.commit,reveal:r.salt,verified:gameHash(r)===r.commit};
+ /* v97: Greedy x2 tile pays double; base effective mult is divided by the
+    fruit's expected x2 factor so Owner win% RTP stays exact. Lucky tile =
+    the secretly drawn random fruit above. */
+ const tile=g==='greedy'?GREEDY_TILES[r.secretTile]:null;
+ const eff=g==='greedy'
+  ?Math.round(effectiveMult(g,win[2],r.control.winPercent)/greedyX2Factor(win[0])*(tile&&tile[1]?2:1)*100)/100
+  :effectiveMult(g,win[2],r.control.winPercent);
+ r.nextAt=now()+(r.control.resultSeconds+4)*1000;
+ r.result={key:win[0],label:win[1],mult:eff,baseMult:win[2],roundNo:r.roundNo||null,
+  tileIndex:g==='greedy'?r.secretTile:null,tileKey:tile?tile[0]:null,x2:!!(tile&&tile[1]),lucky:!!r.secretLucky,
+  winPercent:r.control.winPercent,at:now(),commit:r.commit,reveal:r.salt,verified:gameHash(r)===r.commit};
  r.payouts=r.bets.map(b=>{const won=b.choice===win[0];const pay=won?Math.floor(b.amount*eff):0;
   const u=db.users.find(x=>x.id===b.userId);if(u&&pay&&u.role!=='owner')u.coins+=pay;if(u&&pay)u.xp=(u.xp||0)+pay;
   if(u)levels(u);
@@ -480,7 +508,7 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
  db.gameHistory.unshift({roundId:r.id,game:g,commit:r.commit,result:r.result,payouts:r.payouts,winners:r.winners,allWinners:r.allWinners,
   startedAt:r.startedAt||null,endsAt:r.endsAt,at:now(),winPercent:r.control.winPercent,totalBet:r.payouts.reduce((a,x)=>a+x.amount,0),totalPay:r.payouts.reduce((a,x)=>a+x.pay,0),players:Object.keys(agg).length});
  db.gameHistory=db.gameHistory.slice(0,300);save();
- setTimeout(()=>newRound(g),(r.control.resultSeconds+4)*1000);return r;}
+ setTimeout(()=>newRound(g),Math.max(0,r.nextAt-now()));return r;}
 const pkFmt=(ts,opts)=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',...opts}).format(new Date(ts));}catch(_){return '';}};
 function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30).map(h=>{
   let wins=h.allWinners;
@@ -496,9 +524,9 @@ function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30
    totalPay:h.totalPay!=null?h.totalPay:(h.payouts||[]).reduce((a,x)=>a+(x.pay||0),0)};});}
 function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
  const ctl=r.control||gameControl(g);
- return{game:g,roundId:r.id,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
+ return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
- options:GAMES[g].options.map(o=>({key:o[0],label:o[1].replace(/x\d+$/,'x'+effectiveMult(g,o[2],ctl.winPercent)),mult:effectiveMult(g,o[2],ctl.winPercent),baseMult:o[2]})),
+ options:GAMES[g].options.map(o=>{const m=g==='greedy'?Math.round(effectiveMult(g,o[2],ctl.winPercent)/greedyX2Factor(o[0])*100)/100:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
  startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:r.payouts||[],winners:r.winners||[],allWinners:r.allWinners||r.winners||[],losers:r.losers||[],
  bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,at:b.at||null})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10),scoreboard:scoreboardFor(g)};}
