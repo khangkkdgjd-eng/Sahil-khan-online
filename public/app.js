@@ -407,6 +407,54 @@ window.openEntertainment=()=>{const tog=(k,label)=>`<label class="setrow">${labe
  ${tog('sk_anim','Floating')}${tog('sk_giftanim','Gift')}${tog('sk_caranim','Car')}
  ${tog('sk_frameanim','Frame')}${tog('sk_gifavatar','Gif Avatar')}`);};
 
+
+/* ===== Room roles: Owner > Super Admin (ek) > Admin > Member ===== */
+function myRoomRole(){if(!room||!me)return null;
+ if(me.role==='owner'||room.ownerId===me.id)return'owner';
+ return (room.admins||{})[me.id]||null;}
+function myRoomRank(){const r=myRoomRole();return r==='owner'?3:r==='super'?2:r==='admin'?1:0;}
+function roomRoleOfId(userId){if(!room||!userId)return null;
+ if(room.ownerId===userId)return'owner';
+ const m=(room.members||[]).find(x=>x.userId===userId);
+ if(m&&m.role==='owner')return'owner';
+ return (room.admins||{})[userId]||(m&&m.roomRole)||null;}
+function roomRankOfId(userId){const r=roomRoleOfId(userId);return r==='owner'?3:r==='super'?2:r==='admin'?1:0;}
+function roomRoleBadge(userId){const r=roomRoleOfId(userId);
+ if(r==='owner')return'<span class="badge room-role-badge owner">👑 Owner</span>';
+ if(r==='super')return'<span class="badge room-role-badge super">⭐ Super Admin</span>';
+ if(r==='admin')return'<span class="badge room-role-badge admin">🛡️ Admin</span>';return'';}
+window.openRoomAdmins=()=>{if(!room)return;
+ const iAmOwner=room.ownerId===me.id||me.role==='owner';
+ const order={owner:0,super:1,admin:2};
+ const list=[...(room.members||[])].sort((a,b)=>(order[roomRoleOfId(a.userId)]??3)-(order[roomRoleOfId(b.userId)]??3));
+ const row=m=>{const r=roomRoleOfId(m.userId),u=displayUser(m);
+  const btns=iAmOwner&&r!=='owner'?`<span class="admin-btns">
+   <button class="${r==='admin'?'on':''}" onclick="setRoomRole('${m.userId}','${r==='admin'?'none':'admin'}')">🛡️ Admin</button>
+   <button class="${r==='super'?'on super-on':''}" onclick="setRoomRole('${m.userId}','${r==='super'?'none':'super'}')">⭐ Super</button>
+   ${r?`<button class="admin-remove" onclick="setRoomRole('${m.userId}','none')">Remove</button>`:''}</span>`:'';
+  return `<div class="admin-row">${avatarHtml(u,'avatar mini-av')}
+   <span class="admin-row-txt"><b>${esc(u.name)}${m.userId===me.id?' (You)':''}</b>
+   <small>ID ${esc(m.displayId||'')} • Lv${m.level||0}${m.online?' • ● Online':' • Offline'}</small></span>
+   ${roomRoleBadge(m.userId)||'<span class="admin-member">Member</span>'}${btns}</div>`;};
+ sheet(`<div class="opt-head"><span class="opt-head-logo">🛡️</span><div><h2>Room Admins</h2>
+ <p>Owner kisi ko bhi Admin bana sakta hai</p></div></div>
+ <div class="admin-explain">
+  <p><b>🛡️ Admin</b> — mic open/lock, mute/unmute, down, invite to mic.</p>
+  <p><b>⭐ Super Admin</b> — Admin wale sab kaam + YouTube change, Room Settings (mode), Theme, Notice, Kick. Super Admin <b>sirf ek</b> hota hai.</p>
+  <p><b>👑 Owner</b> — sab se upar. Admin/Super sirf Owner bana sakta hai; Super Admin Owner se kam hai, Owner ko mute/kick/down nahi kar sakta.</p>
+ </div>
+ ${iAmOwner?'<p class="hint">Member ke naam ke saath Admin ya Super dabayein. Dobara dabane se role hat jayega.</p>':'<p class="hint">Aapka role: <b>'+(myRoomRole()==='super'?'⭐ Super Admin':myRoomRole()==='admin'?'🛡️ Admin':'Member')+'</b> — role sirf room Owner de sakta hai.</p>'}
+ <div class="admin-list">${list.map(row).join('')||'<p class="hint">Room mein koi member nahi</p>'}</div>`);};
+window.setRoomRole=async(userId,role)=>{if(window._roleBusy)return;window._roleBusy=true;
+ try{const d=await post(`/api/rooms/${room.id}/role`,{userId,role});room=d.room;
+  const m=(room.members||[]).find(x=>x.userId===userId);
+  toast(role==='super'?'⭐ '+(m?m.name:'Member')+' Super Admin ban gaya':role==='admin'?'🛡️ '+(m?m.name:'Member')+' Admin ban gaya':'Admin role hat gaya');
+  openRoomAdmins();patchRoomDom();
+ }catch(e){toast(e.message)}finally{window._roleBusy=false;}};
+window.kickMember=async(userId)=>{if(myRoomRank()<2)return toast('Kick sirf Owner ya Super Admin kar sakta hai');
+ try{room=(await post(`/api/rooms/${room.id}/kick`,{userId})).room;closeSeatMenu();patchRoomDom();toast('Member room se nikaal diya');}
+ catch(e){toast(e.message)}};
+
 window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id);
  const tile=(ic,label,fn,col)=>`<button class="opt-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><span>${label}</span></button>`;
  sheet(`<div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
@@ -414,6 +462,7 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  ${tile('gift','Gift','openGifts()','#f59e0b')}
  ${tile('game','Greedy',"openRoomGame('greedy')",'#f97316')}
  ${tile('spark','Room Settings','openRoomSettings()','#facc15')}
+ ${tile('crown','Admins','openRoomAdmins()','#f59e0b')}
  ${tile('guitar','Music / Radio','openAudioPlayer()','#db2777')}
  ${tile('palette','Theme','openThemes()','#a855f7')}
  ${tile('paw','Emoji','openStickers()','#ec4899')}
@@ -431,11 +480,11 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
 
 /* One room, modes inside settings: Normal/Family/Sweet/Couple/YouTube/Chat/Meeting */
 const ROOM_MODES_UI=[['room','🏠 Normal','10 mic'],['family','🕌 Family','8 mic'],['sweet','💗 Sweet','10 mic'],['couple','💞 Couple','2 mic'],['youtube','▶️ YouTube','8 mic'],['chat','💬 Chat','8 mic'],['meeting','🤝 Meeting','4 mic']];
-window.openRoomSettings=()=>{if(!room)return;const isHost=room.ownerId===me.id||me.role==='owner';
+window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;
  sheet(`<div class="opt-head"><span class="opt-head-logo">⚙️</span><div><h2>Room Settings</h2><p>Ek hi room — mode yahin se badlo, naya room nahi banana</p></div></div>
  <div class="mode-grid">${ROOM_MODES_UI.map(([k,label,sub])=>`<button class="mode-btn ${room.type===k||(k==='room'&&!ROOM_MODES_UI.some(x=>x[0]===room.type))?'on':''}" ${isHost?`onclick="setRoomMode('${k}')"`:'disabled'}><b>${label}</b><small>${sub}</small>${room.type===k?'<em>✓ Current</em>':''}</button>`).join('')}</div>
  <button class="gold mode-greedy" onclick="openRoomGame('greedy')">🍎 Play Greedy in this room</button>
- <p class="hint">${isHost?'Mode badalne par mic seats usi hisaab se ho jayengi. Couple (2 mic) mein extra log audience mein chale jayenge.':'Sirf room host mode badal sakta hai.'}</p>`);};
+ <p class="hint">${isHost?'Mode badalne par mic seats usi hisaab se ho jayengi. Couple (2 mic) mein extra log audience mein chale jayenge.':'Mode sirf Owner ya Super Admin badal sakta hai.'}</p>`);};
 window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;window._modeBusy=true;
  try{const d=await post(`/api/rooms/${room.id}/mode`,{mode});room=d.room;closeSheet();renderRoom(true);
   toast('Room mode: '+mode+' ✓');}catch(e){toast(e.message)}finally{window._modeBusy=false;}};
@@ -674,13 +723,13 @@ function seatsHtml(){return room.seats.map(s=>{const m0=room.members.find(x=>x.u
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
  <div class="seat-name">${mine?'You':(m?esc(m.name):s.n)}</div>
- ${m?`<div class="seat-badges">${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
+ ${m?`<div class="seat-badges">${roomRoleBadge(s.userId)}${lvBadge(m)}${m.vip?`<span class="badge vip-badge">VIP${m.vip}</span>`:''}${m.svip?`<span class="badge svip-badge">SVIP${m.svip}</span>`:''}</div>`:''}
  ${s.userId?`<div class="seat-num">${s.n} · ${icon('mic','ic sm')}</div><div class="${s.mic?'mic-on':'mic-off'}">${s.mic?'Mic on':'Mic off'}</div>`:''}
  </div>`;}).join('');}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
 let _seatsSig='';
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
- const sig=room.seats.map(s=>{const mm=room.members.find(x=>x.userId===s.userId);return s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)+':'+(mm?mm.level||0:0);}).join('|')+'#'+room.members.length;
+ const sig=room.seats.map(s=>{const mm=room.members.find(x=>x.userId===s.userId);return s.userId+':'+(s.mic?1:0)+':'+(s.locked?1:0)+':'+(mm?mm.level||0:0)+':'+(roomRoleOfId(s.userId)||'');}).join('|')+'#'+room.members.length;
  if(sig!==_seatsSig){_seatsSig=sig;box.innerHTML=seatsHtml();}
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
@@ -719,8 +768,8 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
-   <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="Search song" value="${esc(window._ytQ||'')}" onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()">Search</button></div></div>
-   <div class="row yt-controls"><button class="gold yt-ctl-btn" onclick="ytPlay(true)">▶ Play</button><button class="yt-ctl-btn" onclick="ytStop()">⏹ Stop</button>
+   <div class="yt-searchbar"><span class="yt-search-ic">🔍</span><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'YouTube: Owner / Super Admin'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'}>Search</button></div></div>
+   <div class="row yt-controls"><button class="gold yt-ctl-btn" onclick="ytPlay(true)" ${myRoomRank()>=2?'':'disabled'}>▶ Play</button><button class="yt-ctl-btn" onclick="ytStop()" ${myRoomRank()>=2?'':'disabled'}>⏹ Stop</button>
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
@@ -748,6 +797,7 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
  const items=[
   ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`]]:[]),
+  ...(occ&&occ.userId!==me.id&&myRoomRank()>=2&&roomRankOfId(occ.userId)<myRoomRank()?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[]),
   [s.locked?'🔓':'🔒',s.locked?'Unlock mic':'Lock mic',"seatMenuDo('lock')"],
   [allLocked?'🔓':'🔐',allLocked?'Unlock all':'Lock all',"seatMenuDo('lockall')"],
   ['⬆️','Up mic',"seatMenuDo('up')"],
@@ -755,13 +805,13 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
   [s.userId&&!s.mic?'🔊':'🔇',s.userId&&!s.mic?'Unmute':'Mute',"seatMenuDo('mute')"],
   ['💌','Invite to mic','seatInviteOpen()']];
  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
-  <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName)+' • Lv'+(occ.level||0):s.locked?' • Locked':' • Empty'}</div>
+  <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName)+' • Lv'+(occ.level||0)+(roomRoleOfId(occ.userId)==='super'?' • ⭐ Super Admin':roomRoleOfId(occ.userId)==='admin'?' • 🛡️ Admin':roomRoleOfId(occ.userId)==='owner'?' • 👑 Owner':''):s.locked?' • Locked':' • Empty'}</div>
   ${items.map(([ic,label,fn])=>`<button class="seat-menu-item" onclick="${fn}"><span class="mic-menu-ic">${ic}</span><span>${label}</span></button>`).join('')}
   <button class="seat-menu-item mic-close" onclick="closeSeatMenu()">✕ Close</button>
  </div></div>`;}
 window.closeSeatMenu=()=>{window._seatMenu=null;window._seatInvite=false;refreshSeatMenu();};
 window.seatInviteOpen=async()=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);
- const isHost=room.ownerId===me.id||me.role==='owner';
+ const isHost=myRoomRank()>=1;
  if(s&&s.userId)return toast('Mic '+n+' full hai — khaali mic par invite karein');
  if(!isHost){const text='Sahil Khan Voice Club room "'+room.name+'" join karein: '+location.origin;
   try{await navigator.clipboard.writeText(text);toast('Room invite copy ho gaya 💌');}
@@ -769,29 +819,29 @@ window.seatInviteOpen=async()=>{const n=window._seatMenu;const s=room.seats.find
  window._seatInvite=true;refreshSeatMenu();};
 async function seatPost(n,payload){room=(await post(`/api/rooms/${room.id}/seat`,{seat:n,...payload})).room;}
 window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);if(!s)return;
- const isHost=room.ownerId===me.id||me.role==='owner';
+ const isHost=myRoomRank()>=1;
  const mySeat=room.seats.find(x=>x.userId===me.id);
  const allLocked=room.seats.every(x=>x.locked);
  /* sensible target so no option is dead: empty-seat mute/down act on my own seat */
  let target=n,payload=null,msg='';
- if(kind==='lock'){if(!isHost)return toast('Sirf room owner mic lock kar sakta hai');
+ if(kind==='lock'){if(!isHost)return toast('Mic lock sirf Admin/Super Admin/Owner kar sakta hai');
   payload={action:'lock',locked:!s.locked};msg=payload.locked?'Mic '+n+' locked 🔒':'Mic '+n+' unlocked 🔓';}
- else if(kind==='lockall'){if(!isHost)return toast('Sirf room owner saare mic lock kar sakta hai');
+ else if(kind==='lockall'){if(!isHost)return toast('Saare mic lock sirf Admin/Super Admin/Owner kar sakta hai');
   payload={action:'lockall',locked:!allLocked};msg=payload.locked?'All mics locked 🔐':'All mics unlocked 🔓';}
  else if(kind==='up'){
   if(s.userId===me.id)return toast('Aap pehle se Mic '+n+' par hain 🎤');
   if(s.userId)return toast('Mic '+n+' par '+esc(s.name||'member')+' hai — khaali mic chunein');
-  if(s.locked&&!isHost)return toast('Mic '+n+' locked hai — owner se unlock karwayein');
+  if(s.locked&&!isHost)return toast('Mic '+n+' locked hai — Admin se unlock karwayein');
   payload={action:'take'};msg='Up mic '+n+' 🎤';}
  else if(kind==='down'){
   if(!s.userId){if(!mySeat)return toast('Aap mic par nahi hain — pehle Up mic karein');
    target=mySeat.n;}
-  else if(s.userId!==me.id&&!isHost)return toast('Sirf room owner dusre ko down kar sakta hai');
+  else if(s.userId!==me.id&&!isHost)return toast('Down sirf Admin/Super Admin/Owner kar sakta hai');
   payload={action:'down'};msg='Down mic '+target+' ⬇️';}
  else{ /* mute / unmute */
   if(!s.userId){if(!mySeat)return toast('Pehle Up mic karein, phir mute/unmute hoga');
    target=mySeat.n;payload={action:'mute',mic:!mySeat.mic};}
-  else if(s.userId!==me.id&&!isHost)return toast('Sirf room owner dusre ko mute kar sakta hai');
+  else if(s.userId!==me.id&&!isHost)return toast('Mute sirf Admin/Super Admin/Owner kar sakta hai');
   else payload={action:'mute',mic:!s.mic};
   msg=payload.mic?'Mic unmuted 🔊':'Mic muted 🔇';}
  try{await seatPost(target,payload);
@@ -812,7 +862,7 @@ window.seatInvite=async(userId)=>{const n=window._seatMenu;
   toast((s&&s.name?s.name:'Member')+' invited to mic '+n);refreshSeatMenu();patchRoomDom();syncRtc();}catch(e){toast(e.message)}};
 window.leaveSeat=async()=>{const mine=room.seats.find(s=>s.userId===me.id);if(!mine)return toast('You are not on a seat');
  try{await seatPost(mine.n,{action:'leave'});patchRoomDom();}catch(e){toast(e.message)}};
-window.editNotice=async()=>{const text=await askSheet({title:'Room Notice',icon:'bubble',label:'Notice for everyone in the room',value:room.notice||'',multiline:true,okText:'Save Notice'});if(text==null)return;
+window.editNotice=async()=>{if(myRoomRank()<2)return toast('Notice sirf Owner ya Super Admin badal sakta hai');const text=await askSheet({title:'Room Notice',icon:'bubble',label:'Notice for everyone in the room',value:room.notice||'',multiline:true,okText:'Save Notice'});if(text==null)return;
  try{room=(await post(`/api/rooms/${room.id}/notice`,{text})).room;renderRoom(true);}catch(e){toast(e.message)}};
 /* ===== Real live voice — WebRTC mesh, signaling via room SSE =====
    Har member dusre har member se direct peer connection banata hai.
@@ -1163,10 +1213,13 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${lvBadge(m)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}: ${m.sticker?icon('paw','ic sm')+' ':''}${_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:esc(txt)}${m.pending?' <span class="chat-state">…</span>':''}`;
  if(m.sticker&&m.seat){const seat=document.querySelector(`[data-seat="${m.seat}"]`);
   if(seat){let b=seat.querySelector('.seat-sticker');if(!b){b=document.createElement('div');b.className='seat-sticker';seat.appendChild(b);}
-   b.innerHTML=`<img class="sticker-img" src="/assets/gifts/bunny.webp" alt=""><span>${esc(m.sticker)}</span>`;setTimeout(()=>b.remove(),4500);}}
+   const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker);
+   b.innerHTML=(_isEmoji?`<span class="sticker-emoji-big">${esc(m.sticker)}</span>`
+    :`<img class="sticker-img" src="${stickerImg(m.sticker)}" alt=""><span class="sticker-name">${esc(m.sticker)}</span>`);
+   setTimeout(()=>b.remove(),4500);}}
  const _near=c.scrollTop+c.clientHeight>c.scrollHeight-90;c.appendChild(d);while(c.children.length>80)c.firstChild.remove();if(_near||m.pending)requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
@@ -1178,7 +1231,7 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
 window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
- addChat({cid,name:me.name,displayId:me.displayId,role:me.role,picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
+ addChat({cid,name:me.name,displayId:me.displayId,role:me.role,roomRole:myRoomRole(),picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
  deliverChat(cid,v);};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
@@ -1188,7 +1241,7 @@ window.ytVolume=(v,quiet)=>{v=Math.min(100,Math.max(0,+v||0));window._ytVol=v;lo
  const sl=$('yt-vol');if(sl&&+sl.value!==v)sl.value=v;const n=$('yt-vol-num');if(n)n.textContent=v+'%';
  ytCmd('setVolume',[v]);if(v>0)ytCmd('unMute');else ytCmd('mute');};
 window.ytMuteToggle=()=>{ytVolume(window._ytVol>0?0:80);toast(window._ytVol>0?'Volume '+window._ytVol+'%':'Muted');};
-window.ytSearch=async()=>{const q=(($('yt-input')||{}).value||'').trim();window._ytQ=q;
+window.ytSearch=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');const q=(($('yt-input')||{}).value||'').trim();window._ytQ=q;
  const box=$('yt-results');if(!q)return toast('Write a song name first');
  if(box)box.innerHTML='<p class="hint">Searching YouTube…</p>';
  try{const d=await api('/api/youtube/search?q='+encodeURIComponent(q));
@@ -1197,9 +1250,9 @@ window.ytSearch=async()=>{const q=(($('yt-input')||{}).value||'').trim();window.
  }catch(e){window._ytResults='<p class="hint">Search failed — paste a YouTube link and press Play.</p>';}
  const b2=$('yt-results');if(b2)b2.innerHTML=window._ytResults;};
 window.ytClearResults=()=>{window._ytResults='';const b=$('yt-results');if(b)b.innerHTML='';};
-window.ytPick=async(vid)=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true})).room;window._ytResults='';renderRoom(true);}catch(e){toast(e.message)}};
-window.ytStop=async()=>{try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:'',playing:false})).room;renderRoom(true);}catch(e){toast(e.message)}};
-window.ytPlay=async(play)=>{const v=(($('yt-input')||{}).value||'').trim();window._ytQ=v;
+window.ytPick=async(vid)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true})).room;window._ytResults='';renderRoom(true);}catch(e){toast(e.message)}};
+window.ytStop=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:'',playing:false})).room;renderRoom(true);}catch(e){toast(e.message)}};
+window.ytPlay=async(play)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');const v=(($('yt-input')||{}).value||'').trim();window._ytQ=v;
  let vid=ytIdFrom(v)||(room.yt&&room.yt.videoId)||'';
  if(!vid&&v){/* typed a song name, not a link: search in-app and play first result */
   try{const d=await api('/api/youtube/search?q='+encodeURIComponent(v));
@@ -1248,11 +1301,20 @@ function levelUpToast(d){if(d&&d.levelUp&&d.levelUp.to>d.levelUp.from)
  setTimeout(()=>toast('🎉 Level Up! Lv'+d.levelUp.from+' → Lv'+d.levelUp.to+' — ye level hamesha aapka rahega 👑'),400);}
 window.sendGift=async(gid)=>{try{const d=await post(`/api/rooms/${room.id}/gift`,{giftId:gid,qty:giftQty,toUserId:giftTo||undefined});
  me=d.user;const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]').filter(x=>x!==gid);r.unshift(gid);localStorage.setItem('sk_recent_gifts',JSON.stringify(r.slice(0,16)));closeSheet();renderRoom(true);toast('Gift sent!');levelUpToast(d);}catch(e){toast(e.message)}};
-window.openStickers=()=>sheet(`<h2>${icon('paw')} Stickers</h2><div class="grid">${cat.stickers.map(s=>
- `<button class="item" onclick="sendSticker('${esc(s)}')">${art(s,'cat')}<span class="item-name">${esc(s)}</span></button>`).join('')}</div>`);
+/* Emoji stickers — chhota premium panel (bade card nahi, lag nahi) */
+const STICKER_IMG=['bunny','heart','rose','golden-rose','cake','crown','diamond','surprise','hammer','boxing','oud','falcon','golden-lion','golden-tiger','love-flowers','dating-hearts','bomb','eagle','camel','palace'];
+function stickerImg(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;
+ return '/assets/gifts/'+STICKER_IMG[h%STICKER_IMG.length]+'.webp';}
+window.openStickers=()=>sheet(`<div class="sticker-head"><span class="sticker-head-ic">${icon('paw','ic')}</span>
+ <div><h2>Emoji Stickers</h2><p>Tap karein — sticker aapki mic seat par dikhega</p></div></div>
+ <div class="sticker-emoji-row">${['❤️','😍','😂','🥰','😘','👍','🙏','🔥','🌹','👑','💎','🎤'].map(e=>
+  `<button class="sticker-emoji" onclick="sendSticker('${e}')" aria-label="Emoji ${e}">${e}</button>`).join('')}</div>
+ <div class="sticker-grid">${(cat.stickers||[]).map(s=>
+  `<button class="sticker-tile" onclick="sendSticker('${esc(s)}')" title="${esc(s)}">
+   <img src="${stickerImg(s)}" alt="" loading="lazy" decoding="async"><span>${esc(s)}</span></button>`).join('')}</div>`);
 window.sendSticker=async(s)=>{try{await post(`/api/rooms/${room.id}/sticker`,{sticker:s});closeSheet();}catch(e){toast(e.message)}};
 let themeTab='Free';window.setThemeTab=c=>{themeTab=c;openThemes();};
-window.openThemes=()=>sheet(`<h2>${icon('palette')} Room Themes</h2>
+window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya Super Admin badal sakta hai');sheet(`<h2>${icon('palette')} Room Themes</h2>
  <div class="tabs">${['Free','Pay','Custom','Get'].map(c=>`<button class="${themeTab===c?'on':''}" onclick="setThemeTab('${c}')">${c}</button>`).join('')}</div>
  ${themeTab==='Custom'?`<p class="hint">Upload your photo, then Purchase Custom Photo (2,800 coins / 3 days). Photo shows for whole room.</p>
  <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" class="file-overlay" onchange="customThemePhoto(this)"></label>`:''}
@@ -1260,7 +1322,7 @@ window.openThemes=()=>sheet(`<h2>${icon('palette')} Room Themes</h2>
  `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}" loading="lazy">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
- ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);
+ ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
 window.customThemePhoto=input=>{const f=input.files&&input.files[0];if(!f)return;
  const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
   const sc=Math.min(1,900/img.width);c.width=img.width*sc;c.height=img.height*sc;
