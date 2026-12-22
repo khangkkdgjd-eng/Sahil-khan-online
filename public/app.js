@@ -1,4 +1,16 @@
 'use strict';
+/* v157 BLACK SCREEN FIX (Koni: APK black screen): boot se pehle koi JS
+   error / app.js load fail ho to khaali kaali screen kabhi nahi —
+   saaf retry screen. Boot ho jane ke baad (__skBooted) ye haath nahi
+   lagata, chalti app error par overwrite nahi hogi. */
+window.__skBootFail=function(msg){if(window.__skBooted)return;window.__skBooted=true;
+ var a=document.getElementById('app');if(!a)return;
+ a.innerHTML='<div style="max-width:520px;margin:12vh auto;padding:24px;text-align:center;color:#fff;font-family:system-ui,sans-serif">'
+ +'<div style="font-size:52px">📶</div><h2>Sahil Khan load nahi hua</h2>'
+ +'<p style="color:#e9d5ff">Internet slow hai ya app update ho rahi hai. Dobara try karein.</p>'
+ +'<button onclick="location.reload()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px">↻ Dobara try karein</button></div>';};
+window.addEventListener('error',function(e){if(!window.__skBooted)window.__skBootFail(e&&e.message);});
+window.addEventListener('unhandledrejection',function(e){if(!window.__skBooted)window.__skBootFail(e&&e.reason&&e.reason.message);});
 /* v129 iOS Safari/private mode: localStorage/sessionStorage access par
    throw kar sakta hai (poori app blank). Test karke na chale to in-memory
    shim — app chalti rahegi, sirf is session tak yaad rahega. */
@@ -35,7 +47,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=156;
+const BUILD_VERSION=157;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -551,7 +563,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  /* v145 HD theme assets: purani cached low-res copy na aaye */
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=156';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=157';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -669,7 +681,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','sahil-song-18','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=156',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','sahil-song-18','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=157',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -727,7 +739,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=156" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=157" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -742,7 +754,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=156';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=157';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -2449,7 +2461,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=156" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=157" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
@@ -4290,11 +4302,12 @@ window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',ic
 window.bootApp=async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
  try{const[catD,meD]=await Promise.all([api('/api/catalog'),api('/api/me').catch(()=>({user:null}))]);
   cat=catD;me=meD.user;cpIncoming=(meD.cpState&&meD.cpState.incoming)||[];
-  if(me){startPresence();refreshDmSummary();}render();
+  if(me){startPresence();refreshDmSummary();}
+  await render();window.__skBooted=true; /* v157: render fail bhi catch mein retry screen, black nahi */
   /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
   let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
   if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}
- }catch(e){const a=$('app');if(a)a.innerHTML=`<div class="wrap">
+ }catch(e){window.__skBooted=true;const a=$('app');if(a)a.innerHTML=`<div class="wrap">
   <section class="card center"><div style="font-size:44px">📶</div><h2>Sahil Khan load nahi hua</h2>
   <p class="hint">${esc(e.message||'Network slow hai')} — internet check karke dobara try karein.</p>
   <button class="gold" style="width:100%" onclick="bootApp()">↻ Dobara try karein</button></section></div>`;}};

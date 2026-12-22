@@ -9,10 +9,39 @@
 <meta name="format-detection" content="telephone=no">
 <title>Sahil Khan — Voice Club</title>
 <link rel="icon" href="/assets/sahil-logo.jpg"><link rel="apple-touch-icon" href="/assets/sahil-logo.jpg">
-<link rel="stylesheet" href="/style.css?v=156"></head>
+<link rel="stylesheet" href="/style.css?v=157">
+<style>
+/* v157 BLACK SCREEN FIX: inline splash — style.css/app.js slow ya fail
+   ho tab bhi kaali khaali screen kabhi nahi, logo + loading dikhega. */
+html,body{margin:0;min-height:100%;background:linear-gradient(165deg,#2a0a4a,#6d28a8 35%,#b45309 75%,#1a1033);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.sk-splash{max-width:520px;margin:0 auto;padding:16vh 24px 24px;text-align:center}
+.sk-splash img{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid #ffd700;box-shadow:0 0 28px rgba(255,180,0,.65)}
+.sk-splash h1{margin:16px 0 4px;font-size:32px;color:#ffe27a}
+.sk-splash p{margin:4px 0;color:#fde68a}
+.sk-spin{width:38px;height:38px;margin:22px auto 6px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#ffd700;animation:skspin .8s linear infinite}
+@keyframes skspin{to{transform:rotate(360deg)}}
+.sk-splash button{width:100%;padding:14px;margin-top:18px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px}
+</style></head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="sk-splash" id="sk-splash">
+<img src="/assets/sahil-logo.jpg" alt="Sahil Khan">
+<h1>Sahil Khan</h1><p>Voice Club</p>
+<div class="sk-spin" aria-hidden="true"></div>
+<p id="sk-splash-msg">Loading… thoda wait karein</p>
+</div></div>
 <div id="sheet" hidden></div>
 <p id="toast" class="toast" hidden></p>
-<script src="/app.js?v=156"></script>
+<script>
+/* v157 watchdog: 14s mein app boot na ho (app.js fail / net atka /
+   deploy ke beech 502) to splash par hi saaf Retry aa jaye — black
+   screen par atka kabhi nahi rahega. */
+setTimeout(function(){if(window.__skBooted)return;
+ var m=document.getElementById('sk-splash-msg');
+ if(m)m.textContent='Load slow hai — internet check karke dobara try karein.';
+ var s=document.getElementById('sk-splash');
+ if(s&&!document.getElementById('sk-retry')){var b=document.createElement('button');
+  b.id='sk-retry';b.textContent='↻ Dobara try karein';
+  b.onclick=function(){location.reload();};s.appendChild(b);}},14000);
+</script>
+<script src="/app.js?v=157" onerror="if(window.__skBootFail)window.__skBootFail('app.js load fail');else{var m=document.getElementById('sk-splash-msg');if(m)m.textContent='App load nahi hui — internet check karein.';}"></script>
 </body></html>
