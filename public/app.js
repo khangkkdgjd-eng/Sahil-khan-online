@@ -47,7 +47,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=163;
+const BUILD_VERSION=164;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1385,9 +1385,9 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     <!-- v151: Share three-dot menu mein, Admins Settings/Options mein — upar jagah saaf -->
   </div>
   <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="[400,1200,2500].forEach(t=>setTimeout(()=>ytVolume(window._ytVol,true),t))"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}</div>
+  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}</div>
    <div class="yt-controls"><div class="yt-searchbar"><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">🔍</button></div><button class="gold yt-ctl-btn" onclick="ytPlay(true)" ${myRoomRank()>=2?'':'disabled'} aria-label="Play">▶</button><button class="yt-ctl-btn yt-stop-btn" onclick="ytStop()" ${myRoomRank()>=2?'':'disabled'} aria-label="Stop">⏹</button>
-   <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" onchange="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
+   <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
   <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
@@ -1424,7 +1424,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
       const os=oc.querySelector('.yt-searchbar'),ns=nc.querySelector('.yt-searchbar');
       if(os&&ns)os.replaceWith(ns);
       const octl=oc.querySelector('.yt-controls'),nctl=nc.querySelector('.yt-controls');
-      if(octl&&nctl&&!(document.activeElement&&document.activeElement.id==='yt-vol'))octl.replaceWith(nctl);
+      if(octl&&nctl&&!(document.activeElement&&document.activeElement.id==='yt-vol')&&!(window._ytVolDrag&&Date.now()-window._ytVolDrag<3000))octl.replaceWith(nctl);
       const ores=oc.querySelector('.yt-results'),nres=nc.querySelector('.yt-results');
       if(ores&&nres)ores.replaceWith(nres);
      }else oc.replaceWith(nc);});
@@ -2272,17 +2272,46 @@ window.adminUnban=async(userId)=>{if(!room)return;
  catch(e){toast(e.message)}};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
-window._ytVol=Math.round(Math.min(100,Math.max(0,+(localStorage.getItem('sk_yt_vol')??80)||0)));
+/* v164: asal wajah do thi — (1) sirf postMessage command bina listening
+   handshake/origin/API-ready ke ja raha tha, player use ignore kar deta tha
+   aur apni default (~80) volume par rehta tha; (2) slider pill sirf 118px
+   thi aur morph re-render drag ke beech controls badal deta tha, drag 80 ke
+   paas hi toot jata tha. Ab official IFrame API (YT.Player) + origin +
+   onReady apply + getVolume verify/retry, bada slider, drag-guard. */
+try{if(localStorage.getItem('sk_yt_vol')==='80'&&!localStorage.getItem('sk_yt_vol_v164')){localStorage.setItem('sk_yt_vol','100');}localStorage.setItem('sk_yt_vol_v164','1');}catch(_){}
+window._ytVol=Math.round(Math.min(100,Math.max(0,+(localStorage.getItem('sk_yt_vol')??100)||0)));
 window._ytVolLast=window._ytVol>0?window._ytVol:100;
-function ytCmd(func,args){const f=$('yt-frame');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}
-/* v161: pehle unMute, PHIR setVolume. Ulta order tha — YouTube ka unMute
-   mute se pehle wali volume (default 80) wapas le aata tha, is liye 80 se
-   upar karne par awaaz kat/band ho jati thi. Ab 0-100 smooth, 100 par bhi
-   band nahi; unMute ke baad volume dobara bhej kar pakka kar dete hain. */
-let _ytVolTimer=null;
+let _ytPlayer=null,_ytPlayerFrame=null,_ytPlayerReady=false,_ytApiLoading=false;
+function ytBindPlayer(){const f=$('yt-frame');if(!f)return;
+ if(_ytPlayerFrame===f&&_ytPlayer)return;
+ if(!(window.YT&&YT.Player)){ytLoadApi();return;}
+ try{_ytPlayerFrame=f;_ytPlayerReady=false;
+  _ytPlayer=new YT.Player(f,{events:{onReady:()=>{_ytPlayerReady=true;ytApplyVolume();setTimeout(ytApplyVolume,600);},
+   onStateChange:e=>{if(e.data===1)ytApplyVolume();}}});
+ }catch(_){_ytPlayer=null;_ytPlayerFrame=null;}}
+function ytLoadApi(){if(_ytApiLoading||(window.YT&&YT.Player)){ytBindPlayer();return;}_ytApiLoading=true;
+ const prev=window.onYouTubeIframeAPIReady;
+ window.onYouTubeIframeAPIReady=()=>{try{if(prev)prev();}catch(_){}ytBindPlayer();};
+ const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;
+ s.onerror=()=>{_ytApiLoading=false;};document.head.appendChild(s);}
+window.ytFrameReady=()=>{ytBindPlayer();[400,1200,2500,5000].forEach(t=>setTimeout(()=>{ytBindPlayer();ytApplyVolume();},t));};
+function ytCmd(func,args){args=args||[];
+ if(_ytPlayer&&_ytPlayerReady&&typeof _ytPlayer[func]==='function'){try{_ytPlayer[func](...args);return;}catch(_){}}
+ const f=$('yt-frame');if(f&&f.contentWindow){try{
+  f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'yt-frame',channel:'widget'}),'*');
+  f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');}catch(_){}}
+ ytBindPlayer();}
+let _ytVolTimer=null,_ytVolVerify=null;
 function ytApplyVolume(){const v=window._ytVol==null?100:window._ytVol;
  if(v>0&&!roomSpeakerOff){ytCmd('unMute');ytCmd('setVolume',[v]);}
- else{ytCmd('setVolume',[0]);ytCmd('mute');}}
+ else{ytCmd('setVolume',[0]);ytCmd('mute');}
+ clearTimeout(_ytVolVerify);
+ _ytVolVerify=setTimeout(()=>{try{
+  if(_ytPlayer&&_ytPlayerReady&&v>0&&!roomSpeakerOff){
+   const cur=_ytPlayer.getVolume?_ytPlayer.getVolume():null;
+   const muted=_ytPlayer.isMuted?_ytPlayer.isMuted():false;
+   if(muted||(cur!=null&&Math.abs(cur-v)>1)){_ytPlayer.unMute();_ytPlayer.setVolume(v);}
+  }}catch(_){}},700);}
 window.ytVolume=(v,quiet)=>{v=Math.round(Math.min(100,Math.max(0,+v||0)));window._ytVol=v;
  if(v>0)window._ytVolLast=v;
  try{localStorage.setItem('sk_yt_vol',v);}catch(_){}
