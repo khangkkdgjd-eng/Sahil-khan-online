@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=151; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=152; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -736,7 +736,11 @@ function pairCpSeats(room,focusId,seatAudience){
  }
  if(changed)save();
  return changed;}
-function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false);}catch(_){}
+/* v152 All Mic Lock: flag on ho to har khaali mic locked rehta hai
+   (baithe hue ki voice band nahi hoti); seat khaali hote hi dobara lock.
+   Normal member locked mic par nahi baith sakta, Owner/Admin baith sakta hai. */
+function applyAllMicLock(r){if(r&&r.allMicLocked)for(const x of r.seats||[])if(!x.userId)x.locked=true;}
+function roomView(r){applyAllMicLock(r);if(pruneRoomMembers(r))save();applyAllMicLock(r);try{pairCpSeats(r,null,false);}catch(_){}
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
@@ -745,7 +749,7 @@ function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false)
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
  memberCount:members.length,insideCount:members.length,onlineCount:onlineMembers.length,awayCount:members.filter(m=>m.away).length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
  seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
- seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,members,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
+ seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,allMicLocked:!!r.allMicLocked,members,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
 /* v129 slim room card (home/leaderboard list): pehle har room ka FULL
    roomView jata tha — saare members, seats, admins, YouTube aur custom
    theme ki poori photo (data URL) har card ke saath. Ab sirf card ko
@@ -1334,7 +1338,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const existing=db.rooms.find(r=>r.ownerId===u.id&&String(r.name).toLowerCase()===rname.toLowerCase());
    if(existing)return send(res,200,{room:roomView(existing),existed:true});
    const room={id:id(),name:rname,type,country:clean(b.country,40)||u.country||'Pakistan',
-    ownerId:u.id,ownerName:u.name,admins:{},theme:'theme38',yt:null,
+    ownerId:u.id,ownerName:u.name,admins:{},theme:'theme38',yt:null,allMicLocked:false,
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
@@ -1492,9 +1496,13 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      seat.mic=nextMic;seat.ownerMuted=!nextMic&&seat.userId!==u.id&&isHost;}
     else if(b.action==='lock'){if(!isHost)return send(res,403,{error:'Mic lock sirf Admin/Super Admin/Owner kar sakta hai'});
      seat.locked=b.locked===undefined?!seat.locked:!!b.locked;if(seat.locked){seat.mic=false;if(seat.userId)seat.ownerMuted=true;}else seat.ownerMuted=false;}
-    else if(b.action==='lockall'){if(!isHost)return send(res,403,{error:'Saare mic lock sirf Admin/Super Admin/Owner kar sakta hai'});
-     const locked=!!b.locked;room.seats.forEach(s=>{if(locked&&s.userId&&!canTouch(s.userId))return; /* Owner/Super ka mic band nahi hoga */
-      s.locked=locked;if(locked){s.mic=false;if(s.userId)s.ownerMuted=true;}else s.ownerMuted=false;});}
+    else if(b.action==='lockall'){if(!isHost)return send(res,403,{error:'All Mic Lock sirf Owner/Admin kar sakta hai'});
+     /* v152: All Mic Lock = khaali mic lock (normal member nahi baith sakta,
+        Owner/Admin baith sakta hai); baithe hue member ki voice band nahi hoti.
+        All Mic Unlock = saare mic khul jate hain. */
+     const locked=!!b.locked;room.allMicLocked=locked;
+     room.seats.forEach(s=>{if(locked){if(!s.userId)s.locked=true;}
+      else{s.locked=false;if(s.userId)s.ownerMuted=false;}});}
     else if(b.action==='invite'){if(!isHost)return send(res,403,{error:'Mic invite sirf Admin/Super Admin/Owner kar sakta hai'});
      if(seat.userId)return send(res,409,{error:'Seat taken'});
      const member=room.members.find(m=>m.userId===b.userId);
@@ -1512,7 +1520,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(b.seatCount!==undefined){const want=Math.max(MIC_SEATS_MIN,Math.min(MIC_SEATS_MAX,parseInt(b.seatCount,10)||room.seats.length)); /* v145: 2-20 */
      const seated=(room.seats||[]).filter(x=>x.userId);
      room.seats=Array.from({length:want},(_,i)=>{const old=(room.seats||[])[i];const keep=old&&old.userId?old:(i>= (room.seats||[]).length?null:null);
-      return{n:i+1,userId:keep?keep.userId:null,name:keep?keep.name:null,mic:keep?!!keep.mic:false,locked:keep?!!keep.locked:false,ownerMuted:keep?!!keep.ownerMuted:false};});
+      return{n:i+1,userId:keep?keep.userId:null,name:keep?keep.name:null,mic:keep?!!keep.mic:false,locked:keep?!!keep.locked:!!room.allMicLocked,ownerMuted:keep?!!keep.ownerMuted:false};});
      /* seats kam karne par kata hua seated member audience mein jayega, kick nahi */}
     if(b.locked!==undefined){room.locked=!!b.locked;
      if(room.locked){const pw=clean(b.password,40);if(pw.length<4&&!room.passwordHash)return send(res,400,{error:'Lock ke liye 4+ character password likhein'});if(pw)room.passwordHash=hashPw(pw);}
@@ -1525,7 +1533,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const mode=clean(b.mode,20);if(!ROOM_MODES[mode])return send(res,400,{error:'Unknown room mode'});
     const want=ROOM_MODES[mode],seated=(room.seats||[]).filter(x=>x.userId);
     room.type=mode;room.seats=Array.from({length:want},(_,i)=>{const old=seated[i];
-     return{n:i+1,userId:old?old.userId:null,name:old?old.name:null,mic:old?!!old.mic:false,locked:false,ownerMuted:old?!!old.ownerMuted:false};});
+     return{n:i+1,userId:old?old.userId:null,name:old?old.name:null,mic:old?!!old.mic:false,locked:old?false:!!room.allMicLocked,ownerMuted:old?!!old.ownerMuted:false};});
     if(mode!=='youtube')room.yt=null;
     saveNow();broadcast(room.id,'room',roomView(room));
     broadcast(room.id,'party',{tool:'Room mode',text:'Room mode: '+mode+' ('+want+' mic seats)',by:u.name});
