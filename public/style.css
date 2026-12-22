@@ -4671,3 +4671,161 @@ body.fx-open .voice-status{display:none!important}
  .greedy-compact .lf-title{font-size:14px}
  .greedy-compact .lf-clock{font-size:17px}
 }
+
+/* ===== v187: Greedy jeet ka result BILKUL CENTRE mein, 3 second (Koni) =====
+   Time khatam, light result tile par rukti hai, phir jeet wala fruit
+   board ke exact centre mein aata hai aur pure 3 second ruk kar khud
+   hat jata hai (JS setTimeout 3000). Neeche wali result sheet waisi hi.
+   Sirf transform/opacity, pointer-events none — tap/lag par asar nahi. */
+.greedy-grid{position:relative}
+.greedy-centre-result{position:absolute;left:50%;top:50%;z-index:8;pointer-events:none;
+ transform:translate(-50%,-50%);width:min(64%,184px);text-align:center;color:#fff;
+ padding:10px 10px 11px;border-radius:18px;border:2px solid #f5c542;
+ background:radial-gradient(120% 110% at 50% 0%,rgba(139,92,246,.97),rgba(59,7,100,.97) 58%,rgba(35,4,66,.98));
+ box-shadow:0 14px 34px rgba(0,0,0,.62),0 0 26px rgba(250,204,21,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.greedy-centre-result[hidden]{display:none}
+.greedy-centre-result.gcr-show{animation:gcrCentre187 3s ease-out forwards}
+@keyframes gcrCentre187{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}
+ 9%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+ 15%{transform:translate(-50%,-50%) scale(1)}
+ 88%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
+.gcr-kicker{display:block;font-size:10px;font-weight:1000;letter-spacing:2.2px;
+ text-transform:uppercase;color:#fde047;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.gcr-fruit{position:relative;width:82px;height:82px;margin:3px auto 1px}
+.gcr-fruit .fruit3d{width:100%;height:100%;display:flex}
+.gcr-fruit .x2-badge.big{font-size:15px;padding:2px 9px}
+.gcr-label{display:block;font-size:21px;line-height:1.12;font-weight:1000;color:#fff;
+ text-shadow:0 2px 0 rgba(146,64,14,.9),0 3px 10px rgba(0,0,0,.65)}
+.gcr-label span{color:#fde047}
+.gcr-win{display:inline-block;margin-top:5px;padding:3px 12px;border-radius:999px;
+ background:linear-gradient(180deg,#fff3c4,#facc15 50%,#d97706);color:#4a1d00;
+ font-size:12.5px;font-weight:1000;border:1.5px solid #fff7ed;
+ box-shadow:0 3px 0 #92400e,inset 0 1px 0 #fffbe6;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* room wali chhoti Greedy mein centre result bhi proportion mein */
+.greedy-compact .greedy-centre-result{width:min(66%,158px);padding:7px 7px 8px;border-radius:15px}
+.greedy-compact .gcr-kicker{font-size:8.5px;letter-spacing:1.8px}
+.greedy-compact .gcr-fruit{width:58px;height:58px;margin:2px auto 0}
+.greedy-compact .gcr-label{font-size:17px}
+.greedy-compact .gcr-win{margin-top:4px;padding:2px 9px;font-size:11px}
+@media(prefers-reduced-motion:reduce){.greedy-centre-result.gcr-show{animation:none}}
+
+/* ===== v187 (mila hua): centre result ke andar 1st/2nd/3rd podium =====
+   Aakhiri 3 second Greedy ke bilkul centre mein: jeet wala fruit upar,
+   neeche teen position (2nd | 1st | 3rd) — DP, naam aur jeete coins. */
+.greedy-centre-result{width:min(88%,252px);padding:8px 8px 9px}
+.gcr-top{display:flex;align-items:center;justify-content:center;gap:8px}
+.gcr-top .gcr-fruit{width:46px;height:46px;margin:2px 0 0;flex:0 0 auto}
+.gcr-top .gcr-label{font-size:19px;text-align:left}
+.gcr-podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:7px}
+.gcr-pod{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;
+ width:31%;min-width:0;padding:14px 2px 5px;border-radius:11px;
+ background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+ border:1.5px solid rgba(245,197,66,.55)}
+.gcr-pod.rank-1{width:35%;padding-top:16px;padding-bottom:8px;
+ border-color:#f5c542;background:linear-gradient(180deg,rgba(250,204,21,.34),rgba(217,119,6,.18));
+ box-shadow:0 0 18px rgba(250,204,21,.5)}
+.gcr-rank{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-style:normal;
+ padding:1px 8px;border-radius:999px;font-size:10px;font-weight:1000;letter-spacing:.6px;
+ color:#4a1d00;background:linear-gradient(180deg,#fff3c4,#facc15 55%,#d97706);
+ border:1.5px solid #fff7ed;box-shadow:0 2px 0 #92400e;white-space:nowrap}
+.gcr-pod.rank-2 .gcr-rank{background:linear-gradient(180deg,#fff,#cbd5e1 55%,#94a3b8);color:#1e293b;box-shadow:0 2px 0 #64748b}
+.gcr-pod.rank-3 .gcr-rank{background:linear-gradient(180deg,#fed7aa,#f59e0b 55%,#b45309);color:#431407;box-shadow:0 2px 0 #92400e}
+.gcr-pod-av{width:38px!important;height:38px!important;border:2px solid #f5c542;
+ box-shadow:0 0 12px rgba(250,204,21,.6)}
+.gcr-pod.rank-1 .gcr-pod-av{width:48px!important;height:48px!important}
+.gcr-pod-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font-size:11.5px;line-height:1.15;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.gcr-pod.rank-1 .gcr-pod-name{font-size:12.5px}
+.gcr-pod-coins{font-size:11.5px;font-weight:1000;color:#fde047;white-space:nowrap;
+ text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.gcr-pod.rank-1 .gcr-pod-coins{font-size:13px}
+.gcr-pod-empty{height:38px;display:flex;align-items:center;font-size:20px;color:#c4b5fd}
+.gcr-none{opacity:.65}
+.greedy-centre-result .gcr-win{margin-top:6px}
+/* room wali chhoti Greedy: centre podium bhi proportion mein, board ke andar fit */
+.greedy-compact .greedy-centre-result{width:min(92%,238px);padding:6px 6px 7px;border-radius:15px}
+.greedy-compact .gcr-top{gap:6px}
+.greedy-compact .gcr-top .gcr-fruit{width:38px;height:38px}
+.greedy-compact .gcr-top .gcr-label{font-size:16px}
+.greedy-compact .gcr-podium{gap:5px;margin-top:6px}
+.greedy-compact .gcr-pod{padding:12px 2px 4px;border-radius:10px}
+.greedy-compact .gcr-pod.rank-1{padding-top:14px;padding-bottom:6px}
+.greedy-compact .gcr-rank{font-size:9px;padding:1px 7px;top:-7px}
+.greedy-compact .gcr-pod-av{width:32px!important;height:32px!important}
+.greedy-compact .gcr-pod.rank-1 .gcr-pod-av{width:40px!important;height:40px!important}
+.greedy-compact .gcr-pod-name{font-size:10.5px}
+.greedy-compact .gcr-pod.rank-1 .gcr-pod-name{font-size:11.5px}
+.greedy-compact .gcr-pod-coins{font-size:10.5px}
+.greedy-compact .gcr-pod.rank-1 .gcr-pod-coins{font-size:12px}
+.greedy-compact .gcr-pod-empty{height:32px;font-size:17px}
+.greedy-compact .greedy-centre-result .gcr-win{margin-top:5px}
+
+/* ===== v187 (mila hua): Supercar + Football bhi Greedy jaisi CHHOTI =====
+   Koni: baaki do games ko bhi aise hi set karo jaise Greedy set hai,
+   chhoti kar do. Room mein teeno ek hi chhoti centre sheet (82vw/288px,
+   max 54dvh — v186 wali) mein khulte hain, Football bhi ab room sheet
+   mein aata hai. Games page par bhi Supercar/Football centre mein chhota
+   (88vw/max 320px) — bada wheel khatam. Andar sab proportion mein chhota,
+   wheel segment/chip/option tap layak rakhe hain. */
+.game-compact{width:min(88vw,320px);margin:0 auto}
+.greedy-compact .wheel-frame{padding:4px}
+.greedy-compact .wheel-wrap{width:min(100%,214px);margin:5px auto 2px}
+.greedy-compact .wheel-frame.supercar .wheel-wrap{width:min(100%,214px);margin:5px auto 2px}
+.greedy-compact .wheel-frame.football .wheel-wrap{width:min(100%,196px);margin:4px auto 2px}
+.greedy-compact .bigwheel{border-width:7px}
+.greedy-compact .wheel-frame.supercar .bigwheel{border-width:7px}
+.greedy-compact .wheel-pointer{top:-8px;border-left-width:10px;border-right-width:10px;border-top-width:16px}
+.greedy-compact .wheel-label{width:44px;height:50px;margin:-25px 0 0 -22px}
+.greedy-compact .wheel-frame.supercar .wheel-label{width:44px;height:50px;margin:-25px 0 0 -22px}
+.greedy-compact .wheel-label-in{gap:1px}
+.greedy-compact .wheel-label-in img{width:34px;height:24px;object-fit:cover;border-radius:8px;border-width:1.5px}
+.greedy-compact .wheel-frame.supercar .wheel-label-in img{width:34px;height:24px;border-radius:8px;border-width:1.5px}
+.greedy-compact .wheel-label-in b{font-size:11px;padding:0 6px;line-height:1.45}
+.greedy-compact .wheel-frame.supercar .wheel-label-in b{font-size:11px;padding:0 6px}
+.greedy-compact .seg-amt{font-size:8.5px;padding:0 5px;line-height:1.4}
+.greedy-compact .wheel-hub{width:37%;border-width:3px}
+.greedy-compact .wheel-frame.supercar .wheel-hub{width:37%;border-width:3px}
+.greedy-compact .hub-timer{padding:1px 4px 4px}
+.greedy-compact .wheel-frame.supercar .hub-timer{padding:1px 6px 3px;border-width:2px;border-radius:10px}
+.greedy-compact .wheel-hub #g-clock{font-size:21px;letter-spacing:1px}
+.greedy-compact .wheel-hub small{font-size:8.5px;line-height:1.1}
+.greedy-compact .wheel-title{gap:6px;margin:2px 0 3px;font-size:17px}
+.greedy-compact .wheel-title-img{width:26px;height:26px;border-width:2px}
+.greedy-compact .g-side-lb{top:52px}
+.greedy-compact .wheel-opts{gap:4px;margin-top:6px}
+.greedy-compact .wheel-opt{padding:4px 1px 3px;border-radius:10px;font-size:11px;gap:2px}
+.greedy-compact .wheel-opt-img{width:34px;height:24px;border-radius:7px;border-width:1.5px}
+.greedy-compact .wheel-opt b{font-size:11.5px}
+.greedy-compact .wheel-opt span[data-amt]{font-size:10px;min-height:15px;padding:0 2px}
+.greedy-compact .history-strip{min-height:26px;padding:3px;margin-top:5px}
+.greedy-compact .hist-tile{width:24px;height:24px;border-radius:6px}
+.greedy-compact .hist-mult{font-size:8px;padding:0 4px;bottom:-3px}
+.greedy-compact .live-dps{margin:3px 0;padding:3px;font-size:10px}
+/* result bhi chhota, taake sheet phir badi na ho jaye */
+.greedy-compact .gr-result-car{width:104px;margin:5px auto 1px}
+.greedy-compact .gr-car-img{width:104px;height:70px;border-radius:12px;border-width:2px}
+.greedy-compact .gr-car-mult{font-size:14px;padding:2px 13px;bottom:-9px}
+.greedy-compact .winner-podium{margin-top:6px;padding:6px 4px;border-radius:12px}
+.greedy-compact .podium-title{font-size:13px}
+.greedy-compact .podium-when{font-size:10px}
+.greedy-compact .podium-card{padding:4px 2px}
+.greedy-compact .podium-rank{font-size:10.5px}
+.greedy-compact .podium-av{width:32px!important;height:32px!important;margin:4px 8px 2px;border-width:2px}
+.greedy-compact .rank-1 .podium-av{width:40px!important;height:40px!important}
+.greedy-compact .podium-card b{font-size:10.5px}
+.greedy-compact .podium-card small{font-size:8.5px}
+.greedy-compact .podium-coins{font-size:10.5px}
+.greedy-compact #g-result .win-banner{margin-top:6px;padding:6px;font-size:12.5px;border-radius:10px}
+.greedy-compact .anticheat-ok{margin-top:6px;font-size:11.5px}
+@media(max-width:380px){
+ .game-compact{width:min(90vw,300px)}
+ .greedy-compact .wheel-wrap,.greedy-compact .wheel-frame.supercar .wheel-wrap{width:min(100%,202px)}
+ .greedy-compact .wheel-frame.football .wheel-wrap{width:min(100%,186px)}
+ .greedy-compact .wheel-label,.greedy-compact .wheel-frame.supercar .wheel-label{width:42px;height:48px;margin:-24px 0 0 -21px}
+}
+@media(max-height:640px){
+ .greedy-compact .wheel-wrap,.greedy-compact .wheel-frame.supercar .wheel-wrap{width:min(100%,192px)}
+ .greedy-compact .wheel-frame.football .wheel-wrap{width:min(100%,178px)}
+}
