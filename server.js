@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=131; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=132; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -271,17 +271,17 @@ function cpPartnerId(bond,userId){return bond?(bond.aId===userId?bond.bId:bond.a
 function cpLite(userId){const bond=cpBondOf(userId);if(!bond)return null;
  return{partnerId:cpPartnerId(bond,userId),level:cpLevelFromPoints(bond.points||0),points:bond.points||0};}
 function cpViewFor(userId){const bond=cpBondOf(userId);if(!bond)return null;
- const pid=cpPartnerId(bond,userId),p=db.users.find(x=>x.id===pid);if(p)levels(p);
+ const pid=cpPartnerId(bond,userId),p=userById(pid);if(p)levels(p);
  const pts=bond.points||0,lv=cpLevelFromPoints(pts);
  const lo=cpPointsForLevel(lv),hi=lv>=CP_MAX_LEVEL?lo:cpPointsForLevel(lv+1);
  return{id:bond.id,level:lv,points:pts,intimacy:pts,since:bond.at,
   days:Math.max(1,Math.floor((now()-bond.at)/86400000)+1),
   levelPoints:lo,nextLevelPoints:hi,
   progress:lv>=CP_MAX_LEVEL?100:Math.max(0,Math.min(100,Math.round((pts-lo)/Math.max(1,hi-lo)*100))),
-  partner:p?{id:p.id,displayId:p.displayId,name:p.name,picture:p.picture||'',customDp:!!p.customDp,
+  partner:p?{id:p.id,displayId:p.displayId,name:p.name,picture:dpUrl(p),customDp:!!p.customDp,
    role:p.role,vip:p.vip||0,svip:p.svip||0,level:p.level||0,online:isOnline(p)}:null};}
-function cpRequestView(r){const from=db.users.find(x=>x.id===r.fromId),to=db.users.find(x=>x.id===r.toId);
- const lite=x=>x?{id:x.id,displayId:x.displayId,name:x.name,picture:x.picture||'',customDp:!!x.customDp,level:(levels(x),x.level),online:isOnline(x)}:null;
+function cpRequestView(r){const from=userById(r.fromId),to=userById(r.toId);
+ const lite=x=>x?{id:x.id,displayId:x.displayId,name:x.name,picture:dpUrl(x),customDp:!!x.customDp,level:(levels(x),x.level),online:isOnline(x)}:null;
  return{id:r.id,status:r.status,at:r.at,from:lite(from),to:lite(to)};}
 function cpStateFor(u){if(!u)return{cp:null,incoming:[],outgoing:[]};
  return{cp:cpViewFor(u.id),
@@ -299,9 +299,10 @@ function pushCpPm(fromId,toId,request,kind,text,at){
  if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);
  return msg;}
 function ensureCpProposalPms(){let changed=false;
+ const have=new Set();for(const m of db.privateMessages||[])
+  if(m.type==='cp'&&m.cpKind==='proposal'&&m.cpRequestId)have.add(m.cpRequestId);
  for(const r of db.cpRequests||[]){if(r.status!=='pending')continue;
-  const has=(db.privateMessages||[]).some(m=>m.type==='cp'&&m.cpKind==='proposal'&&m.cpRequestId===r.id);
-  if(!has){const from=db.users.find(x=>x.id===r.fromId);
+  if(!have.has(r.id)){const from=userById(r.fromId);
    /* Backfill PM ka time NOW rakho — purana r.at hota to inbox mein row
       neeche dab jati thi aur partner ko proposal nazar hi nahi aata tha. */
    pushCpPm(r.fromId,r.toId,r,'proposal',
@@ -352,13 +353,19 @@ function setDirectCp(a,b,level,source){
 function ensureDirectCpSeeds(){const out=[];
  for(const seed of DIRECT_CP_SEEDS){const key=cpPairKey(seed.a,seed.b);
   if((db.cpDirectRevoked||[]).includes(key)){out.push({key,revoked:true});continue;}
-  const a=db.users.find(x=>x.displayId===seed.a),b=db.users.find(x=>x.displayId===seed.b);
+  const a=userByDisplay(seed.a),b=userByDisplay(seed.b);
   if(!a||!b){out.push({key,waiting:true});continue;}
   out.push({key,...setDirectCp(a,b,seed.level,'koni-direct-seed')});}
  return out;}
 /* Proposal visibility repair: har relevant fetch (me/presence/inbox/cp)
    par direct seed + pending proposal PM backfill — proposal kahin atke na. */
-function repairCpVisibility(){try{ensureDirectCpSeeds();}catch(e){console.error('direct cp',e.message);}
+/* v132: repair har presence/me/inbox par poora scan karta tha — ab 30s
+   mein ek dafa (startup par force). Proposal PM waise bhi bhejte waqt
+   seedha push hota hai, ye sirf purane pending ka backfill hai. */
+let _repairAt=0;
+function repairCpVisibility(force){const t=now();
+ if(!force&&t-_repairAt<30000)return;_repairAt=t;
+ try{ensureDirectCpSeeds();}catch(e){console.error('direct cp',e.message);}
  try{ensureCpProposalPms();}catch(e){console.error('cp pm',e.message);}}
 function broadcastCpRooms(userIds,text){for(const room of db.rooms||[]){
   if(!(room.members||[]).some(m=>userIds.includes(m.userId)))continue;
@@ -375,20 +382,52 @@ function applyCpGift(sender,recv,gift,cost){if(!sender||!recv||sender.id===recv.
  bond.lastGiftAt=now();const after=cpLevelFromPoints(bond.points);
  return{cpGift:isCpGift,partner:true,level:after,points:bond.points,
   levelUp:after>before?{from:before,to:after}:null};}
-let _fcCache={at:0,map:null};
-function followerCounts(){const t=now();if(_fcCache.map&&t-_fcCache.at<5000)return _fcCache.map;
- const m=new Map();for(const x of db.users)for(const f of (x.following||[]))m.set(f,(m.get(f)||0)+1);
- _fcCache={at:t,map:m};return m;}
+/* v132 follow index: followers/following Sets ek dafa bante hain, sirf
+   jab users ki tadaad ya total following badle tab rebuild. Pehle har
+   5s par poora scan + har pub() mein friends ke liye includes() scan tha
+   — inbox ke 80 bande = 80 bhaari pub() = Loading friends atka hua. */
+let _followIdx={key:'',followers:new Map(),following:new Map(),counts:new Map()};
+function followIndex(){let total=0;for(const x of db.users||[])total+=(x.following||[]).length;
+ const key=(db.users||[]).length+'/'+total;
+ if(_followIdx.key===key)return _followIdx;
+ const followers=new Map(),following=new Map(),counts=new Map();
+ for(const x of db.users||[]){const set=new Set(x.following||[]);following.set(x.id,set);
+  for(const f of set){if(!followers.has(f))followers.set(f,new Set());followers.get(f).add(x.id);
+   counts.set(f,(counts.get(f)||0)+1);}}
+ _followIdx={key,followers,following,counts};return _followIdx;}
+function followerCounts(){return followIndex().counts;}
 function pub(u){if(!u)return null;levels(u);const _fc=followerCounts();return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:presenceAway.has(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(u.following||[]).filter(id=>{const x=userById(id);return x&&(x.following||[]).includes(u.id);}).length,blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:presenceAway.has(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+/* v132 lite user: inbox/leaderboard/chat-head ke liye sirf dikhne wali
+   cheezein. Poora pub() profilePhotos (3x data-URL), inventory, following
+   waghera bhejta tha — 80 bandon par payload MBs mein chala jata tha. */
+/* v132 DP URL: custom DP data-URL (512px jpeg ~40-80KB) har inbox/room/
+   leaderboard payload mein inline jaati thi — 26 bande = ~1MB, slow net
+   par Loading atka lagta tha. Ab picture ek chhota cached URL hai
+   (/api/dp/:id?v=hash), browser DP ek dafa la kar cache kar leta hai.
+   Hash badle (nayi DP) to URL badal jata hai, purani cache nahi atkegi. */
+const _dpHashCache=new Map();
+function dpUrl(u){if(!u||!u.picture)return '';
+ const pic=String(u.picture);
+ if(!pic.startsWith('data:image/'))return pic; /* OAuth photo URL waisa hi */
+ const key=pic.length+':'+pic.slice(0,48)+':'+pic.slice(-48);
+ const hit=_dpHashCache.get(u.id);
+ if(hit&&hit.key===key)return hit.url;
+ const url='/api/dp/'+u.id+'?v='+crypto.createHash('sha1').update(pic).digest('hex').slice(0,10);
+ _dpHashCache.set(u.id,{key,url});return url;}
+function pubLite(u){if(!u)return null;levels(u);
+ return{id:u.id,displayId:u.displayId,name:u.name,picture:dpUrl(u),customDp:!!u.customDp,
+  role:u.role,vip:u.vip||0,svip:u.svip||0,level:u.level||0,points:u.points||0,
+  equipped:u.equipped||{},online:isOnline(u),away:presenceAway.has(u.id),
+  lastSeen:presence.get(u.id)||u.lastSeen||0,cp:cpLite(u.id)};}
 function giftView(g){const from=userById(g.fromId),to=userById(g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
-  fromPicture:from?(from.picture||''):(g.fromPicture||''),fromDisplayId:from?from.displayId:(g.fromDisplayId||''),
+  fromPicture:from?dpUrl(from):(String(g.fromPicture||'').startsWith('data:')?'':(g.fromPicture||'')),fromDisplayId:from?from.displayId:(g.fromDisplayId||''),
   fromRole:from?from.role:'member',fromVip:from?from.vip||0:0,fromSvip:from?from.svip||0:0,
   fromEquipped:from?from.equipped||{}:{},fromCustomDp:!!(from&&from.customDp),fromLevel:from?(levels(from),from.level):0,
-  toPicture:to?(to.picture||''):(g.toPicture||''),toDisplayId:to?to.displayId:(g.toDisplayId||''),
+  toPicture:to?dpUrl(to):(String(g.toPicture||'').startsWith('data:')?'':(g.toPicture||'')),toDisplayId:to?to.displayId:(g.toDisplayId||''),
   toRole:to?to.role:'member',toVip:to?to.vip||0:0,toSvip:to?to.svip||0:0,
   toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp),toLevel:to?(levels(to),to.level):0,
   fromCp:from?cpLite(from.id):null,toCp:to?cpLite(to.id):null};}
@@ -658,10 +697,10 @@ function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false)
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
-  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,onlineCount:onlineMembers.length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
+ memberCount:members.length,onlineCount:onlineMembers.length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
  seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,members,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
 /* v129 slim room card (home/leaderboard list): pehle har room ka FULL
@@ -673,7 +712,7 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const all=(r.members||[]).map(m=>{const u=userById(m.userId);if(!u)return null;levels(u);
   return{userId:m.userId,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,
-   level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},
+   level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},
    online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null};}).filter(Boolean);
  const online=all.filter(m=>m.online);
  const preview=[...online,...all.filter(m=>!m.online)].slice(0,8);
@@ -689,7 +728,7 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
   featured:db.settings.featuredRoom===r.id,
   ownerLevel:o?o.level:0,ownerRole:o?o.role:'member',ownerVip:o?o.vip||0:0,ownerSvip:o?o.svip||0:0,
   ownerDisplayId:o?o.displayId:'',
-  ownerPicture:o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'',
+  ownerPicture:o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'',
   ownerCustomDp:!!(o&&o.customDp)};}
 // ---- games (server decides result; bets locked before result) ----
 const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Apple',3],['banana','🍌 Banana',6],['lemon','🍋 Lemon',8],['watermelon','🍉 Watermelon',12],['bar','⭐ BAR',30]]},
@@ -784,19 +823,60 @@ function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
 // ---- private chat (mutual follow = friends) ----
-function relationOf(u,t){const following=!!(u.following||[]).includes(t.id),follower=!!(t.following||[]).includes(u.id);
+function relationOf(u,t){const fi=followIndex();
+ const following=!!(fi.following.get(u.id)&&fi.following.get(u.id).has(t.id));
+ const follower=!!(fi.following.get(t.id)&&fi.following.get(t.id).has(u.id));
  return{following,follower,friend:following&&follower};}
 function dmBetween(a,b){return (db.privateMessages||[]).filter(m=>(m.fromId===a&&m.toId===b)||(m.fromId===b&&m.toId===a));}
-function dmIntimacy(a,b){const msgs=dmBetween(a,b).length;
- const giftCoins=(db.gifts||[]).filter(g=>(g.fromId===a&&g.toId===b)||(g.fromId===b&&g.toId===a)).reduce((s,g)=>s+(g.cost||0),0);
- const relPts=(db.relationships||[]).filter(r=>(r.fromId===a&&r.toId===b)||(r.fromId===b&&r.toId===a)).reduce((s,r)=>s+(r.points||0),0);
+/* v132 intimacy ek pass mein (pehle privateMessages 2 dafa scan hota tha) */
+function dmIntimacy(a,b){let msgs=0,giftCoins=0,relPts=0;
+ for(const m of db.privateMessages||[])if((m.fromId===a&&m.toId===b)||(m.fromId===b&&m.toId===a))msgs++;
+ for(const g of db.gifts||[])if((g.fromId===a&&g.toId===b)||(g.fromId===b&&g.toId===a))giftCoins+=g.cost||0;
+ for(const r of db.relationships||[])if((r.fromId===a&&r.toId===b)||(r.fromId===b&&r.toId===a))relPts+=r.points||0;
  return msgs+Math.floor(giftCoins/100)+relPts;}
-function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]||null;
- return{user:pub(t),relation:relationOf(u,t),intimacy:dmIntimacy(u.id,t.id),
-  cpProposal:(db.cpRequests||[]).some(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending'),
-  cpRequestId:(()=>{const r=(db.cpRequests||[]).find(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending');return r?r.id:null;})(),
-  unread:msgs.filter(m=>m.toId===u.id&&!m.readAt).length,
-  lastMessage:last?{type:last.type,text:last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
+function dmLastView(last){return last?{type:last.type,
+ text:last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?String(last.text||'').slice(0,120):last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),
+ fromId:last.fromId,at:last.at}:null;}
+/* v132 INBOX single-pass (Koni: Loading friends atka hua tha).
+   Pehle: har bande (60 people + 20 suggestions) ke liye dmPerson ->
+   privateMessages poora filter (voice/photo data-URLs samet), intimacy
+   ke liye messages+gifts+relationships dobara filter, aur pub() ka
+   bhaari payload. Ab: messages/gifts/relationships/followers har ek
+   sirf EK pass, bande pubLite se. */
+function dmInboxData(u){
+ const stats=new Map(); /* otherId -> {count,last,unread,giftCoins,relPts} */
+ const st=id=>{let x=stats.get(id);if(!x){x={count:0,last:null,unread:0,giftCoins:0,relPts:0};stats.set(id,x);}return x;};
+ for(const m of db.privateMessages||[]){
+  if(m.fromId!==u.id&&m.toId!==u.id)continue;
+  const x=st(m.fromId===u.id?m.toId:m.fromId);x.count++;
+  if(!x.last||m.at>=x.last.at)x.last=m;
+  if(m.toId===u.id&&!m.readAt)x.unread++;}
+ for(const g of db.gifts||[]){
+  if(g.fromId!==u.id&&g.toId!==u.id)continue;
+  st(g.fromId===u.id?g.toId:g.fromId).giftCoins+=g.cost||0;}
+ for(const r of db.relationships||[]){
+  if(r.fromId!==u.id&&r.toId!==u.id)continue;
+  st(r.fromId===u.id?r.toId:r.fromId).relPts+=r.points||0;}
+ const fi=followIndex();
+ const myFollowing=fi.following.get(u.id)||new Set();
+ const myFollowers=fi.followers.get(u.id)||new Set();
+ const cpFrom=new Map();
+ for(const r of db.cpRequests||[])if(r.toId===u.id&&r.status==='pending')cpFrom.set(r.fromId,r.id);
+ const ids=new Set([...myFollowing,...myFollowers,...stats.keys()]);
+ const person=t=>{const x=stats.get(t.id)||{count:0,last:null,unread:0,giftCoins:0,relPts:0};
+  const following=myFollowing.has(t.id),follower=myFollowers.has(t.id);
+  return{user:pubLite(t),relation:{following,follower,friend:following&&follower},
+   intimacy:x.count+Math.floor(x.giftCoins/100)+x.relPts,
+   cpProposal:cpFrom.has(t.id),cpRequestId:cpFrom.get(t.id)||null,
+   unread:x.unread,lastMessage:dmLastView(x.last)};};
+ const people=[...ids].map(id=>userById(id)).filter(t=>t&&t.id!==u.id).map(person);
+ people.sort((a,b)=>((b.cpProposal?1:0)-(a.cpProposal?1:0))||((b.lastMessage||{}).at||0)-((a.lastMessage||{}).at||0)||((b.user.online?1:0)-(a.user.online?1:0)));
+ const known=new Set(people.map(x=>x.user.id));
+ const suggestions=[...db.users].filter(x=>x.id!==u.id&&!known.has(x.id)&&!x.blocked)
+  .sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(person);
+ let unread=0;for(const x of stats.values())unread+=x.unread;
+ return{people:people.slice(0,60),suggestions,unread};}
+
 const staticCache=new Map();let _staticCacheBytes=0; /* v129 cap 48MB */
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
@@ -897,7 +977,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/youtube/search'){const q=clean(url.searchParams.get('q'),120);
    if(!q)return send(res,400,{error:'Write a song name'});
    try{const r=await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q),
-     {headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9','Cookie':'CONSENT=YES+cb; SOCS=CAI'}});
+     {signal:AbortSignal.timeout(8000),headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9','Cookie':'CONSENT=YES+cb; SOCS=CAI'}});
     const html=await r.text();const seen=new Set(),results=[];
     const re=/"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"[\s\S]{0,1200}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g;let m;
     while((m=re.exec(html))&&results.length<10){if(seen.has(m[1]))continue;seen.add(m[1]);
@@ -909,6 +989,15 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{results});}
    catch(e){return send(res,502,{error:'YouTube search failed'});}}
   if(p==='/api/ping'&&req.method==='GET'){return send(res,200,{ok:true,t:Date.now()});} /* v90 signal ping: tiny, no auth, no-store */
+  const dpm=/^\/api\/dp\/([a-z0-9]+)$/.exec(p);
+  if(dpm&&req.method==='GET'){const du=userById(dpm[1]);
+   const m=du&&/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(du.picture||''));
+   if(!m){res.writeHead(404,{'Cache-Control':'no-store'});return res.end();}
+   const buf=Buffer.from(m[2],'base64');
+   const etag='"dp-'+crypto.createHash('sha1').update(buf).digest('hex').slice(0,16)+'"';
+   const hd={'Content-Type':m[1],'Cache-Control':'public, max-age=86400, immutable','ETag':etag,'Content-Length':buf.length};
+   if(req.headers['if-none-match']===etag){res.writeHead(304,hd);return res.end();}
+   res.writeHead(200,hd);return res.end(buf);}
   if(p==='/api/catalog'){
    /* v129: catalog body ek dafa serialize+gzip, phir cache se seedha —
       har phone har load par poora catalog dobara nahi banta/gzip nahi
@@ -939,7 +1028,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(_gz)_ch['Content-Encoding']='gzip';
    const _out=_gz?global._catGz:global._catRaw;_ch['Content-Length']=_out.length;
    res.writeHead(200,_ch);return res.end(_out);}
-if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pub);
+if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pubLite);
    const rooms=roomsByHeat().slice(0,10).map(r=>roomCardView(r,u&&u.id));return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
    const devKey=deviceFromReq(req,b);
@@ -1015,18 +1104,11 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      outgoing:(()=>{const r=(db.cpRequests||[]).find(x=>x.fromId===u.id&&x.toId===t.id&&x.status==='pending');return r?cpRequestView(r):null;})()}:null});}
   if(p==='/api/dm/inbox'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
    repairCpVisibility();
-   const ids=new Set([...(u.following||[]),
-    ...db.users.filter(x=>(x.following||[]).includes(u.id)).map(x=>x.id),
-    ...(db.privateMessages||[]).filter(m=>m.fromId===u.id||m.toId===u.id).map(m=>m.fromId===u.id?m.toId:m.fromId)]);
-   let people=[...ids].map(id=>db.users.find(x=>x.id===id)).filter(Boolean).map(t=>dmPerson(u,t));
-   const known=new Set(people.map(x=>x.user.id));
-   const suggestions=[...db.users].filter(x=>x.id!==u.id&&!known.has(x.id)&&!x.blocked)
-    .sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(t=>dmPerson(u,t));
-   people.sort((a,b)=>((b.cpProposal?1:0)-(a.cpProposal?1:0))||((b.lastMessage||{}).at||0)-((a.lastMessage||{}).at||0)||(b.user.online-a.user.online));
-   return send(res,200,{people:people.slice(0,60),suggestions,unread:people.reduce((s,x)=>s+x.unread,0),cpIncoming:cpStateFor(u).incoming,cpState:cpStateFor(u)});}
+   const d=dmInboxData(u),cpS=cpStateFor(u);
+   return send(res,200,{people:d.people,suggestions:d.suggestions,unread:d.unread,cpIncoming:cpS.incoming,cpState:cpS});}
   const dmm=/^\/api\/dm\/([a-z0-9]+)$/.exec(p);
   if(dmm&&(req.method==='GET'||req.method==='POST')){if(!u)return send(res,401,{error:'Login required'});
-   const t=db.users.find(x=>x.id===dmm[1]);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
+   const t=userById(dmm[1]);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
    if(req.method==='GET'){const since=parseInt(url.searchParams.get('since')||'0',10);
     repairCpVisibility();
     let changed=false;for(const m of db.privateMessages||[])if(m.fromId===t.id&&m.toId===u.id&&!m.readAt){m.readAt=now();changed=true;}
@@ -1035,7 +1117,10 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const relG=relationOf(u,t);
     relG.cpThread=!!cpBondOf(u.id)&&cpPartnerId(cpBondOf(u.id),u.id)===t.id
      ||(db.cpRequests||[]).some(r=>((r.fromId===u.id&&r.toId===t.id)||(r.fromId===t.id&&r.toId===u.id))&&['pending','accepted'].includes(r.status));
-    return send(res,200,{user:pub(t),relation:relG,intimacy:dmIntimacy(u.id,t.id),messages:msgs,me:pub(u)});}
+    /* v132: poll (since>0, har 3s) par poora me (profilePhotos data-URLs
+     samet ~200KB) nahi bhejte — sirf pehli load par. Client d.me na ho
+     to purana me hi rakhta hai. */
+    return send(res,200,{user:{...pubLite(t),cp:cpViewFor(t.id)},relation:relG,intimacy:dmIntimacy(u.id,t.id),messages:msgs,...(since?{}:{me:pub(u)})});}
    const b=await readBody(req);const rel=relationOf(u,t);
    if(u.blocked||t.blocked)return send(res,403,{error:'Blocked by Owner'});
    const cpThread=!!cpBondOf(u.id)&&cpPartnerId(cpBondOf(u.id),u.id)===t.id
@@ -1864,6 +1949,6 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
-repairCpVisibility(); /* direct CP Lv10 seed + proposal PM backfill — startup par */
+repairCpVisibility(true); /* direct CP Lv10 seed + proposal PM backfill — startup par */
 server.requestTimeout=0;server.headersTimeout=60000;server.keepAliveTimeout=75000;server.timeout=0;
 server.listen(PORT,()=>console.log(`Sahil Khan Online listening on :${PORT}`));
