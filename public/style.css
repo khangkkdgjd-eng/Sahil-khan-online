@@ -3622,3 +3622,10 @@ body.kb-locked:has(.room-wrap),body.kb-locked #app:has(.room-wrap){height:var(--
 .room-content>.chat{touch-action:pan-y}
 .room-wrap,.room-stage{height:100vh;height:100svh;height:100lvh}
 body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
+
+/* v133 compact mic menu */
+.room-stage .seat-menu.mic-menu{width:min(164px,60vw);padding:4px;border-radius:14px}
+.room-stage .mic-menu .seat-menu-title{padding:5px 6px 4px;font-size:12px}
+.room-stage .mic-menu .seat-menu-item{gap:7px;padding:7px 8px;font-size:13px;border-radius:9px}
+.room-stage .mic-menu .mic-menu-ic{width:23px;height:23px;font-size:12px}
+.mic-invite-list{max-height:180px;overflow-y:auto}

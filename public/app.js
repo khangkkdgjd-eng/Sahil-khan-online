@@ -34,7 +34,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=132;
+const BUILD_VERSION=133;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -735,7 +735,7 @@ window.openRoomAdmins=()=>{if(!room)return;
  sheet(`<div class="opt-head"><span class="opt-head-logo">🛡️</span><div><h2>Room Admins</h2>
  <p>Owner kisi ko bhi Admin bana sakta hai</p></div></div>
  <div class="admin-explain">
-  <p><b>🛡️ Admin</b> — mic open/lock, mute/unmute, down, invite to mic.</p>
+  <p><b>🛡️ Admin</b> — mic open/lock, mute/unmute, down.</p>
   <p><b>⭐ Super Admin</b> — Admin wale sab kaam + YouTube change, Room Settings (mode), Theme, Notice, Kick. Super Admin <b>sirf ek</b> hota hai.</p>
   <p><b>👑 Owner</b> — sab se upar. Admin/Super sirf Owner bana sakta hai; Super Admin Owner se kam hai, Owner ko mute/kick/down nahi kar sakta.</p>
  </div>
@@ -1282,10 +1282,11 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
    <div class="seat-menu-title">🎤 Invite — Mic ${n}</div>
    <div class="mic-invite-list">${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)}${m.userId===me.id?' (Me)':''} ${lvBadge(m)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}</div>
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
- /* v126 Koni: seat menu chhota — sirf kaam ke 2-4 option.
+ /* v133 Koni: khaali mic chhota menu — Change Mic + Invite to mic + Close.
+    v126: seat menu chhota — sirf kaam ke 2-4 option.
     Sticker/Report/Admin/Lock/Up yahan se hate (Admin = Admins pill/Options,
     sticker = toolbar, lock = Settings). Khaali seat par aam member tap kare
-    to seedha mic par baithta hai (seatTap), menu sirf Admin+ ko Invite ke liye. */
+    Change Mic tap = seat change/baithna, Invite = member bulana. */
  const myRank=myRoomRank();
  const canModerate=!!occ&&(occ.userId===me.id||me.role==='owner'||(myRank>=1&&roomRankOfId(occ.userId)<myRank));
  const canKick=!!occ&&occ.userId!==me.id&&myRank>=2&&(me.role==='owner'||roomRankOfId(occ.userId)<myRank);
@@ -1294,7 +1295,7 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
   ...(canModerate?[[s.mic?'🔇':'🔊',s.mic?'Mute':'Unmute',"seatMenuDo('mute')"],
                    ['⬇️','Down mic',"seatMenuDo('down')"]]:[]),
   ...(canKick?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[])]
- :[['💌','Invite to mic','seatInviteOpen()']];
+ :[['🔄','Change Mic',"seatMenuDo('up')"],['💌','Invite to mic','seatInviteOpen()']];
  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
   <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName):s.locked?' • Locked':' • Empty'}</div>
   ${items.map(([ic,label,fn])=>`<button class="seat-menu-item" onclick="${fn}"><span class="mic-menu-ic">${ic}</span><span>${label}</span></button>`).join('')}
@@ -1308,6 +1309,11 @@ window.seatInviteOpen=async()=>{const n=window._seatMenu;const s=room.seats.find
   try{await navigator.clipboard.writeText(text);toast('Room invite copy ho gaya 💌');}
   catch(_){toast(text);}return;}
  window._seatInvite=true;refreshSeatMenu();};
+window.seatInvite=async(userId)=>{const n=window._seatMenu;
+ try{await seatPost(n,{action:'invite',userId});
+  const s=room.seats.find(x=>x.n===n);
+  window._seatMenu=null;window._seatInvite=false;
+  toast((s&&s.name?s.name:'Member')+' invited to mic '+n);refreshSeatMenu();patchRoomDom();syncRtc();}catch(e){toast(e.message)}};
 async function seatPost(n,payload){room=(await post(`/api/rooms/${room.id}/seat`,{seat:n,...payload})).room;}
 window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);if(!s)return;
  const isHost=myRoomRank()>=1;
@@ -1323,7 +1329,7 @@ window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find
   if(s.userId===me.id)return toast('Aap pehle se Mic '+n+' par hain 🎤');
   if(s.userId)return toast('Mic '+n+' par '+esc(s.name||'member')+' hai — khaali mic chunein');
   if(s.locked&&!isHost)return toast('Mic '+n+' locked hai — Admin se unlock karwayein');
-  payload={action:'take'};msg='Up mic '+n+' 🎤';}
+  payload={action:'take'};msg=(mySeat?'Mic change — ab Mic '+n+' 🎤':'Up mic '+n+' 🎤');}
  else if(kind==='down'){
   if(!s.userId){if(!mySeat)return toast('Aap mic par nahi hain — pehle Up mic karein');
    target=mySeat.n;}
@@ -1346,11 +1352,6 @@ window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find
   if(mineAfter&&mineAfter.mic&&!agoraActive)ensureMic().then(()=>syncRtc()).catch(()=>toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤'));
   else syncRtc();
  }catch(e){toast(e.message)}};
-window.seatInvite=async(userId)=>{const n=window._seatMenu;
- try{await seatPost(n,{action:'invite',userId});
-  const s=room.seats.find(x=>x.n===n);
-  window._seatMenu=null;window._seatInvite=false;
-  toast((s&&s.name?s.name:'Member')+' invited to mic '+n);refreshSeatMenu();patchRoomDom();syncRtc();}catch(e){toast(e.message)}};
 window.leaveSeat=async()=>{const mine=room.seats.find(s=>s.userId===me.id);if(!mine)return toast('You are not on a seat');
  try{await seatPost(mine.n,{action:'leave'});patchRoomDom();}catch(e){toast(e.message)}};
 window.editNotice=async()=>{if(myRoomRank()<2)return toast('Notice sirf Owner ya Super Admin badal sakta hai');const text=await askSheet({title:'Room Notice',icon:'bubble',label:'Notice for everyone in the room',value:room.notice||'',multiline:true,okText:'Save Notice'});if(text==null)return;
@@ -1992,9 +1993,9 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
 window.leaveRoom=async()=>{stopSong();stopRtc(true);window._lastRoomId=null;if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{const s=room&&room.seats.find(x=>x.n===n);
- /* v126: khaali seat = aam member seedha mic par baithe (Up menu se hata hai);
-    Admin/Super/Owner ko chhota Invite menu milega, list mein Me bhi hai. */
- if(s&&!s.userId&&myRoomRank()<1){window._seatMenu=n;window._seatInvite=false;seatMenuDo('up');return;}
+ /* v133 Koni: khaali mic tap = chhota menu (Change Mic + Invite + Close);
+    Change Mic = seated seat badle / audience baithe. Locked = toast. */
+ if(s&&!s.userId&&s.locked&&myRoomRank()<1)return toast('Mic '+n+' locked hai 🔒');
  window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
 window._pendingChats={};
 /* v80: mic seat par BIG shining emoji — pop, float, sparkles, sender pill.
