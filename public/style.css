@@ -4443,3 +4443,26 @@ body.fx-open .voice-status{display:none!important}
 .dm-av .vfr-mouthfire,.stack-av .vfr-mouthfire,.mic-menu-av .vfr-mouthfire,
 .gift-id-av .vfr-mouthfire,.mic-emoji-av .vfr-mouthfire{display:none}
 @media(prefers-reduced-motion:reduce){.vfr-mouthfire{display:none}}
+
+/* ===== v179: frame movement ZYADA jhoole + aag thoda KAM + animated stickers =====
+   Koni: frame khada lagta hai, movement zyada ho taake jhoolta nazar aaye.
+   Poora frame (aag samet) sway karega taake aag munh par hi rahe.
+   Aag v178 se thodi kam/chhoti, lekin munh se nikalti saaf dikhe. */
+.vfr-full{transform-origin:50% 58%;animation:vfrSwayBig 2.3s ease-in-out infinite alternate;will-change:transform}
+.vfr-full>img{animation:none}
+@keyframes vfrSwayBig{0%{transform:translate(-50%,-50%) rotate(-3.4deg) translateY(1.5%) scale(1)}
+ 50%{transform:translate(-50%,-50%) rotate(0deg) translateY(-1.8%) scale(1.045)}
+ 100%{transform:translate(-50%,-50%) rotate(3.4deg) translateY(1.5%) scale(1)}}
+.vfr-mouthfire{top:81%;width:50%;height:27%}
+.vfr-mouthfire .vfr-fire{filter:blur(.8px) drop-shadow(0 5px 11px rgba(255,45,0,.6))}
+.vfr-tongue{animation-name:vfrTongueSoft}
+@keyframes vfrTongueSoft{0%,8%{opacity:0;transform:scale(.3,.24) rotate(0)}
+ 20%{opacity:.72;transform:scale(.92,.98) rotate(-3deg)}
+ 38%{opacity:.64;transform:scale(.85,.9) rotate(2.4deg)}
+ 56%{opacity:.7;transform:scale(.94,.96) rotate(-2deg)}
+ 74%{opacity:.4;transform:scale(.74,.72) rotate(0)}
+ 88%,100%{opacity:0;transform:scale(.45,.4) rotate(0)}}
+.vfr-mouthfire .vfr-ember{width:5.5%;height:9%}
+/* animated WebP sticker khud move karta hai — CSS jhoolna band */
+.sme-cat.anim-live{animation:none}
+@media(prefers-reduced-motion:reduce){.vfr-full{animation:none}}
