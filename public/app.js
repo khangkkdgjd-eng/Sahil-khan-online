@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=114;
+const BUILD_VERSION=115;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2672,6 +2672,47 @@ function giftWallSection(key,title,cards,totalTypes,rerender){const showAll=wind
    <small class="wall-sender">${esc(top.user.name)}${c.senders.length>1?' +'+(c.senders.length-1)+' more':''}</small>`:''}
    </button>`;}).join('')||'<p class="hint dark-hint wall-empty">No gifts here yet — room mein gift milega to yahan dikhega</p>'}</div>
   ${cards.length>24?`<button class="wall-more" onclick="window._wallShowAll=window._wallShowAll||{};window._wallShowAll.${key}=!window._wallShowAll.${key};${rerender||'renderProfile()'}">${showAll?'Show less':'Show all '+cards.length+' gifts ›'}</button>`:''}`;}
+
+/* v115: compact gift wall — profile par sirf chhota summary strip + top 8 chhote icons,
+   lambi list profile par render nahi hoti (lag khatam). Detail tap par sheet mein lazy load. */
+function giftWallCompact(u,gifts,own){
+ const received=gifts.filter(g=>g.toId===u.id),sent=gifts.filter(g=>g.fromId===u.id);
+ const recCoins=received.reduce((a,g)=>a+(g.cost||0),0),sentCoins=sent.reduce((a,g)=>a+(g.cost||0),0);
+ const cards=buildGiftCards(received,gifts);
+ window._momGifts=gifts;window._giftWall={all:cards};
+ window._giftWallCtx={gifts,userId:u.id,name:u.name,own:!!own};
+ const top=cards.slice(0,8);
+ return `<section class="card gw-compact">
+  <div class="gw-head"><h3>🎁 Gift Wall</h3><button class="gw-view" onclick="openGiftWallSheet()">Details ›</button></div>
+  <div class="gw-strip">
+   <span class="gw-stat"><b>${recCoins.toLocaleString()}</b><small>coins received • ${received.length} gifts</small></span>
+   <span class="gw-stat"><b>${sentCoins.toLocaleString()}</b><small>coins sent • ${sent.length} gifts</small></span>
+  </div>
+  ${top.length?`<div class="gw-icons">${top.map((c,i)=>`<button class="gw-icon" onclick="giftWallDetail('all',${i})" title="${esc(c.gift)} ×${c.count}">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()}</b><small>${esc(c.gift)}</small></button>`).join('')}</div>`
+   :'<p class="hint dark-hint gw-empty">Abhi koi gift nahi mila</p>'}
+ </section>`;}
+window.openGiftWallSheet=(filter,shown)=>{
+ const ctx=window._giftWallCtx;if(!ctx)return toast('Gift record not found');
+ filter=filter||'all';shown=shown||20;
+ const gifts=ctx.gifts;
+ const list=gifts.filter(g=>filter==='all'?(g.toId===ctx.userId||g.fromId===ctx.userId):filter==='received'?g.toId===ctx.userId:g.fromId===ctx.userId);
+ const cards=buildGiftCards(list.filter(g=>g.toId===ctx.userId),gifts);
+ window._momGifts=gifts;window._giftWall={all:cards};
+ const recCoins=gifts.filter(g=>g.toId===ctx.userId).reduce((a,g)=>a+(g.cost||0),0);
+ const sentCoins=gifts.filter(g=>g.fromId===ctx.userId).reduce((a,g)=>a+(g.cost||0),0);
+ sheet(`<div class="gw-sheet"><h2>🎁 Gift Wall — ${esc(ctx.name)}</h2>
+  <div class="gw-strip"><span class="gw-stat"><b>${recCoins.toLocaleString()}</b><small>coins received</small></span>
+  <span class="gw-stat"><b>${sentCoins.toLocaleString()}</b><small>coins sent</small></span></div>
+  <div class="tabs">${[['all','All gifts'],['received','Received'],['sent','Sent']].map(x=>`<button class="${filter===x[0]?'on':''}" onclick="openGiftWallSheet('${x[0]}',20)">${x[1]}</button>`).join('')}</div>
+  ${cards.length?`<div class="gw-icons gw-icons-sheet">${cards.slice(0,24).map((c,i)=>`<button class="gw-icon" onclick="giftWallDetail('all',${i})" title="${esc(c.gift)} ×${c.count}">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()}</b><small>${esc(c.gift)}</small></button>`).join('')}</div>`:''}
+  <h3 class="full-record">${list.length} GIFT RECORDS</h3>
+  <div class="gift-record">${list.slice(0,shown).map(g=>`<button class="gift-record-row" onclick="giftBio(${gifts.indexOf(g)})">
+   ${giftArtHD(g.gift)}${avatarHtml(giftSender(g),'avatar mini-av')}<span class="gift-record-txt"><b>${esc(g.gift)} ×${g.qty||1}</b>
+   <small>${esc(g.fromName)} → ${esc(g.toName)}${g.roomName?' • '+esc(g.roomName):''}<br>${g.at?new Date(g.at).toLocaleString():''}</small></span>
+   <span class="gift-record-coins">${Number(g.cost||0).toLocaleString()} coins</span></button>`).join('')||'<p class="hint dark-hint">No record yet</p>'}</div>
+  ${list.length>shown?`<button class="gold" style="width:100%;margin-top:10px" onclick="openGiftWallSheet('${filter}',${shown+20})">Load more (${list.length-shown} bache)</button>`:''}
+ </div>`);};
+
 window.giftWallDetail=(key,i)=>{const c=(window._giftWall&&window._giftWall[key]||[])[i];if(!c)return toast('Gift record not found');
  const recs=c.records.map(idx=>(window._momGifts||[])[idx]).filter(Boolean);
  sheet(`<div class="gift-bio"><h2>${icon('gift','ic gold-ic')} ${esc(c.gift)}</h2>
@@ -2891,18 +2932,7 @@ async function renderProfile(){
   :`<button style="width:100%" onclick="claimOwner()">${icon('crown')} Owner claim (first time only)</button>`}
   <button style="width:100%;margin-top:8px" onclick="logout()">Logout</button>
  </section>
- <section class="card moments-wall">
-  <p class="hint dark-hint">${filtered.length} gift records • kisne kisko kya gift kiya — card par tap karein, poori detail khulegi</p>
-  <div class="tabs">${[['all','All gifts'],['received','Received'],['sent','Sent']].map(x=>
-   `<button class="${momFilter===x[0]?'on':''}" onclick="momFilter='${x[0]}';renderProfile()">${x[1]}</button>`).join('')}</div>
-  ${giftWallSection('room','Room gift',roomCards,totalTypes)}
-  ${giftWallSection('moments','Moments gift',momCards,totalTypes)}
-  <h3 class="full-record">FULL RECORD • ${filtered.length} GIFTS</h3>
-  <div class="gift-record">${filtered.slice(0,66).map(g=>`<button class="gift-record-row" onclick="giftBio(${gifts.indexOf(g)})">
-   ${giftArtHD(g.gift)}${avatarHtml(giftSender(g),'avatar mini-av')}<span class="gift-record-txt"><b>${esc(g.gift)} ×${g.qty||1}</b>
-   <small>${esc(g.fromName)} → ${esc(g.toName)}<br>${g.at?new Date(g.at).toLocaleString():''}</small></span>
-   <span class="gift-record-coins">${Number(g.cost||0).toLocaleString()} coins</span></button>`).join('')||'<p class="hint dark-hint">No record yet</p>'}</div>
- </section>
+ ${giftWallCompact(meD,mine,true)}
  <section class="card"><h2>${icon('trophy','ic gold-ic')} Leaderboard</h2>
   ${lb.top.map((u,i)=>`<p class="lb-row">${i+1}. <button class="lb-profile-btn" onclick="openUserProfile('${u.id}')" title="View profile">${avatarHtml(u,'avatar mini-av')} ${esc(u.name)}</button>
   <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)} — ${(u.points||0).toLocaleString()} pts
@@ -3095,14 +3125,8 @@ window.openUserProfile=async(id)=>{
    if(r.iHaveCp)return `<p class="hint center">💞 Aapka CP pehle se hai — ek banda, ek hi CP</p>`;
    if(r.theyHaveCp)return `<p class="hint center">💞 ${esc(u.name)} ka CP pehle se hai</p>`;
    return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="proposeCp('${u.id}')">💞 Make CP</button></div>`;})()}
-  <section class="card moments-wall user-gift-wall">
-   <h3 class="shine center">🎁 Gift Wall — ${esc(u.name)} ko mile gifts</h3>
-   <p class="hint dark-hint center">${received.length} gift records received • ${sent.length} sent — card par tap karein, kisne kab kya gift kiya poori detail khulegi</p>
-   ${giftWallSection('room','Room gift',roomCards,totalTypes,`openUserProfile('${u.id}')`)}
-   ${giftWallSection('moments','Moments gift',momCards,totalTypes,`openUserProfile('${u.id}')`)}
-   <h3 class="full-record">FULL RECORD • ${gifts.length} GIFTS</h3>
-   <div class="gift-record">${gifts.slice(0,66).map(recRow).join('')||'<p class="hint dark-hint">Abhi koi gift record nahi — pehla gift aap bhejein 🎁</p>'}</div>
-  </section></div>`);
+  ${giftWallCompact(u,gifts,false)}
+  </div>`);
  }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">'+esc(e.message)+'</p>');}};
 window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
  toast('Done ✓');openUserProfile(id);}catch(e){toast(e.message)}};
