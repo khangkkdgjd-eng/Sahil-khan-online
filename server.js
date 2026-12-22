@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=153; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=154; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -776,12 +776,25 @@ function roomView(r){applyAllMicLock(r);if(pruneRoomMembers(r))save();applyAllMi
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
-  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,giftSent:u.giftSent||0,xp:u.xp||0,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
+ /* v154 room member ranking (Koni): upar step-by-step NO.1,2,3...
+    Owner/Host pehle, phir badi purchasing ID (SVIP>VIP), phir bada
+    level, phir zyada gift bhejna (spend). Sirf asal room members,
+    duplicate ID ek hi baar. */
+ const _seenRank=new Set();
+ const rankedMembers=members.filter(m=>m&&m.userId&&m.displayId&&!_seenRank.has(m.userId)&&_seenRank.add(m.userId)).slice().sort((a,b)=>
+  ((b.role==='owner'?1:0)-(a.role==='owner'?1:0))||
+  ((b.userId===r.ownerId?1:0)-(a.userId===r.ownerId?1:0))||
+  ((b.svip||0)-(a.svip||0))||((b.vip||0)-(a.vip||0))||
+  ((b.level||0)-(a.level||0))||((b.giftSent||0)-(a.giftSent||0))||
+  ((b.xp||0)-(a.xp||0))||((b.online?1:0)-(a.online?1:0))||
+  String(a.displayId).localeCompare(String(b.displayId),undefined,{numeric:true})
+ ).map((m,i)=>({userId:m.userId,name:m.name,displayId:m.displayId,role:m.role,roomRole:m.roomRole,vip:m.vip||0,svip:m.svip||0,level:m.level||0,giftSent:m.giftSent||0,picture:m.picture,customDp:!!m.customDp,equipped:m.equipped||{},online:!!m.online,away:!!m.away,seat:m.seat||null,rankNo:i+1}));
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
  memberCount:members.length,insideCount:members.length,onlineCount:onlineMembers.length,awayCount:members.filter(m=>m.away).length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
  seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
- seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,allMicLocked:!!r.allMicLocked,members,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
+ seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,allMicLocked:!!r.allMicLocked,members,rankedMembers,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
 /* v129 slim room card (home/leaderboard list): pehle har room ka FULL
    roomView jata tha — saare members, seats, admins, YouTube aur custom
    theme ki poori photo (data URL) har card ke saath. Ab sirf card ko
