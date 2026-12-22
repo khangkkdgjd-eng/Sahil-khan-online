@@ -3603,3 +3603,9 @@ body{overscroll-behavior-y:none}
 input,textarea,select{font-size:16px}
 .chat-input input,.dm-input input,.home-search{font-size:16px}
 button{touch-action:manipulation}
+
+/* v130 click blocker fix: fx video clicks nahi rokega, sirf Skip/Close */
+#fx-overlay{pointer-events:none!important}
+#fx-overlay .fx-close,#fx-overlay .fx-skip{pointer-events:auto!important}
+button,a,[onclick]{touch-action:manipulation}
+@media (max-width:640px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}

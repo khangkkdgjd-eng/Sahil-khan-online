@@ -34,7 +34,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=129;
+const BUILD_VERSION=130;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1068,7 +1068,7 @@ function connectRoomEvents(id){
   if(_ev.readyState===2){const wait=Math.min(5000,1000*Math.pow(2,window._eventsRetry||0));window._eventsRetry=(window._eventsRetry||0)+1;
    setTimeout(()=>{if(room&&room.id===id&&events===_ev)connectRoomEvents(id);},wait);}};
  startVoiceWatchdog();}
-window.joinRoom=async(id,pw)=>{if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
+window.joinRoom=async(id,pw)=>{window._roomEnteredAt=Date.now();if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
 catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
  connectRoomEvents(id);
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
@@ -1358,7 +1358,7 @@ async function agoraPublishSync(){
   if(myMicOn()){
    if(!agoraTrack){
     agoraTrack=await AgoraRTC.createMicrophoneAudioTrack({AEC:true,ANS:true,AGC:true,
-     encoderConfig:{sampleRate:48000,bitrate:64,stereo:false}}); /* HD voice, kam net par Agora khud adapt karta hai */
+     encoderConfig:{sampleRate:48000,bitrate:48,stereo:false}}); /* HD voice, kam net par Agora khud adapt karta hai */
     agoraMicError=null;}
    await agoraTrack.setEnabled(true);
    if(!agoraPublished){await agoraClient.publish(agoraTrack);agoraPublished=true;}
@@ -1372,6 +1372,7 @@ async function agoraSubscribe(user){
  }catch(_){}}
 async function syncAgora(){
  if(!room||!me)return false;
+ if(!window.AgoraRTC&&!agoraJoining&&Date.now()-(window._roomEnteredAt||0)<1500){setTimeout(()=>{if(room)syncRtc();},1600);return false;} /* v130 SDK parse clicks na roke */
  if(agoraActive&&agoraRoomId===room.id){agoraPublishSync();return true;}
  if(agoraJoining)return agoraJoining;
  if(Date.now()<agoraRetryAt)return false;
@@ -1380,7 +1381,7 @@ async function syncAgora(){
   let client=null;
   try{
    const d=await api(`/api/rooms/${rid}/agora`);
-   if(!d||!d.enabled||!d.token){agoraRetryAt=Date.now()+20000;return false;} /* certificate nahi — purani voice fallback */
+   if(!d||!d.enabled||!d.token){agoraRetryAt=Date.now()+60000;return false;} /* certificate nahi — purani voice fallback */
    await loadAgoraSdk();
    if(!room||room.id!==rid)return false;
    /* double voice na ho: purane peers + relay + purana mic band */
@@ -1401,7 +1402,7 @@ async function syncAgora(){
     if(agoraClient!==client)return;
     if(cur==='DISCONNECTED'&&agoraActive){agoraActive=false;agoraPublished=false;
      agoraRetryAt=Date.now()+3000;syncRtc();}}); /* gir jaye to purani voice + dobara Agora try */
-   try{client.enableAudioVolumeIndicator();}catch(_){}
+   try{client.enableAudioVolumeIndicator(1000);}catch(_){}
    await client.join(d.appId,d.channel,d.token,d.uid);
    if(!room||room.id!==rid){try{await client.leave();}catch(_){}return false;}
    agoraActive=true;agoraRoomId=rid;agoraUid=d.uid;agoraPublished=false;
@@ -1410,7 +1411,7 @@ async function syncAgora(){
    await agoraPublishSync();
    return true;
   }catch(e){
-   agoraActive=false;agoraPublished=false;agoraRetryAt=Date.now()+15000;
+   agoraActive=false;agoraPublished=false;agoraRetryAt=Date.now()+45000;
    if(client){try{await client.leave();}catch(_){}if(agoraClient===client)agoraClient=null;}
    if(agoraTrack){try{agoraTrack.close();}catch(_){}agoraTrack=null;}
    if(myMicOn()&&room&&room.id===rid)ensureMic().catch(()=>{}); /* fallback voice ke liye mic wapas */
