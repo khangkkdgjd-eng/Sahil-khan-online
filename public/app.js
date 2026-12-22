@@ -47,7 +47,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=159;
+const BUILD_VERSION=160;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -848,6 +848,7 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  ${tile('gift','Gift','openGifts()','#f59e0b')}
  ${tile('game','Greedy',"openRoomGame('greedy')",'#f97316')}
  ${tile('spark','Settings','openRoomSettings()','#facc15')}
+ ${tile('home','Room Mode','openRoomSettings()','#38bdf8')}
  ${tile('crown','Admins','openRoomAdmins()','#f59e0b')}
  ${tile('guitar','Music','openAudioPlayer()','#db2777')}
  ${tile('palette','Theme','openThemes()','#a855f7')}
@@ -1011,6 +1012,8 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
  st.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
   <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep</b></button>
+  <button class="room-menu-item" onclick="closeRoomMenu();openRoomSettings()"><span class="room-menu-circle">🔄</span><b>Mode</b></button>
+  <button class="room-menu-item" onclick="closeRoomMenu();toggleMicEmojiPanel(null)"><span class="room-menu-circle">😊</span><b>Stickers</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
   <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Exit</b></button>
  </div></div>`);};
@@ -1369,9 +1372,8 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     <!-- v151: Share three-dot menu mein, Admins Settings/Options mein — upar jagah saaf -->
   </div>
   <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
-   <div class="yt-searchbar"><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">🔍</button></div></div>
-   <div class="row yt-controls"><button class="gold yt-ctl-btn" onclick="ytPlay(true)" ${myRoomRank()>=2?'':'disabled'}>▶ Play</button><button class="yt-ctl-btn" onclick="ytStop()" ${myRoomRank()>=2?'':'disabled'}>⏹ Stop</button>
+  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}</div>
+   <div class="yt-controls"><div class="yt-searchbar"><input id="yt-input" placeholder="${myRoomRank()>=2?'Search song':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">🔍</button></div><button class="gold yt-ctl-btn" onclick="ytPlay(true)" ${myRoomRank()>=2?'':'disabled'} aria-label="Play">▶</button><button class="yt-ctl-btn yt-stop-btn" onclick="ytStop()" ${myRoomRank()>=2?'':'disabled'} aria-label="Stop">⏹</button>
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
@@ -2430,14 +2432,14 @@ window.toggleMicEmojiPanel=(ev,presetTarget)=>{if(ev)ev.stopPropagation();
  if(presetTarget)window._micEmojiTarget=presetTarget;
  const p=document.createElement('div');p.id='room-emoji-panel';p.className='emoji-panel room-emoji-panel mic-emoji-panel';
  p.innerHTML=micEmojiPanelHtml();p.addEventListener('click',e=>e.stopPropagation());
- document.body.appendChild(p);window._emojiPanelOpen=true;
+ document.body.appendChild(p);window._emojiPanelOpen=true;window._emojiOpenedAt=Date.now();
  const b=document.querySelector('.dock-emoji');if(b)b.classList.add('on');};
 window.sendMicEmoji=async(s)=>{if(!room)return;
  const to=window._micEmojiTarget||me.id;
  try{await post(`/api/rooms/${room.id}/sticker`,{sticker:s,toUserId:to,micEmoji:true});
   closeEmojiPanel();}
  catch(e){toast(e.message)}};
-document.addEventListener('click',e=>{if(window._emojiPanelOpen&&!e.target.closest('#room-emoji-panel,.dock-emoji'))closeEmojiPanel();});
+document.addEventListener('click',e=>{if(window._emojiPanelOpen&&Date.now()-(window._emojiOpenedAt||0)>350&&!e.target.closest('#room-emoji-panel,.dock-emoji,.tb-sticker'))closeEmojiPanel();});
 window.pickEmoji=(e,inputId)=>{const i=$(inputId);if(!i)return;
  const a=i.selectionStart??i.value.length,b=i.selectionEnd??i.value.length;
  i.value=i.value.slice(0,a)+e+i.value.slice(b);

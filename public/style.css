@@ -3962,3 +3962,88 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .worn-frame{box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
 .worn-frame::before,.worn-frame::after,.vip-shine-ring,.vfr-shine{display:none!important}
 .user-profile-dp .dp-wrap{background:none;box-shadow:none}
+
+/* ===== v160: YouTube room professional one-screen (Koni screenshot) —
+   screen thoda upar, search bar screen ke overlay se hat kar screen ke
+   NEECHE chhoti saaf patti mein (search + Play + Stop + volume ek row),
+   seats/events/chat compact taake poori toolbar (Chat/Mail/Options/
+   Mic/Speaker/Sticker/Gift) ek hi screen par dikhe — pehle toolbar
+   screen se neeche chala jata tha, is liye Room Mode (Options/Settings)
+   aur emoji/sticker nazar hi nahi aate thay. Approved look wahi. ===== */
+.yt-room .room-content{padding-top:2px;gap:0}
+.yt-room .pro-room-top{padding-top:2px}
+.yt-room .pro-host-card{min-height:66px}
+.yt-room .pro-host-dp{width:72px;height:58px}
+.yt-room .pro-host-av{width:54px;height:54px}
+.yt-room .pro-trophy{top:36px}
+.yt-room .pro-dots{top:24px}
+.yt-room .pro-room-sub{padding-top:1px}
+.yt-room .ranked-img{width:22px;height:22px}
+.yt-room .yt-box{margin:2px 0 0}
+.yt-room .yt-screen{border-radius:14px}
+.yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{max-height:24lvh}
+/* search + controls: screen ke neeche ek chhoti professional patti */
+.yt-room .yt-controls{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:nowrap}
+.yt-room .yt-searchbar{position:static;flex:1 1 auto;min-width:0;width:auto;max-width:none;height:34px;
+ padding:2px 2px 2px 11px;gap:3px;background:rgba(255,255,255,.95);
+ border:1.5px solid rgba(251,191,36,.85);border-radius:999px;
+ box-shadow:0 4px 12px rgba(0,0,0,.4);transition:none}
+.yt-room .yt-searchbar:focus-within{width:auto;max-width:none}
+.yt-room .yt-searchbar input{flex:1;min-width:0;width:auto;margin:0;padding:3px 2px;
+ font-size:12.5px;height:26px;color:#333}
+.yt-room .yt-searchbar button{flex:none;width:27px;height:27px;padding:0;border-radius:50%;
+ font-size:12.5px;line-height:1;display:flex;align-items:center;justify-content:center}
+.yt-room .yt-controls .yt-ctl-btn{flex:none;width:34px;height:34px;padding:0;border-radius:50%;
+ font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+.yt-room .yt-controls .yt-stop-btn{background:rgba(20,8,40,.78);color:#fff;
+ border:1.5px solid rgba(255,255,255,.4)}
+.yt-room .yt-controls .yt-volume{flex:0 1 118px;min-width:0;width:auto;margin:0;
+ padding:3px 8px 3px 4px;gap:3px;border-radius:999px;background:rgba(10,4,24,.55)}
+.yt-room .yt-volume input[type=range]{flex:1;min-width:0;height:16px;margin:0}
+.yt-room .yt-vol-btn{padding:1px 2px;font-size:12px}
+.yt-room .yt-volume b{min-width:28px;font-size:10.5px;text-align:right}
+.yt-room .yt-results{margin-top:4px;max-height:15lvh}
+/* seats compact — DP phir bhi saaf badi, naam neeche */
+.yt-room .seats{gap:4px 4px;margin:4px 0 0}
+.room-stage.yt-room .seats .seat .face,.room-stage.yt-room .seats .seat-av{width:44px;height:44px}
+.room-stage.yt-room .seats .seat.taken .face,.room-stage.yt-room .seats .seat.taken .seat-av{width:50px;height:50px}
+.yt-room .seat.taken .seat-name{margin-top:8px}
+.yt-room .seat:not(.taken) .seat-name{margin-top:3px}
+/* zyada seats (11-20) par aur compact, toolbar phir bhi screen par */
+.room-stage.yt-room .seats.seats-d2 .seat .face,.room-stage.yt-room .seats.seats-d2 .seat-av{width:38px;height:38px}
+.room-stage.yt-room .seats.seats-d2 .seat.taken .face,.room-stage.yt-room .seats.seats-d2 .seat.taken .seat-av{width:46px;height:46px}
+.room-stage.yt-room .seats.seats-d3 .seat .face,.room-stage.yt-room .seats.seats-d3 .seat-av{width:33px;height:33px}
+.room-stage.yt-room .seats.seats-d3 .seat.taken .face,.room-stage.yt-room .seats.seats-d3 .seat.taken .seat-av{width:40px;height:40px}
+.yt-room:has(.seats-d2) .yt-screen iframe.yt,.yt-room:has(.seats-d2) .yt-screen .yt-empty{max-height:17lvh}
+.yt-room:has(.seats-d3) .yt-screen iframe.yt,.yt-room:has(.seats-d3) .yt-screen .yt-empty{max-height:12lvh}
+/* Events patti patli — ek line mein */
+.yt-room .mic-level{margin:1px 2px 0;min-height:0}
+.yt-room .treasure-box{width:auto;display:flex;align-items:center;gap:4px;margin:0}
+.yt-room .treasure-box .treasure-chest{width:34px;height:26px;border-radius:8px;margin:0}
+.yt-room .treasure-box .treasure-pct{margin-top:0;font-size:10px;padding:0 6px}
+.yt-room .treasure-box small{font-size:10.5px;font-weight:800;color:#ffe27a;text-shadow:0 1px 4px #000}
+.yt-room .demo-chat-tabs{margin:1px 0 0}
+.yt-room .room-content>.chat{min-height:34px;margin:2px 0}
+.yt-room .room-chatbar{margin-top:3px}
+.yt-room .room-chatbar input{height:31px}
+.yt-room .room-chatbar .dock-send{width:33px;height:33px}
+.yt-room .room-toolbar{margin-top:4px}
+.yt-room .tb-btn{width:42px;height:42px}
+.yt-room .tb-gift{width:48px;height:48px}
+@media(max-width:380px){
+ .yt-room .yt-controls .yt-volume{flex-basis:96px}
+ .yt-room .yt-volume b{display:none}
+ .yt-room .tb-btn{width:39px;height:39px}
+ .yt-room .tb-gift{width:45px;height:45px}}
+@media(max-height:700px){
+ .yt-room .pro-host-card{min-height:60px}
+ .yt-room .pro-host-av{width:48px;height:48px}
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{max-height:21lvh}
+ .room-stage.yt-room .seats .seat .face,.room-stage.yt-room .seats .seat-av{width:40px;height:40px}
+ .room-stage.yt-room .seats .seat.taken .face,.room-stage.yt-room .seats .seat.taken .seat-av{width:46px;height:46px}}
+/* three-dot menu ab 6 item (Share/Keep/Mode/Stickers/Admins/Exit) —
+   chhoti screen par bhi ek line mein fit */
+.room-menu{flex-wrap:nowrap}
+@media(max-width:420px){.room-menu{gap:6px;padding-left:8px;padding-right:8px}
+ .room-menu-item{min-width:46px;font-size:10.5px}
+ .room-menu-circle{width:42px;height:42px;font-size:17px}}
