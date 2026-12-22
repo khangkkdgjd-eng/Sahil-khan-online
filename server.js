@@ -62,7 +62,7 @@ const explicitOffline=new Set(); /* Exit/Logout = foran offline, grace nahi */
 function touchPresence(u,persist){if(!u)return;const t=now();explicitOffline.delete(u.id);presence.set(u.id,t);u.lastSeen=t;if(persist)save();}
 function isOnline(u){if(!u||explicitOffline.has(u.id))return false;const ts=presence.get(u.id)||u.lastSeen||0;return !!ts&&now()-ts<ONLINE_GRACE_MS;}
 function send(res,code,body,type){res.writeHead(code,{'Content-Type':type||'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(type?body:JSON.stringify(body));}
-function readBody(req){return new Promise(r=>{let s='',big=false;req.on('data',c=>{if(big)return;s+=c;if(s.length>3e6){big=true;s='';}});req.on('end',()=>{if(big)return r({__tooBig:true});try{r(JSON.parse(s||'{}'))}catch(_){r({})}});req.on('error',()=>r({}));});}
+function readBody(req,limit){limit=limit||3e6;return new Promise(r=>{let s='',big=false;req.on('data',c=>{if(big)return;s+=c;if(s.length>limit){big=true;s='';}});req.on('end',()=>{if(big)return r({__tooBig:true});try{r(JSON.parse(s||'{}'))}catch(_){r({})}});req.on('error',()=>r({}));});}
 // VIP/SVIP by points (recharge+gifting)
 /* VIP exact screenshot prices (golds/30 days): VIP2 100000, VIP3 300000,
    VIP4 750000 (renew 600000), VIP5 1350000 (renew 1080000),
@@ -1442,9 +1442,36 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!tr.members.includes(u.id))tr.members.push(u.id);save();return send(res,200,{tribe:tr});}
    const tr={id:id(),name:clean(b.name,60)||u.name+' Tribe',ownerId:u.id,ownerName:u.name,members:[u.id],at:now()};
    db.tribes.push(tr);save();return send(res,200,{tribe:tr});}
-  if(p==='/api/report'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   db.reports.push({id:id(),userId:u.id,name:u.name,text:clean(b.text,500),status:'open',at:now()});save();
-   return send(res,200,{ok:true});}
+  if(p==='/api/report'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req,14e6);
+   if(b.__tooBig)return send(res,413,{error:'Proof too big — photos compress karo, video 30 second / chhoti rakho'});
+   /* v102 Report ID with proof: 3 photos + 30s video + voice + reason.
+      No auto-ban — Owner proof dekh kar Accept (strike ban) / Reject fake. */
+   const target=b.targetId?db.users.find(x=>x.id===b.targetId||x.displayId===String(b.targetId)):null;
+   if(b.targetId&&!target)return send(res,404,{error:'Reported member not found'});
+   if(target&&target.id===u.id)return send(res,400,{error:'Apni ID report nahi kar sakte'});
+   const photos=Array.isArray(b.photos)?b.photos.slice(0,3):[];
+   for(const ph of photos)if(typeof ph!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(ph)||ph.length>900000)
+    return send(res,400,{error:'Photo proof invalid ya boht bada hai (max 3 photos)'});
+   let video=null;
+   if(b.video&&b.video.data){const d=String(b.video.data),dur=Number(b.video.duration)||0;
+    if(!/^data:video\/(mp4|webm|quicktime);base64,/.test(d))return send(res,400,{error:'Video proof invalid hai'});
+    if(dur>31)return send(res,400,{error:'Video sirf 30 second tak — chhoti clip bhejein'});
+    if(d.length>8500000)return send(res,413,{error:'Video boht bada hai — 30 second ki chhoti/compressed clip bhejein'});
+    video={data:d,duration:Math.round(dur*10)/10};}
+   let voice=null;
+   if(b.voice&&b.voice.data){const d=String(b.voice.data),dur=Number(b.voice.duration)||0;
+    if(!/^data:audio\//.test(d)||d.length>1600000||dur>65)return send(res,400,{error:'Voice proof invalid/bada hai (max 60 second)'});
+    voice={data:d,duration:Math.round(dur*10)/10};}
+   const text=clean(b.text,1000);
+   if(target&&!text&&!photos.length&&!video&&!voice)return send(res,400,{error:'Reason likhein ya proof (photo/video/voice) lagayein'});
+   const rep={id:id(),userId:u.id,name:u.name,displayId:u.displayId,text,
+    reason:clean(b.reason,60)||(target?'abuse':'issue'),status:'open',at:now(),
+    kind:target?'user-report':'issue',targetId:target?target.id:null,
+    targetName:target?target.name:'',targetDisplayId:target?target.displayId:'',
+    roomId:clean(b.roomId,40),photos,video,voice};
+   db.reports.push(rep);db.audit=db.audit||[];
+   db.audit.unshift({action:'report-proof '+(target?'ID '+target.displayId+' '+target.name:'issue')+' by ID '+u.displayId+' photos '+photos.length+(video?' video '+video.duration+'s':'')+(voice?' voice':''),at:now(),kind:'report',to:target?target.displayId:''});
+   saveNow();return send(res,200,{ok:true,reportId:rep.id,message:'Report proof ke saath Owner ko gaya — Owner check karke faisla karega'});}
   // owner
   if(p==='/api/owner/claim'&&req.method==='POST'){if(!u||u.guest)return send(res,403,{error:'Create an email account first'});
    if(db.users.some(x=>x.role==='owner'))return send(res,409,{error:'Owner already claimed'});
@@ -1557,6 +1584,23 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(p==='/api/owner/celebrity'){const c=(db.celebrity||[]).find(x=>x.id===b.id);
     if(b.action==='delete')db.celebrity=db.celebrity.filter(x=>x.id!==b.id);
     else if(c&&b.price)c.price=parseInt(b.price,10)||2000;save();return send(res,200,{ok:true});}
+   if(p==='/api/owner/report/decide'){/* v102 Accept=strike ban, Reject fake=no ban */
+    const r=db.reports.find(x=>x.id===b.id);if(!r)return send(res,404,{error:'Report not found'});
+    if(r.status!=='open')return send(res,409,{error:'Report pehle decide ho chuka hai: '+r.status});
+    db.audit=db.audit||[];
+    if(b.decision==='accept'){const t=r.targetId?db.users.find(x=>x.id===r.targetId):null;
+     if(!t)return send(res,400,{error:'Is report mein target ID nahi — Resolve karein'});
+     if(deviceExempt(t))return send(res,400,{error:'Owner/Muskan exempt hain — ban nahi lagega'});
+     const mins=punishModeration(t,null,{reason:'report-proof',hit:r.reason||'report'},r.text||'');
+     r.status='accepted';r.decidedAt=now();r.banMins=mins;
+     db.audit.unshift({action:'report-accepted ID '+t.displayId+' '+t.name+' '+(mins<0?'PERMANENT':mins+'min')+' strike '+t.modStrikes,at:now(),kind:'report-accept',to:t.displayId});
+     saveNow();return send(res,200,{ok:true,status:r.status,mins,permanent:mins<0,strikes:t.modStrikes});}
+    if(b.decision==='reject'){const reporter=db.users.find(x=>x.id===r.userId);
+     if(reporter)reporter.fakeReports=(reporter.fakeReports||0)+1;
+     r.status='rejected-fake';r.decidedAt=now();
+     db.audit.unshift({action:'report-rejected-fake '+(r.targetDisplayId?'ID '+r.targetDisplayId:'')+' reporter ID '+(r.displayId||'')+' fake-count '+(reporter?reporter.fakeReports:0),at:now(),kind:'report-reject',to:r.targetDisplayId||''});
+     saveNow();return send(res,200,{ok:true,status:r.status,fakeReports:reporter?reporter.fakeReports:0});}
+    return send(res,400,{error:'Decision accept ya reject ho'});}
    if(p==='/api/owner/report/resolve'){const r=db.reports.find(x=>x.id===b.id);if(r)r.status='resolved';save();
     return send(res,200,{ok:true});}}
   const file=p==='/'?'index.html':(p==='/download'||p==='/app')?'download.html':p==='/apk'?'sahil-khan.apk':p.replace(/^\//,'');
