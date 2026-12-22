@@ -3675,3 +3675,28 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .rose-fly-names b{max-width:32vw;overflow:hidden;text-overflow:ellipsis;color:#ffe9a8}
 .rose-fly-names u{text-decoration:none;color:#ffd1e3}
 @media(prefers-reduced-motion:reduce){.rose-fly.landed img,.rose-fly.landed .rf-p,.rose-fly.landed .rose-fly-ring{animation:none}}
+
+/* v144: three-dot menu chhota (bade circle screen se bahar ja rahe thay),
+   room share sheet + top share button, DM room-invite card */
+.room-menu{gap:14px;padding:16px 14px calc(74px + env(safe-area-inset-bottom));max-width:100vw;box-sizing:border-box}
+.room-menu-item{font-size:12px;gap:5px;min-width:56px}
+.room-menu-circle{width:48px;height:48px;border-width:2px;box-shadow:0 0 14px rgba(253,224,71,.8),0 6px 16px rgba(0,0,0,.5)}
+.room-menu-circle .ic{width:22px;height:22px}
+@media(max-width:420px){.room-menu{gap:10px}.room-menu-circle{width:46px;height:46px}.room-menu-item{min-width:52px;font-size:11.5px}}
+.pro-sub-btns{display:inline-flex;gap:6px;justify-self:end;align-items:center}
+.pro-share{background:linear-gradient(135deg,#06b6d4,#0369a1);color:#fff;border:1px solid #a5f3fc;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+.pro-share:active{transform:scale(.95)}
+.share-sheet .share-search{margin:6px 0 8px}
+.share-list{max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.share-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.share-row-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.share-row-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-row-main small{opacity:.85}
+.share-send{flex:none;border:none;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer;color:#3a2400;background:linear-gradient(90deg,#ffe27a,#f59e0b)}
+.share-send.done{background:#14532d;color:#bbf7d0;cursor:default}
+.share-send:disabled{opacity:.75}
+.share-foot{display:flex;gap:8px;margin-top:12px}
+.share-foot button{flex:1;padding:11px;border-radius:12px;font-weight:800;cursor:pointer}
+.dm-room-invite{display:flex;flex-direction:column;gap:5px;min-width:190px}
+.dm-room-invite small{opacity:.85}
+.dm-join-room{margin-top:4px;padding:10px;border:none;border-radius:12px;font-weight:900;cursor:pointer}

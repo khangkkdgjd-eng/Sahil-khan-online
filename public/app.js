@@ -8,6 +8,7 @@ for(const _sn of['localStorage','sessionStorage']){try{const _s=window[_sn];
   getItem:k=>_m.has(k)?_m.get(k):null,setItem:(k,v)=>{_m.set(k,String(v));},
   removeItem:k=>{_m.delete(k);},clear:()=>_m.clear(),
   key:i=>[..._m.keys()][i]||null,get length(){return _m.size;}}});}catch(__){}}}
+const SK_SESSION=(()=>{try{let v=sessionStorage.getItem('sk_sess');if(!v){v='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);sessionStorage.setItem('sk_sess',v);}return v;}catch(_){return 's'+Math.random().toString(36).slice(2,10);}})();
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let me=null,cat=null,cpIncoming=[],view='home',homeTab='Party',room=null,events=null,game=null,gameTimer=null,lang=localStorage.getItem('sk_lang')||'en';
 /* v109 room speaker off (sirf apne liye, session bhar yaad) — mic par asar nahi */
@@ -34,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=143;
+const BUILD_VERSION=144;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -155,7 +156,7 @@ async function api(p,o={}){const method=(o.method||'GET').toUpperCase();
    try{const{timeout:_t,retry:_r,noDedupe:_n,attempts:_a,...fetchOpts}=o;
     const r=await fetch(p,{credentials:'same-origin',...fetchOpts,
      signal:ctl?ctl.signal:undefined,
-     headers:{'Content-Type':'application/json','x-device-id':DEVICE_ID,
+     headers:{'Content-Type':'application/json','x-device-id':DEVICE_ID,'x-sk-session':SK_SESSION,
       ...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
     const d=await r.json().catch(()=>({}));
     if(r.ok)return d;
@@ -666,7 +667,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=143',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=144',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -724,7 +725,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=143" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=144" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -735,11 +736,11 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  document.body.classList.add('fx-open'); /* fx video ke dauran peeche ki animations pause — video smooth */
  const close=()=>{clearTimeout(e._t);stopFxMusic();e.hidden=true;e.innerHTML='';document.body.classList.remove('fx-open');};
  const sk=e.querySelector('.fx-skip');if(sk)sk.onclick=ev=>{ev.stopPropagation();close();};
- if(!isEntry&&!song)startFxMusic(title); /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
+ /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=143';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=144';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -944,9 +945,53 @@ window.partyDice=()=>partySay('Dice rolled: '+(1+Math.floor(Math.random()*6)));
 window.partyLucky=()=>{const m=room.members[Math.floor(Math.random()*room.members.length)];
  partySay('Lucky Winner: '+(m?m.name:'—'));};
 window.partyVote=async()=>{const q=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'});if(q)partySay('Vote: '+q+' (reply Yes / No)');};
-window.shareRoom=async()=>{if(!room)return;const txt='Join my Sahil Khan room: '+room.name+' '+location.origin;
+/* v144 room share: doston (follow/friends) ki list, tap = PM room invite.
+   Seat/mic chhode baghair sheet room ke upar khulti hai. Copy/native share
+   neeche chhote button mein bhi hai. */
+window.shareRoom=async()=>{if(!room)return;const rid=room.id,rname=room.name;
+ sheet(`<div class="share-sheet"><div class="opt-head"><span class="opt-head-logo">💌</span>
+  <div><h2>Share Room</h2><p>${esc(rname)} — dost ko tap karke invite bhejein</p></div></div>
+  <div class="dm-search share-search"><span>🔍</span>
+   <input id="share-q" placeholder="Search friend by name or ID" oninput="shareFilter(this.value)"></div>
+  <main id="share-list" class="share-list"><p class="dm-loading">Friends load ho rahe hain…</p></main>
+  <div class="share-foot">
+   <button onclick="shareCopyLink()">🔗 Copy Link</button>
+   <button onclick="shareNative()">📤 More Apps</button></div></div>`);
+ try{const d=await api('/api/dm/inbox');
+  const people=[...(d.people||[])].filter(p=>p.user&&p.user.id!==me.id)
+   .sort((a,b)=>((b.relation.friend?2:b.relation.following||b.relation.follower?1:0)-(a.relation.friend?2:a.relation.following||a.relation.follower?1:0))
+    ||((b.user.online?1:0)-(a.user.online?1:0)));
+  window._sharePeople=people;window._shareRoomId=rid;
+  const el=$('share-list');if(el)el.innerHTML=shareListHtml(people);
+ }catch(e){const el=$('share-list');if(el)el.innerHTML=`<p class="hint center">Friends load nahi hue — <button class="small gold" onclick="shareRoom()">↻ Dobara try karein</button></p>`;}};
+function shareListHtml(people){
+ if(!people.length)return`<div class="dm-empty"><div>👥</div><b>Abhi koi friend nahi</b>
+  <p>Messages mein member ko Follow karein, phir yahin se room share hoga. Ya neeche Copy Link se bhejein.</p></div>`;
+ return people.map(p=>{const u=displayUser(p.user),r=p.relation||{};
+  const inRoom=room&&(room.members||[]).some(m=>m.userId===u.id);
+  const tag=r.friend?'Friend ✓':r.follower?'Followed you':'Following';
+  return `<div class="share-row">${dmAvatar(u,'avatar dm-av')}
+   <span class="share-row-main"><b>${esc(u.name)}</b>
+    <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${u.online?'● Online':'○ Offline'} • ID ${esc(u.displayId||'')} • ${tag}</small></span>
+   <button class="share-send ${inRoom?'done':''}" id="share-btn-${u.id}" ${inRoom?'disabled':''}
+    onclick="shareToFriend('${u.id}',this)">${inRoom?'In Room ✓':'Invite 💌'}</button></div>`;}).join('');}
+window.shareFilter=q=>{const el=$('share-list');if(!el)return;const t=String(q||'').trim().toLowerCase();
+ const list=(window._sharePeople||[]).filter(p=>!t||String(p.user.name||'').toLowerCase().includes(t)||String(p.user.displayId||'').includes(t));
+ el.innerHTML=shareListHtml(list);};
+window.shareToFriend=async(uid,btn)=>{if(!window._shareRoomId)return;
+ if(btn){btn.disabled=true;btn.textContent='Bhej raha…';}
+ try{const d=await post(`/api/rooms/${window._shareRoomId}/share`,{userId:uid});
+  if(btn){btn.textContent=d.already?'In Room ✓':'Sent ✓';btn.classList.add('done');}
+  toast(d.message||'Room invite bhej diya 💌');}
+ catch(e){if(btn){btn.disabled=false;btn.textContent='Invite 💌';}toast(e.message);}};
+window.shareCopyLink=async()=>{if(!room)return;
+ const txt='Join my Sahil Khan room: '+room.name+' '+location.origin;
+ try{await navigator.clipboard.writeText(txt);toast('Room link copied — doston ko bhejein');}
+ catch(_){toast(txt);}};
+window.shareNative=async()=>{if(!room)return;
+ const txt='Join my Sahil Khan room: '+room.name+' '+location.origin;
  try{if(navigator.share){await navigator.share({title:'Sahil Khan — '+room.name,text:txt,url:location.origin});return;}}catch(_){}
- try{await navigator.clipboard.writeText(txt);toast('Room link copied — doston ko bhejein');}catch(_){toast(txt);}};
+ shareCopyLink();};
 window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop');if(old){old.remove();return;}
  const st=document.querySelector('.room-stage');if(!st)return;
  st.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
@@ -1025,11 +1070,11 @@ window.openRoomMembers=()=>{if(!room)return;
   return `<div class="admin-row room-member-row" onclick="openUserProfile('${m.userId}')">
    <span class="rm-av">${avatarHtml(m,'avatar mini-av')}<i class="presence-dot ${m.online?'online':'offline'}"></i></span>
    <span class="admin-row-txt"><b>${esc(m.name)}${me&&m.userId===me.id?' (You)':''}</b>
-   <small>ID ${esc(m.displayId||'')} • Lv${m.level||0} • ${m.online?'● Online':'○ Offline'}</small></span>
+   <small>ID ${esc(m.displayId||'')} • Lv${m.level||0} • ${m.online?(m.away?'🌙 Away':'● Online'):'○ Offline (seat grace)'}</small></span>
    ${roomRoleBadge(m.userId)||''}
    <span class="rm-where ${sn?'on-mic':''}">${sn?'🎤 Mic '+sn:'👀 Audience'}</span></div>`;}).join('');
  sheet(`<div class="opt-head"><span class="opt-head-logo">👥</span><div><h2>Room Members</h2>
-  <p>${o.online} online • ${o.total} inside</p></div></div>
+  <p>${o.online} online • ${o.total} inside${o.total>o.online?' (away seated samet)':''}</p></div></div>
   ${rows||'<p class="hint center">Room abhi khaali hai</p>'}`);};
 function onlineInsideHtml(r,compact){const o=roomOnline(r);const list=distinctMembers({members:r.onlineMembers||(r.members||[]).filter(m=>m.online)}).slice(0,5);
  const stack=list.length?`<span class="member-stack">${list.map(m=>`<span class="member-stack-av" title="${esc(m.name)} — Online">${avatarHtml(m,'avatar stack-av')}<i class="presence-dot online"></i></span>`).join('')}${o.online>list.length?`<span class="member-stack-more">+${o.online-list.length}</span>`:''}</span>`:'';
@@ -1280,7 +1325,8 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   <div class="pro-room-sub">
     <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">${room.rank?'NO.'+room.rank:'NO.30+'}</span></span>
     <span class="pro-audience" title="Tap to see room members" onclick="openRoomMembers()" style="cursor:pointer"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${roomOnline(room).total} inside</small></span>
-    <button class="pro-admins" onclick="openRoomAdmins()" title="Admin / Super Admin — Owner bana sakta hai">🛡️ Admins</button>
+    <span class="pro-sub-btns"><button class="pro-share" onclick="shareRoom()" title="Room dost ko share karein" aria-label="Share room">💌 Share</button>
+    <button class="pro-admins" onclick="openRoomAdmins()" title="Admin / Super Admin — Owner bana sakta hai">🛡️ Admins</button></span>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
@@ -3782,7 +3828,7 @@ let _filePickAt=0,_awayAt=0;
 document.addEventListener('click',e=>{if(e.target&&e.target.matches&&e.target.matches('input[type=file]'))_filePickAt=Date.now();},true);
 function beaconPost(p,b){try{const tok=localStorage.getItem('sk_token');
  fetch(p,{method:'POST',keepalive:true,credentials:'same-origin',
-  headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},
+  headers:{'Content-Type':'application/json','x-sk-session':SK_SESSION,...(tok?{Authorization:'Bearer '+tok}:{})},
   body:JSON.stringify(b||{})}).catch(()=>{});}catch(_){}}
 function goAway(){if(!me||_awayAt)return;
  if(Date.now()-_filePickAt<180000)return; /* gallery/camera picker khula hai */
@@ -3914,6 +3960,10 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
     <span><b>${esc(sender.name)}</b><small>ID ${esc(sender.displayId||'')} • Lv${sender.level||0}</small></span></div>
     <p>${mine?'Aapne CP proposal bheja hai. Partner yahin PM mein Accept karega to dono ki CP lag jayegi.':'Aapko CP partner banana chahta hai. Accept karte hi dono ki CP lag jayegi — dil seats ke beech shining karega.'}</p>`:''}
    ${acts}</div>`;}
+ else if(m.type==='room-invite')body=`<div class="dm-room-invite">
+   <b>🏠 ${esc(m.roomName||'Room')}</b>
+   <small>${mine?'Aapne room invite bheja':'Room invite aaya hai'}${m.roomOwnerName?' • Host: '+esc(m.roomOwnerName):''}</small>
+   ${mine?'':`<button class="gold dm-join-room" onclick="closeSheet();joinRoom('${esc(m.roomId||'')}')">Join Room 🎤</button>`}</div>`;
  else body=`<div class="dm-text${isEmojiOnly(m.text||'')?' dm-emoji-big':''}">${esc(m.text||'')}</div>`;
  return `<div class="dm-row ${mine?'mine':'theirs'}">
   ${mine?'':dmAvatar(u,'avatar dm-msg-av')}
