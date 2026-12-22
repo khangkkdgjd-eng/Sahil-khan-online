@@ -4247,3 +4247,27 @@ body.fx-open .voice-status{display:none!important}
 .gift-id-av .vfr-crest-wrap,.mic-emoji-av .vfr-crest-wrap{display:none}
 @media(prefers-reduced-motion:reduce){.vfr-crest-wrap,.vfr-fire,.vfr-ember,
  .vfr-fire,.vfr-ember{display:none}}
+
+/* ===== v176: POORA frame — sir par crest nahi, DP beech saaf =====
+   Lion/dragon wings frame asset ke gird hi hain. Wings movement:
+   poora frame halka sway/breathing (par hilne jaisa), DP static.
+   Aag upar wale sire (crown/horns) se upar ki taraf burst. */
+.vfr-crest-wrap{display:none!important}
+.vfr-full>img{transform-origin:50% 58%;
+ animation:vfrWingSway 3.4s ease-in-out infinite alternate;will-change:transform}
+@keyframes vfrWingSway{from{transform:rotate(-1.1deg) scale(1)}
+ to{transform:rotate(1.1deg) scale(1.028)}}
+.vfr-topfire{position:absolute;left:50%;top:-13%;width:34%;height:30%;z-index:7;
+ pointer-events:none;transform:translateX(-50%)}
+.vfr-topfire .vfr-fire{left:50%;top:auto;bottom:0;width:78%;height:100%;
+ transform-origin:50% 100%;animation-name:vfrTopFire}
+@keyframes vfrTopFire{0%,52%{opacity:0;transform:translateX(-50%) scale(.35,.3)}
+ 60%{opacity:1;transform:translateX(-50%) scale(1.05,1.15)}
+ 68%{opacity:.92;transform:translateX(-50%) scale(.94,1)}
+ 76%{opacity:.75;transform:translateX(-50%) scale(1.02,.9)}
+ 86%,100%{opacity:0;transform:translateX(-50%) scale(.6,.55)}}
+.vfr-topfire .vfr-ember{top:auto;bottom:6%}
+.chat-av .vfr-topfire,.mini-av .vfr-topfire,.ranked-img .vfr-topfire,
+.dm-av .vfr-topfire,.stack-av .vfr-topfire,.mic-menu-av .vfr-topfire,
+.gift-id-av .vfr-topfire,.mic-emoji-av .vfr-topfire{display:none}
+@media(prefers-reduced-motion:reduce){.vfr-full>img{animation:none}.vfr-topfire{display:none}}
