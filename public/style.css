@@ -4674,8 +4674,8 @@ body.fx-open .voice-status{display:none!important}
 
 /* ===== v187: Greedy jeet ka result BILKUL CENTRE mein (Koni) =====
    Time khatam, light result tile par rukti hai, phir jeet wala fruit
-   board ke exact centre mein aata hai. v188: pure 6 second ruk kar khud
-   hat jata hai (JS setTimeout 6000), taake kisne kitne coins jeete saaf
+   board ke exact centre mein aata hai. v189: pure 7 second ruk kar khud
+   hat jata hai (JS setTimeout 7000), taake kisne kitne coins jeete saaf
    dikhe. Neeche wali result sheet aur baaki sab waisa hi.
    Sirf transform/opacity, pointer-events none — tap/lag par asar nahi. */
 .greedy-grid{position:relative}
@@ -4685,11 +4685,11 @@ body.fx-open .voice-status{display:none!important}
  background:radial-gradient(120% 110% at 50% 0%,rgba(139,92,246,.97),rgba(59,7,100,.97) 58%,rgba(35,4,66,.98));
  box-shadow:0 14px 34px rgba(0,0,0,.62),0 0 26px rgba(250,204,21,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .greedy-centre-result[hidden]{display:none}
-.greedy-centre-result.gcr-show{animation:gcrCentre187 6s ease-out forwards}
+.greedy-centre-result.gcr-show{animation:gcrCentre187 7s ease-out forwards}
 @keyframes gcrCentre187{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}
- 4.5%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
- 7.5%{transform:translate(-50%,-50%) scale(1)}
- 94%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 4%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+ 6.5%{transform:translate(-50%,-50%) scale(1)}
+ 95%{opacity:1;transform:translate(-50%,-50%) scale(1)}
  100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
 .gcr-kicker{display:block;font-size:10px;font-weight:1000;letter-spacing:2.2px;
  text-transform:uppercase;color:#fde047;text-shadow:0 1px 4px rgba(0,0,0,.7)}
@@ -4713,7 +4713,7 @@ body.fx-open .voice-status{display:none!important}
 @media(prefers-reduced-motion:reduce){.greedy-centre-result.gcr-show{animation:none}}
 
 /* ===== v187 (mila hua): centre result ke andar 1st/2nd/3rd podium =====
-   Pure 6 second Greedy ke bilkul centre mein: jeet wala fruit upar,
+   Pure 7 second Greedy ke bilkul centre mein: jeet wala fruit upar,
    neeche teen position (2nd | 1st | 3rd) — DP, naam aur jeete coins. */
 .greedy-centre-result{width:min(88%,252px);padding:8px 8px 9px}
 .gcr-top{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -4830,3 +4830,30 @@ body.fx-open .voice-status{display:none!important}
  .greedy-compact .wheel-wrap,.greedy-compact .wheel-frame.supercar .wheel-wrap{width:min(100%,192px)}
  .greedy-compact .wheel-frame.football .wheel-wrap{width:min(100%,178px)}
 }
+
+/* ===== v189: Small Lucky (left, 2x spin) / Big Lucky (right, 3x spin) ===== */
+.tile.lucky{position:relative}
+.lucky-kind{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:3;
+ padding:0 6px;border-radius:999px;background:rgba(59,7,100,.85);color:#fde047;
+ font-size:9px;font-weight:1000;letter-spacing:.4px;line-height:1.5;white-space:nowrap;
+ border:1px solid rgba(245,197,66,.8);pointer-events:none}
+.greedy-compact .lucky-kind{font-size:8px;padding:0 4px}
+
+/* ===== v189: Greedy ghoomna SLOW + smooth, asli jaisa (Koni) =====
+   Light tile se tile naram guzre — transition lamba aur halka, taake
+   slow spin mein bhi jhatka/fake feel na aaye. Shining waisi hi kam. */
+.tile{transition:box-shadow .3s ease,transform .3s ease,background .3s ease}
+.tile.lit{transform:scale(1.03);
+ box-shadow:0 0 0 2.5px #fff,0 0 16px 5px rgba(255,215,0,.65),inset 0 0 12px rgba(255,255,255,.7)}
+
+/* ===== v190 Koni: TEENO games same — centre result 7 second =====
+   Supercar/Football ka result bhi wheel ke BILKUL centre mein pure
+   7 second, 1st/2nd/3rd DP + naam + jeete coins (Greedy wala hi
+   podium). Ghoomna teeno ka slow + smooth (JS). Sirf transform/
+   opacity, pointer-events none — tap/lag par asar nahi. */
+.wheel-centre-result{width:min(96%,252px);z-index:9}
+.gcr-wheel-art{display:flex;align-items:center;justify-content:center}
+.gcr-wheel-img{width:46px;height:46px;object-fit:cover;border-radius:12px;
+ border:2px solid #f5c542;box-shadow:0 4px 12px rgba(0,0,0,.55)}
+.greedy-compact .wheel-centre-result{width:min(98%,238px)}
+.greedy-compact .gcr-wheel-img{width:38px;height:38px;border-radius:10px}

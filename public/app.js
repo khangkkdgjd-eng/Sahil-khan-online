@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=188;
+const BUILD_VERSION=190;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -476,7 +476,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=188" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=190" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -543,7 +543,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=188';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=190';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -552,7 +552,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=188" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=190" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -798,7 +798,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=188',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=190',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -870,7 +870,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=188" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=190" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -883,7 +883,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=188&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=190&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -2706,7 +2706,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
 const ANIM_STICKERS=new Set(('boy-dance boy-laugh boy-kiss boy-clap boy-wave boy-sing boy-like boy-heart boy-surprise boy-angry boy-shy boy-celebrate boy-cool boy-laughcry boy-hug boy-sleep girl-dance girl-laugh girl-kiss girl-clap girl-wave girl-sing girl-like girl-heart girl-surprise girl-angry girl-shy girl-celebrate girl-cool girl-laughcry girl-hug girl-sleep welcome goodbye laugh laughcry dance disco clap celebrate heart hug sing-songs shy cool run like cheering').split(' '));
 function catStickerSvg(name,anim){
  const slug=stickerSlug(name);
- if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=188" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
+ if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=190" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  return `<img class="cat-img" src="/assets/stickers/${slug}.webp?v=89" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
@@ -3098,7 +3098,7 @@ const TILES=[ // v97 clockwise from top-left: [key,x2,gridRow,gridCol]
  ['watermelon',0,5,3],['banana',0,5,2],['apple',0,5,1],['lemon',0,4,1],['lucky',0,3,1],['banana',1,2,1]];
 const BET_ORDER=['bar','watermelon','lemon','banana','apple'];
 const barHtml=cls=>fruitHtml('bar',cls||'');
-let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:'apple',myBets:{},phase:'select',betting:false,betQueue:[],lastBet:null};
+let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:'apple',myBets:{},phase:'select',betting:false,betQueue:[],lastBet:null,luckLabel:''};
 function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
 function chipRow(g){return `<div class="chiprow">${(g==='greedy'?[5000,3000,1000,500,100]:[100,500,1000,3000,5000]).map(c=>
  `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})">${c>=1000?c/1000+'k':c}</button>`).join('')}
@@ -3131,7 +3131,7 @@ function greedyBoard(){return `<div class="greedy-frame">${gameTopBar()}<button 
   return `<div class="tile tile-${t[0]} ${t[0]==='lucky'?'lucky':'tile-bet'}" id="tile-${i}" data-fruit="${t[0]}" data-key="${t[0]}"
    role="button" aria-label="${t[0]==='lucky'?'Lucky result tile':'Bet on '+t[0]}"
    onclick="${t[0]==='lucky'?'luckyTileTap()':`stageBet('${t[0]}')`}"
-   style="grid-row:${t[2]};grid-column:${t[3]}">${fruitHtml(t[0])}${t[1]?'<small class="x2-badge">x2</small>':''}${mult?`<small class="tile-mult">x${mult}</small><small class="tile-amt" data-amt="${t[0]}">0</small>`:''}</div>`;}).join('')}
+   style="grid-row:${t[2]};grid-column:${t[3]}">${fruitHtml(t[0])}${t[0]==='lucky'?`<small class="lucky-kind">${i===6?'Big':'Small'}</small>`:''}${t[1]?'<small class="x2-badge">x2</small>':''}${mult?`<small class="tile-mult">x${mult}</small><small class="tile-amt" data-amt="${t[0]}">0</small>`:''}</div>`;}).join('')}
  <div class="greedy-center"><div class="lf-title">Lucky Fruits</div>
  <div class="lf-stage" id="g-stage">Select stage</div>
  <div class="lf-clock" id="g-clock">35</div><div id="g-result"></div></div>
@@ -3150,28 +3150,43 @@ function greedyBoard(){return `<div class="greedy-frame">${gameTopBar()}<button 
 window.greedyHelp=()=>sheet(`<h2>🍎 Greedy — Lucky Fruits</h2>
  <p class="hint">Chip chunein (5k, 3k, 1k, 500 ya 100 — default 100), phir board ke <b>fruit tile par seedha tap = bet lag gayi</b> (x30 BAR, x12 Watermelon, x8 Lemon, x6 Banana, x3 Apple — x2 tile par bhi wahi fruit). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
  Light jis tile par ruke wahi result hai. <b>x2 tile</b> par double payout milta hai.
- <b>Lucky</b> tile par random fruit aata hai. Result server par pehle se locked hota hai — Anti-Cheat ON 🛡</p>`);
+ <b>Lucky</b> tile par light ruk kar phir ghoomti hai — <b>Small Lucky 2 baar, Big Lucky 3 baar</b> — phir jeet wale fruit par rukti hai. Result server par pehle se locked hota hai — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
  sheet(`<h2>☰ My Bets — This Round</h2>${mine.length?mine.map(b=>`<p class="hint">${esc(b.choice)} — ${Number(b.amount).toLocaleString()} coins</p>`).join(''):'<p class="hint">Is round mein abhi koi bet nahi lagi.</p>'}
  <h3>Latest Results</h3>${hist.length?hist.map(h=>`<p class="hint">Round ${String(h.result.roundNo||'—').padStart(4,'0')} — ${esc(h.result.label)} x${h.result.mult}${h.result.x2?' (x2 tile!)':''}${h.result.lucky?' (Lucky!)':''}</p>`).join(''):'<p class="hint">Abhi koi result nahi.</p>'}`);};
 /* v187 Koni: jeet ka result bilkul Greedy centre mein.
-   v188 Koni: centre result ka time 3 se badha kar pure 6 second,
-   taake saaf dikhe kisne kitne coins jeete. Baaki sab theek/waisa hi.
+   v189 Koni: centre result pure 7 second (6 wala override), taake
+   1st/2nd/3rd profile aur jeete coins saaf dikhein. Baaki sab theek.
    Uske andar 1st / 2nd / 3rd position — jis bande ne jitne coins jeete,
    DP + naam + jeete coins ke saath centre mein nazar aayein. */
 function greedyCentreResult(d){const pays=d.payouts||[];
  const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
+ return centrePodiumHtml(d,myBet,myPay,
+  `<small class="gcr-kicker">${d.result.lucky?((d.result.luckyKind==='big'?'Big Lucky':d.result.luckyKind==='small'?'Small Lucky':'Lucky')+' Result'):'Winning Result'}</small>
+ <div class="gcr-top"><div class="gcr-fruit">${fruitHtml(d.result.key,'fruit-centre-result')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}</div>
+ <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}${d.result.x2?' ×2':''}</span></b></div>`);}
+/* v190 Koni: TEENO games mein same tabdeeli — jeet ka result bilkul
+   centre mein pure 7 second, 1st/2nd/3rd profile + jeete coins.
+   Greedy ka centre podium hi Supercar/Football mein bhi chalega. */
+function centrePodiumHtml(d,myBet,myPay,topHtml){
  const w=[...(d.winners||[])].sort((a,b)=>(a.rank||99)-(b.rank||99)).slice(0,3);
  const byRank=r=>w.find(x=>x.rank===r)||w[r-1];
  const pod=r=>{const x=byRank(r);const lbl=r===1?'1st':r===2?'2nd':'3rd';
   return `<div class="gcr-pod rank-${r}"><i class="gcr-rank">${lbl}</i>${x?`${avatarHtml(x,'avatar gcr-pod-av')}<b class="gcr-pod-name">${esc(x.name)}</b><span class="gcr-pod-coins">🪙 +${Number(x.pay||0).toLocaleString()}</span>`:'<span class="gcr-pod-empty">—</span><b class="gcr-pod-name gcr-none">No winner</b><span class="gcr-pod-coins gcr-none">🪙 0</span>'}</div>`;};
- return `<small class="gcr-kicker">${d.result.lucky?'Lucky Result':'Winning Result'}</small>
- <div class="gcr-top"><div class="gcr-fruit">${fruitHtml(d.result.key,'fruit-centre-result')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}</div>
- <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}${d.result.x2?' ×2':''}</span></b></div>
+ return `${topHtml}
  <div class="gcr-podium">${pod(2)}${pod(1)}${pod(3)}</div>
  ${myBet?`<span class="gcr-win">${myPay?'You won +'+myPay.toLocaleString()+' coins':'Better luck next round'}</span>`:''}`;}
+function wheelCentreResult(d,g){const pays=d.payouts||[];
+ const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
+ const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
+ const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
+ return centrePodiumHtml(d,myBet,myPay,
+  `<small class="gcr-kicker">Winning Result</small>
+ <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${wheelImg(g,idx,'gcr-wheel-img')}</div>
+ <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
+
 function greedyResultSheet(d){const pays=d.payouts||[];
  const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
@@ -3179,7 +3194,7 @@ function greedyResultSheet(d){const pays=d.payouts||[];
  const pod=r=>{const x=byRank(r);return `<div class="gr-pod rank-${r}">${x?`${avatarHtml(x,'avatar gr-pod-av')}<b>${esc(x.name)}</b><span class="gr-pod-coins">${Number(x.pay).toLocaleString()}</span>`:'<span class="gr-pod-empty">—</span>'}<i class="gr-pedestal">${r}</i></div>`;};
  return `<div class="gr-head"><span class="gr-remaining">Remaining <b id="gr-remaining">—</b></span>
   <span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
- <div class="gr-result-fruit">${fruitHtml(d.result.key,'fruit-result')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}${d.result.lucky?'<small class="gr-lucky-badge">Lucky!</small>':''}</div>
+ <div class="gr-result-fruit">${fruitHtml(d.result.key,'fruit-result')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}${d.result.lucky?`<small class="gr-lucky-badge">${d.result.luckyKind==='big'?'Big Lucky!':d.result.luckyKind==='small'?'Small Lucky!':'Lucky!'}</small>`:''}</div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
  <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>
  <h3 class="gr-biggest">The biggest winner of the round</h3>
@@ -3204,7 +3219,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div class="wheel-shine"></div><div class="wheel-labels" id="g-wheel-labels">${labels}</div>
  <div class="wheel-rim">${lights}</div>
  <div class="wheel-hub"><img loading="lazy" decoding="async" class="wheel-center-img" src="/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
- <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div></div>
+ <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div><div id="g-centre-result" class="greedy-centre-result wheel-centre-result" hidden aria-live="polite"></div></div>
  <div id="g-result"></div><div id="g-live-dps" class="live-dps" hidden></div>${g==='football'?'<div class="wheel-opts" id="g-opts"></div>':''}<div id="g-chips"></div>
  ${g==='supercar'?`<div class="greedy-bottombar">
   <button class="gb-btn" onclick="supercarHelp()" aria-label="Help" title="Help">?</button>
@@ -3217,7 +3232,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  :'<div class="history-strip" id="g-history"></div>'}</div>`;}
 window.supercarHelp=()=>sheet(`<h2>🏎️ Supercar</h2>
  <p class="hint">Chip chunein (100, 500, 1k, 3k ya 5k — default 100), phir wheel ke <b>car segment par seedha tap = bet lag gayi</b> (x2, x5, x8, x18, x20, x30, x50, x66, x88, x100). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
- Wheel ghum kar upar wale pointer par rukega — wahi result hai.
+ Wheel slow aur smooth ghum kar upar wale pointer par rukega — wahi result hai, phir jeet ka result wheel ke bilkul centre mein 7 second dikhega (1st/2nd/3rd + jeete coins).
  Result server par pehle se locked hota hai — Anti-Cheat ON 🛡</p>`);
 window.supercarList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
@@ -3242,11 +3257,14 @@ function setWheelAngle(deg){gState.wheelAngle=deg;
  w.style.transform=`rotate(${deg}deg)`;
  if(l){l.style.transform=`rotate(${deg}deg)`;
   l.querySelectorAll('.wheel-label-in').forEach(e=>e.style.transform=`rotate(${-deg}deg)`);}}
+/* v190 Koni: teeno games ka ghoomna SLOW aur smooth, bilkul real —
+   fake/fast nahi. Wheel ab 3 chakkar pure 7.2 second mein, dheere
+   dheere natural slow hokar naram rukta hai (Greedy light jaisa). */
 function spinWheelTo(idx,done){const start=gState.wheelAngle||0;
- const target=start+1440+((-(idx*36+18)-start)%360+360)%360;
- const t0=performance.now(),dur=5200;let lastSeg=-1;
+ const target=start+1080+((-(idx*36+18)-start)%360+360)%360;
+ const t0=performance.now(),dur=7200;let lastSeg=-1;
  gameSnd('spin');if(game==='supercar'){try{playFx('car');}catch(_){}}
- function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);
+ function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,2.2); /* lambi naram deceleration — real wheel feel */
   const ang=start+(target-start)*e;setWheelAngle(ang);
   const seg=Math.floor(((ang%360)+360)%360/36);
   if(seg!==lastSeg){lastSeg=seg;if(p<0.98)tickSnd(false);}
@@ -3301,7 +3319,7 @@ function miniScoreboardHtml(d,g){const rows=[];
   <span class="mini-sb-amt ${x.net>=0?'win':'loss'}"><b>${x.net>=0?'Win +'+Number(x.pay).toLocaleString():'Loss −'+Number(x.bet).toLocaleString()}</b><small>${x.net>=0?'Bet '+Number(x.bet).toLocaleString()+' • Net +'+Number(x.net).toLocaleString():'Net −'+Number(-x.net).toLocaleString()}</small></span>
   <span class="mini-sb-when">${pkDate(x.at)}<small>${pkTime(x.at)} PKT</small></span></div>`).join('');}
 async function renderGames(){const g=game||'greedy';game=g;
- gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:g==='supercar'?'x2':'apple',myBets:{},phase:'select',betting:false,betQueue:[],lastBet:null};
+ gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:g==='supercar'?'x2':'apple',myBets:{},phase:'select',betting:false,betQueue:[],lastBet:null,luckLabel:''};
  const inRoomSheet=window._roomKept&&room; /* v187: teeno games room mein Greedy jaisi chhoti sheet */
  if(inRoomSheet){/* v97: game room ke andar lower sheet — seat/voice chalta rehta hai */
   renderRoom(true);
@@ -3321,27 +3339,51 @@ async function renderGames(){const g=game||'greedy';game=g;
  $('g-chips').innerHTML=chipRow(g);
  let data=null,ticks=0;
  function paintLight(){document.querySelectorAll('.tile').forEach((e,i)=>e.classList.toggle('lit',i===gState.light));}
- function showResultSheet(d,quiet){gState.phase='result';const sh=$('g-result-sheet');if(!sh)return;
+ function showResultSheet(d,quiet){gState.phase='result';const sh=$('g-result-sheet');
   if(!quiet){const pays=d.payouts||[];const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
    const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
    if(myBet)gameSnd(myPay?'win':'lose');}
-  sh.innerHTML=g==='supercar'?supercarResultSheet(d):greedyResultSheet(d);sh.hidden=false;
-  const r=$('g-result');
-  if(g==='greedy'){if(r)r.innerHTML='';
-   const cr=$('g-centre-result');
-   if(cr){clearTimeout(window._greedyCentreTimer);cr.innerHTML=greedyCentreResult(d);cr.hidden=false;
-    cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
-    window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},6000);}}
-  else if(r)r.innerHTML=`<div class="win-banner">${d.result.lucky?'⭐ Lucky → ':''}${esc(d.result.label)} x${d.result.mult}${d.result.x2?' — x2 tile!':''}</div>`;}
+  if(sh&&g!=='football'){sh.innerHTML=g==='supercar'?supercarResultSheet(d):greedyResultSheet(d);sh.hidden=false;}
+  const r=$('g-result');if(r)r.innerHTML='';
+  /* v190: teeno games — result bilkul centre, pure 7 second,
+     1st/2nd/3rd profile aur jeete coins saaf nazar aayein */
+  const cr=$('g-centre-result');
+  if(cr){clearTimeout(window._greedyCentreTimer);
+   cr.innerHTML=g==='greedy'?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
+   cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
+   window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},7000);}}
+ /* v189 Koni: light Lucky par aaye to wahan ruk kar phir ghoome —
+    Small Lucky 2 baar, Big Lucky 3 baar — phir jeet wale fruit tile
+    par ruke. Normal result waisa hi ek spin.
+    Ghoomna SLOW aur smooth, asli machine jaisa: requestAnimationFrame
+    par continuous easing — shuru mein saaf speed, phir dheere dheere
+    natural slow, aakhir mein naram rukna. Fast/fake jump nahi. */
  function spinGreedyTo(target,d){gState.phase='luck';gState.spinTarget=target;gameSnd('spin');
-  const steps=32+((target-gState.light)%16+16)%16;let i=0;
-  const step=()=>{if(view!=='games'||game!=='greedy')return;
-   gState.light=(gState.light+1)%16;paintLight();tickSnd(i>=steps-1);i++;
-   if(i<steps){const p=i/steps;setTimeout(step,82+Math.pow(p,3)*155);}
-   else{gState.light=target;paintLight();setTimeout(()=>{if(view==='games')showResultSheet(d);},450);}};
-  step();}
+  const token=(gState.spinToken=(gState.spinToken||0)+1);
+  const offsetTo=t=>((t-gState.light)%16+16)%16;
+  const run=(steps,duration,done)=>{let shown=0;const t0=performance.now();
+   const frame=now=>{if(view!=='games'||game!=='greedy'||gState.spinToken!==token)return;
+    const p=Math.min(1,(now-t0)/duration);
+    const eased=1-Math.pow(1-p,1.5); /* dheere dheere slow — real feel */
+    const next=Math.min(steps,Math.floor(eased*steps));
+    while(shown<next){shown++;gState.light=(gState.light+1)%16;paintLight();tickSnd(shown>=steps);}
+    if(p<1)requestAnimationFrame(frame);
+    else{while(shown<steps){shown++;gState.light=(gState.light+1)%16;paintLight();tickSnd(shown>=steps);}done();}};
+   requestAnimationFrame(frame);};
+  const finish=t=>{gState.light=t;paintLight();setTimeout(()=>{if(view==='games'&&gState.spinToken===token)showResultSheet(d);},500);};
+  if(d.result.lucky){
+   const spins=d.result.luckySpins||(target===6?3:2);
+   const fruitTile=d.result.fruitTileIndex!=null?d.result.fruitTileIndex:Math.max(0,TILES.findIndex(t=>t[0]===d.result.key&&!t[1]));
+   const firstSteps=16+offsetTo(target);
+   gState.luckLabel=(spins===3?'Big Lucky':'Small Lucky')+' — '+spins+'x spin';
+   run(firstSteps,3800+(firstSteps-16)*50,()=>{gState.light=target;paintLight();tickSnd(true);
+    setTimeout(()=>{if(view!=='games'||game!=='greedy'||gState.spinToken!==token)return;gameSnd('spin');
+     const extraSteps=spins*16+offsetTo(fruitTile);
+     run(extraSteps,spins*2600+(extraSteps-spins*16)*50,()=>finish(fruitTile));},800);});
+  }else{gState.luckLabel='';const steps=32+offsetTo(target);
+   run(steps,6200+(steps-32)*50,()=>finish(target));}}
  async function load(){try{const d=await api('/api/games/'+g);if(view!=='games'||game!==g)return;data=d;window._gData=d;const ac=$('g-anticheat');if(ac&&d.antiCheat)ac.textContent='🛡 Anti-Cheat ON • Locked #'+String(d.antiCheat.commit||'').slice(0,8)+(d.result?' • Verified ✓':'')+(d.control?' • Winning '+d.control.winPercent+'% • Round '+d.control.roundSeconds+'s'+(d.control.open?'':' • Band hai '+d.control.startTime+'–'+d.control.endTime+' PKT'):'');
-  const rk=d.endsAt+'';if(gState.roundKey&&gState.roundKey!==rk&&!d.result){gState.staged={};gState.confirmed=0;gState.myBets={};gState.resultShown='';gState.spinTarget=-1;gState.phase='select';
+  const rk=d.endsAt+'';if(gState.roundKey&&gState.roundKey!==rk&&!d.result){gState.staged={};gState.confirmed=0;gState.myBets={};gState.resultShown='';gState.spinTarget=-1;gState.phase='select';gState.luckLabel='';
    const sh=$('g-result-sheet');if(sh){sh.hidden=true;sh.innerHTML='';}
    clearTimeout(window._greedyCentreTimer);const cr=$('g-centre-result');if(cr){cr.hidden=true;cr.innerHTML='';cr.classList.remove('gcr-show');}
    document.querySelectorAll('.tile.lit').forEach(e=>e.classList.remove('lit'));}
@@ -3357,18 +3399,14 @@ async function renderGames(){const g=game||'greedy';game=g;
    `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?fruitHtml(h.result.lucky?'lucky':h.result.key,'fruit-hist'):wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}</span>`).join('')||'<span class="hist-empty">latest</span>';
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const target=d.result.tileIndex!=null?d.result.tileIndex:Math.max(0,TILES.findIndex(t=>t[0]===d.result.key&&!t[1]));
-    if(Date.now()-(d.result.at||0)>6000){gState.light=target;paintLight();showResultSheet(d,true);}
+    if(Date.now()-(d.result.at||0)>3000){gState.light=d.result.fruitTileIndex!=null?d.result.fruitTileIndex:target;paintLight();showResultSheet(d,Date.now()-(d.result.at||0)>9000);}
     else spinGreedyTo(target,d);}
    else{const i=d.options.findIndex(o=>o.key===d.result.key);
     const finish=()=>{if(view!=='games')return;
-     if(g==='supercar'){showResultSheet(d,Date.now()-(d.result.at||0)>7000);}
-     else{const r=$('g-result');if(r)r.innerHTML=winnersPodium(d);
-      const pays=d.payouts||[];const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
-      const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
-      if(myBet&&Date.now()-(d.result.at||0)<=7000)gameSnd(myPay?'win':'lose');}
-     gState.podiumUntil=Date.now()+((d.control&&d.control.resultSeconds)||5)*1000;
+     showResultSheet(d,Date.now()-(d.result.at||0)>9000);
+     gState.podiumUntil=Date.now()+7000;
      gameVoice(g,d.result.label+' wins, times '+d.result.mult+'!');};
-    if(Date.now()-(d.result.at||0)>7000){if(i>=0)setWheelAngle(-(i*36+18));finish();}
+    if(Date.now()-(d.result.at||0)>3000){if(i>=0)setWheelAngle(-(i*36+18));finish();}
     else{gState.phase='luck';if(i>=0)spinWheelTo(i,finish);else finish();}}}
   if(!d.result&&$('g-result')&&g!=='greedy'&&Date.now()>=gState.podiumUntil)$('g-result').innerHTML='';
  }catch(e){}}
@@ -3382,7 +3420,7 @@ async function renderGames(){const g=game||'greedy';game=g;
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
    if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;gameSnd('count',left);}
    const s=$('g-stage');if(s){const _st=(g==='greedy'||g==='supercar')
-    ?(data.control&&!data.control.open&&!data.result?'Band hai':gState.phase==='luck'?'Luck stage':gState.phase==='result'?'Result stage':'Select stage')
+    ?(data.control&&!data.control.open&&!data.result?'Band hai':gState.phase==='luck'?(gState.luckLabel||'Luck stage'):gState.phase==='result'?'Result stage':'Select stage')
     :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
    const gr=$('gr-remaining');if(gr&&gr.textContent!==remain+'s')gr.textContent=remain+'s';
    const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
