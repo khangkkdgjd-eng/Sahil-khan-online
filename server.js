@@ -12,10 +12,10 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=115; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=116; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
-  coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
+  coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
   payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},upaisa:{number:'',title:''},bank:{name:'',title:'',iban:''}},
   diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
@@ -38,6 +38,8 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
  g.maxBet=Math.max(g.minBet,Math.round(clampNum(g.maxBet,g.minBet,100000000,1000000)));return g;}
 db.settings.payments=db.settings.payments||{};for(const k of['easypaisa','jazzcash','upaisa'])db.settings.payments[k]=Object.assign({number:'',title:''},db.settings.payments[k]||{});db.settings.payments.bank=Object.assign({name:'',title:'',iban:''},db.settings.payments.bank||{});
 normalizeGameSettings();
+/* v116: Koni ke screenshot wale exact 12 coin packs — purane packs ek dafa migrate, uske baad Owner panel se editable */
+if(db.settings.coinPacksVersion!==116){db.settings.coinPacks=[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}];db.settings.coinPacksVersion=116;}
 db.settings.loginKeys=db.settings.loginKeys||{};if(!db.settings.loginKeys.x)db.settings.loginKeys.x='VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:''},db.settings.loginSecrets||{});
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
 const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':''}};};
@@ -1538,7 +1540,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     db.settings.loginKeys=Object.assign({},prevKeys,inc.loginKeys||{});
     if(!db.settings.loginKeys.x)db.settings.loginKeys.x=prevKeys.x||'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';
     if(!db.settings.loginKeys.google)db.settings.loginKeys.google=prevKeys.google||'';
-    normalizeGameSettings();
+    normalizeGameSettings();db.settings.coinPacksVersion=116; /* owner edits ke baad packs dobara migrate nahi honge */
     for(const k of GAME_KEYS){const r=rounds[k];if(r&&!r.result&&!r.bets.length)newRound(k);}
     db.audit.unshift({action:'settings games '+GAME_KEYS.map(k=>k+' win '+db.settings.games.controls[k].winPercent+'% round '+db.settings.games.controls[k].roundSeconds+'s').join(', '),at:now()});saveNow();
     return send(res,200,{settings:maskedSettings()});}
