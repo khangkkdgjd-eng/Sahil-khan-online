@@ -3629,3 +3629,19 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .room-stage .mic-menu .seat-menu-item{gap:7px;padding:7px 8px;font-size:13px;border-radius:9px}
 .room-stage .mic-menu .mic-menu-ic{width:23px;height:23px;font-size:12px}
 .mic-invite-list{max-height:180px;overflow-y:auto}
+
+/* v135 gift names: neeche beech mein chhota pyara sender -> receiver */
+.fx-banner{bottom:calc(18px + env(safe-area-inset-bottom));gap:5px}
+.fx-banner b{font-size:clamp(22px,6.5vw,34px)}
+.fx-entry .fx-banner b{font-size:clamp(20px,6vw,28px)}
+.fx-names{display:inline-flex;align-items:center;gap:7px;max-width:94vw;padding:6px 14px;border-radius:999px;
+ background:linear-gradient(90deg,rgba(60,10,90,.78),rgba(120,20,70,.78));border:1.5px solid rgba(255,215,0,.85);
+ box-shadow:0 0 18px rgba(255,190,0,.5),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;font-size:13.5px;font-weight:800;
+ animation:fxNamesIn .6s cubic-bezier(.2,1.5,.4,1)}
+.fx-names i{font-style:normal;font-size:14px}
+.fx-names b{font-size:13.5px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ background:linear-gradient(90deg,#fff3b0,#ffd700,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none;animation:none}
+.fx-names em{font-style:normal;color:#ff8fb3;font-size:13px;text-shadow:0 0 8px rgba(255,80,150,.9)}
+.fx-names u{text-decoration:none;color:#ffe27a;font-size:12.5px}
+@keyframes fxNamesIn{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fx-names{animation:none}}
