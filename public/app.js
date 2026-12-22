@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=113;
+const BUILD_VERSION=114;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2206,8 +2206,8 @@ let payMethod='easypaisa';
 window.selChannel=(m,el)=>{payMethod=m;const h=$('pay-method');if(h)h.value=m;
  document.querySelectorAll('.channel-card').forEach(x=>x.classList.toggle('sel',x===el));
  const c=(window._payChannels||[]).find(x=>x[0]===m),d=$('pay-account-detail');
- if(d&&c){const amt=window._selPackPrice; d.innerHTML=`<span><b>${esc(c[1])} — Owner Number</b><small class="rc-owner-num">${esc(c[3]||'Owner account number jald add hoga')}${c[4]?' • '+esc(c[4]):''}</small><small id="rc-amount">${amt?'Amount: Rs '+Number(amt).toLocaleString():'Pehle pack chunein — amount yahan ayega'}</small></span>
-  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button>`;}};
+ if(d&&c){const amt=window._selPackPrice; d.innerHTML=`<span><b>${esc(c[1])} — Owner Number</b><small class="rc-owner-num">${esc(c[3]||'Owner account number jald add hoga')}${c[4]?' • '+esc(c[4]):''}</small><small class="rc-urdu" dir="rtl" lang="ur">یہ اونر کا نمبر ہے، اسی نمبر پر پیسے بھیجیں</small><small id="rc-amount">${amt?'Amount: Rs '+Number(amt).toLocaleString()+' bhejein':'Pehle pack chunein — amount yahan ayega'}</small><small class="rc-urdu" dir="rtl" lang="ur">اتنے پیسے بھیجیں جتنی رقم یہاں لکھی ہے</small></span>
+  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button><small class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">نمبر کاپی کر کے ایزی پیسہ / جاز کیش / یو پیسہ ایپ سے پیسے بھیجیں</small>`;}};
 
 /* ===== v36 Diamond exchange (screenshot) + owner targets 25k/50k ===== */
 function diaTargets(s){const t=(s.diamond&&s.diamond.targets)||[];
@@ -2290,6 +2290,7 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
  <div class="rewards-banner"><span class="rewards-txt"><b>Recharge Rewards</b>
   <small>${maxBonus?'Bigger packs give up to +'+maxBonus.toLocaleString()+' bonus coins':'Bonus coins on selected packs'}</small></span></div>
  <div class="rc-step"><span class="rc-step-n">1</span><b>Pack aur channel chunein</b></div>
+ <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">پہلا قدم: جتنے کوائن چاہئیں، وہ پیک منتخب کریں اور ایزی پیسہ، جاز کیش یا یو پیسہ چنیں۔</p>
  <h3 class="recharge-h"><span class="recharge-h-ic">▭</span> Recharge Channels
   <span class="recharge-country">◎ Pakistan <i>▾</i></span></h3>
  <div class="channel-grid">${channels.map(([m,name,col,num,title])=>`
@@ -2297,11 +2298,14 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
    ${payLogo(m)}<b>${name}</b>
    <small>${esc(num||'Owner will add')}</small>${title?`<small>${esc(title)}</small>`:''}</button>`).join('')}</div>
  <div class="rc-step"><span class="rc-step-n">2</span><b>Owner number copy karke pay karein</b></div>
+ <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">دوسرا قدم: نیچے اونر کا نمبر دیا ہے۔ نمبر کاپی کریں اور اسی نمبر پر اتنے پیسے بھیجیں جتنی رقم پیک کے ساتھ لکھی ہے۔</p>
  <div id="pay-account-detail" class="pay-account-detail rc-copy-box"><span><b>${esc(selCh[1])} — Owner Number</b>
   <small class="rc-owner-num">${esc(selCh[3]||'Owner account number jald add hoga')}${selCh[4]?' • '+esc(selCh[4]):''}</small>
-  <small id="rc-amount">${selPackId?'Amount: Rs '+Number((s.coinPacks.find(p=>p.id===selPackId)||{}).price||0).toLocaleString():'Pehle pack chunein — amount yahan ayega'}</small></span>
-  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button></div>
- <p class="recharge-note">Number copy karke Easypaisa / JazzCash / UPaisa app se itne paisay bhejein.</p>
+  <small class="rc-urdu" dir="rtl" lang="ur">یہ اونر کا نمبر ہے، اسی نمبر پر پیسے بھیجیں</small>
+  <small id="rc-amount">${selPackId?'Amount: Rs '+Number((s.coinPacks.find(p=>p.id===selPackId)||{}).price||0).toLocaleString()+' bhejein':'Pehle pack chunein — amount yahan ayega'}</small>
+  <small class="rc-urdu" dir="rtl" lang="ur">اتنے پیسے بھیجیں جتنی رقم یہاں لکھی ہے</small></span>
+  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button>
+  <small class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">نمبر کاپی کر کے ایزی پیسہ / جاز کیش / یو پیسہ ایپ سے پیسے بھیجیں</small></div>
  <input type="hidden" id="pay-method" value="${payMethod}">
  <h3 class="recharge-h"><span class="recharge-h-ic">🪙</span> Recharge Amounts</h3>
  <div class="pack-grid">${s.coinPacks.map(p=>`
@@ -2311,11 +2315,13 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
    ${p.bonus?`<small class="pack-total">Total ${(p.coins+p.bonus).toLocaleString()} coins</small>`:''}
    <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
  <div class="rc-step"><span class="rc-step-n">3</span><b>Screenshot ya Transaction ID bhejein</b></div>
- <label class="rc-shot-btn">📸 Payment Screenshot Chunein<input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
+ <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">تیسرا قدم: پیسے بھیجنے کے بعد ادائیگی کا اسکرین شاٹ یہاں لگائیں۔ اسکرین شاٹ نہ ہو تو ٹرانزیکشن آئی ڈی لکھیں۔</p>
+ <label class="rc-shot-btn">📸 Payment Screenshot Chunein<span class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">ادائیگی کا اسکرین شاٹ یہاں لگائیں</span><input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
  <div id="rc-shot-preview"></div>
  <input class="recharge-input" id="pay-txn" placeholder="OR Transaction ID (screenshot na ho to)">
  <input class="recharge-input" id="pay-sender" placeholder="Your sender number (optional)" value="${esc(localStorage.getItem('sk_sender_number')||'')}">
  <button class="recharge-btn" onclick="submitRecharge()">✅ Submit — Coins Mangwayein</button>
+ <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">اونر اسکرین شاٹ چیک کر کے منظور کرے گا، پھر کوائن آپ کی آئی ڈی میں آ جائیں گے۔</p>
  <p class="recharge-note">Owner screenshot / txn check karke Approve karega, coins foran ID par aa jayenge.<br>
  Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
  <h3 class="recharge-h" id="my-recharges">My recharges</h3>
