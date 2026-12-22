@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=164; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=165; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1383,8 +1383,11 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
    const type='room',seatCount=ROOM_MODES.room;
    const rname=clean(b.name,60)||u.name+"'s Room";
-   const existing=db.rooms.find(r=>r.ownerId===u.id&&String(r.name).toLowerCase()===rname.toLowerCase());
-   if(existing)return send(res,200,{room:roomView(existing),existed:true});
+   /* v165 Koni: har banda sirf EK room (guest bhi). Dusra room create block —
+      existing pehla room hi wapas milega, data delete nahi hota. Mode
+      (Sweet/Family/YouTube...) usi ek room ke andar switch hota hai. */
+   const mine=db.rooms.filter(r=>r.ownerId===u.id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+   if(mine.length)return send(res,200,{room:roomView(mine[0]),existed:true,oneRoom:true});
    const room={id:id(),name:rname,type,country:clean(b.country,40)||u.country||'Pakistan',
     ownerId:u.id,ownerName:u.name,admins:{},theme:'theme38',yt:null,allMicLocked:false,
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
