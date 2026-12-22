@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=111; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=112; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
@@ -1301,12 +1301,16 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    return send(res,200,{gift:giftView(rec),user:pub(u),levelUp,cp:cpRes});}
   // wallet / recharge (manual, owner approves)
   if(p==='/api/recharge'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   const pack=db.settings.coinPacks.find(x=>x.id===b.packId);if(!pack)return send(res,400,{error:'Choose a coin pack'});
+   const pack=db.settings.coinPacks.find(x=>String(x.id)===String(b.packId));if(!pack)return send(res,400,{error:'Choose a coin pack'});
    if(!['easypaisa','jazzcash','upaisa'].includes(b.method))return send(res,400,{error:'Choose Easypaisa / JazzCash / UPaisa'});
+   if(!clean(b.sender,40))return send(res,400,{error:'Write your sender number'});
    if(!clean(b.txn,60))return send(res,400,{error:'Enter transaction ID after paying'});
-   const r={id:id(),userId:u.id,name:u.name,packId:pack.id,coins:pack.coins+(pack.bonus||0),price:pack.price,
+   if(db.recharges.some(x=>x.status==='pending'&&x.txn===clean(b.txn,60)&&x.method===b.method))
+    return send(res,409,{error:'Ye transaction ID pehle se pending hai — Owner approval ka wait karein'});
+   const r={id:id(),userId:u.id,displayId:u.displayId,name:u.name,packId:pack.id,packCoins:pack.coins,packBonus:pack.bonus||0,coins:pack.coins+(pack.bonus||0),price:pack.price,
     method:b.method,sender:clean(b.sender,40),txn:clean(b.txn,60),status:'pending',at:now()};
-   db.recharges.push(r);save();return send(res,200,{recharge:r});}
+   db.recharges.push(r);db.audit=db.audit||[];db.audit.unshift({action:'recharge-request ID '+u.displayId+' '+u.name+' Rs '+r.price+' '+r.method+' txn '+r.txn,at:now(),kind:'recharge',to:u.displayId});
+   saveNow();return send(res,200,{ok:true,recharge:r,message:'Recharge request Owner ko gaya — approval par coins milenge'});}
   if(p==='/api/recharge/mine')return send(res,200,{recharges:u?db.recharges.filter(r=>r.userId===u.id).slice(-20).reverse():[]});
   if(p==='/api/diamond/exchange'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const d=db.settings.diamond;if(!d.enabled)return send(res,403,{error:'Diamond exchange is OFF — Owner decides'});
@@ -1515,7 +1519,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(p==='/api/owner/data'){const gameStats={};for(const k of GAME_KEYS){const hs=db.gameHistory.filter(h=>h.game===k);
      const totalBet=hs.reduce((a,h)=>a+(h.totalBet||0),0),totalPay=hs.reduce((a,h)=>a+(h.totalPay||0),0);
      gameStats[k]={rounds:hs.length,totalBet,totalPay,ownerSaved:totalBet-totalPay,actualWinPercent:totalBet?Math.round(totalPay/totalBet*1000)/10:0};}
-    return send(res,200,{settings:maskedSettings(),gameStats,recharges:db.recharges.slice(-50).reverse(),
+    const rechargeView=r=>{const bu=db.users.find(x=>x.id===r.userId);return{...r,displayId:r.displayId||(bu?bu.displayId:''),name:r.name||(bu?bu.name:'')};};
+    const allRecharges=[...db.recharges].reverse().map(rechargeView);
+    const sortedRecharges=[...allRecharges.filter(r=>r.status==='pending'),...allRecharges.filter(r=>r.status!=='pending')].slice(0,100);
+    return send(res,200,{settings:maskedSettings(),gameStats,recharges:sortedRecharges,pendingRecharges:db.recharges.filter(r=>r.status==='pending').length,
     reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(roomView),
     gameHistory:db.gameHistory.slice(0,30),moderation:db.users.filter(x=>x.roomBanPermanent||(x.roomMuteUntil||0)>now()||(x.modStrikes||0)>0).map(x=>({id:x.id,displayId:x.displayId,name:x.name,roomMuteUntil:x.roomMuteUntil||0,roomBanPermanent:!!x.roomBanPermanent,modStrikes:x.modStrikes||0})),devices:(db.devices||[]).map(deviceView).sort((a,b)=>(b.banned-a.banned)||(b.lastAt-a.lastAt)),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
    const b=req.method==='POST'?await readBody(req):{};
@@ -1533,10 +1540,13 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     db.audit.unshift({action:'settings games '+GAME_KEYS.map(k=>k+' win '+db.settings.games.controls[k].winPercent+'% round '+db.settings.games.controls[k].roundSeconds+'s').join(', '),at:now()});saveNow();
     return send(res,200,{settings:maskedSettings()});}
    if(p==='/api/owner/recharge/decide'){const r=db.recharges.find(x=>x.id===b.id);
-    if(!r||r.status!=='pending')return send(res,404,{error:'Not pending'});
-    r.status=b.approve?'approved':'rejected';
-    if(b.approve){const t=db.users.find(x=>x.id===r.userId);if(t){t.coins+=r.coins;t.points=(t.points||0)+r.coins;levels(t);}}
-    save();return send(res,200,{recharge:r});}
+    if(!r)return send(res,404,{error:'Recharge request nahi mili'});
+    if(r.status!=='pending')return send(res,409,{error:'Ye request pehle hi '+r.status+' hai'});
+    const t=db.users.find(x=>x.id===r.userId);if(b.approve&&!t)return send(res,404,{error:'Buyer account nahi mila'});
+    r.status=b.approve?'approved':'rejected';r.decidedAt=now();r.displayId=r.displayId||(t?t.displayId:'');
+    if(b.approve){t.coins=(t.coins||0)+r.coins;t.points=(t.points||0)+r.coins;levels(t);}
+    db.audit=db.audit||[];db.audit.unshift({action:'recharge-'+r.status+' ID '+(r.displayId||'')+' Rs '+r.price+' coins '+r.coins+' txn '+r.txn,at:now(),kind:'recharge',to:r.displayId||''});
+    saveNow();return send(res,200,{ok:true,recharge:r,buyerCoins:t?t.coins:null});}
    if(p==='/api/owner/exchange/decide'){const r=(db.exchangeRequests||[]).find(x=>x.id===b.id);
     if(!r||r.status!=='pending')return send(res,404,{error:'Not pending'});
     r.status=b.approve?'approved':'rejected';r.decidedAt=now();
