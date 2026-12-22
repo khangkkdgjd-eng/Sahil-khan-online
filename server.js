@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=169; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=170; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1141,15 +1141,16 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
    global._catRaw=Buffer.from(JSON.stringify(_catBody));
    global._catGz=zlib.gzipSync(global._catRaw,{level:6});
-   try{global._catBr=zlib.brotliCompressSync(global._catRaw,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:5}});}catch(_){global._catBr=null;} /* v168: brotli gzip se ~15% halka */
+   global._catBr=null; /* v170 BLACK SCREEN FIX: brotli band — kuch Android WebView/proxy br decode par atke, gzip har jagah safe */
    global._catEtag='"cat-'+crypto.createHash('sha1').update(global._catRaw).digest('hex').slice(0,16)+'"';
    global._catK=_ck;}
-   const _ch={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=30, stale-while-revalidate=300','ETag':global._catEtag,'Vary':'Accept-Encoding'};
-   if(req.headers['if-none-match']===global._catEtag){res.writeHead(304,_ch);return res.end();}
    const _ae=req.headers['accept-encoding']||'';
-   const _br=global._catBr&&/\bbr\b/.test(_ae),_gz=!_br&&/gzip/.test(_ae);
-   if(_br)_ch['Content-Encoding']='br';else if(_gz)_ch['Content-Encoding']='gzip';
-   const _out=_br?global._catBr:_gz?global._catGz:global._catRaw;_ch['Content-Length']=_out.length;
+   const _gz=/gzip/.test(_ae); /* v170: sirf gzip, brotli kabhi nahi */
+   const _etag=global._catEtag.slice(0,-1)+(_gz?'-gz':'-id')+'"'; /* v170: encoding-wise ETag, cache poison nahi */
+   const _ch={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=30, stale-while-revalidate=300','ETag':_etag,'Vary':'Accept-Encoding'};
+   if(req.headers['if-none-match']===_etag){res.writeHead(304,_ch);return res.end();}
+   if(_gz)_ch['Content-Encoding']='gzip';
+   const _out=_gz?global._catGz:global._catRaw;_ch['Content-Length']=_out.length;
    res.writeHead(200,_ch);return res.end(_out);}
 if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pubLite);
    const rooms=roomsByHeat().slice(0,10).map(r=>roomCardView(r,u&&u.id));return send(res,200,{top,rooms});}
@@ -2069,14 +2070,17 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
   if(full.startsWith(PUBLIC_DIR)&&fs.existsSync(full)&&fs.statSync(full).isFile()){
    const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.mp3':'audio/mpeg','.ico':'image/x-icon','.apk':'application/vnd.android.package-archive'};
    const ct=types[path.extname(full).toLowerCase()]||'application/octet-stream';
-   const stat=fs.statSync(full),etag='"'+stat.size+'-'+Math.floor(stat.mtimeMs)+'"';
+   const stat=fs.statSync(full);
+   const _isTxt=(ct.startsWith('text')||ct.includes('javascript')||ct.includes('svg'))&&stat.size>1024;
+   const _wantGz=_isTxt&&/gzip/.test(req.headers['accept-encoding']||'');
+   const etag='"'+stat.size+'-'+Math.floor(stat.mtimeMs)+(_wantGz?'-gz':'-id')+'"'; /* v170 encoding ETag */
    /* v129 cache headers: ?v=BUILD wali app.js/style.css immutable (naya
       build = naya URL), assets 30 din, index/download hamesha revalidate
       (auto-update kabhi atke nahi), APK no-cache. */
    const versioned=(file==='app.js'||file==='style.css')&&url.searchParams.get('v')===String(BUILD_VERSION);
    const cache=versioned?'public, max-age=31536000, immutable'
     :file.startsWith('assets/')?'public, max-age=2592000, immutable'
-    :'no-cache, must-revalidate';
+    :'no-store'; /* v170: index kabhi cache nahi — purani/poisoned index black screen ki jad thi */
    const baseHeaders={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,
     'Cache-Control':cache,'ETag':etag,'Last-Modified':stat.mtime.toUTCString(),
     'Vary':'Accept-Encoding','Accept-Ranges':'bytes'};
@@ -2103,17 +2107,15 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const raw=fs.readFileSync(full);
     const _txt=(ct.startsWith('text')||ct.includes('javascript')||ct.includes('svg'))&&raw.length>1024;
     const gz=_txt?zlib.gzipSync(raw,{level:6}):null;
-    let br=null;if(_txt){try{br=zlib.brotliCompressSync(raw,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:5}});}catch(_){}} /* v168 brotli */
-    body={mtime:stat.mtimeMs,size:stat.size,raw,gz,br};
-    staticCache.set(full,body);_staticCacheBytes+=raw.length+(gz?gz.length:0)+(br?br.length:0);
+    body={mtime:stat.mtimeMs,size:stat.size,raw,gz,br:null}; /* v170 brotli band, sirf gzip */
+    staticCache.set(full,body);_staticCacheBytes+=raw.length+(gz?gz.length:0);
     while(_staticCacheBytes>48*1024*1024&&staticCache.size>1){
      const k=staticCache.keys().next().value;if(k===full)break;
      const old=staticCache.get(k);_staticCacheBytes-=old.raw.length+(old.gz?old.gz.length:0);
      staticCache.delete(k);}}
-   const _ae2=req.headers['accept-encoding']||'';
-   const useBr=body.br&&/\bbr\b/.test(_ae2),useGz=!useBr&&body.gz&&/gzip/.test(_ae2);
-   const headers={...baseHeaders};if(useBr)headers['Content-Encoding']='br';else if(useGz)headers['Content-Encoding']='gzip';
-   const out=useBr?body.br:useGz?body.gz:body.raw;headers['Content-Length']=out.length;
+   const useGz=body.gz&&_wantGz;
+   const headers={...baseHeaders};if(useGz)headers['Content-Encoding']='gzip';
+   const out=useGz?body.gz:body.raw;headers['Content-Length']=out.length;
    res.writeHead(200,headers);return res.end(req.method==='HEAD'?undefined:out);}
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
