@@ -3527,3 +3527,36 @@ button:active{transform:scale(.97);}
 .pro-admins{justify-self:end;background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border:1px solid #fde68a;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
 .pro-admins:active{transform:scale(.95)}
 .seat-away{font-size:11px;opacity:.95}
+
+/* v124 gift panel compact — chhote proportional cards, lag kam, sab fit */
+#sheet:has(.gift-sheet){max-height:64dvh;height:64dvh}
+.gift-sheet{padding:4px 10px calc(8px + env(safe-area-inset-bottom))}
+.gift-sheet-handle{margin:1px auto 5px}
+.gift-sheet-head{gap:8px;padding:0 0 6px}
+.giftbox{width:36px;height:36px}
+.gift-sheet-title>b{font-size:17px}
+.gift-sheet-title span{font-size:11.5px}
+.gift-balance{padding:5px 9px;font-size:12px}
+.gift-sheet-x{width:30px;height:30px;font-size:13px}
+.gift-sheet .gift-ids{gap:6px;padding:6px 1px 5px}
+.gift-sheet .gift-id-card{width:62px;padding:5px 3px 4px;border-radius:12px;gap:1px}
+.gift-sheet .gift-id-av{width:30px;height:30px}
+.gift-sheet .gift-id-name{font-size:11px}
+.gift-sheet .gift-id-num{font-size:9.5px}
+.gift-tabs{gap:6px;padding:1px 0 6px}
+.gift-tabs .chipbtn{padding:6px 11px;font-size:12.5px}
+.gift-grid-wrap{padding:1px 0 6px}
+.gift-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(min-width:640px){.gift-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.gift-grid .item{min-width:0;padding:5px 3px 5px;border-radius:12px;gap:3px;contain-intrinsic-size:auto 86px}
+.gift-grid .item .art{width:100%;height:44px;border-radius:9px;border-width:2px}
+.gift-grid .item .art img{width:100%;height:100%;object-fit:cover;display:block}
+.gift-grid .item-name{font-size:10.5px;line-height:1.15}
+.gift-grid .price{font-size:10px}
+.gift-celeb{margin-top:7px;padding:8px;font-size:12px;border-radius:11px}
+.gift-sheet-foot{gap:6px;padding-top:7px;flex-wrap:nowrap}
+.gift-sheet-foot .gift-qty-row{gap:4px;font-size:12px;min-width:0}
+.gift-sheet-foot .gift-qty-btn{padding:5px 8px;font-size:11.5px}
+.gift-sel-name{display:none}
+.gift-send-btn{flex:1 1 auto;min-width:0;max-width:42%;padding:10px 12px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){.gift-sheet .gift-id-card{width:58px}.gift-sheet-foot .gift-qty-btn{padding:5px 6px;font-size:11px}.gift-send-btn{font-size:12.5px;padding:9px 8px}}
