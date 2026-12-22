@@ -35,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=150;
+const BUILD_VERSION=151;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -551,7 +551,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  /* v145 HD theme assets: purani cached low-res copy na aaye */
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=150';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=151';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -669,7 +669,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=150',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=151',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -727,7 +727,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=150" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=151" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -742,7 +742,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=150';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=151';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -1331,8 +1331,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   <div class="pro-room-sub">
     <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">${room.rank?'NO.'+room.rank:'NO.30+'}</span></span>
     <span class="pro-audience" title="Tap to see room members" onclick="openRoomMembers()" style="cursor:pointer"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${roomOnline(room).total} inside</small></span>
-    <span class="pro-sub-btns"><button class="pro-share" onclick="shareRoom()" title="Room dost ko share karein" aria-label="Share room">💌 Share</button>
-    <button class="pro-admins" onclick="openRoomAdmins()" title="Admin / Super Admin — Owner bana sakta hai">🛡️ Admins</button></span>
+    <!-- v151: Share three-dot menu mein, Admins Settings/Options mein — upar jagah saaf -->
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
@@ -1342,7 +1341,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
   <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
-  <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
+  <div class="mic-level events-only"><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat" onscroll="_chatOnScroll(this)">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
   <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="window._chatStick=true;setTimeout(()=>chatScrollBottom(document.getElementById('chat'),false),120)" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
@@ -2417,7 +2416,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=150" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=151" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
