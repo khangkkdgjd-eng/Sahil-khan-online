@@ -3499,3 +3499,19 @@ body.kb-open .chat-new-pill{bottom:calc(var(--kb-lift,0px) + 122px)}
 
 /* v117 real coin art */
 .pack.sk-pack{min-height:0}
+
+/* ===== v120 lag/glitch smooth pass ===== */
+*{ -webkit-tap-highlight-color:transparent; }
+img{content-visibility:auto;}
+.room-card,.pack-card,.gift-cell,.mall-cell,.dm-row,.gw-icon{content-visibility:auto;contain-intrinsic-size:auto 120px;}
+@media (max-width:768px){
+  /* mehenga backdrop blur mobile GPU ko phansa deta tha — halka */
+  .sheet,.modal,.glass,.topbar,.bottom-nav,.room-toolbar{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;}
+  /* bade soft shadows paint mehenga — chhote */
+  .room-card,.pack-card{box-shadow:0 4px 14px rgba(0,0,0,.28)!important;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
+button{transition:transform .12s ease,opacity .12s ease;}
+button:active{transform:scale(.97);}
