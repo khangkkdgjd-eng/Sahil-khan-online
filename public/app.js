@@ -34,7 +34,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=131;
+const BUILD_VERSION=132;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -133,14 +133,45 @@ function deviceFp(){try{const n=navigator,s=screen||{};
  const raw=[n.userAgent||'',n.language||'',n.platform||'',n.hardwareConcurrency||'',s.width+'x'+s.height,s.colorDepth||'',Intl.DateTimeFormat().resolvedOptions().timeZone||''].join('|');
  let h=5381;for(let i=0;i<raw.length;i++)h=((h<<5)+h+raw.charCodeAt(i))>>>0;return h.toString(36);}catch(_){return'';}}
 const DEVICE_ID=deviceId();
-async function api(p,o={}){const tok=localStorage.getItem('sk_token');const canRetry=!o.method||o.method==='GET'||o.retry;let lastErr;
- for(let i=0;i<(canRetry?6:1);i++){try{const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json','x-device-id':DEVICE_ID,...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
-  const d=await r.json().catch(()=>({}));if(r.ok)return d;
-  const e=new Error(d.error||'Error '+r.status);e.status=r.status;e.code=d.code;
-  if(!canRetry||![502,503,504].includes(r.status))throw e;lastErr=e;
- }catch(e){if(e.status&&![502,503,504].includes(e.status))throw e;if(!canRetry)throw e;lastErr=e;}
-  await new Promise(r=>setTimeout(r,1200*(i+1)));}
- throw lastErr||new Error('Network error — try again');}
+/* v132 LOADING ATKA FIX (Koni: Messages "Loading friends…" par ruk gaya).
+   Pehle fetch par KOI timeout nahi tha — server deploy/restart ya slow
+   net par connection latak jaye to promise kabhi khatam nahi hota tha
+   aur loading hamesha ke liye atki rehti thi. GET retry bhi 6 dafa tha.
+   Ab: har attempt par timeout (GET 7s / POST 15s, o.timeout se badal
+   sakta hai), GET kul 3 attempts chhoti backoff ke saath, aur ek hi
+   GET doosri dafa manga jaye to wahi chalti hui request share hoti
+   hai (poll overlap se server par bojh nahi padta). */
+const _apiInflight=new Map();
+async function api(p,o={}){const method=(o.method||'GET').toUpperCase();
+ if(method==='GET'&&!o.noDedupe&&_apiInflight.has(p))return _apiInflight.get(p);
+ const run=(async()=>{const tok=localStorage.getItem('sk_token');
+  const canRetry=method==='GET'||o.retry;
+  const attempts=o.attempts||(canRetry?3:1);
+  const timeoutMs=o.timeout||(method==='GET'?7000:15000);
+  let lastErr;
+  for(let i=0;i<attempts;i++){
+   const ctl=('AbortController' in window)?new AbortController():null;
+   const to=ctl?setTimeout(()=>ctl.abort(),timeoutMs):null;
+   try{const{timeout:_t,retry:_r,noDedupe:_n,attempts:_a,...fetchOpts}=o;
+    const r=await fetch(p,{credentials:'same-origin',...fetchOpts,
+     signal:ctl?ctl.signal:undefined,
+     headers:{'Content-Type':'application/json','x-device-id':DEVICE_ID,
+      ...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok)return d;
+    const e=new Error(d.error||'Error '+r.status);e.status=r.status;e.code=d.code;
+    if(!canRetry||![502,503,504].includes(r.status))throw e;lastErr=e;
+   }catch(e){
+    if(e&&e.name==='AbortError'){const te=new Error('Network slow hai — dobara try karein');te.code='timeout';lastErr=te;}
+    else if(e&&e.status&&![502,503,504].includes(e.status))throw e;
+    else if(!canRetry)throw e;
+    else lastErr=e;}
+   finally{if(to)clearTimeout(to);}
+   if(i<attempts-1)await new Promise(r=>setTimeout(r,500*(i+1)));}
+  throw lastErr||new Error('Network error — dobara try karein');})();
+ if(method==='GET'&&!o.noDedupe){_apiInflight.set(p,run);
+  run.then(()=>_apiInflight.delete(p),()=>_apiInflight.delete(p));}
+ return run;}
 const post=(p,b,h)=>api(p,{method:'POST',body:JSON.stringify(b||{}),headers:h});
 /* v120 lag: debounce — har keystroke par full re-render/API nahi */
 const _debT={};function debounce(k,fn,ms){clearTimeout(_debT[k]);_debT[k]=setTimeout(fn,ms||220);}
@@ -945,7 +976,14 @@ window.resendCp=async(id)=>{try{await post('/api/cp/resend',{id});
  if(view==='chat'&&dmOther){try{await loadDmThread(0);paintChat(true);}catch(_){}}
  else if($('sheet')&&!$('sheet').hidden)openRelationship();else if(view==='profile')renderProfile();}
  catch(e){toast(e.message)}};
-async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.settings;
+async function renderHome(){let rooms;
+ try{rooms=(await api('/api/rooms')).rooms||[];window._roomsCache=rooms;}
+ catch(e){if(window._roomsCache)rooms=window._roomsCache;
+  else{$('app').innerHTML=`<div class="wrap">${header()}
+   <section class="card center"><div style="font-size:44px">📶</div><h2>Rooms load nahi hue</h2>
+   <p class="hint">${esc(e.message||'Network slow hai')} — internet check karke dobara try karein.</p>
+   <button class="gold" style="width:100%" onclick="renderHome()">↻ Dobara try karein</button></section></div>${nav()}`;return;}}
+ const s=cat.settings;
  roomFilter.type=roomFilter.type||'All';roomFilter.list=roomFilter.list||'Joined';
  const meD=displayUser(me),isOwner=meD.role==='owner';
  const favs=JSON.parse(localStorage.getItem('sk_favs')||'[]');
@@ -2043,7 +2081,7 @@ window.ytMuteToggle=()=>{ytVolume(window._ytVol>0?0:80);toast(window._ytVol>0?'V
 window.ytSearch=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');const q=(($('yt-input')||{}).value||'').trim();window._ytQ=q;
  const box=$('yt-results');if(!q)return toast('Write a song name first');
  if(box)box.innerHTML='<p class="hint">Searching YouTube…</p>';
- try{const d=await api('/api/youtube/search?q='+encodeURIComponent(q));
+ try{const d=await api('/api/youtube/search?q='+encodeURIComponent(q),{timeout:15000,attempts:1});
   const cards=(d.results||[]).map(r=>`<button class="yt-result" onclick="ytPick('${r.videoId}')" title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt="" loading="lazy"><span>${esc(r.title)}</span></button>`).join('');
   window._ytResults=cards?`<div class="yt-results-head"><span>🎵 Tap a song to play</span><button class="yt-results-close" onclick="ytClearResults()" aria-label="Close results">✕</button></div><div class="yt-results-strip">${cards}</div>`:'<p class="hint yt-no-results">No results — paste a YouTube link and press Play.</p>';
  }catch(e){window._ytResults='<p class="hint">Search failed — paste a YouTube link and press Play.</p>';}
@@ -2054,7 +2092,7 @@ window.ytStop=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Su
 window.ytPlay=async(play)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');const v=(($('yt-input')||{}).value||'').trim();window._ytQ=v;
  let vid=ytIdFrom(v)||(room.yt&&room.yt.videoId)||'';
  if(!vid&&v){/* typed a song name, not a link: search in-app and play first result */
-  try{const d=await api('/api/youtube/search?q='+encodeURIComponent(v));
+  try{const d=await api('/api/youtube/search?q='+encodeURIComponent(v),{timeout:15000,attempts:1});
    if(d.results&&d.results[0])vid=d.results[0].videoId;}catch(_){}}
  if(!vid)return toast('Search a song or paste a YouTube link first');
  try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:play})).room;renderRoom(true);}catch(e){toast(e.message)}};
@@ -3334,7 +3372,7 @@ window.openUserProfile=async(id)=>{
    return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="proposeCp('${u.id}')">💞 Make CP</button></div>`;})()}
   ${giftWallCompact(u,gifts,false,d.gwTotals)}
   </div>`);
- }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">'+esc(e.message)+'</p>');}};
+ }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">📶 '+esc(e.message)+'</p><button class="gold" style="width:100%" onclick="openUserProfile(\''+id+'\')">↻ Dobara try karein</button>');}};
 window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
  toast('Done ✓');openUserProfile(id);}catch(e){toast(e.message)}};
 /* Profile sheet se gift: room mein saath ho to room gift (effect sab ko dikhe),
@@ -3354,7 +3392,7 @@ window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{gi
  if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,d.cp&&d.cp.cpGift?{cp:true,cpLevel:d.cp.partner?d.cp.level:0}:null);if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
 
-window.openTribe=async()=>{const d=await api('/api/tribe');
+window.openTribe=async()=>{let d;try{d=await api('/api/tribe');}catch(e){return toast(e.message);}
  sheet(`<h2>Tribe</h2>${d.tribes.map(t=>`<p>${esc(t.name)} • ${t.members.length} members <button class="small gold" onclick="joinTribe('${t.id}')">Join</button></p>`).join('')||'<p class="hint">No tribes yet</p>'}
  <input id="tribe-name" placeholder="New tribe name"><button class="gold" style="width:100%" onclick="createTribe()">Create Tribe</button>`);};
 window.createTribe=async()=>{if(!$('tribe-name').value.trim())return toast('Write a tribe name');try{await post('/api/tribe',{name:$('tribe-name').value});toast('Tribe created');openTribe();}catch(e){toast(e.message)}};
@@ -3704,8 +3742,17 @@ function backFromAway(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500)
 document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('anim-paused',document.hidden);if(document.hidden)goAway();else backFromAway();});
 window.addEventListener('pagehide',()=>goAway());
 window.addEventListener('pageshow',e=>{if(e.persisted)backFromAway();});
-async function refreshDmSummary(){if(!me)return null;try{const d=await api('/api/dm/inbox');
- dmPeople=d.people||[];dmSuggestions=d.suggestions||[];dmUnread=d.unread||0;cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();return d;}catch(_){return null;}}
+let _dmSummaryBusy=null,dmLoadErr='';
+function refreshDmSummary(){if(!me)return Promise.resolve(null);
+ if(_dmSummaryBusy)return _dmSummaryBusy; /* poll overlap nahi — ek hi inbox request */
+ _dmSummaryBusy=(async()=>{try{const d=await api('/api/dm/inbox');
+  dmPeople=d.people||[];dmSuggestions=d.suggestions||[];dmUnread=d.unread||0;
+  cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;dmLoadErr='';
+  updateDmBadge();return d;}
+ catch(e){dmLoadErr=e.message||'Network error';return null;}
+ finally{_dmSummaryBusy=null;}})();
+ return _dmSummaryBusy;}
+window.retryInbox=()=>renderInbox();
 function presenceDot(u){return `<i class="presence-dot ${u&&u.online?'online':'offline'}" title="${u&&u.online?'Online':'Offline'}"></i>`;}
 function lastSeenText(u){if(!u)return'Offline';if(u.online)return'Online';const t=u.lastSeen||0;if(!t)return'Offline';
  const mins=Math.floor((Date.now()-t)/60000);if(mins<1)return'Offline • just now';if(mins<60)return'Offline • '+mins+'m ago';
@@ -3748,17 +3795,24 @@ function dmInboxListHtml(){const q=dmSearch.trim().toLowerCase();
  return html||`<div class="dm-empty"><div>💬</div><b>${q?'No member found':'No friends yet'}</b>
   <p>Member ko Follow karein. Jab woh Follow back karega, dono Friend ban jayenge aur private chat khul jayegi.</p></div>`;}
 async function renderInbox(){if(!me)return render();
+ const hasCache=dmPeople.length||dmSuggestions.length;
  $('app').innerHTML=`<div class="dm-page"><header class="dm-head">
   <button class="dm-back" onclick="go('home')" aria-label="Back">‹</button>
   <div class="dm-head-main"><b>Messages</b><small>Friends • follow back = chat</small></div>
   <button class="dm-head-btn" onclick="renderInbox()" aria-label="Refresh">↻</button></header>
   <div class="dm-search"><span>🔍</span><input id="dm-search" placeholder="Search friend by name or ID" value="${esc(dmSearch)}"
    oninput="_dmSearch(this.value)"></div>
-  <main id="dm-list" class="dm-list"><p class="dm-loading">Loading friends…</p></main></div>${nav()}`;
- await refreshDmSummary();if(view!=='messages')return;
- const list=$('dm-list');if(list)list.innerHTML=dmInboxListHtml();
+  <main id="dm-list" class="dm-list">${hasCache?dmInboxListHtml():'<p class="dm-loading">Loading friends…</p>'}</main></div>${nav()}`;
+ const d=await refreshDmSummary();if(view!=='messages')return;
+ const list=$('dm-list');
+ if(list){if(d)list.innerHTML=dmInboxListHtml();
+  else if(!hasCache)list.innerHTML=`<div class="dm-empty"><div>📶</div><b>Friends load nahi hue</b>
+   <p>${esc(dmLoadErr||'Network slow hai')} — internet check karke dobara try karein.</p>
+   <button class="gold" onclick="retryInbox()">↻ Dobara try karein</button></div>`;
+  else toast('📶 Refresh nahi hua — purani list dikh rahi hai');}
  clearInterval(dmTimer);dmTimer=setInterval(async()=>{if(view!=='messages'){clearInterval(dmTimer);return;}if(document.hidden)return;
-  await refreshDmSummary();const l=$('dm-list');if(l&&document.activeElement!==$('dm-search'))l.innerHTML=dmInboxListHtml();},8000);}
+  const dd=await refreshDmSummary();if(!dd)return;
+  const l=$('dm-list');if(l&&document.activeElement!==$('dm-search'))l.innerHTML=dmInboxListHtml();},8000);}
 function dmTierBadge(u){const x=displayUser(u)||{};if(x.svip)return`<i class="dm-tier svip">S${x.svip}</i>`;
  if(x.vip)return`<i class="dm-tier">${x.vip}</i>`;if(x.role==='owner')return`<i class="dm-tier">👑</i>`;return'';}
 function dmWave(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%997;
@@ -3861,7 +3915,14 @@ async function renderChat(){if(!me)return render();
  $('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head">
   <button class="dm-back" onclick="go('messages')">‹</button><div class="dm-head-main"><b>Chat</b><small>Loading…</small></div></header>
   <main class="dm-messages"><p class="dm-loading">Loading chat…</p></main></div>`;
- try{await loadDmThread(0);}catch(e){toast(e.message);}
+ try{await loadDmThread(0);}catch(e){
+  if(view!=='chat')return;
+  if(!dmOther||!dmOther.name){$('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head">
+   <button class="dm-back" onclick="go('messages')">‹</button><div class="dm-head-main"><b>Chat</b><small>Load nahi hui</small></div></header>
+   <main class="dm-messages"><div class="dm-empty"><div>📶</div><b>Chat load nahi hui</b>
+   <p>${esc(e.message||'Network slow hai')}</p>
+   <button class="gold" onclick="renderChat()">↻ Dobara try karein</button></div></main></div>`;return;}
+  toast(e.message);}
  if(view!=='chat')return;paintChat(true);
  clearInterval(dmTimer);dmTimer=setInterval(async()=>{if(view!=='chat'){clearInterval(dmTimer);return;}if(document.hidden)return;
   if(dmPollBusy||dmRec)return;dmPollBusy=true;
@@ -4001,11 +4062,20 @@ window.roomCoverInfo=()=>sheet(`<h2>${icon('star','ic gold-ic')} Room Cover</h2>
 window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toast('Room cover set: '+name);closeSheet();if(view==='home')renderHome();};
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
  if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
-(async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
- cat=await api('/api/catalog');const _meD=await api('/api/me');me=_meD.user;cpIncoming=(_meD.cpState&&_meD.cpState.incoming)||[];if(me){startPresence();refreshDmSummary();}render();
- /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
- let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
- if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}})();
+/* v132 boot: catalog + me parallel (pehle ek ke baad ek — slow net par
+   blank loading), aur fail ho to Retry screen, hamesha atki loading nahi. */
+window.bootApp=async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
+ try{const[catD,meD]=await Promise.all([api('/api/catalog'),api('/api/me').catch(()=>({user:null}))]);
+  cat=catD;me=meD.user;cpIncoming=(meD.cpState&&meD.cpState.incoming)||[];
+  if(me){startPresence();refreshDmSummary();}render();
+  /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
+  let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
+  if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}
+ }catch(e){const a=$('app');if(a)a.innerHTML=`<div class="wrap">
+  <section class="card center"><div style="font-size:44px">📶</div><h2>Sahil Khan load nahi hua</h2>
+  <p class="hint">${esc(e.message||'Network slow hai')} — internet check karke dobara try karein.</p>
+  <button class="gold" style="width:100%" onclick="bootApp()">↻ Dobara try karein</button></section></div>`;}};
+bootApp();
 
 /* ===== v105 Koni: keyboard par room still, sirf type bar upar =====
    Room height sab se badi dekhi hui height par lock (--room-h px).
