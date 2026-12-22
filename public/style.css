@@ -3881,3 +3881,24 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
  font-size:13px;line-height:1;letter-spacing:1px;display:flex;align-items:center;justify-content:center}
 .dp-dots-menu h2{margin-top:2px}
 .dp-dots-item{width:100%;padding:12px;font-size:15px;text-align:left}
+
+/* ===== v154: room members upar step-by-step NO.1,2,3 (Koni) — chhoti
+   saaf strip, Owner pehle, phir badi ID. Zyada hon to side scroll. ===== */
+.pro-room-sub{gap:8px;align-items:center}
+.ranked-members{display:flex;gap:6px;align-items:center;overflow-x:auto;overflow-y:hidden;
+ max-width:calc(100% - 118px);padding:2px 1px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ranked-members::-webkit-scrollbar{display:none}
+.ranked-member{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;
+ border-radius:999px;border:1px solid rgba(255,215,120,.55);
+ background:linear-gradient(160deg,rgba(60,20,90,.72),rgba(20,8,40,.72));
+ color:#fff;font-size:11px;font-weight:900;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ranked-member:active{transform:scale(.96)}
+.ranked-member.ranked-first{border-color:#ffd76a;background:linear-gradient(160deg,rgba(146,90,0,.85),rgba(70,35,0,.85))}
+.ranked-no{color:#ffd76a;font-size:10.5px;letter-spacing:.2px;white-space:nowrap}
+.ranked-av{position:relative;display:inline-flex}
+.ranked-img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,215,120,.8)}
+.ranked-av .presence-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px}
+.ranked-id{white-space:nowrap;text-shadow:0 1px 4px #000}
+.pro-room-sub .pro-audience{margin-left:auto;flex:0 0 auto;font-size:12.5px;gap:4px}
+@media(max-width:380px){.ranked-members{max-width:calc(100% - 104px)}
+ .ranked-img{width:21px;height:21px}.ranked-member{font-size:10px;padding:2px 6px 2px 3px}}
