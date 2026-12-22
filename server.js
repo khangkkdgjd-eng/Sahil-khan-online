@@ -12,6 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
+const BUILD_VERSION=111; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
@@ -659,7 +660,8 @@ function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]|
 const staticCache=new Map();
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
-  if(p==='/api/health')return send(res,200,{ok:true,app:'sahil-khan-online',time:now()});
+  if(p==='/api/health')return send(res,200,{ok:true,app:'sahil-khan-online',build:BUILD_VERSION,version:'v'+BUILD_VERSION,time:now()});
+  if(p==='/api/version'&&req.method==='GET')return send(res,200,{ok:true,build:BUILD_VERSION,version:'v'+BUILD_VERSION,time:now()}); /* v111 auto-update check, no auth */
   if(p==='/auth/google/callback'&&req.method==='GET'){
    const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
    const code=url.searchParams.get('code');if(!code)return fail('google-no-code');
@@ -1023,7 +1025,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!subs.has(room.id))subs.set(room.id,new Set());subs.get(room.id).add(res);
     const eu0=currentUser(req);if(eu0)touchPresence(eu0,false);
     const ping=setInterval(()=>{if(res.writableEnded||res.destroyed){clearInterval(ping);subs.get(room.id)?.delete(res);return;}
-     try{res.write(`event: ping\ndata: ${JSON.stringify({at:now()})}\n\n`)}catch(_){clearInterval(ping);subs.get(room.id)?.delete(res);}},10000);
+     try{res.write(`event: ping\ndata: ${JSON.stringify({at:now(),build:BUILD_VERSION,version:'v'+BUILD_VERSION})}\n\n`)}catch(_){clearInterval(ping);subs.get(room.id)?.delete(res);}},10000);
     req.on('close',()=>{clearInterval(ping);subs.get(room.id)?.delete(res);});return;}
    if(action==='generous')return send(res,200,{generous:generousFor(room.id)});
    if(action==='messages'){const since=parseInt(url.searchParams.get('since')||'0',10);
