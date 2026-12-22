@@ -4175,3 +4175,12 @@ body.fx-open #app *,body.fx-open .bottom-nav *,body.fx-open .sheet *{animation-p
 /* Lambi lists: screen se bahar wale card paint nahi hote */
 .home-golden-grid>*,.home-pastel-list>*,.mall-grid>*,.gift-grid>*{content-visibility:auto;contain-intrinsic-size:auto 150px}
 @media(prefers-reduced-motion:reduce){.fx-video{animation:none}}
+
+/* ===== v172: cartoon motif khatam, sirf real video + naam/DP pill =====
+   Udne wale emoji sir/motif, floating hearts — sab band. Halki shining
+   sirf naram gold roshni (rays bohat halki, sparkles chhote). */
+.fx-entry-motifs,.fx-hearts{display:none!important}
+.fx-rays{opacity:.07}
+.fx-sparkles span{box-shadow:0 0 6px 1px rgba(255,205,60,.6)}
+/* Mic permission pill entry/gift video ke upar kabhi na aaye */
+body.fx-open .voice-status{display:none!important}
