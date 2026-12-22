@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=112; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=113; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
@@ -1300,15 +1300,18 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(creditRoom){broadcast(creditRoom.id,'gift',giftView(rec));broadcast(creditRoom.id,'room',roomView(creditRoom));}
    return send(res,200,{gift:giftView(rec),user:pub(u),levelUp,cp:cpRes});}
   // wallet / recharge (manual, owner approves)
-  if(p==='/api/recharge'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+  if(p==='/api/recharge'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req,2e6);
+   if(b.__tooBig)return send(res,413,{error:'Screenshot boht bada hai — chhoti photo chunein'});
    const pack=db.settings.coinPacks.find(x=>String(x.id)===String(b.packId));if(!pack)return send(res,400,{error:'Choose a coin pack'});
    if(!['easypaisa','jazzcash','upaisa'].includes(b.method))return send(res,400,{error:'Choose Easypaisa / JazzCash / UPaisa'});
-   if(!clean(b.sender,40))return send(res,400,{error:'Write your sender number'});
-   if(!clean(b.txn,60))return send(res,400,{error:'Enter transaction ID after paying'});
-   if(db.recharges.some(x=>x.status==='pending'&&x.txn===clean(b.txn,60)&&x.method===b.method))
+   const shot=typeof b.screenshot==='string'&&b.screenshot?b.screenshot:'';
+   if(shot&&(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(shot)||shot.length>900000))
+    return send(res,400,{error:'Screenshot sahi photo nahi hai'});
+   if(!clean(b.txn,60)&&!shot)return send(res,400,{error:'Payment screenshot ya transaction ID dein'});
+   if(clean(b.txn,60)&&db.recharges.some(x=>x.status==='pending'&&x.txn===clean(b.txn,60)&&x.method===b.method))
     return send(res,409,{error:'Ye transaction ID pehle se pending hai — Owner approval ka wait karein'});
    const r={id:id(),userId:u.id,displayId:u.displayId,name:u.name,packId:pack.id,packCoins:pack.coins,packBonus:pack.bonus||0,coins:pack.coins+(pack.bonus||0),price:pack.price,
-    method:b.method,sender:clean(b.sender,40),txn:clean(b.txn,60),status:'pending',at:now()};
+    method:b.method,sender:clean(b.sender,40),txn:clean(b.txn,60),screenshot:shot,status:'pending',at:now()};
    db.recharges.push(r);db.audit=db.audit||[];db.audit.unshift({action:'recharge-request ID '+u.displayId+' '+u.name+' Rs '+r.price+' '+r.method+' txn '+r.txn,at:now(),kind:'recharge',to:u.displayId});
    saveNow();return send(res,200,{ok:true,recharge:r,message:'Recharge request Owner ko gaya — approval par coins milenge'});}
   if(p==='/api/recharge/mine')return send(res,200,{recharges:u?db.recharges.filter(r=>r.userId===u.id).slice(-20).reverse():[]});
