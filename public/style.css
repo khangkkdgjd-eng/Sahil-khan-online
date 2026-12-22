@@ -4198,3 +4198,52 @@ body.fx-open .voice-status{display:none!important}
  background:rgba(20,16,40,.94)}
 .rose-fly-names i{display:none}
 @media(max-width:480px){.fx-sparkles span:nth-child(n+9){display:none}}
+
+/* ===== v175: VIP7 lion + SVIP8 dragon crest — movement, shining, munh se aag =====
+   Koni: frame pehle wala base, upar asal golden lion / dragon crest hile,
+   shine kare, munh se aag nikale, mic seat par bhi. Sirf transform/opacity
+   animation (compositor) — lag nahi. Chhoti DP par crest band. */
+.vfr-crest-wrap{position:absolute;left:50%;top:-25%;width:50%;z-index:6;pointer-events:none;
+ transform:translateX(-50%);transform-origin:50% 78%;
+ animation:vfrCrestSway 3.2s ease-in-out infinite alternate;will-change:transform}
+.vfr-crest{width:100%;height:auto;display:block;
+ filter:drop-shadow(0 3px 6px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(255,190,0,.65))}
+.vfr-dragon .vfr-crest{filter:drop-shadow(0 3px 6px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(96,190,255,.75))}
+@keyframes vfrCrestSway{from{transform:translateX(-50%) rotate(-1.8deg) scale(1)}
+ to{transform:translateX(-50%) rotate(1.8deg) scale(1.045)}}
+/* munh se aag: har ~3.8s mein ek burst, beech mein band (soft, cartoon nahi) */
+.vfr-fire{position:absolute;left:50%;top:52%;width:36%;height:78%;z-index:7;pointer-events:none;
+ transform:translateX(-50%) scale(.35);transform-origin:50% 0;opacity:0;
+ background:radial-gradient(ellipse 46% 30% at 50% 12%,rgba(255,246,200,.98),rgba(255,196,0,.9) 42%,transparent 72%),
+  radial-gradient(ellipse 62% 52% at 50% 42%,rgba(255,150,0,.92),rgba(255,80,0,.72) 55%,transparent 78%),
+  radial-gradient(ellipse 84% 78% at 50% 66%,rgba(255,90,0,.55),rgba(220,38,38,.28) 58%,transparent 82%);
+ clip-path:polygon(38% 0,62% 0,88% 34%,100% 72%,76% 100%,50% 88%,24% 100%,0 72%,12% 34%);
+ filter:blur(1.6px);animation:vfrFireBurst 3.8s ease-in-out infinite;will-change:transform,opacity}
+.vfr-fire>i{position:absolute;left:50%;top:4%;width:44%;height:62%;transform:translateX(-50%);
+ background:radial-gradient(ellipse at 50% 18%,#fffbe8,rgba(255,220,120,.9) 46%,transparent 74%);
+ clip-path:polygon(40% 0,60% 0,86% 40%,72% 100%,50% 84%,28% 100%,14% 40%);filter:blur(1px)}
+@keyframes vfrFireBurst{0%,52%{opacity:0;transform:translateX(-50%) scale(.35,.3)}
+ 60%{opacity:1;transform:translateX(-50%) scale(1.06,1.12)}
+ 68%{opacity:.92;transform:translateX(-50%) scale(.94,1)}
+ 76%{opacity:.75;transform:translateX(-50%) scale(1.02,.9)}
+ 86%,100%{opacity:0;transform:translateX(-50%) scale(.6,.55)}}
+.vfr-ember{position:absolute;left:50%;top:56%;width:5%;height:5%;border-radius:50%;z-index:7;
+ background:radial-gradient(circle,#fff3b0,#ff9500 62%,transparent 78%);opacity:0;pointer-events:none;
+ animation:vfrEmber 3.8s ease-out infinite}
+.vfr-ember.e2{animation-delay:.12s}.vfr-ember.e3{animation-delay:.24s}
+@keyframes vfrEmber{0%,56%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 64%{opacity:1}88%,100%{opacity:0;transform:translate(-130%,340%) scale(1.15)}}
+.vfr-ember.e2{animation-name:vfrEmber2}.vfr-ember.e3{animation-name:vfrEmber3}
+@keyframes vfrEmber2{0%,56%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 64%{opacity:1}88%,100%{opacity:0;transform:translate(40%,380%) scale(1.1)}}
+@keyframes vfrEmber3{0%,56%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 64%{opacity:.95}88%,100%{opacity:0;transform:translate(-50%,430%) scale(1.2)}}
+/* shining ring sirf in do top frame par wapas */
+.vfr-live .vfr-shine{display:block!important;animation-duration:3.6s;opacity:.75}
+.vfr-live>img{filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(255,195,0,.85))}
+/* chhoti DP (chat/mini/ranked/dm/stack) par crest+aag band — saaf + halka */
+.chat-av .vfr-crest-wrap,.mini-av .vfr-crest-wrap,.ranked-img .vfr-crest-wrap,
+.dm-av .vfr-crest-wrap,.stack-av .vfr-crest-wrap,.mic-menu-av .vfr-crest-wrap,
+.gift-id-av .vfr-crest-wrap,.mic-emoji-av .vfr-crest-wrap{display:none}
+@media(prefers-reduced-motion:reduce){.vfr-crest-wrap,.vfr-fire,.vfr-ember,
+ .vfr-fire,.vfr-ember{display:none}}
