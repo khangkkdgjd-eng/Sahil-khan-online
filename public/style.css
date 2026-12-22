@@ -3645,3 +3645,33 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .fx-names u{text-decoration:none;color:#ffe27a;font-size:12.5px}
 @keyframes fxNamesIn{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fx-names{animation:none}}
+
+/* v139 free Rose: full-screen nahi — chhota phool receiver seat DP par land */
+.rose-fly{position:fixed;z-index:9990;width:64px;height:64px;margin:0;pointer-events:none;
+ transform:translate(-50%,-50%);filter:drop-shadow(0 6px 16px rgba(255,45,110,.65))}
+.rose-fly img{width:100%;height:100%;object-fit:cover;border-radius:50%;
+ border:2.5px solid rgba(255,215,0,.95);box-shadow:0 0 0 3px rgba(255,105,170,.45),0 0 22px rgba(255,80,150,.8)}
+.rose-fly .rf-p{position:absolute;font-style:normal;font-size:15px;opacity:0;pointer-events:none}
+.rose-fly .p1{left:-12px;top:2px}.rose-fly .p2{right:-10px;top:-6px}.rose-fly .p3{right:-6px;bottom:-4px}
+.rose-fly.landed img{animation:roseLand .55s cubic-bezier(.2,1.6,.4,1)}
+.rose-fly.landed .rf-p{animation:rosePetal 1.5s ease-out forwards}
+.rose-fly.landed .p2{animation-delay:.12s}.rose-fly.landed .p3{animation-delay:.24s}
+.rose-fly-ring{position:absolute;inset:-7px;border-radius:50%;border:3px solid rgba(255,180,215,.95);
+ opacity:0;pointer-events:none}
+.rose-fly.landed .rose-fly-ring{animation:roseRing .8s ease-out forwards}
+.rose-fly.out{opacity:0;transition:opacity .45s}
+@keyframes roseLand{0%{transform:scale(1.35) rotate(-8deg)}55%{transform:scale(.88) rotate(4deg)}100%{transform:scale(1)}}
+@keyframes roseRing{0%{opacity:.95;transform:scale(.65)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes rosePetal{0%{opacity:0;transform:translateY(6px) scale(.6) rotate(0)}
+ 30%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1.15) rotate(70deg)}}
+.rose-fly-names{position:fixed;z-index:9991;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+ display:inline-flex;align-items:center;gap:6px;max-width:92vw;padding:5px 12px;border-radius:999px;
+ background:linear-gradient(90deg,rgba(80,10,60,.85),rgba(140,20,80,.85));border:1.5px solid rgba(255,215,0,.9);
+ box-shadow:0 0 16px rgba(255,105,170,.55);color:#fff;font-size:12.5px;font-weight:800;white-space:nowrap;
+ transition:opacity .35s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.rose-fly-names.in{opacity:1;transform:translate(-50%,0)}
+.rose-fly-names.out{opacity:0}
+.rose-fly-names i{font-style:normal}.rose-fly-names em{font-style:normal;color:#ff8fb3}
+.rose-fly-names b{max-width:32vw;overflow:hidden;text-overflow:ellipsis;color:#ffe9a8}
+.rose-fly-names u{text-decoration:none;color:#ffd1e3}
+@media(prefers-reduced-motion:reduce){.rose-fly.landed img,.rose-fly.landed .rf-p,.rose-fly.landed .rose-fly-ring{animation:none}}

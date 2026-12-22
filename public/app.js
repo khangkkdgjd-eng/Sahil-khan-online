@@ -34,7 +34,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=138;
+const BUILD_VERSION=139;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -290,7 +290,7 @@ const GIFT_IMG={'CP Love Heart':'heart','CP Rose Rain':'love-flowers','CP Diamon
 'Beauty':'rose','Handsome':'tycoon','Lucky':'gold-fountain','Kiss Fun':'heart','Celebrity Gift':'crown',
 'Gold Coins':'gold-fountain','Tribe':'palace','Prop Bag':'vault','Task Reward':'crown','Title Medal':'crown',
 'Invitation':'love-flowers','Relationship':'dating-hearts','Report':'palace','Theme':'palace','Decoration':'love-flowers',
-'Mic Ring':'diamond-ring','Music':'oud','Pyara Song':'oud','Pyara Song 2':'oud','Pyara Song 3':'oud','Pyara Song 4':'oud','Calc':'gold-fountain','Share':'love-flowers'};
+'Mic Ring':'diamond-ring','Music':'oud','Pyara Song':'pyara-song','Pyara Song 2':'pyara-song-2','Pyara Song 3':'pyara-song-3','Pyara Song 4':'pyara-song-4','Calc':'gold-fountain','Share':'love-flowers'};
 const ENTRY_IMG={'E-bike':'e-bike','King':'king-throne','Angel':'angel','Pink car':'pink-car','TIGER':'tiger','Lion':'lion','plane':'plane','Sahil Bugatti':'blue-supercar','Red sportcar':'red-supercar','Love spaceship':'love-spaceship'};
 
 /* Every Mall item shows a real demo picture (entryArt mapping from demo). */
@@ -377,6 +377,22 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  const k=artKind(name+' '+cat);let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%997;
  const pal=PALETTES[h%PALETTES.length];
  return `<span class="art" style="--a1:${pal[0]};--a2:${pal[1]}"><span class="art-ring"></span>${icon(k,'art-ic')}<i class="art-spark s1"></i><i class="art-spark s2"></i></span>`;}
+/* v139 Koni: double/triple same-DP gifts panel mein kabhi na dikhen —
+   server catalog dedupe ho chuka, ye render guard bhi hai (purana cached
+   catalog / Recently Used / Bag mein bhi ek DP = ek gift). Pyara Song 1-4
+   alag video gifts hain aur Celebrity har bande ka apna gift hai — in par
+   DP-dedupe nahi, sirf id/name dedupe. */
+function giftDpKey(g){const n=(g&&g.name)||'';
+ if(GIFT_THEME_IMG[n])return'themes/'+GIFT_THEME_IMG[n];
+ if(GIFT_IMG[n])return'gifts/'+GIFT_IMG[n];
+ return keywordImg(n);}
+function dedupeGifts(list){const ids=new Set(),names=new Set(),dps=new Set(),out=[];
+ for(const g of list||[]){if(!g)continue;
+  const id=String(g.id||''),nm=String(g.name||'').toLowerCase(),dp=giftDpKey(g);
+  const dpExempt=/^pyara-song/.test(id)||g.cat==='Celebrity';
+  if((id&&ids.has(id))||(nm&&names.has(nm))||(!dpExempt&&dps.has(dp)))continue;
+  if(id)ids.add(id);if(nm)names.add(nm);if(!dpExempt)dps.add(dp);out.push(g);}
+ return out;}
 function crest(tier,label){const cols=[,'#94a3b8','#34d399','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
  const c=cols[tier]||'#facc15';
  return `<span class="crest" style="--cc:${c}"><svg viewBox="0 0 64 64" aria-hidden="true">
@@ -648,9 +664,53 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','supercar-gold','lion','couple','rose','crown'].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=138',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=139',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
+/* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
+   seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
+   gifts bilkul waise hi full-screen. Golden Rose alag gift hai, unchanged. */
+function roseTargetRect(toId){
+ const centre=r=>r?{x:r.left+r.width/2,y:r.top+r.height/2}:null;
+ if(room&&toId){const seat=(room.seats||[]).find(x=>x.userId===toId);
+  if(seat){const el=document.querySelector(`[data-seat="${seat.n}"] .face`);if(el)return centre(el.getBoundingClientRect());}
+  if(toId===room.ownerId){const el=document.querySelector('.pro-host-dp');if(el)return centre(el.getBoundingClientRect());}
+  const aud=document.querySelector('.pro-audience');if(aud)return centre(aud.getBoundingClientRect());}
+ const dm=document.querySelector('.dm-head-av,.user-profile-dp');
+ if(dm)return centre(dm.getBoundingClientRect());
+ return{x:innerWidth/2,y:innerHeight*0.38};}
+function roseStartRect(fromId){
+ if(room&&fromId){const seat=(room.seats||[]).find(x=>x.userId===fromId);
+  if(seat){const el=document.querySelector(`[data-seat="${seat.n}"] .face`);if(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}}
+ return{x:innerWidth/2,y:innerHeight*0.86};}
+function showRoseFly(opts,sub){
+ const o=opts||{};let from=o.from||'',to=o.to||'',qty=o.qty||1;
+ if(!from){const m=String(sub||'').match(/^(.+?)\s*→\s*(.+?)(?:\s*×(\d+))?$/);if(m){from=m[1];to=m[2];qty=+m[3]||qty;}}
+ const start=roseStartRect(o.fromId),end=roseTargetRect(o.toId);
+ const n=Math.min(Math.max(1,qty),5),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(localStorage.getItem('sk_giftsound')!=='off')playFx('rose');
+ const offs=[[0,0],[-30,14],[30,14],[-18,-24],[18,-24]];
+ for(let i=0;i<n;i++){const[ox,oy]=offs[i];
+  const el=document.createElement('div');el.className='rose-fly';
+  el.innerHTML=`<span class="rose-fly-ring"></span><img src="/assets/gifts/rose.webp" alt="Rose"><i class="rf-p p1">🌸</i><i class="rf-p p2">✨</i><i class="rf-p p3">🌸</i>`;
+  el.style.left=start.x+'px';el.style.top=start.y+'px';document.body.appendChild(el);
+  const tx=end.x+ox-start.x,ty=end.y+oy-start.y;
+  const land=()=>{el.classList.add('landed');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450);},1900);};
+  if(reduced||!el.animate){el.style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px))`;land();}
+  else{const midX=tx/2,midY=Math.min(ty/2-90,-40);
+   const anim=el.animate([
+    {transform:'translate(-50%,-50%) scale(.55) rotate(-24deg)',opacity:0},
+    {transform:`translate(calc(-50% + ${midX*.4}px),calc(-50% + ${midY*.7}px)) scale(1.05) rotate(14deg)`,opacity:1,offset:.35},
+    {transform:`translate(calc(-50% + ${midX}px),calc(-50% + ${midY}px)) scale(1.15) rotate(-10deg)`,opacity:1,offset:.62},
+    {transform:`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(1) rotate(0deg)`,opacity:1}],
+    {duration:1350,delay:i*170,easing:'cubic-bezier(.25,.8,.35,1)',fill:'forwards'});
+   anim.onfinish=land;setTimeout(()=>{if(!el.classList.contains('landed'))land();},1350+i*170+350);}}
+ if(from&&to){const pill=document.createElement('div');pill.className='rose-fly-names';
+  pill.innerHTML=`<i>🌹</i><b>${esc(from)}</b><em>➜</em><b>${esc(to)}</b>${qty>1?`<u>×${qty}</u>`:''}`;
+  pill.style.left=end.x+'px';pill.style.top=(end.y+52)+'px';document.body.appendChild(pill);
+  setTimeout(()=>pill.classList.add('in'),reduced?60:1250);
+  setTimeout(()=>{pill.classList.add('out');setTimeout(()=>pill.remove(),450);},reduced?2100:3350);}}
 function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off')return;
+ if(String(title).trim().toLowerCase()==='rose')return showRoseFly(opts,sub); /* v139 sirf free Rose chhota, baaki sab full-screen */
  let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
  const isEntry=/entered the room|entry/i.test(String(sub||''));
@@ -662,7 +722,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=song?30000:isEntry?9000:Math.min(ms||8000,30000); /* v121 entry full-screen 9s, gift tiers 8-30s, loop clip */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=138" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${dur>5200?'loop':''} ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=139" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${dur>5200?'loop':''} ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -677,7 +737,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=138';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=139';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   v.onended=()=>{if(!v.loop)setTimeout(close,350);};}
@@ -1103,7 +1163,7 @@ function connectRoomEvents(id){
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{from:g.fromName,to:g.toName,qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
  _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
  _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
@@ -2128,13 +2188,13 @@ window.pickGift=(gid,price,name)=>{giftSel=gid;
   b.innerHTML='🎁 Send'+(giftQty>1?' ×'+giftQty:'')+(price?' • '+(price*giftQty).toLocaleString()+' coins':' • FREE');}
  const t=$('gift-sel-name');if(t)t.textContent=name||'';};
 window.sendSelectedGift=()=>{if(!giftSel)return toast('Pehle ek gift select karein');sendGift(giftSel);};
-window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','CP','Relation','Country','Celebrity','SVIP','Fun','Bag'];
+window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','CP','Relation','Celebrity','SVIP','Fun','Bag']; /* v139 Country khaali — chip khatam */
  if(!keep){giftQty=1;giftSel='';giftTo=presetTo||(room.ownerId!==me.id?room.ownerId:'');}
  if(giftTo&&!(room.members||[]).some(m=>m.userId===giftTo))giftTo=room.ownerId!==me.id?room.ownerId:'';
  const sel=(room.members||[]).find(m=>m.userId===giftTo);
  const list=(()=>{let l=cat.gifts.filter(g=>g.cat===giftTab);
   if(giftTab==='Recently Used'){const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]');l=r.map(id=>cat.gifts.find(g=>g.id===id)).filter(Boolean);}
-  if(giftTab==='Bag')l=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));return l;})();
+  if(giftTab==='Bag')l=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));return dedupeGifts(l);})();
  const selGift=list.find(g=>g.id===giftSel);
  sheet(`<div class="gift-sheet${keep?'':' gift-sheet-in'}">
  <div class="gift-sheet-handle"></div>
@@ -3059,7 +3119,7 @@ window.breakCp=async()=>{const ok=await askSheet({title:'Break CP?',icon:'heart'
 window.sendCpGift=(id,name)=>{giftTab='CP';
  if(room&&(room.members||[]).some(m=>m.userId===id)){openGifts(false,id);return;}
  directGiftTo=id;directGiftQty=1;
- const list=(cat&&cat.gifts?cat.gifts:[]).filter(g=>g.cat==='CP');
+ const list=dedupeGifts((cat&&cat.gifts?cat.gifts:[]).filter(g=>g.cat==='CP'));
  sheet(`<h2>💞 CP Gifts — ${esc(name)}</h2>
   <p class="hint">Balance ${coinIc()} ${coins()} • CP gift partner ko jayega, CP level + dil shining badhega 💞</p>
   <div class="row"><span class="hint" style="flex:1">Quantity</span>
@@ -3386,7 +3446,7 @@ let directGiftTo='',directGiftQty=1;
 window.giftFromProfile=(id,name)=>{
  if(room&&(room.members||[]).some(m=>m.userId===id)){giftTab='Recommend';openGifts(false,id);return;}
  directGiftTo=id;directGiftQty=1;
- const list=(cat&&cat.gifts?cat.gifts:[]).filter(g=>['CP','Recommend','Relation','Lucky'].includes(g.cat)).slice(0,28);
+ const list=dedupeGifts((cat&&cat.gifts?cat.gifts:[]).filter(g=>['CP','Recommend','Relation','Lucky'].includes(g.cat))).slice(0,28);
  sheet(`<h2>${icon('gift')} Gift for ${esc(name)} — ${coinIc()} ${coins()}</h2>
  <div class="row"><span class="hint" style="flex:1">Gift chunein, seedha ${esc(name)} ko jayega 🎁</span>
  <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
@@ -3394,7 +3454,7 @@ window.giftFromProfile=(id,name)=>{
  <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
 window.sendDirectGift=async(gid)=>{try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo,roomId:(room&&room.id)||window._lastRoomId||undefined});
  me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);cpToast(d);
- if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{from:d.gift.fromName,to:d.gift.toName,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});if(view==='room')renderRoom(true);else render();}
+ if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
 
 window.openTribe=async()=>{let d;try{d=await api('/api/tribe');}catch(e){return toast(e.message);}
@@ -4009,7 +4069,7 @@ window.openDmMenu=()=>{const u=displayUser(dmOther),r=dmRelation||{};
    :`<button class="gold" style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">${r.follower?'Follow back':'Follow'}</button>`}
   <button style="width:100%;margin-top:8px" onclick="closeSheet();reportIssue()">Report issue</button>`);};
 window.openDmGifts=()=>{const cats=['CP','Recommend','Relation','Lucky','Event','Fun','SVIP','Celebrity'];
- const list=(cat.gifts||[]).filter(g=>g.cat===dmGiftTab);
+ const list=dedupeGifts((cat.gifts||[]).filter(g=>g.cat===dmGiftTab));
  sheet(`<h2>${icon('gift','ic gold-ic')} Gift — ${esc(displayUser(dmOther).name)}</h2>
   <p class="hint">Balance ${coinIc()} ${coins()} • gift seedha private chat mein jayega</p>
   <div class="row"><select onchange="dmGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}" ${dmGiftQty===q?'selected':''}>×${q}</option>`).join('')}</select></div>
@@ -4018,7 +4078,7 @@ window.openDmGifts=()=>{const cats=['CP','Recommend','Relation','Lucky','Event',
    <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
    ||'<p class="hint">Nothing here yet</p>'}</div>`);};
 window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty,roomId:(room&&room.id)||window._lastRoomId||undefined});
- if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName.startsWith('Pyara Song')?16000:undefined,{from:d.gift.fromName,to:d.gift.toName,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});}};
+ if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName.startsWith('Pyara Song')?16000:undefined,{from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});}};
 window.followUser=async(id,after)=>{try{const d=await post('/api/follow',{userId:id});me=d.user;
   await refreshDmSummary();
   if(d.relation&&d.relation.friend)toast('Friend ban gaya ✓ — chat khul gayi 💬');
