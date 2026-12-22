@@ -3947,3 +3947,18 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .greedy-result-sheet{box-shadow:0 -4px 16px rgba(168,85,247,.32),inset 0 1px 0 rgba(255,255,255,.28)}
 .gr-biggest{text-shadow:0 2px 0 #92400e,0 0 7px rgba(245,158,11,.45)}
 @media(prefers-reduced-motion:reduce){.rim-light,.lf-clock.clock-final{animation:none}}
+
+/* ===== v158: profile background bilkul saaf shining (Koni screenshot) —
+   DP ke peeche yellow/black circle overlay khatm, DP seedha background
+   par. Har DP (apni + doosre ki profile, har avatar) par extra ghare
+   (conic ring / dashed ring / shine ring) band; asal VIP/SVIP frame
+   asset waisa hi shining rehta hai. ===== */
+.profile-wrap .royal-profile.profile-bg-royal{background:linear-gradient(180deg,rgba(20,8,40,.04),rgba(20,8,40,.20)),url(assets/palace-bg.webp) center/cover}
+.royal-tag{text-shadow:0 1px 6px rgba(0,0,0,.65),0 0 12px rgba(0,0,0,.35)}
+.royal-dp{background:none!important;box-shadow:none!important}
+.royal-dp::before,.royal-dp>i{display:none!important}
+.royal-dp>img{border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
+.avatar.dp-frame{background:transparent;border-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.worn-frame{box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+.worn-frame::before,.worn-frame::after,.vip-shine-ring,.vfr-shine{display:none!important}
+.user-profile-dp .dp-wrap{background:none;box-shadow:none}
