@@ -3873,3 +3873,11 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .room-stage .mic-menu .seat-menu-item:disabled{opacity:.45}
 .mic-invite-list{max-height:150px}
 .room-stage .mic-menu .seat-menu-empty{padding:7px 4px;font-size:11.5px}
+
+
+/* ===== v153: profile DP ke side chhota three-dot (Report wahan se) ===== */
+.dp-wrap{position:relative;display:inline-block}
+.dp-dots{position:absolute;right:-34px;top:6px;width:28px;height:28px;padding:0;border-radius:50%;
+ font-size:13px;line-height:1;letter-spacing:1px;display:flex;align-items:center;justify-content:center}
+.dp-dots-menu h2{margin-top:2px}
+.dp-dots-item{width:100%;padding:12px;font-size:15px;text-align:left}
