@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=161; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=162; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -73,6 +73,8 @@ function agoraRtcToken(channel,uid,expireSec){
  return '007'+zlib.deflateSync(content).toString('base64');}
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
 const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':'',agora:ls.agora?'saved':''}};};
+/* v162 direct login: sirf configured yes/no public hai, secret kabhi nahi */
+const loginConfigured=()=>{const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};return{google:!!((process.env.GOOGLE_CLIENT_ID||lk.google)&&(process.env.GOOGLE_CLIENT_SECRET||ls.google||lk.googleSecret)),x:!!((process.env.X_CLIENT_ID||lk.x)&&(process.env.X_CLIENT_SECRET||ls.x)),facebook:!!((process.env.FACEBOOK_APP_ID||lk.facebook)&&(process.env.FACEBOOK_APP_SECRET||ls.facebook))};};
 /* v129 data/perf (Koni: data ek hi server par, Android/iPhone sab smooth):
    - save() debounce 700ms + max-wait 3s (lagatar activity mein save kabhi
      starve nahi hoga) aur ASYNC atomic write (tmp+fsync+rename) — poori
@@ -118,7 +120,7 @@ const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
 function checkPw(pw,stored){const[s,h]=String(stored||'').split(':');if(!s||!h)return false;try{return crypto.timingSafeEqual(Buffer.from(h,'hex'),crypto.scryptSync(pw,s,64));}catch(_){return false;}}
 const sign=v=>crypto.createHmac('sha256',SECRET).update(v).digest('hex');
-const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2592000}; SameSite=Lax`;
+const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2592000}; SameSite=Lax${process.env.RENDER||process.env.NODE_ENV==='production'?'; Secure':''}`;
 const sessionToken=uid=>uid+'.'+sign(uid);
 /* v129 in-memory indexes: har request par db.users/db.rooms linear scan
    khatam. Size badle ya lookup miss ho to ek dafa rebuild (naya user/room,
@@ -1000,6 +1002,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/version'&&req.method==='GET')return send(res,200,{ok:true,build:BUILD_VERSION,version:'v'+BUILD_VERSION,time:now()}); /* v111 auto-update check, no auth */
   if(p==='/auth/google/callback'&&req.method==='GET'){
    const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
+   if(url.searchParams.get('error'))return fail('google-denied');
    const code=url.searchParams.get('code');if(!code)return fail('google-no-code');
    const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};
    const clientId=process.env.GOOGLE_CLIENT_ID||lk.google;
@@ -1010,9 +1013,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    try{
     const tr=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
      body:new URLSearchParams({code,client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,grant_type:'authorization_code'})});
-    const tok=await tr.json();if(!tr.ok||!tok.access_token)return fail('google-token-failed');
+    const tok=await tr.json().catch(()=>({}));if(!tr.ok||!tok.access_token){console.error('google token',tr.status,tok.error||'');return fail('google-token-failed');}
     const ur=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tok.access_token}});
-    const prof=await ur.json();if(!ur.ok||!prof.email)return fail('google-profile-failed');
+    const prof=await ur.json().catch(()=>({}));if(!ur.ok||!prof.email){console.error('google profile',ur.status);return fail('google-profile-failed');}
     const email=String(prof.email).toLowerCase();
     let gu=db.users.find(x=>x.googleId===prof.sub)||db.users.find(x=>x.email===email);
     if(gu&&gu.blocked)return fail('blocked');
@@ -1022,8 +1025,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      gu=chk.upgrade||makeUser({name:prof.name||email.split('@')[0],email});
      if(chk.upgrade&&!gu.email)gu.email=email;}
     gu.googleId=prof.sub;gu.provider='google';gu.guest=false;if(prof.picture)gu.picture=prof.picture;
-    bindDeviceLogin(gDev,gu,'google');save();
-    res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(gu.id)});return res.end();
+    bindDeviceLogin(gDev,gu,'google');saveNow(); /* v162 ID pakka save, phir direct entry; token fragment mein (server log mein nahi) taake APK WebView cookie miss ho to bhi session persist */
+    res.writeHead(302,{Location:'/?auth=ok-google#auth_token='+encodeURIComponent(sessionToken(gu.id)), 'Set-Cookie':cookie(gu.id)});return res.end();
    }catch(e){console.error('google oauth',e.message);return fail('google-error');}}
   if(p==='/auth/x/callback'&&req.method==='GET'){ /* v93 X/Twitter OAuth 2.0 + PKCE plain (code_challenge=state) */
    const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
@@ -1041,12 +1044,12 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const tr=await fetch('https://api.twitter.com/2/oauth2/token',{method:'POST',
      headers:{'Content-Type':'application/x-www-form-urlencoded',
       Authorization:'Basic '+Buffer.from(clientId+':'+clientSecret).toString('base64')},
-     body:new URLSearchParams({code,grant_type:'authorization_code',redirect_uri:redirectUri,code_verifier:state})});
-    const tok=await tr.json().catch(()=>({}));if(!tr.ok||!tok.access_token)return fail('x-token-failed');
+     body:new URLSearchParams({code,grant_type:'authorization_code',client_id:clientId,redirect_uri:redirectUri,code_verifier:state})});
+    const tok=await tr.json().catch(()=>({}));if(!tr.ok||!tok.access_token){console.error('x token',tr.status,(tok&&tok.error)||'');return fail('x-token-failed');}
     const ur=await fetch('https://api.twitter.com/2/users/me?user.fields=profile_image_url,username,name',
      {headers:{Authorization:'Bearer '+tok.access_token}});
     const prof=await ur.json().catch(()=>({}));const xd=prof&&prof.data;
-    if(!ur.ok||!xd||!xd.id)return fail('x-profile-failed');
+    if(!ur.ok||!xd||!xd.id){console.error('x profile',ur.status);return fail('x-profile-failed');}
     const username=String(xd.username||'').toLowerCase();
     let xu=db.users.find(x=>x.xId===String(xd.id))||(username?db.users.find(x=>String(x.xUsername||'').toLowerCase()===username):null);
     if(xu&&xu.blocked)return fail('blocked');
@@ -1059,8 +1062,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     bindDeviceLogin(xDev,xu,'x');
     if(isNew&&xd.name)xu.name=clean(xd.name,40)||xu.name;
     if(xd.profile_image_url)xu.picture=String(xd.profile_image_url).replace('_normal.','_400x400.');
-    save();
-    res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(xu.id)});return res.end();
+    saveNow(); /* v162 ID pakka save + fragment token session persist */
+    res.writeHead(302,{Location:'/?auth=ok-x#auth_token='+encodeURIComponent(sessionToken(xu.id)), 'Set-Cookie':cookie(xu.id)});return res.end();
    }catch(e){console.error('x oauth',e.message);return fail('x-error');}}
 
   if(p==='/auth/facebook/callback'&&req.method==='GET'){ /* v101 Facebook OAuth + device rule */
@@ -1087,8 +1090,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      if(chk.upgrade&&email&&!fu.email)fu.email=email;}
     fu.facebookId=String(prof.id);fu.provider='facebook';fu.guest=false;
     if(prof.picture&&prof.picture.data&&prof.picture.data.url)fu.picture=prof.picture.data.url;
-    bindDeviceLogin(fDev,fu,'facebook');save();
-    res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(fu.id)});return res.end();
+    bindDeviceLogin(fDev,fu,'facebook');saveNow();
+    res.writeHead(302,{Location:'/?auth=ok-facebook#auth_token='+encodeURIComponent(sessionToken(fu.id)), 'Set-Cookie':cookie(fu.id)});return res.end();
    }catch(e){console.error('facebook oauth',e.message);return fail('facebook-error');}}
   if(p==='/api/youtube/search'){const q=clean(url.searchParams.get('q'),120);
    if(!q)return send(res,400,{error:'Write a song name'});
@@ -1120,7 +1123,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       hota. ETag se 304 (body hi nahi jata), 30s browser cache.
       Key = data version (save par badhta hai) + Agora cert hai ya nahi. */
    const _st=db.settings;
-   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.loginKeys,_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate())])).digest('hex');
+   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.loginKeys,loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate())])).digest('hex');
    if(!global._catRaw||global._catK!==_ck){
    const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
@@ -1133,7 +1136,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
    global._catRaw=Buffer.from(JSON.stringify(_catBody));
    global._catGz=zlib.gzipSync(global._catRaw,{level:6});
    global._catEtag='"cat-'+crypto.createHash('sha1').update(global._catRaw).digest('hex').slice(0,16)+'"';
