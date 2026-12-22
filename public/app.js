@@ -35,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=154;
+const BUILD_VERSION=155;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -551,7 +551,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  /* v145 HD theme assets: purani cached low-res copy na aaye */
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=154';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=155';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -669,7 +669,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=154',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=155',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -727,7 +727,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=154" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=155" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -742,7 +742,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=154';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=155';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -2449,7 +2449,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=154" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=155" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
@@ -2801,8 +2801,7 @@ const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
 function gameTopBar(){return `<div class="greedy-top">
  <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${coins()}</span></b></div>
  <div class="g-top-box g-betbox"><small>🎯 Bet Coins</small><b class="g-pill g-big" id="g-betting">0</b></div></div>`;}
-function greedyBoard(){return `<div class="greedy-frame">${gameTopBar()}
- <div id="g-mini-sb" class="mini-sb"><b class="mini-sb-title">🏆 Scoreboard</b><span class="mini-sb-empty">Loading winners…</span></div>
+function greedyBoard(){return `<div class="greedy-frame">${gameTopBar()}<button class="g-side-lb" onclick="openLeaderboard()" aria-label="Leaderboard" title="Leaderboard">🏆<small>Rank</small></button>
  <div class="greedy-grid">${TILES.map((t,i)=>{const mult={bar:30,watermelon:12,lemon:8,banana:6,apple:3}[t[0]];
   return `<div class="tile tile-${t[0]} ${t[0]==='lucky'?'lucky':'tile-bet'}" id="tile-${i}" data-fruit="${t[0]}" data-key="${t[0]}"
    role="button" aria-label="${t[0]==='lucky'?'Lucky result tile':'Bet on '+t[0]}"
@@ -2815,10 +2814,10 @@ function greedyBoard(){return `<div class="greedy-frame">${gameTopBar()}
  <div id="g-chips"></div>
  <div class="greedy-bottombar">
   <button class="gb-btn" onclick="greedyHelp()" aria-label="Help" title="Help">?</button>
-  <button class="gb-btn" onclick="toggleScoreboard()" aria-label="Rank" title="Rank">🏅</button>
+  <button class="gb-btn" onclick="openLeaderboard()" aria-label="Rank" title="Rank">🏅</button>
   <div class="history-strip" id="g-history"></div>
   <button class="gb-btn" onclick="greedyList()" aria-label="My bets list" title="My bets">☰</button>
-  <button class="gb-btn" onclick="toggleScoreboard()" aria-label="Winners trophy" title="Winners">🏆</button>
+  <button class="gb-btn" onclick="openLeaderboard()" aria-label="Winners trophy" title="Winners">🏆</button>
  </div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div>
  </div>`;}
@@ -2855,8 +2854,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
    <img src="/assets/${WHEEL_IMG[g][i]}.webp" alt="" loading="lazy"><b>x${m}</b>${g==='supercar'?`<small class="seg-amt" data-amt="x${m}">0</small>`:''}</span></span>`;}).join('');
  const lights=Array.from({length:20},(_,i)=>{const a=i*18*Math.PI/180;
   return `<i class="rim-light" style="left:${50+Math.sin(a)*49}%;top:${50-Math.cos(a)*49}%;animation-delay:${(i%2)*.45}s"></i>`;}).join('');
- return `<div class="greedy-frame wheel-frame ${g}">${gameTopBar()}
- ${g==='supercar'?'<div id="g-mini-sb" class="mini-sb"><b class="mini-sb-title">🏆 Scoreboard</b><span class="mini-sb-empty">Loading winners…</span></div>':''}
+ return `<div class="greedy-frame wheel-frame ${g}">${gameTopBar()}<button class="g-side-lb" onclick="openLeaderboard()" aria-label="Leaderboard" title="Leaderboard">🏆<small>Rank</small></button>
  ${g==='football'?`<h2 class="wheel-title">${wheelImg(g,0,'wheel-title-img')} Bounty Football</h2>`:''}
  <div class="wheel-wrap ${g==='supercar'?'wheel-tap':''}" ${g==='supercar'?'onclick="wheelTap(event)"':''}><div class="wheel-pointer"></div>
  <div class="bigwheel" id="g-wheel" style="background:conic-gradient(${grad})"></div>
@@ -2867,10 +2865,10 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div id="g-result"></div><div id="g-live-dps" class="live-dps" hidden></div>${g==='football'?'<div class="wheel-opts" id="g-opts"></div>':''}<div id="g-chips"></div>
  ${g==='supercar'?`<div class="greedy-bottombar">
   <button class="gb-btn" onclick="supercarHelp()" aria-label="Help" title="Help">?</button>
-  <button class="gb-btn" onclick="toggleScoreboard()" aria-label="Rank" title="Rank">🏅</button>
+  <button class="gb-btn" onclick="openLeaderboard()" aria-label="Rank" title="Rank">🏅</button>
   <div class="history-strip" id="g-history"></div>
   <button class="gb-btn" onclick="supercarList()" aria-label="My bets list" title="My bets">☰</button>
-  <button class="gb-btn" onclick="toggleScoreboard()" aria-label="Winners trophy" title="Winners">🏆</button>
+  <button class="gb-btn" onclick="openLeaderboard()" aria-label="Winners trophy" title="Winners">🏆</button>
  </div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div>`
  :'<div class="history-strip" id="g-history"></div>'}</div>`;}
@@ -2902,8 +2900,8 @@ function setWheelAngle(deg){gState.wheelAngle=deg;
  if(l){l.style.transform=`rotate(${deg}deg)`;
   l.querySelectorAll('.wheel-label-in').forEach(e=>e.style.transform=`rotate(${-deg}deg)`);}}
 function spinWheelTo(idx,done){const start=gState.wheelAngle||0;
- const target=start+1800+((-(idx*36+18)-start)%360+360)%360;
- const t0=performance.now(),dur=4200;let lastSeg=-1;
+ const target=start+1440+((-(idx*36+18)-start)%360+360)%360;
+ const t0=performance.now(),dur=5200;let lastSeg=-1;
  gameSnd('spin');if(game==='supercar'){try{playFx('car');}catch(_){}}
  function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);
   const ang=start+(target-start)*e;setWheelAngle(ang);
@@ -2937,7 +2935,11 @@ function scoreboardHtml(d,g){const meta=GAME_META[g]||GAME_META.greedy,rows=(d.s
     <span class="sb-coins"><b>Win +${Number(x.pay).toLocaleString()}</b><small>🪙 Total ${fmtBal(x.balance)} • Bet ${Number(x.bet||x.amount||0).toLocaleString()} • Net ${x.net>=0?'+':''}${Number(x.net||0).toLocaleString()}</small></span>
    </div>`).join(''):'<p class="sb-empty">Is round mein koi winner nahi</p>'}
  </div>`).join('');}
-window.toggleScoreboard=open=>{const p=$('g-scoreboard');if(!p)return;p.hidden=open===undefined?!p.hidden:!open;};
+window.openLeaderboard=()=>{const d=window._gData,g=game||'greedy';
+ sheet(`<div class="g-lb-sheet"><h2>🏆 ${(GAME_META[g]||GAME_META.greedy).title} Leaderboard</h2>
+ <p class="g-lb-sub">Winners • Win • Date &amp; Time (Pakistan)</p>
+ ${d?miniScoreboardHtml(d,g):'<p class="mini-sb-empty">Loading winners…</p>'}</div>`);};
+window.toggleScoreboard=()=>openLeaderboard();
 function liveDpsHtml(d,left){const agg={};
  (d.bets||[]).forEach(b=>{const k=b.userId||b.displayId||b.name;const x=agg[k]||(agg[k]={...b,total:0});x.total+=b.amount||0;});
  const list=Object.values(agg).sort((a,b)=>b.total-a.total);
@@ -2949,8 +2951,8 @@ function miniScoreboardHtml(d,g){const rows=[];
   (h.payouts||[]).forEach(x=>{const k=x.userId||x.displayId||x.name;const a=agg[k]||(agg[k]={...x,bet:0,pay:0});a.bet+=x.amount||0;a.pay+=x.pay||0;if(x.balance!=null)a.balance=x.balance;});
   Object.values(agg).sort((a,b)=>b.pay-a.pay||b.bet-a.bet).forEach(x=>rows.push({...x,net:x.pay-x.bet,result:h.result,at:h.at||(h.result&&h.result.at)}));});
  const top=rows.slice(0,6);
- if(!top.length)return `<b class="mini-sb-title">🏆 Scoreboard</b><span class="mini-sb-empty">Pehle winners yahan aayenge — naam, ID, win/loss, date &amp; time</span>`;
- return `<b class="mini-sb-title">🏆 Scoreboard — Latest Winners</b>`+top.map(x=>`<div class="mini-sb-row">
+ if(!top.length)return `<b class="mini-sb-title">🏆 Leaderboard</b><span class="mini-sb-empty">Pehle winners yahan aayenge — naam, ID, win/loss, date &amp; time</span>`;
+ return `<b class="mini-sb-title">Latest Winners</b>`+top.map(x=>`<div class="mini-sb-row">
   ${avatarHtml(x,'avatar mini-sb-av')}
   <span class="mini-sb-who"><b>${esc(x.name)}</b><small>ID ${esc(x.displayId||'—')} • ${esc(x.result.label)} x${x.result.mult}</small><small class="mini-sb-total">🪙 Total ${fmtBal(x.balance)} • Bet ${Number(x.bet).toLocaleString()}</small></span>
   <span class="mini-sb-amt ${x.net>=0?'win':'loss'}"><b>${x.net>=0?'Win +'+Number(x.pay).toLocaleString():'Loss −'+Number(x.bet).toLocaleString()}</b><small>${x.net>=0?'Bet '+Number(x.bet).toLocaleString()+' • Net +'+Number(x.net).toLocaleString():'Net −'+Number(-x.net).toLocaleString()}</small></span>
@@ -2964,15 +2966,12 @@ async function renderGames(){const g=game||'greedy';game=g;
    <div class="greedy-sheet-head"><span class="sheet-grab"></span>
    <button class="kept-room-bar sheet-back" onclick="returnRoom()">🎤 Room mein wapas — <b>${esc(room.name)}</b> ›</button></div>
    ${g==='greedy'?greedyBoard():wheelBoard(g)}
-   <section class="sb-panel" id="g-scoreboard" hidden><p class="sb-empty">Loading winners…</p></section>
    <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result</p>
   </div></div>`);
  }else{
   $('app').innerHTML=`<div class="wrap games-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room mein wapas — <b>${esc(room.name)}</b> ›</button>`:''}${header()}
   <div class="tabs">${[['greedy',icon('star')+' Greedy'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
   .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
-  ${g==='greedy'?'':`<div class="sb-wrap"><button class="scoreboard-btn scoreboard-top-btn" onclick="toggleScoreboard()">🏆 ${GAME_META[g].title} Scoreboard — Winners • Date • Time</button></div>`}
-  <section class="sb-panel" id="g-scoreboard" hidden><p class="sb-empty">Loading winners…</p></section>
   ${g==='greedy'?greedyBoard():wheelBoard(g)}
   <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result • Chip chuno, board par tap = bet</p>
   </div>${nav()}`;}
@@ -2989,7 +2988,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const steps=32+((target-gState.light)%16+16)%16;let i=0;
   const step=()=>{if(view!=='games'||game!=='greedy')return;
    gState.light=(gState.light+1)%16;paintLight();tickSnd(i>=steps-1);i++;
-   if(i<steps){const p=i/steps;setTimeout(step,34+Math.pow(p,2.2)*200);}
+   if(i<steps){const p=i/steps;setTimeout(step,82+Math.pow(p,3)*155);}
    else{gState.light=target;paintLight();setTimeout(()=>{if(view==='games')showResultSheet(d);},450);}};
   step();}
  async function load(){try{const d=await api('/api/games/'+g);if(view!=='games'||game!==g)return;data=d;window._gData=d;const ac=$('g-anticheat');if(ac&&d.antiCheat)ac.textContent='🛡 Anti-Cheat ON • Locked #'+String(d.antiCheat.commit||'').slice(0,8)+(d.result?' • Verified ✓':'')+(d.control?' • Winning '+d.control.winPercent+'% • Round '+d.control.roundSeconds+'s'+(d.control.open?'':' • Band hai '+d.control.startTime+'–'+d.control.endTime+' PKT'):'');
@@ -3005,8 +3004,6 @@ async function renderGames(){const g=game||'greedy';game=g;
   paintStaged();
   $('g-history').innerHTML=d.history.slice(0,10).map(h=>
    `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?fruitHtml(h.result.lucky?'lucky':h.result.key,'fruit-hist'):wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}</span>`).join('')||'<span class="hist-empty">latest</span>';
-  const sb=$('g-scoreboard');if(sb)sb.innerHTML=scoreboardHtml(d,g);
-  const msb=$('g-mini-sb');if(msb)msb.innerHTML=miniScoreboardHtml(d,g);
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const target=d.result.tileIndex!=null?d.result.tileIndex:Math.max(0,TILES.findIndex(t=>t[0]===d.result.key&&!t[1]));
     if(Date.now()-(d.result.at||0)>6000){gState.light=target;paintLight();showResultSheet(d,true);}
