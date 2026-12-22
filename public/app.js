@@ -1,4 +1,13 @@
 'use strict';
+/* v129 iOS Safari/private mode: localStorage/sessionStorage access par
+   throw kar sakta hai (poori app blank). Test karke na chale to in-memory
+   shim — app chalti rahegi, sirf is session tak yaad rahega. */
+for(const _sn of['localStorage','sessionStorage']){try{const _s=window[_sn];
+ const _k='__sk_test__';_s.setItem(_k,'1');_s.removeItem(_k);}
+ catch(_){const _m=new Map();try{Object.defineProperty(window,_sn,{configurable:true,value:{
+  getItem:k=>_m.has(k)?_m.get(k):null,setItem:(k,v)=>{_m.set(k,String(v));},
+  removeItem:k=>{_m.delete(k);},clear:()=>_m.clear(),
+  key:i=>[..._m.keys()][i]||null,get length(){return _m.size;}}});}catch(__){}}}
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let me=null,cat=null,cpIncoming=[],view='home',homeTab='Party',room=null,events=null,game=null,gameTimer=null,lang=localStorage.getItem('sk_lang')||'en';
 /* v109 room speaker off (sirf apne liye, session bhar yaad) — mic par asar nahi */
@@ -25,7 +34,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=128;
+const BUILD_VERSION=129;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -898,7 +907,9 @@ window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').val
   if(me.role!=='owner'&&!me.picture&&!localStorage.getItem('sk_setup_'+me.id)){localStorage.setItem('sk_setup_'+me.id,'1');
    setTimeout(()=>{if(me&&me.role!=='owner'&&!me.picture)openEditProfile('photos');},900);}}catch(e){toast(e.message==='Email already registered'?'Email already registered — press Login':e.message)}finally{window._authBusy=false}};
 function distinctMembers(r){const seen=new Set(),out=[];for(const m of (r&&r.members)||[]){if(!m||!m.userId||seen.has(m.userId))continue;seen.add(m.userId);out.push(m);}return out;}
-function roomOnline(r){const ms=distinctMembers(r);
+function roomOnline(r){/* v129 slim card: server counts hi sach hain, preview sirf 8 */
+ if(r&&r.onlineCount!=null&&r.memberCount!=null)return{online:r.onlineCount,total:r.memberCount};
+ const ms=distinctMembers(r);
  if(ms.length||(r&&r.members))return{online:ms.filter(m=>m.online).length,total:ms.length};
  return{online:(r&&r.onlineCount)||0,total:(r&&r.memberCount)||0};}
 /* Count par tap = room ke saare bande saaf dikhen (mic seat / audience),
@@ -941,7 +952,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
  const flags={Pakistan:'🇵🇰',India:'🇮🇳',Bangladesh:'🇧🇩','Saudi Arabia':'🇸🇦',UAE:'🇦🇪',Egypt:'🇪🇬',Morocco:'🇲🇦',Algeria:'🇩🇿',Iraq:'🇮🇶',Jordan:'🇯🇴',Kuwait:'🇰🇼',Qatar:'🇶🇦',Oman:'🇴🇲',Yemen:'🇾🇪',Syria:'🇸🇾',Lebanon:'🇱🇧',Palestine:'🇵🇸',Turkey:'🇹🇷',Indonesia:'🇮🇩',Malaysia:'🇲🇾',Philippines:'🇵🇭',Nepal:'🇳🇵', 'Sri Lanka':'🇱🇰',Afghanistan:'🇦🇫',Iran:'🇮🇷',UK:'🇬🇧',USA:'🇺🇸'};
  const flag=c=>flags[c]||'🌍';
  const tag=r=>'#'+String(r.type||'Chat').replace(/^./,c=>c.toUpperCase());
- const mine=r=>r.ownerId===me.id||(r.members||[]).some(m=>m.userId===me.id);
+ const mine=r=>r.ownerId===me.id||r.isMember||(r.members||[]).some(m=>m.userId===me.id);
  const myRooms=rooms.filter(mine),myRoom=rooms.find(r=>r.ownerId===me.id)||myRooms[0];
  const typeOk=r=>true;
  const qOk=r=>!roomFilter.q||(r.name+' '+r.ownerName).toLowerCase().includes(roomFilter.q.toLowerCase());
@@ -983,7 +994,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <span class="home-golden-tag">${esc(tag(r).slice(1))}</span><span class="home-golden-flag">${flag(r.country)}</span>
   <span class="home-golden-online"><span class="online-dot-live"></span>${roomOnline(r).online} online</span>
   <span class="home-golden-host">${r.ownerPicture?`<img loading="lazy" decoding="async" src="${esc(r.ownerPicture)}" alt="">`:`<i>${esc((r.ownerName||'S').charAt(0).toUpperCase())}</i>`}<b>${esc(r.ownerName)}</b><em class="home-golden-lv">Lv${r.ownerLevel||0}</em></span></button></div>
-  <p class="home-golden-name"><span>${esc(r.name)}${r.ownerId===me.id?' · Your room':''}</span><b>🔥${Number((r.members||[]).length+(r.giftTotal||0)).toLocaleString('en-IN')}</b></p>
+  <p class="home-golden-name"><span>${esc(r.name)}${r.ownerId===me.id?' · Your room':''}</span><b>🔥${Number((r.memberCount!=null?r.memberCount:(r.members||[]).length)+(r.giftTotal||0)).toLocaleString('en-IN')}</b></p>
   <p class="home-online-row">${onlineInsideHtml(r,true)}</p>
   ${(r.giftTotal||0)>0?`<p class="home-gifted">🎁 ${Number(r.giftTotal).toLocaleString('en-IN')} coins gifted</p>`:''}</div>`;};
  const empty=label=>`<section class="card home-empty"><h3>${label}</h3><p class="hint">Only real rooms made by real members show here — be the first.</p>
@@ -1376,7 +1387,7 @@ async function syncAgora(){
    try{stopRelayCapture();}catch(_){}
    for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,false);
    if(micStream){try{micStream.getTracks().forEach(tr=>tr.stop());}catch(_){}micStream=null;window._localAnalyser=null;}
-   client=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
+   client=AgoraRTC.createClient({mode:'rtc',codec:'h264'});
    agoraClient=client;
    client.on('user-published',(user,mediaType)=>{if(mediaType==='audio'&&agoraClient===client)agoraSubscribe(user);});
    client.on('user-unpublished',(user,mediaType)=>{if(mediaType==='audio'){agoraRemote.delete(user.uid);agoraLevels.delete(user.uid);}});
@@ -1902,7 +1913,7 @@ function updateVoiceStatus(){
  const _c='voice-status warn tap';
  if(b.textContent!==_t)b.textContent=_t;if(b.className!==_c)b.className=_c;}
 
-document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});
+document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});try{for(const tr of agoraRemote.values())tr.play();}catch(_){}
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});}catch(_){}
  if(room&&view==='room'&&myMicOn()&&!micStream&&!agoraActive&&!window._micAsking){window._micAsking=true;

@@ -3584,3 +3584,22 @@ button:active{transform:scale(.97);}
 .room-stage .mic-menu .seat-menu-item{gap:8px;padding:8px 9px;font-size:13.5px;border-radius:10px}
 .room-stage .mic-menu .mic-menu-ic{width:25px;height:25px;font-size:12.5px}
 .mic-invite-list{max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* v129 iOS Safari compat: purana Safari dvh/svh, backdrop-filter prefix,
+   notch/home-indicator safe-area, input zoom rok, rubber-band scroll */
+@supports not (height:100dvh){
+ body:has(.room-wrap),#app:has(.room-wrap),.room-wrap,.room-stage,.room-bg{height:100vh}
+ .dm-page{min-height:100vh}.dm-chat-page{height:100vh}.recharge-page{min-height:100vh}
+ #sheet:has(.gift-sheet){max-height:64vh;height:64vh}
+ #sheet:has(.room-opts){max-height:56vh}
+ .mic-invite-list{max-height:46vh}
+}
+.sheet,.modal,.glass,.topbar,.bottom-nav,.room-toolbar,.fx-sub,.fx-close,.home-golden-online{
+ -webkit-backdrop-filter:blur(6px)}
+.bottom-nav{padding-bottom:env(safe-area-inset-bottom)}
+.room-toolbar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+input,textarea,select{font-size:16px}
+.chat-input input,.dm-input input,.home-search{font-size:16px}
+button{touch-action:manipulation}
