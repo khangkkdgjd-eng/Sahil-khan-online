@@ -16,12 +16,12 @@ let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],e
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:65000,price:5000,bonus:15000}],
   payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},upaisa:{number:'',title:''},bank:{name:'',title:'',iban:''}},
-  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:''},
+  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:''},
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
  games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
- vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
-try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
+ vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],devices:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
+try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.devices=db.devices||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 const GAME_KEYS=['greedy','supercar','football'];
 const clampNum=(v,lo,hi,def)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):def;};
 const cleanTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v):'00:00';
@@ -37,9 +37,9 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
  g.maxBet=Math.max(g.minBet,Math.round(clampNum(g.maxBet,g.minBet,100000000,1000000)));return g;}
 db.settings.payments=db.settings.payments||{};for(const k of['easypaisa','jazzcash','upaisa'])db.settings.payments[k]=Object.assign({number:'',title:''},db.settings.payments[k]||{});db.settings.payments.bank=Object.assign({name:'',title:'',iban:''},db.settings.payments.bank||{});
 normalizeGameSettings();
-db.settings.loginKeys=db.settings.loginKeys||{};if(!db.settings.loginKeys.x)db.settings.loginKeys.x='VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';db.settings.loginSecrets=Object.assign({google:'',x:''},db.settings.loginSecrets||{});
+db.settings.loginKeys=db.settings.loginKeys||{};if(!db.settings.loginKeys.x)db.settings.loginKeys.x='VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:''},db.settings.loginSecrets||{});
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
-const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':''}};};
+const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':''}};};
 let st=null;function saveNow(){clearTimeout(st);try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});const tmp=DATA_FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(db));fs.renameSync(tmp,DATA_FILE);}catch(e){console.error(e.message)}}
 function save(){clearTimeout(st);st=setTimeout(saveNow,700);}
 process.on('SIGTERM',()=>{saveNow();process.exit(0);});process.on('SIGINT',()=>{saveNow();process.exit(0);});
@@ -272,7 +272,7 @@ function applyCpGift(sender,recv,gift,cost){if(!sender||!recv||sender.id===recv.
   levelUp:after>before?{from:before,to:after}:null};}
 function pub(u){if(!u)return null;levels(u);return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,friendsCount:db.users.filter(x=>(x.following||[]).includes(u.id)&&(u.following||[]).includes(x.id)).length,blocked:!!u.blocked,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:db.users.filter(x=>(x.following||[]).includes(u.id)).length,followingCount:(u.following||[]).length,friendsCount:db.users.filter(x=>(x.following||[]).includes(u.id)&&(u.following||[]).includes(x.id)).length,blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
 function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
@@ -369,6 +369,108 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,giftSent:0,giftReceived:0,points:isOwner?99999999:0,
  role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?100:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);applyFreeVipGrants();save();return u;}
+
+/* v101 ONE ACCOUNT PER DEVICE (Koni): pehla account device se bandh jata
+   hai; doosra NAYA account usi device par register nahi hoga — device new
+   registrations ke liye ban flag ho jata hai, lekin pehla (bound) account
+   hamesha login kar sakta hai. Existing accounts grandfathered hain: unka
+   login kabhi block nahi, sirf nayi registration rukti hai. Owner 1111 aur
+   Muskan 1003 exempt hain — unhe kabhi lock nahi kiya jata. Owner panel se
+   device/account unban ho sakta hai (ban + binding dono hat-te hain).
+   Device id client par persistent hai (localStorage + cookie backup) aur
+   fingerprint ke saath aata hai; server sirf hash rakhta hai. */
+const DEVICE_MSG='Only one account per device';
+const deviceExempt=u=>!!u&&(u.role==='owner'||u.displayId==='1111'||u.displayId==='1003');
+function deviceKeyOf(raw){const v=clean(raw,200);if(!v||v.length<8)return'';
+ return crypto.createHash('sha256').update(SECRET+':device:'+v).digest('hex').slice(0,32);}
+function deviceFromReq(req,b){return deviceKeyOf((b&&(b.deviceId||b.device))||req.headers['x-device-id']||'');}
+function deviceFromState(state){const m=/~([A-Za-z0-9_-]{8,80})$/.exec(String(state||''));return m?deviceKeyOf(m[1]):'';}
+function findDevice(key){return key?(db.devices||[]).find(d=>d.key===key)||null:null;}
+function deviceBoundUser(d){return d?db.users.find(x=>x.id===d.userId)||null:null;}
+function auditDevice(action,extra){db.audit=db.audit||[];db.audit.unshift({action,at:now(),kind:'device',...(extra||{})});}
+/* Login (existing account): device ko us account se jod do (additional
+   device bhi bind hota hai taake wahan naya account na bane). Device kisi
+   aur ka ho to primary nahi badalta, bas userIds mein grandfather entry. */
+function bindDeviceLogin(key,u,provider){if(!key||!u)return null;db.devices=db.devices||[];
+ let d=findDevice(key);
+ if(!d){d={key,userId:u.id,displayId:u.displayId,name:u.name,userIds:[u.id],banned:false,attempts:0,firstAt:now(),lastAt:now(),providers:[provider||'login']};db.devices.push(d);}
+ else{d.lastAt=now();d.userIds=d.userIds||[d.userId];if(!d.userIds.includes(u.id))d.userIds.push(u.id);
+  if(provider&&!(d.providers||[]).includes(provider)){d.providers=d.providers||[];d.providers.push(provider);}
+  if(!deviceBoundUser(d)){d.userId=u.id;d.displayId=u.displayId;d.name=u.name;}}
+ save();return d;}
+/* Nayi registration se pehle check. Return: {ok:true} ya
+   {ok:false} (block) ya {upgrade:user} (bound guest ko hi email/OAuth
+   account bana do — wahi banda hai, doosra account nahi). */
+function checkDeviceRegister(key,provider,label,exemptIdentity){
+ if(exemptIdentity||!key)return{ok:true};
+ const d=findDevice(key);if(!d)return{ok:true};
+ const bound=deviceBoundUser(d);
+ if(!bound){/* bound account delete ho gaya — device free hai */db.devices=db.devices.filter(x=>x.key!==key);return{ok:true};}
+ if(bound.guest)return{ok:true,upgrade:bound};
+ d.banned=true;d.banAt=now();d.attempts=(d.attempts||0)+1;d.lastAt=now();
+ auditDevice('device-ban new-account attempt via '+provider+' ('+(label||'')+') bound ID '+bound.displayId+' '+bound.name,{device:key.slice(0,8),boundDisplayId:bound.displayId,provider});
+ saveNow();return{ok:false,device:d,bound};}
+function bindDeviceRegister(key,u,provider){const d=bindDeviceLogin(key,u,provider);
+ if(d&&d.userId!==u.id&&!deviceExempt(deviceBoundUser(d))){/* naya account primary banega sirf free device par */}
+ return d;}
+
+/* v101 ROOM MODERATION ANTI-CHEAT (Koni): room chat mein gaali, doosri
+   app ka naam/promo (Ahlan, Bigo, Yalla, Hawa, Poppo, Chamet, Tango,
+   Azar waghera), link ya phone-number promo = message BLOCK + warning +
+   account rooms se 30 minute mute/ban. Repeat par time badhta hai
+   (30 -> 60 -> 120 ... max 8 ghante). Owner 1111 / Muskan 1003 exempt.
+   Admin/Super/Owner unban kar sakta hai. Har violation owner audit mein.
+   DM private hai — filter sirf room chat (public) par hai.
+   Room image: caption/link par wahi filter; saaf image ja sakti hai lekin
+   har message par Report hai — report par message hold (chat se hat jata
+   hai) aur Owner review karta hai, auto-ban report se nahi hota. */
+const MOD_APPS_STRONG=['ahlan','bigo','bigolive','yalla','poppo','chamet','liveme','uplive','mico','starmaker','weplay','nimbuzz','partystar','honeycam','tancent','soulchill','yoho','hiyaa','topTop'.toLowerCase()];
+const MOD_APPS_CONTEXT=['hawa','tango','azar','soul','party'];
+const MOD_ABUSE=['fuck','fucking','motherfucker','bitch','bastard','asshole','chutiya','madarchod','bhenchod','behnchod','randi','haramzada','haramzadi','bakchod','lund','choot','gaand','kamina','kameena'];
+function modNormalize(text){let t=String(text||'').toLowerCase()
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/@/g,'a').replace(/\$/g,'s');
+ return t;}
+function moderateText(text){const raw=String(text||'');const t=modNormalize(raw);
+ const squashed=t.replace(/[^a-z]/g,'');
+ for(const app of MOD_APPS_STRONG)if(squashed.includes(app))return{bad:true,reason:'other-app',hit:app};
+ for(const app of MOD_APPS_CONTEXT){const re=new RegExp('\\b'+app+'\\b[^.]{0,24}\\b(app|live|voice|download|join|id|room|chat)\\b|\\b(app|download|join)\\b[^.]{0,24}\\b'+app+'\\b');
+  if(re.test(t))return{bad:true,reason:'other-app',hit:app};}
+ for(const w of MOD_ABUSE){if(new RegExp('\\b'+w).test(t)||squashed.includes(w))return{bad:true,reason:'abuse',hit:w};}
+ if(/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|pk|in|app|live|tv|co|link|site|online)\b|t\.me\/|wa\.me\/|bit\.ly|tinyurl/.test(t))
+  return{bad:true,reason:'link',hit:'link'};
+ const digits=raw.replace(/[^\d+]/g,'');
+ if(/(?:\+?\d[\s\-()]*){10,}/.test(raw)&&digits.replace(/\D/g,'').length>=10)
+  return{bad:true,reason:'phone',hit:'phone'};
+ if(/\b(whatsapp|telegram|imo|viber)\b/.test(t)&&/\d/.test(raw))return{bad:true,reason:'phone',hit:'messenger-number'};
+ return{bad:false};}
+function roomMuteLeft(u){if(!u||deviceExempt(u))return 0;if(u.roomBanPermanent)return Infinity;return Math.max(0,(u.roomMuteUntil||0)-now());}
+function roomMuteMsg(u){if(u&&u.roomBanPermanent)return '🚫 Permanent ID ban — teesri violation. Owner hi Owner panel se unban kar sakta hai.';
+ const m=Math.ceil(roomMuteLeft(u)/60000);
+ return '🚫 Room ban — '+m+' minute baaki. Gaali / doosri app / link / number promo mana hai.';}
+function punishModeration(u,room,hit,text){if(deviceExempt(u))return 0;
+ u.modStrikes=(u.modStrikes||0)+1;
+ /* Escalation (Koni): 1st 30min, 2nd 1 hour, 3rd PERMANENT ID ban —
+    sirf Owner Owner panel se manually unban karega. */
+ const permanent=u.modStrikes>=3;
+ const mins=permanent?0:(u.modStrikes===2?60:30);
+ if(permanent){u.roomBanPermanent=true;u.roomMuteUntil=0;}
+ else u.roomMuteUntil=Math.max(now(),u.roomMuteUntil||0)+mins*60000;
+ /* room se bahar + seat khaali */
+ for(const r of db.rooms||[]){let changed=false;
+  if((r.members||[]).some(m=>m.userId===u.id)){r.members=r.members.filter(m=>m.userId!==u.id);changed=true;}
+  (r.seats||[]).forEach(x=>{if(x.userId===u.id){x.userId=null;x.name=null;x.mic=false;changed=true;}});
+  if(changed)try{broadcast(r.id,'room',roomView(r));}catch(_){}}
+ db.audit=db.audit||[];db.audit.unshift({action:'moderation-ban ID '+u.displayId+' '+u.name+' '+hit.reason+' ('+hit.hit+') '+(permanent?'PERMANENT':mins+'min')+' strike '+u.modStrikes+' room '+(room?room.name:''),at:now(),kind:'moderation',to:u.displayId,reason:hit.reason,hit:hit.hit,mins,permanent,text:String(text||'').slice(0,200)});
+ saveNow();return permanent?-1:mins;}
+function moderationBlock(res,u,room,text){const hit=moderateText(text);if(!hit.bad||deviceExempt(u))return false;
+ const mins=punishModeration(u,room,hit,text);
+ send(res,403,{error:mins<0?'⚠️ Warning! Message blocked — teesri violation par PERMANENT ID ban lag gaya hai. Sirf Owner unban kar sakta hai.':'⚠️ Warning! Message blocked — gaali, doosri app ka naam, link ya number promo mana hai. Aap rooms se '+mins+' minute ke liye ban hain.'+(u.modStrikes===2?' Agli violation par permanent ban hoga.':''),code:'moderation',mins,permanent:mins<0,reason:hit.reason});
+ return true;}
+function deviceView(d){const bound=deviceBoundUser(d);return{key:d.key,short:d.key.slice(0,8),
+ displayId:bound?bound.displayId:(d.displayId||''),name:bound?bound.name:(d.name||''),
+ userId:d.userId,accounts:(d.userIds||[d.userId]).length,banned:!!d.banned,attempts:d.attempts||0,
+ firstAt:d.firstAt||0,lastAt:d.lastAt||0,banAt:d.banAt||0,providers:d.providers||[]};}
 /* Room roles: Owner > Super Admin (sirf ek) > Admin > Member.
    Admin = mic open/lock/mute/invite. Super Admin = Admin + YouTube,
    room mode/settings, theme, notice, kick. Role sirf room Owner deta hai. */
@@ -574,8 +676,13 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const email=String(prof.email).toLowerCase();
     let gu=db.users.find(x=>x.googleId===prof.sub)||db.users.find(x=>x.email===email);
     if(gu&&gu.blocked)return fail('blocked');
-    if(!gu)gu=makeUser({name:prof.name||email.split('@')[0],email});
-    gu.googleId=prof.sub;gu.provider='google';if(prof.picture)gu.picture=prof.picture;save();
+    const gDev=deviceFromState(url.searchParams.get('state'))||deviceFromReq(req,null);
+    if(!gu){const chk=checkDeviceRegister(gDev,'google',email,!!(OWNER_EMAIL&&email===OWNER_EMAIL));
+     if(!chk.ok)return fail('device-limit');
+     gu=chk.upgrade||makeUser({name:prof.name||email.split('@')[0],email});
+     if(chk.upgrade&&!gu.email)gu.email=email;}
+    gu.googleId=prof.sub;gu.provider='google';gu.guest=false;if(prof.picture)gu.picture=prof.picture;
+    bindDeviceLogin(gDev,gu,'google');save();
     res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(gu.id)});return res.end();
    }catch(e){console.error('google oauth',e.message);return fail('google-error');}}
   if(p==='/auth/x/callback'&&req.method==='GET'){ /* v93 X/Twitter OAuth 2.0 + PKCE plain (code_challenge=state) */
@@ -603,14 +710,46 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const username=String(xd.username||'').toLowerCase();
     let xu=db.users.find(x=>x.xId===String(xd.id))||(username?db.users.find(x=>String(x.xUsername||'').toLowerCase()===username):null);
     if(xu&&xu.blocked)return fail('blocked');
+    const xDev=deviceFromState(state)||deviceFromReq(req,null);
     const isNew=!xu;
-    if(!xu)xu=makeUser({name:xd.name||xd.username||'X Member'});
-    xu.xId=String(xd.id);if(xd.username)xu.xUsername=xd.username;xu.provider='x';
+    if(!xu){const chk=checkDeviceRegister(xDev,'x',username,false);
+     if(!chk.ok)return fail('device-limit');
+     xu=chk.upgrade||makeUser({name:xd.name||xd.username||'X Member'});}
+    xu.xId=String(xd.id);if(xd.username)xu.xUsername=xd.username;xu.provider='x';xu.guest=false;
+    bindDeviceLogin(xDev,xu,'x');
     if(isNew&&xd.name)xu.name=clean(xd.name,40)||xu.name;
     if(xd.profile_image_url)xu.picture=String(xd.profile_image_url).replace('_normal.','_400x400.');
     save();
     res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(xu.id)});return res.end();
    }catch(e){console.error('x oauth',e.message);return fail('x-error');}}
+
+  if(p==='/auth/facebook/callback'&&req.method==='GET'){ /* v101 Facebook OAuth + device rule */
+   const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
+   const code=url.searchParams.get('code');if(!code)return fail('facebook-no-code');
+   const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};
+   const clientId=process.env.FACEBOOK_APP_ID||lk.facebook;
+   const clientSecret=process.env.FACEBOOK_APP_SECRET||ls.facebook;
+   if(!clientId||!clientSecret)return fail('facebook-not-configured');
+   const proto=req.headers['x-forwarded-proto']||'https';
+   const redirectUri=proto+'://'+req.headers.host+'/auth/facebook/callback';
+   try{
+    const tr=await fetch('https://graph.facebook.com/v19.0/oauth/access_token?'+new URLSearchParams({client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,code}));
+    const tok=await tr.json().catch(()=>({}));if(!tr.ok||!tok.access_token)return fail('facebook-token-failed');
+    const ur=await fetch('https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token='+encodeURIComponent(tok.access_token));
+    const prof=await ur.json().catch(()=>({}));if(!ur.ok||!prof.id)return fail('facebook-profile-failed');
+    const email=String(prof.email||'').toLowerCase();
+    let fu=db.users.find(x=>x.facebookId===String(prof.id))||(email?db.users.find(x=>x.email===email):null);
+    if(fu&&fu.blocked)return fail('blocked');
+    const fDev=deviceFromState(url.searchParams.get('state'))||deviceFromReq(req,null);
+    if(!fu){const chk=checkDeviceRegister(fDev,'facebook',email||String(prof.id),!!(OWNER_EMAIL&&email===OWNER_EMAIL));
+     if(!chk.ok)return fail('device-limit');
+     fu=chk.upgrade||makeUser({name:prof.name||'Facebook Member',email:email||undefined});
+     if(chk.upgrade&&email&&!fu.email)fu.email=email;}
+    fu.facebookId=String(prof.id);fu.provider='facebook';fu.guest=false;
+    if(prof.picture&&prof.picture.data&&prof.picture.data.url)fu.picture=prof.picture.data.url;
+    bindDeviceLogin(fDev,fu,'facebook');save();
+    res.writeHead(302,{Location:'/', 'Set-Cookie':cookie(fu.id)});return res.end();
+   }catch(e){console.error('facebook oauth',e.message);return fail('facebook-error');}}
   if(p==='/api/youtube/search'){const q=clean(url.searchParams.get('q'),120);
    if(!q)return send(res,400,{error:'Write a song name'});
    try{const r=await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q),
@@ -641,21 +780,32 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pub);
    const rooms=roomsByHeat().slice(0,10).map(roomView);return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
-   if(p.endsWith('/guest')){const u=makeUser({name:b.name||'Guest '+Math.floor(1000+Math.random()*9000),guest:true,country:b.country});
+   const devKey=deviceFromReq(req,b);
+   if(p.endsWith('/guest')){const chk=checkDeviceRegister(devKey,'guest',clean(b.name,40),false);
+    if(!chk.ok)return send(res,403,{error:DEVICE_MSG+' — this device already has an account. Please login with your existing account.',code:'device-limit'});
+    const u=chk.upgrade||makeUser({name:b.name||'Guest '+Math.floor(1000+Math.random()*9000),guest:true,country:b.country});
+    bindDeviceLogin(devKey,u,'guest');
     touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/register')){const email=clean(b.email,120).toLowerCase();
     if(!email.includes('@')||String(b.password||'').length<6)return send(res,400,{error:'Valid email + password 6+ chars'});
     if(db.users.some(u=>u.email===email))return send(res,409,{error:'Email already registered'});
-    const u=makeUser({name:clean(b.name,40)||email.split('@')[0],email,password:b.password,country:b.country});
+    const chk=checkDeviceRegister(devKey,'email',email,!!(OWNER_EMAIL&&email===OWNER_EMAIL));
+    if(!chk.ok)return send(res,403,{error:DEVICE_MSG+' — this device already has an account. Please login with your existing account.',code:'device-limit'});
+    let u;
+    if(chk.upgrade){u=chk.upgrade;u.email=email;u.pw=hashPw(b.password);u.guest=false;
+     if(clean(b.name,40))u.name=clean(b.name,40);if(b.country)u.country=b.country;}
+    else u=makeUser({name:clean(b.name,40)||email.split('@')[0],email,password:b.password,country:b.country});
+    bindDeviceLogin(devKey,u,'email');
     touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=db.users.find(x=>x.email===email);
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
     if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
+    bindDeviceLogin(devKey,u,'email');
     touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/logout')){const lu=currentUser(req);if(lu){presence.delete(lu.id);explicitOffline.add(lu.id);lu.lastSeen=now();
      for(const r of db.rooms||[]){if((r.members||[]).some(m=>m.userId===lu.id)){r.members=r.members.filter(m=>m.userId!==lu.id);r.seats.forEach(x=>{if(x.userId===lu.id){x.userId=null;x.name=null;x.mic=false;}});try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
      saveNow();}res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
-  if(p==='/api/me'){const mu=currentUser(req);touchPresence(mu,false);if(mu)repairCpVisibility();return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
+  if(p==='/api/me'){const mu=currentUser(req);if(mu)bindDeviceLogin(deviceFromReq(req,null),mu,'session');touchPresence(mu,false);if(mu)repairCpVisibility();return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
   const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false);
   if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    if(b.online===false){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();
@@ -856,7 +1006,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|mode|role|generous))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|mode|role|generous|report|unban))?$/.exec(p);
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -870,10 +1020,11 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     req.on('close',()=>{clearInterval(ping);subs.get(room.id)?.delete(res);});return;}
    if(action==='generous')return send(res,200,{generous:generousFor(room.id)});
    if(action==='messages'){const since=parseInt(url.searchParams.get('since')||'0',10);
-    return send(res,200,{messages:db.messages.filter(m=>m.roomId===room.id&&m.at>since).slice(-100)});}
+    return send(res,200,{messages:db.messages.filter(m=>m.roomId===room.id&&m.at>since&&!m.held).slice(-100)});}
    if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});
    const b=req.method==='POST'?await readBody(req):{};
-   if(action==='join'){levels(u);pruneRoomMembers(room);
+   if(action==='join'){if(roomMuteLeft(u)>0)return send(res,403,{error:roomMuteMsg(u),code:'room-ban',mins:Math.ceil(roomMuteLeft(u)/60000)});
+    levels(u);pruneRoomMembers(room);
      if(!room.members.some(m=>m.userId===u.id))
       room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{}});
     pairCpSeats(room,u.id,true);save();broadcast(room.id,'room',roomView(room));
@@ -924,6 +1075,23 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     saveNow();broadcast(room.id,'room',roomView(room));
     broadcast(room.id,'party',{tool:'Room role',text:target.name+(role==='super'?' ab Super Admin hai ⭐':role==='admin'?' ab Admin hai 🛡️':' ka Admin role hat gaya'),by:u.name});
     return send(res,200,{room:roomView(room),role:role==='none'?null:role});}
+   if(action==='report'){/* message report: hold + owner review, auto-ban nahi */
+    const msg=db.messages.find(m=>m.id===b.messageId&&m.roomId===room.id);
+    if(!msg)return send(res,404,{error:'Message not found'});
+    if(msg.userId===u.id)return send(res,400,{error:'Apna message report nahi kar sakte'});
+    msg.held=true;msg.heldBy=u.id;msg.heldAt=now();
+    db.reports.push({id:id(),userId:u.id,name:u.name,text:'Room message report: '+msg.name+' ID '+msg.displayId+' — '+(msg.type==='image'?'[image] ':'')+String(msg.text||'').slice(0,200),status:'open',at:now(),kind:'room-message',roomId:room.id,messageId:msg.id,targetId:msg.userId,targetDisplayId:msg.displayId});
+    db.audit=db.audit||[];db.audit.unshift({action:'message-report ID '+msg.displayId+' '+msg.name+' by ID '+u.displayId+' room '+room.name,at:now(),kind:'moderation-report',to:msg.displayId});
+    saveNow();broadcast(room.id,'held',{messageId:msg.id});
+    return send(res,200,{ok:true,held:true});}
+   if(action==='unban'){/* Admin/Super/Owner room ban hata sakta hai */
+    if(roomRankOf(room,u)<1)return send(res,403,{error:'Unban sirf Admin/Super Admin/Owner kar sakta hai'});
+    const target=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
+    if(!target)return send(res,404,{error:'Member not found'});
+    if(target.roomBanPermanent&&u.role!=='owner')return send(res,403,{error:'Permanent ban sirf Owner Owner panel se hata sakta hai'});
+    target.roomMuteUntil=0;target.roomBanPermanent=false;
+    db.audit=db.audit||[];db.audit.unshift({action:'moderation-unban ID '+target.displayId+' '+target.name+' by ID '+u.displayId,at:now(),kind:'moderation-unban',to:target.displayId});
+    saveNow();return send(res,200,{ok:true,target:pub(target)});}
    if(action==='kick'){const rank=roomRankOf(room,u);
     if(rank<2)return send(res,403,{error:'Kick sirf Owner ya Super Admin kar sakta hai'});
     if(b.userId===u.id)return send(res,400,{error:'Apne aap ko kick nahi kar sakte'});
@@ -936,7 +1104,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!seat)return send(res,400,{error:'No such seat'});
     const rank=roomRankOf(room,u),isHost=rank>=1; /* Admin+ mic control */
     const canTouch=targetId=>targetId===u.id||u.role==='owner'||roomRankById(room,targetId)<rank;
-    if(b.action==='take'){if(seat.locked&&!isHost)return send(res,403,{error:'Seat locked by host'});if(seat.userId&&seat.userId!==u.id)return send(res,409,{error:'Seat taken'});
+    if(b.action==='take'){if(roomMuteLeft(u)>0)return send(res,403,{error:roomMuteMsg(u),code:'room-ban'});if(seat.locked&&!isHost)return send(res,403,{error:'Seat locked by host'});if(seat.userId&&seat.userId!==u.id)return send(res,409,{error:'Seat taken'});
      room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
      pruneRoomMembers(room);
      if(!room.members.some(m=>m.userId===u.id)){levels(u);
@@ -981,18 +1149,20 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{room:roomView(room)});}
    if(action==='notice'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Notice sirf Owner ya Super Admin badal sakta hai'});
     room.notice=clean(b.text,200);save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
-   if(action==='party'){const tool=clean(b.tool,40);let text='';
+   if(action==='party'){if(roomMuteLeft(u)>0)return send(res,403,{error:roomMuteMsg(u),code:'room-ban'});
+    const tool=clean(b.tool,40);let text='';
     const members=room.members;
     if(tool==='Dice')text='Dice rolled: '+(1+crypto.randomInt(6));
     else if(tool==='Lucky Winner')text='Lucky Winner: '+(members.length?members[crypto.randomInt(members.length)].name:'—');
     else if(tool==='Draw Lots')text='Draw Lots winner: '+(members.length?members[crypto.randomInt(members.length)].name:'—');
     else if(tool==='Box')text='Treasure Box opened: +'+(100*crypto.randomInt(1,20))+' luck points for '+u.name;
     else if(tool==='Lucky Bags')text='Lucky Bag sent by '+u.name+' — grab it in chat!';
-    else text=tool+': '+clean(b.text,300);
+    else{text=tool+': '+clean(b.text,300);if(moderationBlock(res,u,room,b.text))return;}
     const msg={id:id(),roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,text,at:now()};
     db.messages.push(msg);save();broadcast(room.id,'chat',msg);broadcast(room.id,'party',{tool,text,by:u.name});
     return send(res,200,{message:msg});}
    if(action==='chat'||action==='sticker'){
+    if(roomMuteLeft(u)>0)return send(res,403,{error:roomMuteMsg(u),code:'room-ban',mins:Math.ceil(roomMuteLeft(u)/60000)});
     /* v80 MIC EMOJI (Koni): typing emoji nahi — mic seat par shining emoji.
        Sender room member ho, target (khud ya doosra) mic seat par baitha ho,
        emoji poore room ko live dikhta hai. Cat stickers bhi isi raaste target
@@ -1016,13 +1186,18 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      if(micEmoji&&!targetSeat)
       return send(res,400,{error:target.id===u.id?'Pehle mic seat par baitho, phir sticker chamkega 🎤':target.name+' mic seat par nahi hai — seat wale ko sticker bhejein'});
      lastMicEmojiAt.set(u.id,now());}
+    const isImage=!isSticker&&b.type==='image';
     const text=isSticker?(micEmoji?stickerVal:'🐱 '+stickerVal):clean(b.text,500);
-    if(!text)return send(res,400,{error:'Empty'});
+    if(!text&&!isImage)return send(res,400,{error:'Empty'});
+    if(!isSticker&&moderationBlock(res,u,room,text))return;
+    let imageData=null;
+    if(isImage){if(typeof b.data!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b.data)||b.data.length>900000)
+     return send(res,400,{error:'Photo too big — chhoti photo bhejein'});imageData=b.data;}
     const cid=clean(b.cid,40);
     if(cid){const dup=db.messages.find(m=>m.cid===cid&&m.roomId===room.id&&m.userId===u.id);
      if(dup)return send(res,200,{message:dup});}
     const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,roomRole:roomRoleOf(room,u),picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:(levels(u),u.level),text,
-     cp:cpLite(u.id),sticker:stickerVal,micEmoji:micEmoji||null,
+     cp:cpLite(u.id),sticker:stickerVal,micEmoji:micEmoji||null,type:isImage?'image':'text',data:imageData,
      toUserId:isSticker&&target?target.id:null,toName:isSticker&&target?target.name:null,
      seat:isSticker?(targetSeat?targetSeat.n:null):((room.seats.find(s=>s.userId===u.id)||{}).n||null),at:now()};
     db.messages.push(msg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
@@ -1057,7 +1232,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const vid=clean(b.videoId,20).replace(/[^A-Za-z0-9_-]/g,'');
     room.yt={videoId:vid,playing:!!b.playing,by:u.name,at:now()};
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
-   if(action==='gift'){let gift=GIFTS.find(g=>g.id===b.giftId);
+   if(action==='gift'){if(roomMuteLeft(u)>0)return send(res,403,{error:roomMuteMsg(u),code:'room-ban'});
+    let gift=GIFTS.find(g=>g.id===b.giftId);
     if(!gift&&String(b.giftId).startsWith('celeb-')){const c=(db.celebrity||[]).find(x=>'celeb-'+x.id===b.giftId);
      if(c)gift={id:b.giftId,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'};}
     if(!gift)return send(res,400,{error:'Unknown gift'});
@@ -1290,14 +1466,14 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
      gameStats[k]={rounds:hs.length,totalBet,totalPay,ownerSaved:totalBet-totalPay,actualWinPercent:totalBet?Math.round(totalPay/totalBet*1000)/10:0};}
     return send(res,200,{settings:maskedSettings(),gameStats,recharges:db.recharges.slice(-50).reverse(),
     reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(roomView),
-    gameHistory:db.gameHistory.slice(0,30),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
+    gameHistory:db.gameHistory.slice(0,30),moderation:db.users.filter(x=>x.roomBanPermanent||(x.roomMuteUntil||0)>now()||(x.modStrikes||0)>0).map(x=>({id:x.id,displayId:x.displayId,name:x.name,roomMuteUntil:x.roomMuteUntil||0,roomBanPermanent:!!x.roomBanPermanent,modStrikes:x.modStrikes||0})),devices:(db.devices||[]).map(deviceView).sort((a,b)=>(b.banned-a.banned)||(b.lastAt-a.lastAt)),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
    const b=req.method==='POST'?await readBody(req):{};
    if(p==='/api/owner/settings'){const inc=b.settings||{};const prevSecrets={...(db.settings.loginSecrets||{})},prevKeys={...(db.settings.loginKeys||{})};
     db.settings=Object.assign(db.settings,inc);
     /* Secrets: khaali ya 'saved' placeholder aaye to purana secret hi rahega;
        naya likha ho tabhi badlega. Catalog mein secrets kabhi nahi jaate. */
-    const incSecrets=inc.loginSecrets||{};db.settings.loginSecrets={google:prevSecrets.google||'',x:prevSecrets.x||''};
-    for(const k of['google','x']){const v=String(incSecrets[k]||'').trim();if(v&&v!=='saved')db.settings.loginSecrets[k]=v;}
+    const incSecrets=inc.loginSecrets||{};db.settings.loginSecrets={google:prevSecrets.google||'',x:prevSecrets.x||'',facebook:prevSecrets.facebook||''};
+    for(const k of['google','x','facebook']){const v=String(incSecrets[k]||'').trim();if(v&&v!=='saved')db.settings.loginSecrets[k]=v;}
     db.settings.loginKeys=Object.assign({},prevKeys,inc.loginKeys||{});
     if(!db.settings.loginKeys.x)db.settings.loginKeys.x=prevKeys.x||'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';
     if(!db.settings.loginKeys.google)db.settings.loginKeys.google=prevKeys.google||'';
@@ -1359,6 +1535,23 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     db.audit.unshift({action:'cp-direct set '+a.displayId+' x '+t.displayId+' Lv'+out.level,at:now(),kind:'cp-direct'});
     saveNow();
     return send(res,200,{ok:true,level:out.level,created:!!out.created,cp:cpViewFor(a.id)});}
+   if(p==='/api/owner/moderation'){const t=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
+    if(!t)return send(res,404,{error:'Member not found'});
+    if(b.action==='unban'){t.roomMuteUntil=0;t.roomBanPermanent=false;db.audit.unshift({action:'moderation-unban ID '+t.displayId+' by Owner',at:now(),kind:'moderation-unban',to:t.displayId});}
+    else if(b.action==='ban'){if(deviceExempt(t))return send(res,400,{error:'Owner/Muskan exempt hain'});
+     const mins=punishModeration(t,null,{reason:'owner-review',hit:'report'},'');db.audit.unshift({action:'moderation-ban ID '+t.displayId+' owner-review '+mins+'min',at:now(),kind:'moderation',to:t.displayId});}
+    else if(b.action==='reset-strikes'){t.modStrikes=0;t.roomMuteUntil=0;t.roomBanPermanent=false;}
+    saveNow();return send(res,200,{ok:true,target:pub(t)});}
+   if(p==='/api/owner/device'){ /* v101 unban by device key or account ID */
+    let targets=[];
+    if(b.deviceKey)targets=(db.devices||[]).filter(d=>d.key===b.deviceKey||d.key.startsWith(String(b.deviceKey)));
+    else if(b.displayId||b.userId){const t=db.users.find(x=>x.id===b.userId||x.displayId===String(b.displayId||''));
+     if(!t)return send(res,404,{error:'Member not found — ID check karein'});
+     targets=(db.devices||[]).filter(d=>d.userId===t.id||(d.userIds||[]).includes(t.id));}
+    if(!targets.length)return send(res,404,{error:'Device not found'});
+    for(const d of targets){auditDevice('device-unban '+(d.displayId||'')+' '+(d.name||'')+' device '+d.key.slice(0,8),{device:d.key.slice(0,8)});}
+    db.devices=(db.devices||[]).filter(d=>!targets.includes(d));saveNow();
+    return send(res,200,{ok:true,unbanned:targets.length});}
    if(p==='/api/owner/room/delete'){db.rooms=db.rooms.filter(r=>r.id!==b.roomId);db.audit.unshift({action:'room delete '+b.roomId,at:now()});save();return send(res,200,{ok:true});}
    if(p==='/api/owner/room/feature'){db.settings.featuredRoom=b.roomId||'';db.audit.unshift({action:'feature room',at:now()});save();return send(res,200,{ok:true});}
    if(p==='/api/owner/celebrity'){const c=(db.celebrity||[]).find(x=>x.id===b.id);
