@@ -47,7 +47,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=161;
+const BUILD_VERSION=162;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1046,23 +1046,36 @@ async function render(){syncBackBtn();const a=$('app');
  if(view==='profile')return renderProfile();
  return renderHome();}
 window.setLang=v=>{lang=v;localStorage.setItem('sk_lang',v);document.dir=(v==='ur'||v==='ar')?'rtl':'ltr';render();};
-/* v93: OAuth fail redirect (?auth=x-not-configured waghera) par saaf message */
-(()=>{const a=new URLSearchParams(location.search).get('auth');if(!a)return;
- const msgs={'x-not-configured':'X login abhi on nahi — Owner ko Owner panel mein X Client Secret daalna hai.','google-not-configured':'Google login abhi on nahi — Owner ko Owner panel mein Google Client Secret daalna hai.','x-denied':'X login cancel ho gaya.','blocked':'Ye account blocked hai.','device-limit':'Only one account per device — is device par pehle se account hai. Apne purane account se Login karo.','facebook-not-configured':'Facebook login abhi on nahi — Owner ko Owner panel mein Facebook App Secret daalna hai.'};
- setTimeout(()=>toast(msgs[a]||('Login nahi hua ('+a+') — dobara try karo.')),600);
+/* v162: OAuth direct entry — callback fragment token localStorage mein
+   save (purana guest/email token overwrite, warna purani ID hi khulti thi),
+   fragment foran saaf. Fail par saaf wajah, code generic nahi. */
+(()=>{try{const m=/(?:^#|&)auth_token=([^&]+)/.exec(location.hash||'');
+  if(m)localStorage.setItem('sk_token',decodeURIComponent(m[1]));}catch(_){}
+ const a=new URLSearchParams(location.search).get('auth');if(!a)return;
+ const msgs={'ok-google':'✅ Google se login ho gaya — welcome!','ok-x':'✅ X se login ho gaya — welcome!','ok-facebook':'✅ Facebook se login ho gaya — welcome!',
+ 'x-not-configured':'X login abhi on nahi — Owner ko Owner panel mein X Client Secret daalna hai.','google-not-configured':'Google login abhi on nahi — Owner ko Owner panel mein Google Client Secret daalna hai.','facebook-not-configured':'Facebook login abhi on nahi — Owner ko Owner panel mein Facebook App Secret daalna hai.',
+ 'x-denied':'X login cancel ho gaya — dobara try karo.','google-denied':'Google login cancel / allow nahi hua — account choose karke Allow dabao. Agar "app not verified / access blocked" aaya to Owner ko Google app publish karna hoga.',
+ 'google-token-failed':'Google login complete nahi hua — Owner ko Google Client Secret / redirect check karna hai.','x-token-failed':'X login complete nahi hua — Owner ko X Client Secret / callback check karna hai.',
+ 'google-profile-failed':'Google account ki maloomat nahi mili — dobara try karo.','x-profile-failed':'X account ki maloomat nahi mili — dobara try karo.',
+ 'google-no-code':'Google se wapas code nahi aaya — dobara try karo.','x-no-code':'X se wapas code nahi aaya — dobara try karo.','x-no-state':'X login adhoora reh gaya — dobara try karo.',
+ 'google-error':'Google login mein masla aaya — internet check karke dobara try karo.','x-error':'X login mein masla aaya — internet check karke dobara try karo.',
+ 'blocked':'Ye account blocked hai.','device-limit':'Only one account per device — is device par pehle se doosra account hai. Usi purane account se login karo, ya Owner se device unban karwao.'};
+ setTimeout(()=>toast(msgs[a]||('Login nahi hua — dobara try karo.')),600);
  history.replaceState(null,'',location.pathname);})();
 window.oauthLogin=provider=>{
  const names={facebook:'Facebook',google:'Google',x:'X'};
  const key=(((cat||{}).settings||{}).loginKeys||{})[provider];
- if(!key){const msg=names[provider]+' login is not switched on yet — Owner must add the '+names[provider]+' developer key in the Owner panel first.';
+ const configured=(((cat||{}).settings||{}).loginConfigured||{})[provider];
+ if(!key||configured===false){const msg=names[provider]+' login abhi on nahi hai — Owner ko Owner panel mein '+names[provider]+' Client Secret daalna hai. Tab tak email / guest se login karo.';
   const h=$('oauth-hint');if(h)h.textContent=msg;toast(msg);return;}
- const state=Math.random().toString(36).slice(2)+Date.now().toString(36)+'~'+DEVICE_ID;
+ const rnd=()=>{try{const b=new Uint8Array(18);crypto.getRandomValues(b);return[...b].map(x=>x.toString(36).padStart(2,'0')).join('');}catch(_){return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);}};
+ const state=rnd()+Date.now().toString(36)+'~'+DEVICE_ID;
  sessionStorage.setItem('sk_oauth_state',state);
  const redirect=location.origin+'/auth/'+provider+'/callback';
  const q=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
  const urls={
   facebook:'https://www.facebook.com/v19.0/dialog/oauth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'email,public_profile',state}),
-  google:'https://accounts.google.com/o/oauth2/v2/auth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'openid email profile',state}),
+  google:'https://accounts.google.com/o/oauth2/v2/auth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'openid email profile',state,prompt:'select_account',access_type:'online'}),
   x:'https://twitter.com/i/oauth2/authorize?'+q({response_type:'code',client_id:key,redirect_uri:redirect,scope:'tweet.read users.read',state,code_challenge:state,code_challenge_method:'plain'})};
  location.href=urls[provider];};
 window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').value.trim(),email:$('email').value.trim().toLowerCase(),password:$('password').value,country:$('country').value,deviceId:DEVICE_ID,deviceFp:deviceFp()};
@@ -3739,6 +3752,7 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <div class="row"><input id="o-t-daily" type="number" value="${(s.targets||{}).dailyGift||0}" title="daily target">
  <input id="o-t-host" type="number" value="${(s.targets||{}).host||0}" title="host target"></div>
  <label class="setrow">Maintenance mode <input type="checkbox" id="o-maint" style="width:auto" ${s.maintenance?'checked':''}></label>
+ <p class="hint">🔑 Direct login status: Google <b>${(s.loginSecrets||{}).google==='saved'?'✅ ON (secret saved)':'❌ OFF — Google Client Secret neeche daalo'}</b> • X <b>${(s.loginSecrets||{}).x==='saved'?'✅ ON (secret saved)':'❌ OFF — X Client Secret neeche daalo'}</b> • Facebook <b>${(s.loginSecrets||{}).facebook==='saved'?'✅ ON':'❌ OFF'}</b></p>
  <input id="o-fb" placeholder="Facebook App ID" value="${esc((s.loginKeys||{}).facebook||'')}">
  <input id="o-fb-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).facebook==='saved'?'Facebook App Secret — saved hai (khaali chhodo, wahi rahega)':'Facebook App Secret'}">
  <input id="o-go" placeholder="Google Client ID" value="${esc((s.loginKeys||{}).google||'')}">
