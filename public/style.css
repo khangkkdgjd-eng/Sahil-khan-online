@@ -4672,10 +4672,11 @@ body.fx-open .voice-status{display:none!important}
  .greedy-compact .lf-clock{font-size:17px}
 }
 
-/* ===== v187: Greedy jeet ka result BILKUL CENTRE mein, 3 second (Koni) =====
+/* ===== v187: Greedy jeet ka result BILKUL CENTRE mein (Koni) =====
    Time khatam, light result tile par rukti hai, phir jeet wala fruit
-   board ke exact centre mein aata hai aur pure 3 second ruk kar khud
-   hat jata hai (JS setTimeout 3000). Neeche wali result sheet waisi hi.
+   board ke exact centre mein aata hai. v188: pure 6 second ruk kar khud
+   hat jata hai (JS setTimeout 6000), taake kisne kitne coins jeete saaf
+   dikhe. Neeche wali result sheet aur baaki sab waisa hi.
    Sirf transform/opacity, pointer-events none — tap/lag par asar nahi. */
 .greedy-grid{position:relative}
 .greedy-centre-result{position:absolute;left:50%;top:50%;z-index:8;pointer-events:none;
@@ -4684,11 +4685,11 @@ body.fx-open .voice-status{display:none!important}
  background:radial-gradient(120% 110% at 50% 0%,rgba(139,92,246,.97),rgba(59,7,100,.97) 58%,rgba(35,4,66,.98));
  box-shadow:0 14px 34px rgba(0,0,0,.62),0 0 26px rgba(250,204,21,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .greedy-centre-result[hidden]{display:none}
-.greedy-centre-result.gcr-show{animation:gcrCentre187 3s ease-out forwards}
+.greedy-centre-result.gcr-show{animation:gcrCentre187 6s ease-out forwards}
 @keyframes gcrCentre187{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}
- 9%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
- 15%{transform:translate(-50%,-50%) scale(1)}
- 88%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 4.5%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+ 7.5%{transform:translate(-50%,-50%) scale(1)}
+ 94%{opacity:1;transform:translate(-50%,-50%) scale(1)}
  100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
 .gcr-kicker{display:block;font-size:10px;font-weight:1000;letter-spacing:2.2px;
  text-transform:uppercase;color:#fde047;text-shadow:0 1px 4px rgba(0,0,0,.7)}
@@ -4712,7 +4713,7 @@ body.fx-open .voice-status{display:none!important}
 @media(prefers-reduced-motion:reduce){.greedy-centre-result.gcr-show{animation:none}}
 
 /* ===== v187 (mila hua): centre result ke andar 1st/2nd/3rd podium =====
-   Aakhiri 3 second Greedy ke bilkul centre mein: jeet wala fruit upar,
+   Pure 6 second Greedy ke bilkul centre mein: jeet wala fruit upar,
    neeche teen position (2nd | 1st | 3rd) — DP, naam aur jeete coins. */
 .greedy-centre-result{width:min(88%,252px);padding:8px 8px 9px}
 .gcr-top{display:flex;align-items:center;justify-content:center;gap:8px}

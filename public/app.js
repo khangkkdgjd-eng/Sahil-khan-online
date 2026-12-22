@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=187;
+const BUILD_VERSION=188;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -476,7 +476,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=187" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=188" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -543,7 +543,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=187';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=188';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -552,7 +552,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=187" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=188" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -798,7 +798,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=187',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=188',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -870,7 +870,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=187" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=188" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -883,7 +883,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=187&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=188&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -2706,7 +2706,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
 const ANIM_STICKERS=new Set(('boy-dance boy-laugh boy-kiss boy-clap boy-wave boy-sing boy-like boy-heart boy-surprise boy-angry boy-shy boy-celebrate boy-cool boy-laughcry boy-hug boy-sleep girl-dance girl-laugh girl-kiss girl-clap girl-wave girl-sing girl-like girl-heart girl-surprise girl-angry girl-shy girl-celebrate girl-cool girl-laughcry girl-hug girl-sleep welcome goodbye laugh laughcry dance disco clap celebrate heart hug sing-songs shy cool run like cheering').split(' '));
 function catStickerSvg(name,anim){
  const slug=stickerSlug(name);
- if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=187" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
+ if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=188" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  return `<img class="cat-img" src="/assets/stickers/${slug}.webp?v=89" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
@@ -3155,7 +3155,9 @@ window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=
  const hist=d?(d.history||[]).slice(0,8):[];
  sheet(`<h2>☰ My Bets — This Round</h2>${mine.length?mine.map(b=>`<p class="hint">${esc(b.choice)} — ${Number(b.amount).toLocaleString()} coins</p>`).join(''):'<p class="hint">Is round mein abhi koi bet nahi lagi.</p>'}
  <h3>Latest Results</h3>${hist.length?hist.map(h=>`<p class="hint">Round ${String(h.result.roundNo||'—').padStart(4,'0')} — ${esc(h.result.label)} x${h.result.mult}${h.result.x2?' (x2 tile!)':''}${h.result.lucky?' (Lucky!)':''}</p>`).join(''):'<p class="hint">Abhi koi result nahi.</p>'}`);};
-/* v187 Koni: jeet ka result bilkul Greedy centre mein, pure 3 second.
+/* v187 Koni: jeet ka result bilkul Greedy centre mein.
+   v188 Koni: centre result ka time 3 se badha kar pure 6 second,
+   taake saaf dikhe kisne kitne coins jeete. Baaki sab theek/waisa hi.
    Uske andar 1st / 2nd / 3rd position — jis bande ne jitne coins jeete,
    DP + naam + jeete coins ke saath centre mein nazar aayein. */
 function greedyCentreResult(d){const pays=d.payouts||[];
@@ -3329,7 +3331,7 @@ async function renderGames(){const g=game||'greedy';game=g;
    const cr=$('g-centre-result');
    if(cr){clearTimeout(window._greedyCentreTimer);cr.innerHTML=greedyCentreResult(d);cr.hidden=false;
     cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
-    window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},3000);}}
+    window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},6000);}}
   else if(r)r.innerHTML=`<div class="win-banner">${d.result.lucky?'⭐ Lucky → ':''}${esc(d.result.label)} x${d.result.mult}${d.result.x2?' — x2 tile!':''}</div>`;}
  function spinGreedyTo(target,d){gState.phase='luck';gState.spinTarget=target;gameSnd('spin');
   const steps=32+((target-gState.light)%16+16)%16;let i=0;
