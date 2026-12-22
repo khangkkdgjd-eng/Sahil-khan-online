@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=111;
+const BUILD_VERSION=112;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2312,15 +2312,18 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
  <p class="recharge-note">Pay to the Owner account above, then submit. Coins come after Owner approval.<br>
  Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
  <h3 class="recharge-h" id="my-recharges">My recharges</h3>
- ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}</span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
+ ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}<br><small>txn ${esc(r.txn||'')} • ${r.at?new Date(r.at).toLocaleString():''}</small></span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
  </section></div>${nav()}`;}
 let selPackId=null;window.selPack=(id,el)=>{selPackId=id;
  document.querySelectorAll('.pack').forEach(x=>x.classList.toggle('sel',x===el));};
-window.submitRecharge=async()=>{if(!selPackId)return toast('Choose a coin pack first');
+let _rechargeBusy=false;
+window.submitRecharge=async()=>{if(_rechargeBusy)return;if(!selPackId)return toast('Choose a coin pack first');
  if(!$('pay-sender').value.trim())return toast('Write your sender number');
  if(!$('pay-txn').value.trim())return toast('Write the transaction ID after paying');
- try{await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender:$('pay-sender').value,txn:$('pay-txn').value});
- toast('Submitted — Owner will approve');renderWallet();}catch(e){toast(e.message)}};
+ _rechargeBusy=true;const btn=document.querySelector('.recharge-btn');if(btn){btn.disabled=true;btn.textContent='Sending…';}
+ try{const d=await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender:$('pay-sender').value.trim(),txn:$('pay-txn').value.trim()});
+ toast('✅ Recharge request Owner ko gaya — approval par 🪙 '+(d.recharge?d.recharge.coins.toLocaleString():'')+' coins milenge');renderWallet();}
+ catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='Recharge';}}_rechargeBusy=false;};
 window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;toast('Diamonds golds mein exchange ho gaye ✓');renderWallet();}
  catch(e){toast(e.message)}};
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
@@ -3208,8 +3211,19 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
   try{token=(await post('/api/owner/pin',{pin})).token;localStorage.setItem('sk_owner',token);}catch(e){return toast(e.message);}}
  const h={'x-owner-token':token};window._oh=h;
  try{const d=await api('/api/owner/data',{headers:h});const s=d.settings;window._osettings=s;
+ const pendingRc=d.recharges.filter(r=>r.status==='pending');
  sheet(`<h2>${icon('crown','ic gold-ic')} Owner Panel — ID 1111</h2>
- <p class="hint">Pending recharges: ${d.recharges.filter(r=>r.status==='pending').length} • Users ${d.users.length} • Rooms ${d.rooms.length}</p>
+ <p class="hint">Users ${d.users.length} • Rooms ${d.rooms.length}</p>
+ <h3 class="shine" id="owner-recharges">💰 Recharge Requests ${pendingRc.length?`<span class="rc-badge">${pendingRc.length} pending</span>`:'<span class="rc-badge rc-badge-none">0 pending</span>'}</h3>
+ <p class="hint">Pehle apne Easypaisa/JazzCash/UPaisa mein paisay check karo, phir Approve dabao — coins buyer ki ID par foran chale jayenge.</p>
+ ${d.recharges.length?d.recharges.map(r=>`<div class="rc-card ${r.status==='pending'?'rc-pending':''}">
+  <p class="hint"><b>${esc(r.name||'')}</b> <span class="gold-id">ID ${esc(r.displayId||'')}</span> • <b class="st-${esc(r.status)}">${esc(r.status)}</b></p>
+  <p class="hint">🪙 <b>${Number(r.coins||0).toLocaleString()} coins</b>${r.packBonus?' (pack '+Number(r.packCoins||0).toLocaleString()+' + bonus '+Number(r.packBonus).toLocaleString()+')':''} • <b>Rs ${Number(r.price||0).toLocaleString()}</b> • ${esc(r.method)}</p>
+  <p class="hint">Sender number: <b>${esc(r.sender||'—')}</b> • Txn ID: <b>${esc(r.txn||'—')}</b></p>
+  <p class="hint">${r.at?new Date(r.at).toLocaleString():''}</p>
+  ${r.status==='pending'?`<div class="row"><button class="small gold" onclick="decideRecharge('${r.id}',true)">✅ Approve — coins bhejo</button>
+  <button class="small" onclick="decideRecharge('${r.id}',false)">❌ Reject</button></div>`:''}
+ </div>`).join(''):'<p class="hint">Abhi koi recharge request nahi aayi</p>'}
  <h3 class="shine">Announcement / Banner</h3><input id="o-ann" value="${esc(s.announcement)}"><input id="o-banner" value="${esc(s.banner)}">
  <h3 class="shine">${coinIc()} Coin packs — your prices</h3>${s.coinPacks.map((p,i)=>`<div class="row">
   <input id="pk-c${i}" type="number" value="${p.coins}" title="coins"><input id="pk-p${i}" type="number" value="${p.price}" title="Rs">
@@ -3259,10 +3273,6 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
   <button class="small" onclick="ownerRoom('${r.id}','feature')">Feature</button>
   <button class="small" onclick="ownerRoom('${r.id}','delete')">Delete</button></p>`).join('')||'<p class="hint">None</p>'}
  <h3 class="shine">Audit log</h3>${(d.audit||[]).map(a=>`<p class="hint">${esc(a.action)} • ${new Date(a.at).toLocaleString()}</p>`).join('')||'<p class="hint">None</p>'}
- <h3 class="shine">Recharge approvals</h3>${d.recharges.map(r=>`<p class="hint">${esc(r.name)} • ${esc(r.method)} •
-  ${coinIc()} ${r.coins.toLocaleString()} • Rs ${r.price} • txn ${esc(r.txn)} • <b>${esc(r.status)}</b>
-  ${r.status==='pending'?`<button class="small gold" onclick="decideRecharge('${r.id}',true)">Approve</button>
-  <button class="small" onclick="decideRecharge('${r.id}',false)">Reject</button>`:''}</p>`).join('')||'<p class="hint">None</p>'}
  <h3 class="shine">🎯 Diamond exchange requests</h3>${(d.exchangeRequests||[]).map(r=>`<p class="hint">${esc(r.name)} <span class="gold-id">${esc(r.displayId)}</span> •
   💎 ${r.diamonds.toLocaleString()} • ${r.amount?'Rs '+r.amount.toLocaleString():'amount set nahi'} • ${esc(r.method)} • ${esc(r.accountTitle)} • ${esc(r.accountNumber)} • <b>${esc(r.status)}</b>
   ${r.status==='pending'?`<button class="small gold" onclick="decideExchange('${r.id}',true)">Approve — paisay bhej diye</button>
@@ -3326,7 +3336,7 @@ window.saveOwner=async()=>{const s=window._osettings;
  toast('Settings saved — applied in the app!');closeSheet();render();}catch(e){toast(e.message)}};
 window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{roomId:id},window._oh);toast(action==='delete'?'Room deleted':'Room featured');openOwner();}catch(e){toast(e.message)}};
 window.decideExchange=async(id,ok)=>{try{await post('/api/owner/exchange/decide',{id,approve:ok},window._oh);toast(ok?'Exchange approved':'Exchange rejected — diamonds wapas');openOwner();}catch(e){toast(e.message)}};
-window.decideRecharge=async(id,ok)=>{try{await post('/api/owner/recharge/decide',{id,approve:ok},window._oh);toast(ok?'Recharge approved — coins sent':'Recharge rejected');openOwner();}catch(e){toast(e.message)}};
+window.decideRecharge=async(id,ok)=>{try{const d=await post('/api/owner/recharge/decide',{id,approve:ok},window._oh);toast(ok?('✅ Approved — 🪙 '+Number(d.recharge.coins).toLocaleString()+' coins ID '+(d.recharge.displayId||'')+' par chale gaye'):'❌ Recharge rejected');openOwner();}catch(e){toast(e.message)}};
 window.ownerUser=async(id,action)=>{try{await post('/api/owner/user',{userId:id,action,amount:10000},window._oh);toast('Done');openOwner();}catch(e){toast(e.message)}};
 window.ownerVipGrant=async(action)=>{const displayId=($('o-grant-id').value||'').trim();
  if(!displayId)return toast('Member ID likhein');
