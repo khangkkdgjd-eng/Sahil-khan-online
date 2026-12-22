@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=170; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=171; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -116,6 +116,9 @@ function save(){_dbVersion++;if(!_saveFirstAt)_saveFirstAt=Date.now();_saveDirty
  const wait=Math.max(0,Math.min(700,3000-(Date.now()-_saveFirstAt)));
  clearTimeout(st);st=setTimeout(_saveAsync,wait);if(st.unref)st.unref();}
 process.on('SIGTERM',()=>{saveNow();process.exit(0);});process.on('SIGINT',()=>{saveNow();process.exit(0);});
+/* v171 crash-guard: koi async galti poora server na giraye (502 ki jad) — log + data save, server chalta rahe */
+process.on('unhandledRejection',e=>{console.error('unhandledRejection',e&&e.message||e);try{save();}catch(_){}});
+process.on('uncaughtException',e=>{console.error('uncaughtException',e&&e.stack||e);try{saveNow();}catch(_){}});
 const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n)=>String(s||'').trim().slice(0,n);
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
 function checkPw(pw,stored){const[s,h]=String(stored||'').split(':');if(!s||!h)return false;try{return crypto.timingSafeEqual(Buffer.from(h,'hex'),crypto.scryptSync(pw,s,64));}catch(_){return false;}}
