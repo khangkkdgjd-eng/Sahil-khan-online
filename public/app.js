@@ -2513,6 +2513,34 @@ window.sendCpGift=(id,name)=>{giftTab='CP';
   <div class="row"><span class="hint" style="flex:1">Quantity</span>
   <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
   <div class="grid">${list.map(g=>`<button class="item cp-gift-item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${coinIc()} ${g.price.toLocaleString()}</span></button>`).join('')}</div>`);};
+
+window.openProfileOptions=()=>{
+ const fr=frameInfo(displayUser(me));
+ const row=(label,sub,fn)=>`<button class="profile-opt-row" onclick="${fn}"><span><b>${label}</b><small>${sub}</small></span><span class="vip-chev">›</span></button>`;
+ sheet(`<h2>⚙️ Profile Options</h2>
+ ${row('✏️ Edit Profile','Name, bio, country, DP',"openEditProfile()")}
+ ${row('🖼️ Profile Photos','3 photos — '+(me.profilePhotos||[]).length+'/3 set',"openEditProfile('photos')")}
+ ${row('📷 Custom DP','Apni DP photo lagayein','openCustomDp()')}
+ ${row('✨ Background','Profile background badlein',"openCustomDp('bg')")}
+ ${row('🖼️ DP Frame',fr?fr.name:'Frame chunein / hatayein','openFrameSheet()')}
+ ${row('👛 Wallet',coins()+' coins — recharge / diamonds',"closeSheet();go('wallet')")}
+ ${row('👑 VIP Center',me.vip?'VIP'+me.vip+' active':'VIP lein',"openVip('vip')")}
+ ${row('💎 SVIP Center',me.svip?'SVIP'+me.svip+' active':'SVIP lein',"openVip('svip')")}
+ ${row('🛍️ Mall','Frames, cars, bubbles, effects',"openMall()")}
+ ${row('🎁 Prop / Bag','Khareedi hui cheezein',"mallBag=true;openMall()")}
+ ${row('⛺ Tribe','Apni tribe','openTribe()')}
+ ${row('⭐ Level / Points','Lv'+me.level+' • '+(me.points||0).toLocaleString()+' pts','openPoints()')}
+ ${row('✅ Task Reward','Daily golds lein',"claimDaily('task')")}
+ ${row('👑 Title',me.title||'Title equip karein','openTitle()')}
+ ${row('🏆 Medals','Apne medals dekhein','openMedals()')}
+ ${row('👥 Invitation','Earn golds','openInvitation()')}
+ ${row('💬 Messages',dmUnread?dmUnread+' new':'Friends chat',"closeSheet();go('messages')")}
+ ${row('💞 CP Partner','CP partner / proposals','openRelationship()')}
+ ${row('🎉 Events','Sahil Khan Celebration','openEvents()')}
+ ${row('🌟 Celebrity Gift','2000 coins','makeCelebrity()')}
+ ${row('🚩 Report Issue','Owner ko bhejein','reportIssue()')}
+ ${me.role==='owner'?row('👑 Owner Page','Sirf Sahil Khan ke liye','openOwner()'):''}
+ ${row('🚪 Logout','Account se bahar niklein','logout()')}`);};
 async function renderProfile(){
  const [meD0,lb,mom,roomsD,relD,cpD]=await Promise.all([
   api('/api/me').catch(()=>null), /* profile hamesha server se fresh — level/gifted/received purane zero par nahi atke ga */
@@ -2548,21 +2576,14 @@ async function renderProfile(){
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
  <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.45),rgba(10,5,30,.78)),url(/assets/${MALL_IMG[_pfx.id]||'gifts/palace'}.webp);background-size:cover;background-position:center"`:''}>
-  ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img src="${esc(p)}" alt="">`).join('')}<span class="profile-cover-edit">📷 ${(me.profilePhotos||[]).length}/3 photos — tap to change</span></button>`
+  ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
-  ${_pfx?`<p class="profile-fx-tag">✨ ${esc(_pfx.name)} profile effect</p>`:''}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
-  <p class="royal-kicker">${esc(meD.name.toUpperCase())} • ROYAL PROFILE</p>
   <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
    <img src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.kind?vipFrameArt(_fr.kind,_fr.lv,_fr.color):''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
-  <div class="dp-btn-row"><button class="custom-dp-btn" onclick="openEditProfile('photos')">🖼️ Profile Photos (${(me.profilePhotos||[]).length}/3)</button>
-  <button class="custom-dp-btn" onclick="openEditProfile()">✏️ Edit Profile</button>
-  <button class="custom-dp-btn" onclick="openCustomDp()">📷 Custom DP</button>
-  <button class="dp-bg-btn" onclick="openCustomDp('bg')">✨ Background</button>
-  <button class="custom-dp-btn frame-dp-btn" onclick="openFrameSheet()">${_fr?'🖼️ Frame: '+esc(_fr.name):'🖼️ DP Frame'}</button></div>
+  <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
-  <p class="royal-provider">${provider}</p>
   <p class="royal-pills"><span>${flagEmoji(me.country||'Pakistan')} ${esc(me.country||'Pakistan')}</span>
    <span>Level ${me.level} • ${(me.xp||0).toLocaleString()} XP</span>
    <span>${isOwner?'Unlimited coins':coinIc()+' '+coins()+' coins'}</span>
@@ -2577,22 +2598,6 @@ async function renderProfile(){
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
  ${cpCardHtml(cpD,true)}
- <button class="celebration-card" onclick="openEvents()"><b>${esc(cat.settings.banner||'Sahil Khan Celebration')}</b><span>Grand celebration — gift, sing and shine ✨</span></button>
- <button class="wallet-row" onclick="go('wallet')"><span>Wallet</span><b>${coinIc()} ${coins()} ›</b></button>
-  <section class="card"><div class="profile-icon-row">${iconRow}</div>
-  ${menuRow('Task','Reward',"claimDaily('task')",'check')}
-  ${menuRow('Title',esc(me.title||'Equip'),'openTitle()','crown')}
-  ${menuRow('Medal',medalCount+'/8','openMedals()','trophy')}
-  ${menuRow('Invitation','Earn golds','openInvitation()','users')}
-  ${menuRow('Messages',dmUnread?dmUnread+' new':'Friends chat',"go('messages')",'bubble')}
-  ${menuRow('CP Partner',cpD&&cpD.cp?'💞 Lv'+cpD.cp.level:((cpD&&cpD.incoming&&cpD.incoming.length)?cpD.incoming.length+' proposal!':'Make CP'),'openRelationship()','heart')}
-  ${menuRow('Celebrity Gift','2000','makeCelebrity()','gift')}
-  ${menuRow('Report Issue','Send','reportIssue()','flag')}
- </section>
- <section class="card vip-compact-card"><div class="vip-compact-head"><b>👑 VIP / SVIP</b><span>${me.vip?'VIP'+me.vip:'No VIP'} • ${me.svip?'SVIP'+me.svip:'No SVIP'}</span></div>
-  <div class="row vip-center-btns"><button class="gold small" onclick="openVip('vip')">VIP Center</button>
-  <button class="ice-btn small" onclick="openVip('svip')">SVIP Center</button>
-  <button class="pink-btn small" onclick="openMall('Frame')">${icon('bag')} Mall</button></div></section>
  <section class="card"><h3 class="shine">My rooms</h3>
   ${myRooms.map(r=>`<div class="myroom-row"><span>${icon('mic','ic')} <b>${esc(r.name)}</b> <small>${esc(r.type)} • 🔥 ${Number(r.giftTotal||0).toLocaleString()}</small></span>
    <button class="gold small" onclick="joinRoom('${r.id}')">Open</button>

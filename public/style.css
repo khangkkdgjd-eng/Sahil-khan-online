@@ -3171,3 +3171,21 @@ img{image-rendering:auto}
 .fx-skip{pointer-events:auto;padding:7px 20px;border-radius:999px;border:1.5px solid rgba(255,215,0,.8);background:rgba(15,4,36,.62);color:#ffe9a8;font-weight:900;font-size:13.5px}
 .fx-banner .fx-skip{margin-top:2px}
 @media(prefers-reduced-motion:reduce){.fx-progress i{animation:none}html{scroll-behavior:auto}}
+
+/* ===== v103 clean professional profile ===== */
+.profile-wrap .royal-profile{padding:14px 14px 18px;border-radius:24px}
+.profile-wrap .profile-cover{margin:0 0 6px;border-radius:18px;overflow:hidden}
+.profile-wrap .profile-cover img{height:118px;border:none;border-radius:14px}
+.profile-wrap .royal-dp{width:124px;height:124px;margin:22px auto 4px;display:block}
+.profile-wrap .royal-dp img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-position:center 20%}
+.profile-wrap .royal-dp .vip-frame-real{width:calc((100% - 20px)*1.488);height:calc((100% - 20px)*1.488)}
+.profile-wrap .dp-cam{width:26px;height:26px;font-size:12px;right:6px;bottom:6px;border-width:2px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.profile-options-btn{display:block;margin:12px auto 2px;padding:10px 34px;border-radius:999px;border:1px solid rgba(255,215,0,.75);background:linear-gradient(180deg,rgba(255,215,0,.22),rgba(120,60,200,.28));color:#ffe9a8;font-weight:900;font-size:15px}
+.profile-wrap .royal-name{margin-top:8px}
+.profile-opt-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px 14px;margin:7px 0;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid rgba(255,215,0,.22);color:#fff}
+.profile-opt-row span:first-child{display:flex;flex-direction:column;gap:1px}
+.profile-opt-row small{color:#d8c8ff;font-weight:600}
+.user-profile-dp{margin:-58px 0 2px}
+.user-profile .user-profile-av{width:96px!important;height:96px!important}
+.user-profile .profile-cover img{height:110px;border:none;border-radius:14px}
+@media(max-width:420px){.profile-wrap .royal-dp{width:116px;height:116px}.profile-wrap .profile-cover img{height:104px}}
