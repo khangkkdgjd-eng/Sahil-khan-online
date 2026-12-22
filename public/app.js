@@ -47,7 +47,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=167;
+const BUILD_VERSION=168;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -71,7 +71,7 @@ async function checkForUpdate(){
   if(r.ok){const d=await r.json().catch(()=>({}));maybeAutoUpdate(d.build!=null?d.build:d.version);}
  }catch(_){}
  _updateChecking=false;}
-setInterval(checkForUpdate,60000);
+setInterval(checkForUpdate,120000); /* v168 lag: 60s->120s, room SSE ping/focus check waisa hi */
 window.addEventListener('focus',checkForUpdate);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate();});
 window.addEventListener('online',checkForUpdate);
@@ -128,7 +128,7 @@ async function sigTick(){
   if(r.ok)_sig.ping=performance.now()-t0;else _sig.ping=null;
  }catch(_){_sig.ping=null;}
  _sigBusy=false;sigPaint();}
-setInterval(()=>{if(!document.hidden)sigTick();},6000);
+setInterval(()=>{if(!document.hidden)sigTick();},15000); /* v168 lag: ping 6s->15s */
 window.addEventListener('online',()=>{_sig.ping=null;sigTick();});
 window.addEventListener('offline',()=>{_sig.ping=null;sigPaint();});
 try{const _c=navigator.connection;if(_c&&_c.addEventListener)_c.addEventListener('change',sigTick);}catch(_){}
@@ -687,8 +687,21 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','sahil-song-18','sahil-song-19','sahil-song-20','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=167',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
- if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
+ /* v168 LAG FIX: pehle 26 video x 256KB = 6.6MB ek saath burst — slow net
+    par poora net jam, room/chat/voice sab atakta tha. Ab: connection dekh
+    kar, ek-ek karke (sequential), kul ~1MB max. Save-Data/2G par bilkul
+    nahi. Gift phir bhi Range stream se foran chalta hai. */
+ const conn=navigator.connection||{};
+ if(conn.saveData||/slow-2g|2g/.test(conn.effectiveType||''))return;
+ const slow=/3g/.test(conn.effectiveType||'');
+ const keys=['sahil-song-20','sahil-song-19','sahil-song-18','lion','supercar-gold','crown','couple','style-01']
+  .slice(0,slow?4:8);
+ const bytes=slow?65535:131071;
+ const warm=async()=>{for(const k of keys){
+   if(document.hidden||document.body.classList.contains('fx-open'))return;
+   try{await fetch('/assets/fx/'+k+'.mp4?v=168',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+ if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
+ else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
    gifts bilkul waise hi full-screen. Golden Rose alag gift hai, unchanged. */
@@ -745,12 +758,12 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const _efx=(opts&&opts.itemId&&ENTRY_FX_BY_ID[opts.itemId])||null;
  const entryWho=isEntry?((opts&&opts.entryName)||String(sub||'').replace(/ entered the room.*$/,'').trim()):'';
  const entryCard=isEntry&&entryWho?`<span class="fx-entry-card" style="--fxc:${esc((opts&&opts.color)||'#f59e0b')}">${avatarHtml({name:entryWho,picture:(opts&&opts.entryPicture)||'',customDp:!!(opts&&opts.entryCustomDp),role:(opts&&opts.entryRole)||'member',vip:(opts&&opts.entryVip)||0,svip:(opts&&opts.entrySvip)||0,equipped:(opts&&opts.entryEquipped)||{}},'avatar fx-entry-av')}<span class="fx-entry-txt"><b>${esc(entryWho)}</b><small>${_efx?_efx[1]+' ':''}${esc(title)} • entered the room${opts&&opts.entryDisplayId?' • ID '+esc(opts.entryDisplayId):''}</small></span></span>`:'';
- const entryMotifs=isEntry&&_efx?`<div class="fx-entry-motifs" aria-hidden="true">${Array.from({length:14},(_,i)=>`<span style="left:${(4+Math.random()*92).toFixed(1)}%;animation-duration:${(2.8+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${18+Math.random()*24}px">${_efx[1]}</span>`).join('')}</div>`:'';
+ const entryMotifs=isEntry&&_efx?`<div class="fx-entry-motifs" aria-hidden="true">${Array.from({length:8},(_,i)=>`<span style="left:${(4+Math.random()*92).toFixed(1)}%;animation-duration:${(2.8+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${18+Math.random()*24}px">${_efx[1]}</span>`).join('')}</div>`:'';
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
- const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
+ const sparks=Array.from({length:12} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=167" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
-  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${entryMotifs}${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=168" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${entryMotifs}${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:12},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ ${isEntry?'GRAND ENTRY':'SAHIL KHAN GIFT'} ✨</small>
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -764,7 +777,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=167';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=168';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -1324,7 +1337,7 @@ function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false
    if(tmp.firstElementChild)nodes[i].replaceWith(tmp.firstElementChild);}});
  const cpSig=room.seats.map(s=>s.userId||'').join(',')+'#'+(room.members||[]).map(m=>m.cp?m.userId+'>'+m.cp.partnerId+'/'+m.cp.level:'').join(',');
  if(cpSig!==_cpSig){_cpSig=cpSig;const hw=$('cp-hearts');if(hw)hw.innerHTML=cpHeartsHtml();}
- requestAnimationFrame(positionCpHearts);
+ if(document.querySelector('.cp-seat-heart'))requestAnimationFrame(positionCpHearts); /* v168: bina CP ke layout naapna band */
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const tbm=document.querySelector('.tb-mic');if(tbm){const _on=!!(mySeat&&mySeat.mic);tbm.classList.toggle('on',_on);tbm.classList.toggle('muted',!_on);tbm.setAttribute('aria-label',_on?'Mute mic':'Unmute mic');}
  speakerBtnPaint();
@@ -1447,7 +1460,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     _seatSigs={};_cpSig='';
     if(window._ytPlayingState!==undefined&&window._ytPlayingState!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');
     _morphed=true;}}}catch(_){_morphed=false;}
- if(!_morphed)$('app').innerHTML=_html;requestAnimationFrame(positionCpHearts);
+ if(!_morphed)$('app').innerHTML=_html;if(document.querySelector('.cp-seat-heart'))requestAnimationFrame(positionCpHearts);
  if(keepChat){const _c=$('chat');if(_c){if(_chatWasBottom){window._chatStick=true;chatScrollBottom(_c,false);}else _c.scrollTop=_chatOldScroll;}
   chatPillPaint();}
  window._ytPlayingState=room.yt?!!room.yt.playing:undefined;
@@ -1765,7 +1778,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const seat=room.seats.find(s=>s.userId===pid);
    const el=seat&&document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
    el.classList.toggle('speaking-live',!!(seat.mic&&analyserLevel(e.analyser)>.14));}
- },350);}
+ },500);} /* v168 lag: speaking-level 350ms->500ms, glow waisa hi */
 async function rtcMakeOffer(pid,e,restart){if(!e.pc||e.makingOffer||e.pc.signalingState!=='stable')return;
  e.makingOffer=true;try{const offer=await e.pc.createOffer(restart?{iceRestart:true}:undefined);
   offer.sdp=tuneOpusSdp(offer.sdp);await e.pc.setLocalDescription(offer);
@@ -2249,7 +2262,7 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
  const _near=window._chatStick||chatNearBottom(c,240),_own=m.pending||(me&&m.userId===me.id);
- c.appendChild(d);while(c.children.length>80)c.firstChild.remove();
+ c.appendChild(d);while(c.children.length>60)c.firstChild.remove(); /* v168 lag: chat DOM 80->60 */
  const _img=d.querySelector('.chat-img');
  if(_img)_img.addEventListener('load',()=>{if(_own||window._chatStick||chatNearBottom(c,260))chatScrollBottom(c,false);});
  if(_own||_near){window._chatStick=true;window._chatPillN=0;chatPillPaint();chatScrollBottom(c,false);}
@@ -3109,16 +3122,16 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(data){const msLeft=Math.max(0,data.endsAt-Date.now());
    const left=Math.max(0,Math.ceil(msLeft/1000));
    const remain=data.nextAt?Math.max(0,Math.ceil((data.nextAt-Date.now())/1000)):left;
-   const c=$('g-clock');if(c){c.textContent=(g==='greedy'||g==='supercar')?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left);
+   const c=$('g-clock');if(c){const _ct=String((g==='greedy'||g==='supercar')?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
     c.classList.toggle('clock-final',!data.result&&left<=5);
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
    if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;gameSnd('count',left);}
-   const s=$('g-stage');if(s)s.textContent=(g==='greedy'||g==='supercar')
+   const s=$('g-stage');if(s){const _st=(g==='greedy'||g==='supercar')
     ?(data.control&&!data.control.open&&!data.result?'Band hai':gState.phase==='luck'?'Luck stage':gState.phase==='result'?'Result stage':'Select stage')
-    :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));
-   const gr=$('gr-remaining');if(gr)gr.textContent=remain+'s';
-   const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show)ld.innerHTML=liveDpsHtml(data,left);}}
-  if(ticks%10===0)load();},200);}
+    :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
+   const gr=$('gr-remaining');if(gr&&gr.textContent!==remain+'s')gr.textContent=remain+'s';
+   const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
+  if(ticks%4===0)load();},500);} /* v168 lag: game tick 200ms->500ms, server poll wahi 2s */
 window.renderGames=renderGames;
 window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
  try{const d=await post('/api/minigame',{game:name,amount:+amt});me=d.user;
@@ -3966,7 +3979,7 @@ async function dmHeartbeat(){if(!me||(document.hidden&&!room))return;try{const d
  if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
   toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Chat (PM) mein Accept karein');}}catch(_){}}
-function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room)dmHeartbeat();},20000);}
+function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room)dmHeartbeat();},25000); /* v168: 20s->25s (fresh window 75s) */}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
 /* ===== Grace period: minimize = foran leave/offline NAHI (Koni) =====
    Zara sa idhar-udhar (WhatsApp, call, screen band) ho jaye to banda room
@@ -4091,7 +4104,7 @@ async function renderInbox(){if(!me)return render();
   else toast('📶 Refresh nahi hua — purani list dikh rahi hai');}
  clearInterval(dmTimer);dmTimer=setInterval(async()=>{if(view!=='messages'){clearInterval(dmTimer);return;}if(document.hidden)return;
   const dd=await refreshDmSummary();if(!dd)return;
-  const l=$('dm-list');if(l&&document.activeElement!==$('dm-search'))l.innerHTML=dmInboxListHtml();},8000);}
+  const l=$('dm-list');if(l&&document.activeElement!==$('dm-search')){const h=dmInboxListHtml();if(l.innerHTML!==h)l.innerHTML=h;}},12000);} /* v168 lag: 8s->12s + same list repaint nahi */
 function dmTierBadge(u){const x=displayUser(u)||{};if(x.svip)return`<i class="dm-tier svip">S${x.svip}</i>`;
  if(x.vip)return`<i class="dm-tier">${x.vip}</i>`;if(x.role==='owner')return`<i class="dm-tier">👑</i>`;return'';}
 function dmWave(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%997;
@@ -4234,7 +4247,7 @@ async function renderChat(){if(!me)return render();
    await loadDmThread(since);
    const cpSig2=dmMessages.filter(m=>m.type==='cp').map(m=>m.id+':'+(m.cpStatus||'')).join(',');
    if(view==='chat'&&(hadErr||dmMessages.length!==before||cpSig!==cpSig2||(dmOther&&dmOther.online)!==wasOnline))paintChat(dmMessages.length!==before);
-  }catch(_){}finally{dmPollBusy=false;}},3000);}
+  }catch(_){}finally{dmPollBusy=false;}},4000);} /* v168 lag: 3s->4s */
 window.toggleDmRow=id=>{const e=$(id);if(!e)return;const show=e.hidden;
  ['dm-emoji-row','dm-plus-row'].forEach(x=>{const n=$(x);if(n)n.hidden=true;});e.hidden=!show;};
 window.dmEmoji=e=>pickEmoji(e,'dm-input');

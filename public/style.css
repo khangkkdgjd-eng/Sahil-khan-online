@@ -4148,3 +4148,30 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .fx-in .fx-stage{animation:fxStageSoft .55s ease-out}
 @keyframes fxStageSoft{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fx-video,.fx-stage::before,.fx-banner,#fx-overlay{animation:none;transition:none}}
+
+/* ===== v168 LAG FIX: look wahi pyara shining, bojh halka =====
+   Frame glow pehle har DP par filter:drop-shadow ANIMATE hota tha —
+   har frame har frame repaint, 20 seats + chat = phone garam/lag.
+   Ab glow static hai, sirf shine ring ghoomti hai (compositor, sasta).
+   Chhoti DP (chat/ranked/mini) par shine/spark band — frame asset khud
+   shining hai, dikhne mein farq nahi. */
+.vip-frame-real>img{animation:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,205,0,.55))}
+.vfr-spark{filter:none}
+.chat-av .vfr-shine,.chat-av .vfr-spark,.mini-av .vfr-shine,.mini-av .vfr-spark,
+.ranked-img .vfr-shine,.ranked-img .vfr-spark,.dm-av .vfr-shine,.dm-av .vfr-spark{display:none}
+/* Gift video: full-screen filter + mix-blend + 9s scale = har frame
+   poori screen repaint. Ab soft fade-in chhota, glow static gradient,
+   shining waisi hi (rays/sparkles/banner gold). */
+.fx-video{filter:none;animation:fxSoftIn168 .7s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes fxSoftIn168{0%{opacity:0;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+.fx-stage::before{mix-blend-mode:normal;animation:none;opacity:.8}
+.fx-sparkles span{box-shadow:0 0 8px 2px rgba(255,205,60,.85),0 0 3px 1px #fff}
+.fx-banner b{filter:drop-shadow(0 3px 10px rgba(0,0,0,.85))}
+.fx-entry-motifs span{filter:none}
+.art-frame-hd img{filter:none}
+/* Gift/entry chalte waqt peeche ki saari animations pause — video
+   smooth, CPU/GPU sirf gift par. Band hote hi sab wapas. */
+body.fx-open #app *,body.fx-open .bottom-nav *,body.fx-open .sheet *{animation-play-state:paused!important}
+/* Lambi lists: screen se bahar wale card paint nahi hote */
+.home-golden-grid>*,.home-pastel-list>*,.mall-grid>*,.gift-grid>*{content-visibility:auto;contain-intrinsic-size:auto 150px}
+@media(prefers-reduced-motion:reduce){.fx-video{animation:none}}
