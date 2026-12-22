@@ -1,6 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let me=null,cat=null,cpIncoming=[],view='home',homeTab='Party',room=null,events=null,game=null,gameTimer=null,lang=localStorage.getItem('sk_lang')||'en';
+/* v109 room speaker off (sirf apne liye, session bhar yaad) — mic par asar nahi */
+let roomSpeakerOff=false;try{roomSpeakerOff=sessionStorage.getItem('sk_room_speaker_off')==='1';}catch(_){}
 const L={en:{home:'Home',games:'Games',wallet:'Wallet',profile:'Profile',create:'Create my room',join:'Join',send:'Send',gift:'Gift',leave:'Leave'},
 ur:{home:'ہوم',games:'گیمز',wallet:'والٹ',profile:'پروفائل',create:'میرا روم بنائیں',join:'شامل ہوں',send:'بھیجیں',gift:'تحفہ',leave:'چھوڑیں'},
 ar:{home:'الرئيسية',games:'الألعاب',wallet:'المحفظة',profile:'الملف',create:'إنشاء غرفتي',join:'انضم',send:'إرسال',gift:'هدية',leave:'مغادرة'},
@@ -85,7 +87,7 @@ const DEVICE_ID=deviceId();
 async function api(p,o={}){const tok=localStorage.getItem('sk_token');const canRetry=!o.method||o.method==='GET'||o.retry;let lastErr;
  for(let i=0;i<(canRetry?6:1);i++){try{const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json','x-device-id':DEVICE_ID,...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
   const d=await r.json().catch(()=>({}));if(r.ok)return d;
-  const e=new Error(d.error||'Error '+r.status);e.status=r.status;
+  const e=new Error(d.error||'Error '+r.status);e.status=r.status;e.code=d.code;
   if(!canRetry||![502,503,504].includes(r.status))throw e;lastErr=e;
  }catch(e){if(e.status&&![502,503,504].includes(e.status))throw e;if(!canRetry)throw e;lastErr=e;}
   await new Promise(r=>setTimeout(r,1200*(i+1)));}
@@ -127,6 +129,7 @@ game:'M7 8h10a5 5 0 0 1 5 5c0 2-1.5 3.5-3.5 3.5-1.2 0-2-.6-2.8-1.5H8.3C7.5 15.9 
 wallet:'M4 7a2 2 0 0 1 2-2h13v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6M16.5 15h.01',
 user:'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21c1-4 4-6 8-6s7 2 8 6',
 mic:'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+speaker:'M4 9v6h4l5 4V5L8 9H4zM16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10',
 lock:'M6 11h12v10H6zM9 11V8a3 3 0 0 1 6 0v3M12 15v2',
 gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z',
 bag:'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
@@ -689,11 +692,43 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
 
 /* One room, modes inside settings: Normal/Family/Sweet/Couple/YouTube/Chat/Meeting */
 const ROOM_MODES_UI=[['room','🏠 Normal','10 mic'],['family','🕌 Family','8 mic'],['sweet','💗 Sweet','10 mic'],['couple','💞 Couple','2 mic'],['youtube','▶️ YouTube','8 mic'],['chat','💬 Chat','8 mic'],['meeting','🤝 Meeting','4 mic']];
-window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;
- sheet(`<div class="opt-head"><span class="opt-head-logo">⚙️</span><div><h2>Room Settings</h2><p>Ek hi room — mode yahin se badlo, naya room nahi banana</p></div></div>
- <div class="mode-grid">${ROOM_MODES_UI.map(([k,label,sub])=>`<button class="mode-btn ${room.type===k||(k==='room'&&!ROOM_MODES_UI.some(x=>x[0]===room.type))?'on':''}" ${isHost?`onclick="setRoomMode('${k}')"`:'disabled'}><b>${label}</b><small>${sub}</small>${room.type===k?'<em>✓ Current</em>':''}</button>`).join('')}</div>
- <button class="gold mode-greedy" onclick="openRoomGame('greedy')">🍎 Play Greedy in this room</button>
- <p class="hint">${isHost?'Mode badalne par mic seats usi hisaab se ho jayengi. Couple (2 mic) mein extra log audience mein chale jayenge.':'Mode sirf Owner ya Super Admin badal sakta hai.'}</p>`);};
+window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;const sc=room.seats?room.seats.length:10;
+ sheet(`<div class="opt-head"><span class="opt-head-logo">⚙️</span><div><h2>Room Settings</h2><p>Members, mic seats aur room — sab yahin se</p></div></div>
+ <div class="rs-sec"><b>🎤 Mic Seats — members badhao / kam karo</b>
+  <div class="rs-seatrow"><button class="rs-step" ${isHost?'':'disabled'} onclick="rsSeatStep(-1)">−</button>
+  <div class="rs-seatnum"><b id="rs-seat-count">${sc}</b><small>mic seats (2–15)</small></div>
+  <button class="rs-step" ${isHost?'':'disabled'} onclick="rsSeatStep(1)">+</button></div>
+  <div class="rs-quick">${[2,4,8,10,12,15].map(n=>`<button class="${sc===n?'on':''}" ${isHost?'':'disabled'} onclick="rsSetSeats(${n})">${n} mic</button>`).join('')}</div></div>
+ <div class="rs-sec"><b>🏠 Room Mode</b>
+  <div class="mode-grid">${ROOM_MODES_UI.map(([k,label,sub])=>`<button class="mode-btn ${room.type===k?'on':''}" ${isHost?`onclick="setRoomMode('${k}')"`:'disabled'}><b>${label}</b><small>${sub}</small>${room.type===k?'<em>✓ Current</em>':''}</button>`).join('')}</div></div>
+ <div class="rs-sec"><b>✏️ Room Name & Notice</b>
+  <label class="rs-label">Room name<input id="rs-name" maxlength="60" value="${esc(room.name||'')}" ${isHost?'':'disabled'}></label>
+  <label class="rs-label">Notice<input id="rs-notice" maxlength="200" value="${esc(room.notice||'')}" ${isHost?'':'disabled'}></label></div>
+ <div class="rs-sec"><b>🔒 Room Lock / Password</b>
+  <label class="rs-check"><input type="checkbox" id="rs-locked" ${room.locked?'checked':''} ${isHost?'':'disabled'}> Room lock karo — password ke baghair koi nahi aayega</label>
+  <label class="rs-label">Password (4+ character)<input id="rs-password" type="text" maxlength="40" placeholder="${room.locked?'Naya password likho ya khaali chhodo':'Password likho'}" ${isHost?'':'disabled'}></label></div>
+ ${isHost?'<button class="gold rs-save" onclick="saveRoomSettings()">💾 Save Settings</button>':'<p class="hint">Settings sirf Owner ya Super Admin badal sakta hai.</p>'}
+ <div class="rs-actions">
+  <button onclick="openThemes()">🎨 Theme</button>
+  <button onclick="openRoomAdmins()">👑 Admins</button>
+  <button onclick="rsLockAll(true)">🔇 Saare Mic Lock</button>
+  <button onclick="rsLockAll(false)">🎤 Saare Mic Unlock</button>
+  <button onclick="shareRoom()">💌 Invite / Share</button>
+  <button onclick="openRoomGame('greedy')">🍎 Greedy</button>
+ </div>`);};
+window.rsSeatStep=d=>{const el=$('rs-seat-count');if(!el)return;let n=parseInt(el.textContent,10)+d;n=Math.max(2,Math.min(15,n));el.textContent=n;};
+window.rsSetSeats=n=>{const el=$('rs-seat-count');if(el)el.textContent=n;};
+window.saveRoomSettings=async()=>{if(!room)return;
+ const body={name:$('rs-name')?.value,notice:$('rs-notice')?.value,
+  seatCount:parseInt($('rs-seat-count')?.textContent,10)||undefined,
+  locked:!!$('rs-locked')?.checked,password:$('rs-password')?.value||''};
+ try{const d=await post(`/api/rooms/${room.id}/settings`,body);room=d.room;closeSheet();renderRoom(true);
+  toast('Room Settings save ho gayi ✓ '+room.seats.length+' mic seats'+(room.locked?' • 🔒 Locked':''));}
+ catch(e){toast(e.message)}};
+window.rsLockAll=async(locked)=>{if(!room)return;const mine=room.seats.find(x=>x.userId===me.id)||room.seats[0];
+ try{room=(await post(`/api/rooms/${room.id}/seat`,{seat:mine?mine.n:1,action:'lockall',locked})).room;
+  patchRoomDom();toast(locked?'Saare mic lock ho gaye 🔇':'Saare mic unlock ho gaye 🎤');openRoomSettings();}
+ catch(e){toast(e.message)}};
 window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;window._modeBusy=true;
  try{const d=await post(`/api/rooms/${room.id}/mode`,{mode});room=d.room;closeSheet();renderRoom(true);
   toast('Room mode: '+mode+' ✓');}catch(e){toast(e.message)}finally{window._modeBusy=false;}};
@@ -702,7 +737,7 @@ window.openRoomGame=(g)=>{closeSheet();window._roomKept=true;game=g||'greedy';vi
 
 /* ===== Room Audio Player — gallery/downloaded songs, separate from mic ===== */
 let songAudio=null,songList=[],songIdx=-1,songWasPlaying=false;
-function songEl(){if(!songAudio){songAudio=new Audio();songAudio.preload='auto';
+function songEl(){if(!songAudio){songAudio=new Audio();songAudio.preload='auto';songAudio.muted=roomSpeakerOff;
  songAudio.addEventListener('ended',()=>songNext(1,true));
  songAudio.addEventListener('timeupdate',songProgress);
  songAudio.addEventListener('loadedmetadata',songProgress);}return songAudio;}
@@ -949,7 +984,8 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  return'assets/cover-party.webp';}
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
-window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
+window.joinRoom=async(id,pw)=>{if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
+catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
   events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
@@ -1019,6 +1055,7 @@ function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false
  requestAnimationFrame(positionCpHearts);
  const mySeat=room.seats.find(s=>s.userId===me.id);
  const tbm=document.querySelector('.tb-mic');if(tbm){const _on=!!(mySeat&&mySeat.mic);tbm.classList.toggle('on',_on);tbm.classList.toggle('muted',!_on);tbm.setAttribute('aria-label',_on?'Mute mic':'Unmute mic');}
+ speakerBtnPaint();
  const mb=document.querySelector('.mute-btn');const _mbHtml=`${icon('mic')} ${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}`;if(mb&&mb.innerHTML!==_mbHtml)mb.innerHTML=_mbHtml;
  const track=document.querySelector('.mic-track i');if(track&&!(mySeat&&mySeat.mic))track.style.width='8%';
  const tb=document.querySelector('.treasure-pct');if(tb)tb.textContent=(Math.min(100,Math.floor(room.giftTotal/1000))||10)+'%';
@@ -1073,6 +1110,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
    <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
    <button class="tb-btn" onclick="openRoomOptions()" aria-label="Options" title="Options"><span class="tb-grid"><i></i><i></i><i></i><i></i></span></button>
    <button class="tb-btn tb-mic ${mySeat&&mySeat.mic?'on':'muted'}" onclick="toggleMic()" aria-label="${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}" title="Mic mute / unmute">${icon('mic','ic')}<span class="tb-slash" aria-hidden="true"></span></button>
+   <button class="tb-btn tb-speaker ${roomSpeakerOff?'off':'on'}" onclick="toggleRoomSpeaker()" aria-label="${roomSpeakerOff?'Speaker on karein':'Speaker off — room ki awaz band'}" aria-pressed="${roomSpeakerOff}" title="Speaker ${roomSpeakerOff?'off — tap to on':'on — tap to off'}">${icon('speaker','ic')}<span class="tb-slash" aria-hidden="true"></span></button>
    <button class="tb-btn tb-sticker" onclick="toggleMicEmojiPanel(event)" aria-label="Stickers" title="Stickers"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></button>
    <button class="tb-btn tb-voice" onclick="openEntertainment()" aria-label="Voice and sound settings" title="Voice / Sound"><span class="tb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
    <button class="tb-btn tb-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs" title="Gift">${icon('gift','ic')}</button>
@@ -1323,7 +1361,7 @@ function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
  e.ready=(async()=>{
  const _att=(window._rtcAttempt&&window._rtcAttempt[pid])||0;
   const pc=new RTCPeerConnection({iceServers:await rtcIceServers(),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:4,...(_att%2===1?{iceTransportPolicy:'relay'}:{})});
- const audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.volume=1;audio.muted=false;
+ const audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;audio.volume=1;audio.muted=roomSpeakerOff;
  rtcAudioBox().appendChild(audio);
  e.pc=pc;e.audio=audio;
  const tr=pc.addTransceiver('audio',{direction:'sendrecv'});e.sender=tr.sender;
@@ -1507,10 +1545,11 @@ function relayChain(st){ /* soft playback: lowpass + compressor — saaf, naram 
  const hp=rtcCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
  const comp=rtcCtx.createDynamicsCompressor();
  comp.threshold.value=-24;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;
- const g=rtcCtx.createGain();g.gain.value=1.05;
+ const g=rtcCtx.createGain();g.gain.value=roomSpeakerOff?0:1.05;st.gain=g;
  hp.connect(lp);lp.connect(comp);comp.connect(g);g.connect(rtcCtx.destination);
  return st.chain=hp;}
 function playRelayVoice(d){
+ if(roomSpeakerOff)return; /* speaker off — relay awaz schedule hi nahi, backlog burst bhi nahi */
  if(!room||!me||!d||d.from===me.id||!d.data)return;
  const peer=rtcPeers.get(d.from);
  if(peer&&peer.audibleAt&&Date.now()-peer.audibleAt<1500&&peer.audio&&!peer.audio.paused
@@ -1574,6 +1613,26 @@ document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});}catch(_){}
  if(room&&view==='room'&&myMicOn()&&!micStream&&!window._micAsking){window._micAsking=true;
   ensureMic().then(()=>syncRtc()).catch(()=>{}).finally(()=>{window._micAsking=false;});}},{passive:true});
+/* v109: room speaker off — sirf APNE phone par poore room ki awaz band
+   (WebRTC + relay + gaana/YouTube), emergency ke liye. Apna mic bilkul
+   waisa hi chalta hai, dusron ko meri awaz jaati rehti hai. */
+function speakerBtnPaint(){document.querySelectorAll('.tb-speaker').forEach(b=>{
+ b.classList.toggle('off',roomSpeakerOff);b.classList.toggle('on',!roomSpeakerOff);
+ b.setAttribute('aria-pressed',roomSpeakerOff?'true':'false');
+ b.setAttribute('aria-label',roomSpeakerOff?'Speaker on karein':'Speaker off — room ki awaz band');
+ b.title='Speaker '+(roomSpeakerOff?'off — tap to on':'on — tap to off');});}
+function applyRoomSpeaker(){
+ for(const e of rtcPeers.values())if(e.audio){e.audio.muted=roomSpeakerOff;
+  if(!roomSpeakerOff&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
+ for(const k in relayPlay){const st=relayPlay[k];if(st&&st.gain)try{st.gain.gain.value=roomSpeakerOff?0:1.05;}catch(_){}}
+ if(songAudio)songAudio.muted=roomSpeakerOff;
+ try{if(roomSpeakerOff)ytCmd('mute');
+  else{ytCmd('setVolume',[window._ytVol==null?80:window._ytVol]);if((window._ytVol||0)>0)ytCmd('unMute');}}catch(_){}
+ speakerBtnPaint();}
+window.toggleRoomSpeaker=()=>{roomSpeakerOff=!roomSpeakerOff;
+ try{sessionStorage.setItem('sk_room_speaker_off',roomSpeakerOff?'1':'0');}catch(_){}
+ applyRoomSpeaker();
+ toast(roomSpeakerOff?'🔇 Speaker OFF — room ki koi awaz nahi aayegi, aapka mic chalta rahega':'🔊 Speaker ON — room ki awaz aa rahi hai');};
 window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  if(!mine)return toast('Take a mic seat first');if(mine.ownerMuted&&!mine.mic)return toast('Owner ne mute kiya hai — song bhi band hai');
  if(mine.mic&&!micStream){try{await ensureMic();syncRtc();toast('Mic on — voice live hai 🎤');}
@@ -1594,10 +1653,10 @@ window._pendingChats={};
 function showSeatEmoji(m){const seat=document.querySelector(`[data-seat="${m.seat}"]`);if(!seat)return;
  seat.querySelectorAll('.seat-mic-emoji').forEach(x=>x.remove());
  const b=document.createElement('div');b.className='seat-mic-emoji';
- const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker)&&!CAT_STICKERS.includes(m.sticker);
+ const _bg=bgSticker(m.sticker);const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker)&&!CAT_STICKERS.includes(m.sticker)&&!_bg;
  b.innerHTML=`<span class="sme-glow"></span><span class="sme-spark s1">✦</span><span class="sme-spark s2">✦</span><span class="sme-spark s3">✦</span>`
   +(_isEmoji?`<span class="sme-emoji">${esc(m.sticker)}</span>`
-   :`<span class="sme-cat anim-${stickerAnim(m.sticker)}">${catStickerSvg(m.sticker)}</span><span class="sme-name">${esc(m.sticker)}</span>`)
+   :`<span class="sme-cat ${_bg?'sme-bg':''} anim-${stickerAnim(m.sticker)}">${catStickerSvg(m.sticker)}</span><span class="sme-name">${esc(m.sticker)}</span>`)
   +`<span class="sme-from">${esc(m.name||'')}</span>`;
  seat.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450);},4200);}
 /* v106 chat auto-scroll: naya message khud upar aaye — near-bottom ya apna
@@ -1668,7 +1727,7 @@ window._ytVol=Math.min(100,Math.max(0,+(localStorage.getItem('sk_yt_vol')??80)||
 function ytCmd(func,args){const f=$('yt-frame');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');}
 window.ytVolume=(v,quiet)=>{v=Math.min(100,Math.max(0,+v||0));window._ytVol=v;localStorage.setItem('sk_yt_vol',v);
  const sl=$('yt-vol');if(sl&&+sl.value!==v)sl.value=v;const n=$('yt-vol-num');if(n)n.textContent=v+'%';
- ytCmd('setVolume',[v]);if(v>0)ytCmd('unMute');else ytCmd('mute');};
+ ytCmd('setVolume',[roomSpeakerOff?0:v]);if(v>0&&!roomSpeakerOff)ytCmd('unMute');else ytCmd('mute');};
 window.ytMuteToggle=()=>{ytVolume(window._ytVol>0?0:80);toast(window._ytVol>0?'Volume '+window._ytVol+'%':'Muted');};
 window.ytSearch=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');const q=(($('yt-input')||{}).value||'').trim();window._ytQ=q;
  const box=$('yt-results');if(!q)return toast('Write a song name first');
@@ -1794,7 +1853,12 @@ const CAT_CFG={
 'RightKiss':['closed','kiss','♥','kiss'],'LeftKiss':['closed','kiss','♥','kiss'],'LaughCry':['happy','open','💧','laugh'],
 'Trick':['wink','tongue','★','spin'],'Speechless':['open','flat','…','sway'],'Heart':['love','kiss','♥','kiss'],
 'Ignore':['closed','flat','—','sway'],'Dizzy':['dizzy','o','✦','spin']};
-function stickerAnim(n){return (CAT_CFG[n]||[])[3]||'bounce';}
+const BG_ACTS=[['Dance','dance'],['Laugh','laugh'],['Kiss','kiss'],['Clap','clap'],['Wave','wave'],['Sing','sing'],['Like','like'],['Heart','heart'],['Surprise','surprise'],['Angry','angry'],['Shy','shy'],['Celebrate','celebrate'],['Cool','cool'],['LaughCry','laughcry'],['Hug','hug'],['Sleep','sleep']];
+const BG_ANIM={Dance:'dance',Laugh:'laugh',Kiss:'kiss',Clap:'clap',Wave:'wave',Sing:'sway',Like:'bounce',Heart:'kiss',Surprise:'shake',Angry:'shake',Shy:'sway',Celebrate:'bounce',Cool:'sway',LaughCry:'laugh',Hug:'sway',Sleep:'sleep'};
+function bgSticker(name){const m=/^(Boy|Girl) (.+)$/.exec(name||'');if(!m)return null;const act=BG_ACTS.find(x=>x[0]===m[2]);if(!act)return null;
+ return{kind:m[1].toLowerCase(),act:act[1],label:m[2],anim:BG_ANIM[m[2]]||'bounce',
+  src:'/assets/stickers/'+m[1].toLowerCase()+'-'+act[1]+(m[1]==='Girl'?'.webp?v=108':'.svg?v=108')};}
+function stickerAnim(n){const bg=bgSticker(n);if(bg)return bg.anim;return (CAT_CFG[n]||[])[3]||'bounce';}
 function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 /* v89 REAL glossy cat sticker images (original generated sheets, sliced
    transparent) — fake SVG cat KHATAM, Koni ne reject kar diya tha. */
@@ -1803,18 +1867,27 @@ function catStickerSvg(name){
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
  return room.seats.filter(x=>x.userId).map(x=>({seat:x.n,member:room.members.find(m=>m.userId===x.userId)})).filter(x=>x.member);}
+window._stickerTab='boy';
+window.setStickerTab=t=>{window._stickerTab=t;const p=$('room-emoji-panel');if(p)p.innerHTML=micEmojiPanelHtml();};
 function micEmojiPanelHtml(){const targets=micEmojiTargets();
  const mySeated=targets.some(t=>t.member.userId===me.id);
  if(!window._micEmojiTarget||(window._micEmojiTarget!==me.id&&!targets.some(t=>t.member.userId===window._micEmojiTarget)))
   window._micEmojiTarget=mySeated?me.id:(targets[0]?targets[0].member.userId:me.id);
  const chip=(id,label,av,seatN)=>`<button type="button" class="mic-emoji-target ${window._micEmojiTarget===id?'on':''}" onclick="pickMicEmojiTarget('${id}')">${av}<span>${esc(label)}${seatN?' • Mic '+seatN:''}</span></button>`;
- return `<div class="sticker-tabs"><span class="sticker-tab on">Normal</span><span class="sticker-help" title="Tap a sticker — it moves on the mic seat">?</span><button type="button" class="emoji-panel-x" onclick="closeEmojiPanel()" aria-label="Close stickers">✕</button></div>
+ const tab=window._stickerTab||'boy';
+ const bgGrid=kind=>`<div class="cat-sticker-grid bg-grid">${BG_ACTS.map(([label],i)=>{const s=(kind==='boy'?'Boy ':'Girl ')+label;return `<button type="button" class="cat-sticker-tile bg-tile" style="animation-delay:${(i%8)*0.12}s" onclick="sendMicEmoji('${s}')" title="${s}" aria-label="Send ${s} sticker"><span class="cat-sticker-art anim-${BG_ANIM[label]}">${catStickerSvg(s)}</span><span class="cat-sticker-name">${label}</span></button>`;}).join('')}</div>`;
+ const catGrid=`<div class="cat-sticker-grid">${CAT_STICKERS.map((s,i)=>`<button type="button" class="cat-sticker-tile" style="animation-delay:${(i%10)*0.14}s" onclick="sendMicEmoji('${esc(s).replace(/'/g,"\\'")}')" title="${esc(s)}" aria-label="Send ${esc(s)} sticker"><span class="cat-sticker-art anim-${stickerAnim(s)}">${catStickerSvg(s)}</span><span class="cat-sticker-name">${esc(s)}</span></button>`).join('')}</div>`;
+ return `<div class="sticker-tabs">
+  <button type="button" class="sticker-tab ${tab==='boy'?'on':''}" onclick="setStickerTab('boy')">👦 Boy</button>
+  <button type="button" class="sticker-tab ${tab==='girl'?'on':''}" onclick="setStickerTab('girl')">👧 Girl</button>
+  <button type="button" class="sticker-tab ${tab==='cat'?'on':''}" onclick="setStickerTab('cat')">🐱 Cat</button>
+  <button type="button" class="emoji-panel-x" onclick="closeEmojiPanel()" aria-label="Close stickers">✕</button></div>
  <div class="mic-emoji-targets">${chip(me.id,'Me 🎤',avatarHtml(me,'avatar mic-emoji-av'),(targets.find(t=>t.member.userId===me.id)||{}).seat)}
   ${targets.filter(t=>t.member.userId!==me.id).map(t=>chip(t.member.userId,displayUser(t.member).name,avatarHtml(t.member,'avatar mic-emoji-av'),t.seat)).join('')}</div>
  ${!targets.length?'<p class="hint center">Pehle kisi ko mic seat par baithao — phir sticker uski seat par move karega 🎤</p>':''}
  ${!mySeated&&window._micEmojiTarget===me.id?'<p class="hint center">Aap mic seat par nahi hain — seat par baitho, ya upar se seat wala member chuno 🎤</p>':''}
- <div class="all-stickers">All Stickers</div>
- <div class="cat-sticker-grid">${CAT_STICKERS.map((s,i)=>`<button type="button" class="cat-sticker-tile" style="animation-delay:${(i%10)*0.14}s" onclick="sendMicEmoji('${esc(s).replace(/'/g,"\\'")}')" title="${esc(s)}" aria-label="Send ${esc(s)} sticker"><span class="cat-sticker-art anim-${stickerAnim(s)}">${catStickerSvg(s)}</span><span class="cat-sticker-name">${esc(s)}</span></button>`).join('')}</div>`;}
+ <div class="all-stickers">${tab==='boy'?'👦 Boy Stickers':tab==='girl'?'👧 Girl Stickers':'🐱 Cat Stickers'} — tap karo, mic ke beech move karega</div>
+ ${tab==='cat'?catGrid:bgGrid(tab)}`;}
 window.pickMicEmojiTarget=id=>{window._micEmojiTarget=id;
  const p=$('room-emoji-panel');if(p)p.innerHTML=micEmojiPanelHtml();};
 window.toggleMicEmojiPanel=(ev,presetTarget)=>{if(ev)ev.stopPropagation();

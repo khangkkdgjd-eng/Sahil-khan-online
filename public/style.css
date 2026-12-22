@@ -3396,3 +3396,39 @@ body.kb-open .chat-new-pill{bottom:calc(var(--kb-lift,0px) + 122px)}
 @media(max-width:400px){.gift-sheet-foot .gift-qty-btn{padding:6px 8px;font-size:12px}
  .gift-send-btn{padding:12px 16px;font-size:14px}.gift-sel-name{display:none}}
 @media(prefers-reduced-motion:reduce){.gift-sheet-in,.giftbox,.gb-lid,.gb-spark{animation:none}}
+
+/* v108 boy/girl stickers + room settings */
+.sticker-tab{border:0;cursor:pointer;font:inherit}
+.bg-grid{grid-template-columns:repeat(4,1fr)}
+.bg-tile .cat-sticker-art{width:64px;height:64px}
+.bg-img{object-fit:contain}
+.sme-bg{width:104px;height:104px}
+.rs-sec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin:12px 0}
+.rs-sec>b{display:block;margin-bottom:10px}
+.rs-seatrow{display:flex;align-items:center;justify-content:center;gap:18px}
+.rs-step{width:52px;height:52px;border-radius:50%;border:0;font-size:30px;font-weight:900;background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;cursor:pointer}
+.rs-step:disabled{opacity:.4}
+.rs-seatnum{text-align:center}.rs-seatnum b{font-size:38px;display:block;line-height:1}.rs-seatnum small{opacity:.75}
+.rs-quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.rs-quick button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+.rs-quick button.on{background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;border-color:transparent}
+.rs-label{display:block;margin:10px 0;font-weight:700}
+.rs-label input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+.rs-check{display:flex;gap:10px;align-items:center;font-weight:700}
+.rs-save{width:100%;padding:14px;font-size:17px}
+.rs-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.rs-actions button{padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:inherit;font-weight:800;cursor:pointer}
+
+/* v109 room speaker button (mic ke saath) — 8 button fit karne ke liye toolbar halka chhota */
+.room-toolbar{gap:3px}
+.tb-btn{width:43px;height:43px}
+.tb-gift{width:51px;height:51px}
+.tb-speaker.on{background:radial-gradient(circle at 35% 28%,#7dd3fc,#0369a1 65%);border-color:#bae6fd;
+ box-shadow:0 0 16px rgba(14,165,233,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+.tb-speaker.off{background:radial-gradient(circle at 35% 28%,#fca5a5,#b91c1c 65%);border-color:#fecaca;
+ box-shadow:0 0 16px rgba(239,68,68,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+.tb-speaker .tb-slash{display:none;position:absolute;left:7px;right:7px;top:50%;height:3px;border-radius:99px;
+ background:#fff;transform:rotate(-42deg);box-shadow:0 0 7px rgba(239,68,68,.95)}
+.tb-speaker.off .tb-slash{display:block}
+@media(max-width:380px){.tb-btn{width:39px;height:39px}.tb-btn .ic{width:20px;height:20px}.tb-gift{width:47px;height:47px}}
+@media(max-width:340px){.tb-btn{width:35px;height:35px}.tb-gift{width:43px;height:43px}}
