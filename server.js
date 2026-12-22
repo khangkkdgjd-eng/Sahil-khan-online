@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=128; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=129; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -71,8 +71,46 @@ function agoraRtcToken(channel,uid,expireSec){
  return '007'+zlib.deflateSync(content).toString('base64');}
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
 const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':'',agora:ls.agora?'saved':''}};};
-let st=null;function saveNow(){clearTimeout(st);try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});const tmp=DATA_FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(db));fs.renameSync(tmp,DATA_FILE);}catch(e){console.error(e.message)}}
-function save(){clearTimeout(st);st=setTimeout(saveNow,700);}
+/* v129 data/perf (Koni: data ek hi server par, Android/iPhone sab smooth):
+   - save() debounce 700ms + max-wait 3s (lagatar activity mein save kabhi
+     starve nahi hoga) aur ASYNC atomic write (tmp+fsync+rename) — poori
+     JSON file likhne se event loop/voice/chat block nahi hota.
+   - saveNow() critical jagah (recharge approve, logout) synchronous atomic
+     + fsync, pehle jaisa pakka. Dono ke tmp alag hain, takrao nahi.
+   - Serialize se pehle halki pruning: audit/reports/recharges unbounded
+     barh kar file/RAM phula dete the. Pending records kabhi nahi hatte,
+     gifts/users/rooms/coins bilkul nahi chhede jate. */
+let _dbVersion=0; /* catalog cache invalidation ke liye */
+function pruneDbLight(){
+ if((db.audit||[]).length>2000)db.audit=db.audit.slice(0,2000);
+ if((db.reports||[]).length>300){const open=db.reports.filter(r=>r.status==='open');
+  const done=db.reports.filter(r=>r.status!=='open').slice(-150);db.reports=[...done,...open];}
+ if((db.recharges||[]).length>1500){const pend=db.recharges.filter(r=>r.status==='pending');
+  const done=db.recharges.filter(r=>r.status!=='pending').slice(-1000);db.recharges=[...done,...pend];}
+ if((db.exchangeRequests||[]).length>800){const pend=(db.exchangeRequests||[]).filter(r=>r.status==='pending');
+  const done=(db.exchangeRequests||[]).filter(r=>r.status!=='pending').slice(-500);db.exchangeRequests=[...done,...pend];}}
+let st=null,_saveDirty=false,_saveFirstAt=0,_saveWriting=false;
+function _writeAtomicSync(){fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});
+ const tmp=DATA_FILE+'.tmp.'+process.pid;const fd=fs.openSync(tmp,'w');
+ try{fs.writeSync(fd,JSON.stringify(db));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+ fs.renameSync(tmp,DATA_FILE);
+ try{const dfd=fs.openSync(path.dirname(DATA_FILE),'r');fs.fsyncSync(dfd);fs.closeSync(dfd);}catch(_){}}
+function saveNow(){clearTimeout(st);st=null;_saveDirty=false;_saveFirstAt=0;_dbVersion++;
+ try{pruneDbLight();_writeAtomicSync();}catch(e){console.error(e.message)}}
+function _saveAsync(){st=null;if(!_saveDirty||_saveWriting)return;
+ _saveDirty=false;_saveFirstAt=0;_saveWriting=true;_dbVersion++;
+ let raw;try{pruneDbLight();raw=JSON.stringify(db);}catch(e){_saveWriting=false;console.error(e.message);return;}
+ const tmp=DATA_FILE+'.atmp.'+process.pid;
+ fs.mkdir(path.dirname(DATA_FILE),{recursive:true},()=>{
+  fs.writeFile(tmp,raw,e1=>{if(e1){_saveWriting=false;console.error(e1.message);return;}
+   fs.open(tmp,'r+',(e2,fd)=>{const done=()=>{if(fd!=null)try{fs.closeSync(fd);}catch(_){}
+     fs.rename(tmp,DATA_FILE,e3=>{_saveWriting=false;if(e3)console.error(e3.message);
+      if(_saveDirty)save();});};
+    if(e2)return done();fs.fsync(fd,()=>done());});});});}
+function save(){_dbVersion++;if(!_saveFirstAt)_saveFirstAt=Date.now();_saveDirty=true;
+ if(_saveWriting)return;
+ const wait=Math.max(0,Math.min(700,3000-(Date.now()-_saveFirstAt)));
+ clearTimeout(st);st=setTimeout(_saveAsync,wait);if(st.unref)st.unref();}
 process.on('SIGTERM',()=>{saveNow();process.exit(0);});process.on('SIGINT',()=>{saveNow();process.exit(0);});
 const id=()=>crypto.randomBytes(8).toString('hex'),now=()=>Date.now(),clean=(s,n)=>String(s||'').trim().slice(0,n);
 function hashPw(pw){const s=crypto.randomBytes(16).toString('hex');return s+':'+crypto.scryptSync(pw,s,64).toString('hex');}
@@ -80,7 +118,36 @@ function checkPw(pw,stored){const[s,h]=String(stored||'').split(':');if(!s||!h)r
 const sign=v=>crypto.createHmac('sha256',SECRET).update(v).digest('hex');
 const cookie=uid=>`sk_session=${uid}.${sign(uid)}; HttpOnly; Path=/; Max-Age=${2592000}; SameSite=Lax`;
 const sessionToken=uid=>uid+'.'+sign(uid);
-function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return db.users.find(u=>u.id===uid)||null;}
+/* v129 in-memory indexes: har request par db.users/db.rooms linear scan
+   khatam. Size badle ya lookup miss ho to ek dafa rebuild (naya user/room,
+   email/displayId change sab cover). Object references wahi hain, is liye
+   mutations seedha db par asar karti hain. */
+const _idx={usersById:new Map(),usersByDisplay:new Map(),usersByEmail:new Map(),roomsById:new Map(),uLen:-1,rLen:-1};
+function _rebuildUserIdx(){_idx.usersById.clear();_idx.usersByDisplay.clear();_idx.usersByEmail.clear();
+ for(const x of db.users||[]){if(!x)continue;if(x.id)_idx.usersById.set(x.id,x);
+  if(x.displayId!=null)_idx.usersByDisplay.set(String(x.displayId),x);
+  if(x.email)_idx.usersByEmail.set(String(x.email).toLowerCase(),x);}
+ _idx.uLen=(db.users||[]).length;}
+function _rebuildRoomIdx(){_idx.roomsById.clear();
+ for(const r of db.rooms||[])if(r&&r.id)_idx.roomsById.set(r.id,r);
+ _idx.rLen=(db.rooms||[]).length;}
+function userById(id){if(!id)return null;
+ if(_idx.uLen!==(db.users||[]).length)_rebuildUserIdx();
+ let u=_idx.usersById.get(id);if(!u){_rebuildUserIdx();u=_idx.usersById.get(id);}
+ return u||null;}
+function userByDisplay(d){if(d==null||d==='')return null;const k=String(d);
+ if(_idx.uLen!==(db.users||[]).length)_rebuildUserIdx();
+ let u=_idx.usersByDisplay.get(k);if(!u){_rebuildUserIdx();u=_idx.usersByDisplay.get(k);}
+ return u||null;}
+function userByEmail(e){if(!e)return null;const k=String(e).toLowerCase();
+ if(_idx.uLen!==(db.users||[]).length)_rebuildUserIdx();
+ let u=_idx.usersByEmail.get(k);if(!u){_rebuildUserIdx();u=_idx.usersByEmail.get(k);}
+ return u||null;}
+function roomById(id){if(!id)return null;
+ if(_idx.rLen!==(db.rooms||[]).length)_rebuildRoomIdx();
+ let r=_idx.roomsById.get(id);if(!r){_rebuildRoomIdx();r=_idx.roomsById.get(id);}
+ return r||null;}
+function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return userById(uid);}
 const presence=new Map(); // userId -> last heartbeat (ms)
 const lastMicEmojiAt=new Map(); // userId -> last mic-emoji/sticker ms (spam rokne ke liye)
 /* GRACE PERIOD (Koni): zara sa idhar-udhar (WhatsApp/call/minimize) ho jaye to
@@ -314,8 +381,8 @@ function followerCounts(){const t=now();if(_fcCache.map&&t-_fcCache.at<5000)retu
  _fcCache={at:t,map:m};return m;}
 function pub(u){if(!u)return null;levels(u);const _fc=followerCounts();return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:presenceAway.has(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(u.following||[]).filter(id=>{const x=db.users.find(y=>y.id===id);return x&&(x.following||[]).includes(u.id);}).length,blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
-function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.find(x=>x.id===g.toId);
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:presenceAway.has(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(u.following||[]).filter(id=>{const x=userById(id);return x&&(x.following||[]).includes(u.id);}).length,blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+function giftView(g){const from=userById(g.fromId),to=userById(g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
   fromPicture:from?(from.picture||''):(g.fromPicture||''),fromDisplayId:from?from.displayId:(g.fromDisplayId||''),
@@ -335,7 +402,7 @@ function pruneRoomMembers(room){if(!room)return false;
  const seen=new Set(),kept=[];let changed=false;
  for(const m of room.members||[]){
   if(!m||!m.userId||seen.has(m.userId)){changed=true;continue;}
-  const usr=db.users.find(x=>x.id===m.userId);
+  const usr=userById(m.userId);
   if(!usr||explicitOffline.has(m.userId)){changed=true;continue;}
   const ts=presence.get(m.userId)||usr.lastSeen||0;
   if(now()-ts>ONLINE_GRACE_MS){changed=true;continue;}
@@ -381,12 +448,17 @@ function roomGiftTotals(){const gs=db.gifts||[];const key=gs.length+'/'+(gs.leng
 function roomHeat(r){const derived=roomGiftTotals()[r.id]||0;
  r.giftTotal=Math.max(0,Number(r.giftTotal)||0,derived);return r.giftTotal;}
 function roomsByHeat(){return [...(db.rooms||[])].sort((a,b)=>roomHeat(b)-roomHeat(a)||(a.createdAt||0)-(b.createdAt||0));}
+let _rankCache={key:'',map:null};
 function roomRank(r){if(roomHeat(r)<=0)return null;
- const i=roomsByHeat().findIndex(x=>x.id===r.id);return i<0?null:i+1;}
+ const key=(db.rooms||[]).length+'/'+(db.gifts||[]).length+'/'+((db.gifts||[]).length?db.gifts[db.gifts.length-1].id:'');
+ if(!_rankCache.map||_rankCache.key!==key){const m=new Map();
+  roomsByHeat().forEach((x,i)=>{if(roomHeat(x)>0)m.set(x.id,i+1);});
+  _rankCache={key,map:m};}
+ return _rankCache.map.get(r.id)||null;}
 /* Direct/DM gift room credit: sender jis room mein hai (member hai)
    usi room ko heat milti hai; member na ho to koi room credit nahi. */
 function creditRoomFor(u,roomId){if(!u||!roomId)return null;
- const r=(db.rooms||[]).find(x=>x.id===roomId);
+ const r=roomById(roomId);
  if(!r||!(r.members||[]).some(m=>m.userId===u.id))return null;return r;}
 const generousCache=new Map(); // roomId -> {at,giftCount,val} 30s cache
 function generousFor(roomId){const t=Date.now(),gc=(db.gifts||[]).length;
@@ -584,14 +656,41 @@ function pairCpSeats(room,focusId,seatAudience){
  return changed;}
 function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false);}catch(_){}
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
- const members=(r.members||[]).map(m=>{const u=db.users.find(x=>x.id===m.userId);
+ const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
   if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,onlineCount:onlineMembers.length,admins:r.admins||{},ownerLevel:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=db.users.find(x=>x.id===r.ownerId);return !!(o&&o.customDp);})(),
+ memberCount:members.length,onlineCount:onlineMembers.length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
  seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,members,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
+/* v129 slim room card (home/leaderboard list): pehle har room ka FULL
+   roomView jata tha — saare members, seats, admins, YouTube aur custom
+   theme ki poori photo (data URL) har card ke saath. Ab sirf card ko
+   chahiye wohi: counts, owner info, 8 member preview (online pehle),
+   isMember flag. Full room join par waisa hi milta hai. */
+function roomCardView(r,meId){if(pruneRoomMembers(r))save();
+ const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
+ const all=(r.members||[]).map(m=>{const u=userById(m.userId);if(!u)return null;levels(u);
+  return{userId:m.userId,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,
+   level:u.level,picture:u.picture||'',customDp:!!u.customDp,equipped:u.equipped||{},
+   online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null};}).filter(Boolean);
+ const online=all.filter(m=>m.online);
+ const preview=[...online,...all.filter(m=>!m.online)].slice(0,8);
+ const o=userById(r.ownerId);if(o)levels(o);
+ return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
+  memberCount:all.length,onlineCount:online.length,
+  seatedCount:new Set((r.seats||[]).filter(x=>x.userId).map(x=>x.userId)).size,
+  audienceCount:all.filter(m=>!m.seat).length,
+  micOnCount:(r.seats||[]).filter(x=>x.userId&&x.mic).length,
+  seatCount:(r.seats||[]).length,locked:!!r.locked,members:preview,onlineMembers:online.slice(0,8),
+  isMember:!!(meId&&(r.ownerId===meId||all.some(m=>m.userId===meId))),
+  giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',createdAt:r.createdAt,
+  featured:db.settings.featuredRoom===r.id,
+  ownerLevel:o?o.level:0,ownerRole:o?o.role:'member',ownerVip:o?o.vip||0:0,ownerSvip:o?o.svip||0:0,
+  ownerDisplayId:o?o.displayId:'',
+  ownerPicture:o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':o.picture||''):'',
+  ownerCustomDp:!!(o&&o.customDp)};}
 // ---- games (server decides result; bets locked before result) ----
 const GAMES={greedy:{name:'Greedy — Lucky Fruits',options:[['apple','🍎 Apple',3],['banana','🍌 Banana',6],['lemon','🍋 Lemon',8],['watermelon','🍉 Watermelon',12],['bar','⭐ BAR',30]]},
  supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
@@ -623,7 +722,7 @@ function gameOpen(c){if(c.startTime===c.endTime)return true;
  return a<b?cur>=a&&cur<b:cur>=a||cur<b;}
 const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+(r.secretTile==null?'':r.secretTile)+':'+r.salt+':'+r.control.winPercent).digest('hex');
 /* v100: public game balance — har player ke total coins scoreboard/last-5 mein dikhte hain (Owner = ∞) */
-const gameBalance=(userId,fallback)=>{const u=db.users.find(x=>x.id===userId);
+const gameBalance=(userId,fallback)=>{const u=userById(userId);
  return u?(u.role==='owner'?'∞':u.coins):(fallback!=null?fallback:null);};
 const withBalance=x=>({...x,balance:gameBalance(x.userId,x.balance)});
 function pickWeighted(g){const opts=GAMES[g].options,weights=opts.map(o=>1/o[2]),total=weights.reduce((a,b)=>a+b,0);
@@ -698,7 +797,7 @@ function dmPerson(u,t){const msgs=dmBetween(u.id,t.id),last=msgs[msgs.length-1]|
   cpRequestId:(()=>{const r=(db.cpRequests||[]).find(r=>r.fromId===t.id&&r.toId===u.id&&r.status==='pending');return r?r.id:null;})(),
   unread:msgs.filter(m=>m.toId===u.id&&!m.readAt).length,
   lastMessage:last?{type:last.type,text:last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?last.text:last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),fromId:last.fromId,at:last.at}:null};}
-const staticCache=new Map();
+const staticCache=new Map();let _staticCacheBytes=0; /* v129 cap 48MB */
 const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://x'),p=url.pathname;
  try{
   if(p==='/api/health')return send(res,200,{ok:true,app:'sahil-khan-online',build:BUILD_VERSION,version:'v'+BUILD_VERSION,time:now()});
@@ -810,8 +909,14 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     return send(res,200,{results});}
    catch(e){return send(res,502,{error:'YouTube search failed'});}}
   if(p==='/api/ping'&&req.method==='GET'){return send(res,200,{ok:true,t:Date.now()});} /* v90 signal ping: tiny, no auth, no-store */
-  if(p==='/api/catalog'){const _ck=JSON.stringify([db.settings,db.celebrity||[]]);
-   if(global._catK===_ck&&global._catB)return send(res,200,global._catB);
+  if(p==='/api/catalog'){
+   /* v129: catalog body ek dafa serialize+gzip, phir cache se seedha —
+      har phone har load par poora catalog dobara nahi banta/gzip nahi
+      hota. ETag se 304 (body hi nahi jata), 30s browser cache.
+      Key = data version (save par badhta hai) + Agora cert hai ya nahi. */
+   const _st=db.settings;
+   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.loginKeys,_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate())])).digest('hex');
+   if(!global._catRaw||global._catK!==_ck){
    const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
    const _catBody={gifts:[...GIFTS.map(g=>({...g,price:gp[g.id]!=null?gp[g.id]:g.price})),...celeb],
@@ -823,9 +928,19 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};global._catK=_ck;global._catB=_catBody;return send(res,200,_catBody);}
-  if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pub);
-   const rooms=roomsByHeat().slice(0,10).map(roomView);return send(res,200,{top,rooms});}
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
+   global._catRaw=Buffer.from(JSON.stringify(_catBody));
+   global._catGz=zlib.gzipSync(global._catRaw,{level:6});
+   global._catEtag='"cat-'+crypto.createHash('sha1').update(global._catRaw).digest('hex').slice(0,16)+'"';
+   global._catK=_ck;}
+   const _ch={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=30, stale-while-revalidate=300','ETag':global._catEtag,'Vary':'Accept-Encoding'};
+   if(req.headers['if-none-match']===global._catEtag){res.writeHead(304,_ch);return res.end();}
+   const _gz=/gzip/.test(req.headers['accept-encoding']||'');
+   if(_gz)_ch['Content-Encoding']='gzip';
+   const _out=_gz?global._catGz:global._catRaw;_ch['Content-Length']=_out.length;
+   res.writeHead(200,_ch);return res.end(_out);}
+if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pub);
+   const rooms=roomsByHeat().slice(0,10).map(r=>roomCardView(r,u&&u.id));return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
    const devKey=deviceFromReq(req,b);
    if(p.endsWith('/guest')){const chk=checkDeviceRegister(devKey,'guest',clean(b.name,40),false);
@@ -835,7 +950,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/register')){const email=clean(b.email,120).toLowerCase();
     if(!email.includes('@')||String(b.password||'').length<6)return send(res,400,{error:'Valid email + password 6+ chars'});
-    if(db.users.some(u=>u.email===email))return send(res,409,{error:'Email already registered'});
+    if(userByEmail(email))return send(res,409,{error:'Email already registered'});
     const chk=checkDeviceRegister(devKey,'email',email,!!(OWNER_EMAIL&&email===OWNER_EMAIL));
     if(!chk.ok)return send(res,403,{error:DEVICE_MSG+' — this device already has an account. Please login with your existing account.',code:'device-limit'});
     let u;
@@ -844,7 +959,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     else u=makeUser({name:clean(b.name,40)||email.split('@')[0],email,password:b.password,country:b.country});
     bindDeviceLogin(devKey,u,'email');
     touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
-   if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=db.users.find(x=>x.email===email);
+   if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=userByEmail(email);
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
     if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
     bindDeviceLogin(devKey,u,'email');
@@ -887,7 +1002,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    save();return send(res,200,{user:pub(u),target:pub(t),relation:relationOf(u,t)});}
   const upm=/^\/api\/users\/([^/]+)\/profile$/.exec(p);
   if(upm&&req.method==='GET'){const key=decodeURIComponent(upm[1]);
-   const t=db.users.find(x=>x.id===key||x.displayId===key);
+   const t=userById(key)||userByDisplay(key);
    if(!t)return send(res,404,{error:'Member not found'});
    const gifts=db.gifts.filter(g=>g.toId===t.id||g.fromId===t.id);
    const gwTotals={recCoins:gifts.filter(g=>g.toId===t.id).reduce((a,g)=>a+(g.cost||0),0),sentCoins:gifts.filter(g=>g.fromId===t.id).reduce((a,g)=>a+(g.cost||0),0),recCount:gifts.filter(g=>g.toId===t.id).length,sentCount:gifts.filter(g=>g.fromId===t.id).length};
@@ -1043,7 +1158,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       inventory mein rehte hain, kabhi bhi free dobara laga sakte hain. */
    u.equipped=u.equipped||{};delete u.equipped.Frame;delete u.equipped['VIP Frame'];u.equipped.frameOff=true;save();
    return send(res,200,{user:pub(u)});}
-  if(p==='/api/rooms'&&req.method==='GET')return send(res,200,{rooms:roomsByHeat().map(roomView)});
+  if(p==='/api/rooms'&&req.method==='GET')return send(res,200,{rooms:roomsByHeat().map(r=>roomCardView(r,u&&u.id))});
   if(p==='/api/rooms'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
    const type='room',seatCount=ROOM_MODES.room;
@@ -1056,7 +1171,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
   const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|agora|mode|role|generous|report|unban|settings))?$/.exec(p);
-  if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
+  if(rm){const room=roomById(rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
    if(action==='events'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform',Connection:'keep-alive','X-Accel-Buffering':'no'});
@@ -1583,7 +1698,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const allRecharges=[...db.recharges].reverse().map(rechargeView);
     const sortedRecharges=[...allRecharges.filter(r=>r.status==='pending'),...allRecharges.filter(r=>r.status!=='pending')].slice(0,100);
     return send(res,200,{settings:maskedSettings(),gameStats,recharges:sortedRecharges,pendingRecharges:db.recharges.filter(r=>r.status==='pending').length,
-    reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(roomView),
+    reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(r=>roomCardView(r,null)),
     gameHistory:db.gameHistory.slice(0,30),moderation:db.users.filter(x=>x.roomBanPermanent||(x.roomMuteUntil||0)>now()||(x.modStrikes||0)>0).map(x=>({id:x.id,displayId:x.displayId,name:x.name,roomMuteUntil:x.roomMuteUntil||0,roomBanPermanent:!!x.roomBanPermanent,modStrikes:x.modStrikes||0})),devices:(db.devices||[]).map(deviceView).sort((a,b)=>(b.banned-a.banned)||(b.lastAt-a.lastAt)),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
    const b=req.method==='POST'?await readBody(req):{};
    if(p==='/api/owner/settings'){const inc=b.settings||{};const prevSecrets={...(db.settings.loginSecrets||{})},prevKeys={...(db.settings.loginKeys||{})};
@@ -1701,36 +1816,51 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   const file=p==='/'?'index.html':(p==='/download'||p==='/app')?'download.html':p==='/apk'?'sahil-khan.apk':p.replace(/^\//,'');
   const full=path.join(PUBLIC_DIR,file);
   if(full.startsWith(PUBLIC_DIR)&&fs.existsSync(full)&&fs.statSync(full).isFile()){
-   const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.apk':'application/vnd.android.package-archive'};
-   const ct=types[path.extname(full)]||'application/octet-stream';
+   const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.mp3':'audio/mpeg','.ico':'image/x-icon','.apk':'application/vnd.android.package-archive'};
+   const ct=types[path.extname(full).toLowerCase()]||'application/octet-stream';
    const stat=fs.statSync(full),etag='"'+stat.size+'-'+Math.floor(stat.mtimeMs)+'"';
-   const cache=file.startsWith('assets/')?'public, max-age=2592000, immutable':'no-cache';
-   if(req.headers['if-none-match']===etag){res.writeHead(304,{'ETag':etag,'Cache-Control':cache});return res.end();}
-   let body=staticCache.get(full);
-   if(!body||body.mtime!==stat.mtimeMs||body.size!==stat.size){
-    const raw=fs.readFileSync(full);
-    const gz=(ct.startsWith('text')||ct.includes('javascript')||ct.includes('svg'))&&raw.length>1024?require('zlib').gzipSync(raw,{level:6}):null;
-    body={mtime:stat.mtimeMs,size:stat.size,raw,gz};staticCache.set(full,body);}
-   const useGz=body.gz&&/gzip/.test(req.headers['accept-encoding']||'');
-   const headers={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,'Cache-Control':cache,'ETag':etag,'Vary':'Accept-Encoding','Accept-Ranges':'bytes'};
-   if(useGz)headers['Content-Encoding']='gzip';
-   if(file.endsWith('.apk'))headers['Content-Disposition']='attachment; filename="sahil-khan.apk"';
-   /* v72: Range support — gift video slow net par bhi foran chalna shuru ho,
-      poori file download hone ka intezaar na karna pade. */
-   const range=!useGz&&/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');
+   /* v129 cache headers: ?v=BUILD wali app.js/style.css immutable (naya
+      build = naya URL), assets 30 din, index/download hamesha revalidate
+      (auto-update kabhi atke nahi), APK no-cache. */
+   const versioned=(file==='app.js'||file==='style.css')&&url.searchParams.get('v')===String(BUILD_VERSION);
+   const cache=versioned?'public, max-age=31536000, immutable'
+    :file.startsWith('assets/')?'public, max-age=2592000, immutable'
+    :'no-cache, must-revalidate';
+   const baseHeaders={'Content-Type':ct.startsWith('text')||ct.includes('javascript')?ct+'; charset=utf-8':ct,
+    'Cache-Control':cache,'ETag':etag,'Last-Modified':stat.mtime.toUTCString(),
+    'Vary':'Accept-Encoding','Accept-Ranges':'bytes'};
+   if(file.endsWith('.apk'))baseHeaders['Content-Disposition']='attachment; filename="sahil-khan.apk"';
+   if(req.headers['if-none-match']===etag){res.writeHead(304,baseHeaders);return res.end();}
+   const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');
+   /* v129: badi file (video/APK) RAM mein poori load nahi — disk se stream,
+      Range par sirf wohi hissa. Static cache cap 48MB, sirf chhoti files. */
    if(range&&(range[1]||range[2])){
-    const total=body.raw.length;
-    let start=range[1]?parseInt(range[1],10):0;
+    const total=stat.size;let start=range[1]?parseInt(range[1],10):0;
     let end=range[2]?parseInt(range[2],10):total-1;
     if(!range[1]){start=Math.max(0,total-parseInt(range[2],10));end=total-1;}
     if(start>end||start>=total){res.writeHead(416,{'Content-Range':'bytes */'+total});return res.end();}
     end=Math.min(end,total-1);
-    headers['Content-Range']='bytes '+start+'-'+end+'/'+total;
-    headers['Content-Length']=end-start+1;
-    res.writeHead(206,headers);return res.end(body.raw.subarray(start,end+1));}
-   const out=useGz?body.gz:body.raw;
-   headers['Content-Length']=out.length;
-   res.writeHead(200,headers);return res.end(out);}
+    res.writeHead(206,{...baseHeaders,'Content-Range':'bytes '+start+'-'+end+'/'+total,'Content-Length':end-start+1});
+    if(req.method==='HEAD')return res.end();
+    return fs.createReadStream(full,{start,end}).pipe(res);}
+   if(stat.size>1536*1024){ /* badi file: stream, gzip nahi, cache nahi */
+    res.writeHead(200,{...baseHeaders,'Content-Length':stat.size});
+    if(req.method==='HEAD')return res.end();
+    return fs.createReadStream(full).pipe(res);}
+   let body=staticCache.get(full);
+   if(!body||body.mtime!==stat.mtimeMs||body.size!==stat.size){
+    const raw=fs.readFileSync(full);
+    const gz=(ct.startsWith('text')||ct.includes('javascript')||ct.includes('svg'))&&raw.length>1024?zlib.gzipSync(raw,{level:6}):null;
+    body={mtime:stat.mtimeMs,size:stat.size,raw,gz};
+    staticCache.set(full,body);_staticCacheBytes+=raw.length+(gz?gz.length:0);
+    while(_staticCacheBytes>48*1024*1024&&staticCache.size>1){
+     const k=staticCache.keys().next().value;if(k===full)break;
+     const old=staticCache.get(k);_staticCacheBytes-=old.raw.length+(old.gz?old.gz.length:0);
+     staticCache.delete(k);}}
+   const useGz=body.gz&&/gzip/.test(req.headers['accept-encoding']||'');
+   const headers={...baseHeaders};if(useGz)headers['Content-Encoding']='gzip';
+   const out=useGz?body.gz:body.raw;headers['Content-Length']=out.length;
+   res.writeHead(200,headers);return res.end(req.method==='HEAD'?undefined:out);}
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
