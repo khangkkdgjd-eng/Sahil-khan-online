@@ -3515,3 +3515,10 @@ img{content-visibility:auto;}
 }
 button{transition:transform .12s ease,opacity .12s ease;}
 button:active{transform:scale(.97);}
+
+/* v121: entry/gift full-screen zyada roshni, halka — video bada, shade halka, rays soft */
+.fx-video{animation:fxZoom 9s ease-out forwards}
+.fx-shade{background:linear-gradient(180deg,rgba(10,2,24,.18),transparent 26%,transparent 58%,rgba(10,2,24,.72) 92%);box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
+.fx-rays{opacity:.12}
+.gift-bio-artonly{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#3b1470,#160433)}
+.gift-bio-artonly .gift-bio-art{font-size:72px}

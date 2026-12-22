@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=120;
+const BUILD_VERSION=121;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -557,17 +557,17 @@ function fxKey(name){const n=String(name).toLowerCase();
  const map=[[/pyara song|sahil song/,'sahil-song'],[/cp rose rain|rose rain/,'petals'],[/cp diamond heart|diamond heart/,'diamond'],[/cp love heart|love heart|couple heart sky|dancing couple|pink couple|cp couple/,'couple'],[/golden cp rings|cp rings/,'ring'],[/cp bear/,'bear'],[/cp wedding suits|cp royal wedding|royal wedding|royal couple suit|bride|groom/,'wedding'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
  [/bear/,'bear'],[/elephant/,'elephant'],[/wolf/,'wolf'],[/cobra/,'cobra'],[/camel/,'camel'],[/horse|carriage/,'horse'],
  [/bubu|bunny|rabbit/,'bunny'],[/cat|biu/,'cat'],[/bomb|boom/,'bomb'],[/hammer/,'hammer'],[/boxing/,'boxing'],
- [/war|battle/,'war'],[/rocket|spaceship/,'rocket'],[/plane/,'plane'],[/jet/,'jet'],[/thunder.*motorcycle/,'bike'],
- [/motorcycle|bike/,'bike'],[/tricycle/,'bicycle'],[/e-bike|scooter/,'scooter'],[/blue supercar/,'supercar-blue'],
+ [/space battleship|battleship/,'nebula'],[/war|battle/,'war'],[/rocket|spaceship/,'rocket'],[/plane/,'plane'],[/jet/,'jet'],[/thunder.*motorcycle/,'bike'],
+ [/guitar motorbike|motorcycle|bike/,'bike2'],[/bike/,'bike'],[/tricycle/,'bicycle'],[/e-bike|scooter/,'scooter'],[/blue supercar/,'supercar-blue'],
  [/red supercar|wild speed/,'supercar-red'],[/yellow supercar/,'supercar-yellow'],[/golden supercar/,'supercar-gold'],
  [/dream sportcar|pink car|pink convertible/,'pink-car'],[/bugatti|mclaren/,'supercar-blue'],[/golden ferrari|ferrari/,'supercar-gold'],[/red sportcar/,'supercar-red'],[/bicycle/,'bicycle'],[/fighter/,'jet'],[/convertible/,'convertible'],[/jeep/,'jeep'],[/police/,'police'],[/limousine/,'limo'],
  [/supercar|speed|car/,'supercar-gold'],[/patang|kite/,'kite'],[/sankranti|firework|surprise|celebrat/,'fireworks'],
- [/cake|birthday/,'cake'],[/kiss|lipstick/,'kiss'],[/proposal|ring/,'ring'],
+ [/cake|birthday/,'cake'],[/lipstick/,'lipstick'],[/kiss/,'kiss'],[/proposal|ring/,'ring'],
  [/suit|wedding|marriage|dress|prince|princess|queen|cleopatra/,'wedding'],[/cp|couple/,'couple'],
  [/banquet|picnic|dating|date|meet|journey|love|heart|cupid|confession|chocolate|candy|hug|promise/,'couple'],
  [/rose/,'rose'],[/flower|petal/,'petals'],[/diamond|gem|jewel|emerald|crystal/,'diamond'],
- [/vault|tycoon|money|storm|fountain|gold|pot|card|blessing|lucky/,'coins'],[/palace/,'palace'],[/crown|throne/,'crown'],
- [/angel|cloud/,'clouds'],[/planet/,'planet'],[/space|nebula|battleship/,'nebula'],[/airship|balloon/,'balloon'],
+ [/throne|^king$/,'throne'],[/money rain|money|vault|tycoon/,'money'],[/storm|fountain|gold|pot|card|blessing|lucky/,'coins'],[/palace/,'palace'],[/crown/,'crown'],
+ [/angel|cloud/,'clouds'],[/planet/,'planet'],[/nebula|battleship/,'nebula'],[/space|galaxy|universe/,'space'],[/airship|balloon/,'balloon'],
  [/tribe/,'tribe'],[/lightning/,'lightning'],[/oud|guitar|concert|music/,'guitar'],[/food|kunafa|baklava|rice|snack/,'food'],
  [/cool drinks|soda/,'soda'],[/dinosaur|lizard/,'lizard'],[/clap|stage|well done/,'stage']];
  for(const[r,k]of map)if(r.test(n))return k;return'magic';}
@@ -606,21 +606,25 @@ function startFxMusic(title){stopFxMusic();
   _fxMusicStop=()=>{stopped=true;clearInterval(iv);try{master.gain.linearRampToValueAtTime(.0001,ctx.currentTime+.25);}catch(_){}};
  }catch(_){}}
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
+let _fxPreloaded=false;
+function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
+ const warm=()=>{['supercar-gold','lion','couple','rose','crown'].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=121',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off')return;
  let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
  const isEntry=/entered the room|entry/i.test(String(sub||''));
  const song=fxKey(title)==='sahil-song';
- const dur=song?30000:Math.min(ms||5200,isEntry?4800:30000); /* v102 big gift full-screen 20-30s, loop clip */
+ const dur=song?30000:isEntry?9000:Math.min(ms||8000,30000); /* v121 entry full-screen 9s, gift tiers 8-30s, loop clip */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=86" autoplay playsinline preload="auto" ${dur>5200?'loop':''} ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=121" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${dur>5200?'loop':''} ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
    <b>${esc(title)}</b><span class="fx-sub">${esc(sub)}</span>
    <span class="fx-sound" hidden>🔇 Tap for sound</span>
-   ${isEntry?'':'<span class="fx-progress"><i style="animation-duration:'+dur+'ms"></i></span><button class="fx-skip">Skip ⏭</button>'}</div></div>`;
+   <span class="fx-progress"><i style="animation-duration:${dur}ms"></i></span><button class="fx-skip">Skip ⏭</button></div></div>`;
  e.hidden=false;const v=e.querySelector('video');
  document.body.classList.add('fx-open'); /* fx video ke dauran peeche ki animations pause — video smooth */
  const close=()=>{clearTimeout(e._t);stopFxMusic();e.hidden=true;e.innerHTML='';document.body.classList.remove('fx-open');};
@@ -629,7 +633,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=86';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=121';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   v.onended=()=>{if(!v.loop)setTimeout(close,350);};}
@@ -1045,7 +1049,7 @@ function connectRoomEvents(id){
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?12000:6000,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
  _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
  _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
@@ -1121,7 +1125,7 @@ function refreshSeatMenu(){const old=document.querySelector('.seat-menu-backdrop
  if(old&&html)old.outerHTML=html;else if(old&&!html)old.remove();
  else if(html){const st=document.querySelector('.room-stage');if(st)st.insertAdjacentHTML('beforeend',html);}}
 let _rrQueued=false,_rrKeep=false,_rrLast=0;
-function renderRoom(keepChat){ /* v120: burst render throttle — pehla foran, 120ms ke andar wale ek frame mein */
+function renderRoom(keepChat){preloadFx(); /* v120: burst render throttle — pehla foran, 120ms ke andar wale ek frame mein */
  const t=Date.now();
  if(t-_rrLast>=120&&!_rrQueued){_rrLast=t;_renderRoomNow(keepChat);return;}
  if(keepChat)_rrKeep=true;if(_rrQueued)return;_rrQueued=true;
@@ -2734,8 +2738,7 @@ window.giftBio=(idx)=>{const g=(window._momGifts||[])[idx];if(!g)return toast('G
  const snd=localStorage.getItem('sk_sound')!=='off';
  sheet(`<div class="gift-bio">
   <h2>${icon('gift','ic gold-ic')} Gift Detail</h2>
-  <div class="gift-bio-media"><video src="/assets/fx/${fxKey(g.gift)}.mp4?v=86" autoplay playsinline loop ${snd?'':'muted'}></video>
-   <span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
+  <div class="gift-bio-media gift-bio-artonly"><span class="gift-bio-shine"></span><span class="gift-bio-art">${art(g.gift)}</span></div>
   <p class="big center gift-bio-name">${esc(g.gift)} <span class="gold-id">×${g.qty||1}</span></p>
   <div class="gift-bio-people">
    <span>${avatarHtml(giftSender(g),'avatar mini-av')}<b>${esc(g.fromName||'—')}</b><small>Sender • Lv${g.fromLevel||0}${g.fromDisplayId?' • ID '+esc(g.fromDisplayId):''}</small></span>
