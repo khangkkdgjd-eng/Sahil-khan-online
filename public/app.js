@@ -35,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=149;
+const BUILD_VERSION=150;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -551,7 +551,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  /* v145 HD theme assets: purani cached low-res copy na aaye */
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=149';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=150';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -669,7 +669,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=149',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=150',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -727,7 +727,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=149" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=150" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -742,7 +742,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=149';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=150';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -1249,7 +1249,7 @@ function cpHeartsHtml(){if(!room)return'';const seated={};
   if(!seated[m.userId]||!seated[cp.partnerId])continue;
   const key=[m.userId,cp.partnerId].sort().join('_');if(done.has(key))continue;done.add(key);
   out+=`<div class="cp-seat-heart" data-seat-a="${seated[m.userId]}" data-seat-b="${seated[cp.partnerId]}">
-   <span class="cp-heart-line"></span>${cpHeartSvg(cp.level,Math.round(30+cp.level*2.6))}<b class="cp-seat-lv">CP Lv${cp.level}${cp.level>=10?' MAX':''}</b></div>`;}
+   <span class="cp-heart-line"></span>${cpHeartSvg(cp.level,Math.round(22+cp.level*1.6)) /* v150: CP dil chhota balanced, DP/naam na chhupe (Lv10=38px) */}<b class="cp-seat-lv">CP Lv${cp.level}${cp.level>=10?' MAX':''}</b></div>`;}
  return out;}
 function positionCpHearts(){const wrap=document.querySelector('.seats-wrap');if(!wrap)return;
  wrap.querySelectorAll('.cp-seat-heart').forEach(h=>{
@@ -1261,11 +1261,11 @@ function positionCpHearts(){const wrap=document.querySelector('.seats-wrap');if(
   const bx=rb.left+rb.width/2-wr.left,by=rb.top+rb.height/2-wr.top;
   const mx=(ax+bx)/2,my=(ay+by)/2,dist=Math.hypot(bx-ax,by-ay);
   /* Koni: dil neeche, dono DP ke beech centre mein, face na chhupe */
-  h.style.left=mx+'px';h.style.top=(my+20)+'px';
+  h.style.left=mx+'px';h.style.top=(my+16)+'px'; /* v150 */
   const line=h.querySelector('.cp-heart-line');
   if(line){line.style.width=dist+'px';
    line.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(by-ay,bx-ax)}rad)`;
-   line.style.top='-20px';}});}
+   line.style.top='-16px';}});}
 /* Patch seats/mic in place — no full re-render, so no blink/flicker, bg & YouTube stay still */
 let _seatSigs={},_cpSig='';
 function seatSig(s){const mm=room.members.find(x=>x.userId===s.userId);
@@ -2417,7 +2417,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=149" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=150" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};

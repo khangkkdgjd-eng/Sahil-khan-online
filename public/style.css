@@ -3815,3 +3815,29 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
  .room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:45px;height:45px}
  .room-stage .seats.seats-d3 .seat .face,.room-stage .seats.seats-d3 .seat-av{width:34px;height:34px}
  .room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:40px;height:40px}}
+
+/* ===== v150: CP dil balanced chhota, seat DP badi — dono saaf dikhen,
+   naam na chhupe (Koni screenshot 15 seats). CP Lv10 heart ab 38px
+   (pehle 56px) + wings chhote; occupied DP har density mein badi. ===== */
+.cp-seat-heart .cp-wing{width:76%;top:14%}
+.cp-seat-heart .cp-crown{width:46%;top:-20%}
+.cp-seat-lv{font-size:7px;padding:0 4px;margin-top:-2px}
+/* 11-15 seats: DP 50 -> 58px */
+.room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:58px;height:58px}
+.room-stage .seats.seats-d2 .seat.taken .seat-name{margin-top:13px}
+/* 16-20 seats: DP 44 -> 50px */
+.room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:50px;height:50px}
+.room-stage .seats.seats-d3 .seat.taken .seat-name{margin-top:11px}
+/* 9-10 seats (chhote modes): DP 52 -> 58px */
+.room-stage .family-room .seats.seats-d1 .seat.taken .face,.room-stage .chat-room .seats.seats-d1 .seat.taken .face,
+.room-stage .yt-room .seats.seats-d1 .seat.taken .face,.room-stage .meeting-room .seats.seats-d1 .seat.taken .face,
+.room-stage .couple-room .seats.seats-d1 .seat.taken .face,
+.room-stage .family-room .seats.seats-d1 .seat.taken .seat-av,.room-stage .chat-room .seats.seats-d1 .seat.taken .seat-av,
+.room-stage .yt-room .seats.seats-d1 .seat.taken .seat-av,.room-stage .meeting-room .seats.seats-d1 .seat.taken .seat-av,
+.room-stage .couple-room .seats.seats-d1 .seat.taken .seat-av{width:58px;height:58px}
+@media(max-width:380px){
+ .room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:52px;height:52px}
+ .room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:46px;height:46px}}
+@media(max-height:700px){
+ .room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:52px;height:52px}
+ .room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:46px;height:46px}}
