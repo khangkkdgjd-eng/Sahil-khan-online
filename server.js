@@ -1014,7 +1014,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     res.write(`event: room\ndata: ${JSON.stringify(roomView(room))}\n\n`);
     const eu=currentUser(req);
     if(eu)for(const sig of(rtcSignals.get(room.id)||[]))
-     if(sig.to===eu.id&&sig.at>now()-120000)res.write(`event: rtc\ndata: ${JSON.stringify(sig)}\n\n`);
+     if(sig.to===eu.id&&sig.at>now()-30000)res.write(`event: rtc\ndata: ${JSON.stringify(sig)}\n\n`);
     if(!subs.has(room.id))subs.set(room.id,new Set());subs.get(room.id).add(res);
     const ping=setInterval(()=>{try{res.write(': ping\n\n')}catch(_){}},25000);
     req.on('close',()=>{clearInterval(ping);subs.get(room.id)?.delete(res);});return;}
@@ -1051,7 +1051,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const codec=b.codec==='adpcm'?'adpcm':'mulaw';
     const rate=b.rate===8000?8000:16000;
     const n=Math.max(0,Math.min(32000,parseInt(b.n,10)||0));
-    broadcast(room.id,'voice',{from:u.id,seq:parseInt(b.seq,10)||0,codec,rate,n,data,at:now()});
+    broadcast(room.id,'voice',{from:u.id,seq:parseInt(b.seq,10)||0,sid:clean(b.sid,16),codec,rate,n,data,at:now()});
     return send(res,200,{ok:true});}
    if(action==='delete'){if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Room owner only'});
     db.rooms=db.rooms.filter(r=>r.id!==room.id);save();broadcast(room.id,'room',roomView(room));
