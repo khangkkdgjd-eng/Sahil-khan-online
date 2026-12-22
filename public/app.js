@@ -34,7 +34,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=140;
+const BUILD_VERSION=141;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -664,7 +664,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=140',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=141',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -719,17 +719,17 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  let fxFrom=(opts&&opts.from)||'',fxTo=(opts&&opts.to)||'',fxQty=(opts&&opts.qty)||0;
  if(!fxFrom&&!isEntry){const m=String(sub||'').match(/^(.+?)\s*→\s*(.+?)(?:\s*×(\d+))?$/);if(m){fxFrom=m[1];fxTo=m[2];fxQty=+m[3]||fxQty;}}
  const fxNames=fxFrom&&fxTo?`<span class="fx-names"><i>🎁</i><b>${esc(fxFrom)}</b><em>➜</em><b>${esc(fxTo)}</b>${fxQty>1?`<u>×${fxQty}</u>`:''}</span>`:'';
- const dur=song?30000:isEntry?9000:Math.min(ms||8000,30000); /* v121 entry full-screen 9s, gift tiers 8-30s, loop clip */
+ const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=140" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${dur>5200?'loop':''} ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=141" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
    <b>${esc(title)}</b>${fxNames||`<span class="fx-sub">${esc(sub)}</span>`}
    <span class="fx-sound" hidden>🔇 Tap for sound</span>
-   <span class="fx-progress"><i style="animation-duration:${dur}ms"></i></span><button class="fx-skip">Skip ⏭</button></div></div>`;
- e.hidden=false;const v=e.querySelector('video');
+   <span class="fx-progress"><i style="animation-duration:0ms"></i></span><button class="fx-skip">Skip ⏭</button></div></div>`;
+ e.hidden=false;e._armed=0;const v=e.querySelector('video');
  document.body.classList.add('fx-open'); /* fx video ke dauran peeche ki animations pause — video smooth */
  const close=()=>{clearTimeout(e._t);stopFxMusic();e.hidden=true;e.innerHTML='';document.body.classList.remove('fx-open');};
  const sk=e.querySelector('.fx-skip');if(sk)sk.onclick=ev=>{ev.stopPropagation();close();};
@@ -737,12 +737,17 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=140';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=141';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
-  v.onended=()=>{if(!v.loop)setTimeout(close,350);};}
+  const bar=e.querySelector('.fx-progress i');
+  const arm=()=>{e._armed=1;const cd=v.duration&&isFinite(v.duration)?Math.round(v.duration*1000):0;if(!cd)return;
+   if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';bar.style.animationDuration=cd+'ms';}
+   clearTimeout(e._t);e._t=setTimeout(close,cd+600);}; /* clip khatam = band; ended na aaye to bhi safety */
+  v.onloadedmetadata=arm;if(v.readyState>=1)arm();
+  v.onended=()=>setTimeout(close,350);}
  e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
- clearTimeout(e._t);e._t=setTimeout(close,dur);}
+ if(!e._armed){clearTimeout(e._t);e._t=setTimeout(close,dur);}e._armed=0;}
 window.toggleFav=id=>{let f=JSON.parse(localStorage.getItem('sk_favs')||'[]');
  f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.setItem('sk_favs',JSON.stringify(f));render();};
 window.setRoomFilter=(k,v)=>{roomFilter[k]=v;renderHome();};
