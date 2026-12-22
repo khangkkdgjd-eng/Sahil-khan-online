@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=172;
+const BUILD_VERSION=173;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -400,7 +400,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=172" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=173" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -467,11 +467,11 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=172';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=173';
  return `<span class="vip-frame-real" aria-hidden="true"><img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=172" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=173" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -713,7 +713,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=172',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=173',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -741,7 +741,7 @@ function showRoseFly(opts,sub){
  const offs=[[0,0],[-30,14],[30,14],[-18,-24],[18,-24]];
  for(let i=0;i<n;i++){const[ox,oy]=offs[i];
   const el=document.createElement('div');el.className='rose-fly';
-  el.innerHTML=`<span class="rose-fly-ring"></span><img src="/assets/gifts/rose.webp" alt="Rose"><i class="rf-p p1">🌸</i><i class="rf-p p2">✨</i><i class="rf-p p3">🌸</i>`;
+  el.innerHTML=`<span class="rose-fly-ring"></span><img src="/assets/gifts/rose.webp" alt="Rose">`;
   el.style.left=start.x+'px';el.style.top=start.y+'px';document.body.appendChild(el);
   const tx=end.x+ox-start.x,ty=end.y+oy-start.y;
   const land=()=>{el.classList.add('landed');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450);},1900);};
@@ -755,11 +755,20 @@ function showRoseFly(opts,sub){
     {duration:1350,delay:i*170,easing:'cubic-bezier(.25,.8,.35,1)',fill:'forwards'});
    anim.onfinish=land;setTimeout(()=>{if(!el.classList.contains('landed'))land();},1350+i*170+350);}}
  if(from&&to){const pill=document.createElement('div');pill.className='rose-fly-names';
-  pill.innerHTML=`<i>🌹</i><b>${esc(from)}</b><em>➜</em><b>${esc(to)}</b>${qty>1?`<u>×${qty}</u>`:''}`;
+  pill.innerHTML=`<b>${esc(from)}</b><em>➜</em><b>${esc(to)}</b>${qty>1?`<u>×${qty}</u>`:''}`;
   pill.style.left=end.x+'px';pill.style.top=(end.y+52)+'px';document.body.appendChild(pill);
   setTimeout(()=>pill.classList.add('in'),reduced?60:1250);
   setTimeout(()=>{pill.classList.add('out');setTimeout(()=>pill.remove(),450);},reduced?2100:3350);}}
-function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off')return;
+/* v173 real club jaisi gifting: gift/entry ek-ek karke queue mein —
+   doosra gift pehle wale ko beech mein kaat-ta nahi, uske baad aata hai.
+   Free Rose chhota hai, queue se bahar foran udta hai. */
+let _fxQueue=[],_fxBusy=false;
+function showFx(title,sub,ms,opts){
+ if(localStorage.getItem('sk_giftanim')==='off')return;
+ if(String(title).trim().toLowerCase()==='rose')return showFxNow(title,sub,ms,opts);
+ if(_fxBusy){if(_fxQueue.length<5)_fxQueue.push([title,sub,ms,opts]);return;}
+ _fxBusy=true;showFxNow(title,sub,ms,opts);}
+function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off'){_fxBusy=false;return;}
  if(String(title).trim().toLowerCase()==='rose')return showRoseFly(opts,sub); /* v139 sirf free Rose chhota, baaki sab full-screen */
  let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
@@ -774,24 +783,22 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const entryCard=isEntry&&entryWho?`<span class="fx-entry-card" style="--fxc:${esc((opts&&opts.color)||'#f59e0b')}">${avatarHtml({name:entryWho,picture:(opts&&opts.entryPicture)||'',customDp:!!(opts&&opts.entryCustomDp),role:(opts&&opts.entryRole)||'member',vip:(opts&&opts.entryVip)||0,svip:(opts&&opts.entrySvip)||0,equipped:(opts&&opts.entryEquipped)||{}},'avatar fx-entry-av')}<span class="fx-entry-txt"><b>${esc(entryWho)}</b><small>${esc(title)} • entered the room${opts&&opts.entryDisplayId?' • ID '+esc(opts.entryDisplayId):''}</small></span></span>`:'';
  /* v172: udne wale cartoon motif SAARE khatam — sirf real video */
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
- const sparks=Array.from({length:12} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
+ const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=172" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=173" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
-  <button class="fx-close" aria-label="Close effect">✕</button>
-  <div class="fx-banner"><small>${isEntry?'GRAND ENTRY':'SAHIL KHAN GIFT'}</small>
+  <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
    <span class="fx-sound" hidden>Tap for sound</span>
    <span class="fx-progress"><i style="animation-duration:0ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
  e.hidden=false;e._armed=0;e._closing=0;e.classList.remove('fx-out');const v=e.querySelector('video');
  document.body.classList.add('fx-open'); /* fx video ke dauran peeche ki animations pause — video smooth */
- const close=()=>{if(e._closing)return;e._closing=1;clearTimeout(e._t);stopFxMusic();e.classList.add('fx-out');setTimeout(()=>{e.hidden=true;e.innerHTML='';e.classList.remove('fx-out');e._closing=0;document.body.classList.remove('fx-open');try{updateVoiceStatus();}catch(_){}},420);}; /* v167 soft fade-out, achanak cut nahi */
+ const close=()=>{if(e._closing)return;e._closing=1;clearTimeout(e._t);stopFxMusic();e.classList.add('fx-out');setTimeout(()=>{e.hidden=true;e.innerHTML='';e.classList.remove('fx-out');e._closing=0;document.body.classList.remove('fx-open');_fxBusy=false;try{updateVoiceStatus();}catch(_){}const _n=_fxQueue.shift();if(_n)showFx(_n[0],_n[1],_n[2],_n[3]);},420);}; /* v167 soft fade-out, achanak cut nahi */
  const sk=e.querySelector('.fx-skip');if(sk)sk.onclick=ev=>{ev.stopPropagation();close();};
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
- e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=172';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=173&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -1282,7 +1289,7 @@ function connectRoomEvents(id){
  _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
-  if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
+  if(b&&String(g.gift).trim().toLowerCase()==='rose'){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
  _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room',0,{itemId:d.itemId,color:d.color,entryName:d.name,entryPicture:d.picture,entryCustomDp:d.customDp,entryDisplayId:d.displayId,entryRole:d.role,entryVip:d.vip,entrySvip:d.svip,entryEquipped:d.equipped});});
@@ -1300,7 +1307,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
- <div class="seat-name">${m?esc(m.name)+' <span class="seat-flame">🔥</span>'+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n}</div>
+ <div class="seat-name">${m?esc(m.name)+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n}</div>
  </div>`;}
 /* v145 mic seats 2-20: zyada seats = chhoti saaf grid (style.css
    seats-d1/d2/d3), theme peeche dikhta rahe, naam simple ek line. */
@@ -1916,6 +1923,7 @@ function startVoiceWatchdog(){if(_voiceWatchdog)return;
    if(t-(window._eventsReconnectAt||0)>5000){window._eventsReconnectAt=t;connectRoomEvents(room.id);}}
   /* AudioContext suspended/interrupted (call, screen, WebView) = resume */
   if(rtcCtx&&rtcCtx.state!=='running'&&!window._audioInterrupted)rtcCtx.resume().catch(()=>{});
+  try{updateVoiceStatus();}catch(_){} /* v173 mic pill sahi waqt par aaye/jaye */
   if(agoraActive)return; /* Agora khud reconnect/adapt karta hai */
   if(Date.now()>=agoraRetryAt&&!agoraJoining)syncRtc(); /* certificate aate hi Agora on, warna purani voice */
   /* mic track mara/mute atka */
@@ -2168,7 +2176,11 @@ function updateVoiceStatus(){
  if(!room||view!=='room'||document.body.classList.contains('fx-open')){b.hidden=true;return;} /* v172 mic pill entry/gift ke upar kabhi nahi */
  /* Koni: mic live/connect wala green pill nahi dikhana — status andar secret rahe.
     Sirf mic permission ka asal masla ho tab tap wala pill aaye, warna simple Mic on/off hi dikhe. */
- if(!(myMicOn()&&!micStream&&!agoraTrack)){b.hidden=true;return;}
+ if(!(myMicOn()&&!micStream&&!agoraTrack)){window._micNoStreamSince=0;b.hidden=true;return;}
+ /* v173: Agora/mic connect hote waqt jhoota pill nahi — asal error ho
+    to foran, warna 6s tak stream na aaye tab hi pill. */
+ if(!window._micNoStreamSince)window._micNoStreamSince=Date.now();
+ if(!(window._micError||agoraMicError)&&Date.now()-window._micNoStreamSince<6000){b.hidden=true;return;}
  b.hidden=false;
  const _t=(window._micError||agoraMicError)?'🎤 Mic band hai — yahan tap karein, Allow dabayein':'🎤 Mic permission ke liye yahan tap karein — Allow dabayein';
  const _c='voice-status warn tap';

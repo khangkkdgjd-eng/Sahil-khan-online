@@ -4184,3 +4184,17 @@ body.fx-open #app *,body.fx-open .bottom-nav *,body.fx-open .sheet *{animation-p
 .fx-sparkles span{box-shadow:0 0 6px 1px rgba(255,205,60,.6)}
 /* Mic permission pill entry/gift video ke upar kabhi na aaye */
 body.fx-open .voice-status{display:none!important}
+
+/* ===== v173: real club gifting/entry/room — cartoon/faltu khatam =====
+   Frame pehle wala hi hai; uske upar ke star-sparkle band (asset khud
+   shining hai). Gift/entry par sirf real video + naam/DP pill + halki
+   gold roshni. Mic pill chhota, toolbar ke upar, chat nahi rokta. */
+.vfr-spark,.frame-spark-live,.cp-heart-spark{display:none!important}
+.fx-rays{opacity:.05}
+.fx-banner{bottom:calc(22px + env(safe-area-inset-bottom));gap:6px}
+.fx-skip{opacity:.85;padding:5px 18px;font-size:12.5px}
+.voice-status{bottom:calc(122px + env(safe-area-inset-bottom));z-index:70;
+ font-size:12.5px;padding:8px 14px;max-width:88vw;animation:none;
+ background:rgba(20,16,40,.94)}
+.rose-fly-names i{display:none}
+@media(max-width:480px){.fx-sparkles span:nth-child(n+9){display:none}}
