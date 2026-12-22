@@ -526,23 +526,59 @@ function fxKey(name){const n=String(name).toLowerCase();
  for(const[r,k]of map)if(r.test(n))return k;return'magic';}
 /* v72: gift/entry effect poore room background par — real shining video,
    gold sparkles + rays, sender → receiver banner. Chhoti boxy card khatam. */
+/* v102 trending-style ORIGINAL music bed per gift category (no copied songs):
+   romantic soft piano-ish arpeggio, party beat, luxury bells, power drums.
+   WebAudio synth loop under the real gift video sound; stops on close. */
+let _fxMusicStop=null;
+function fxMusicCat(title){const n=String(title).toLowerCase();
+ if(/love|heart|rose|kiss|couple|cp|wedding|ring|song|hug|chocolate|candy|promise|dating|proposal/.test(n))return'romantic';
+ if(/lion|tiger|dragon|wolf|eagle|falcon|fighter|jet|war|battle|thunder|rocket|bomb|hammer|boxing/.test(n))return'power';
+ if(/crown|palace|diamond|gold|vault|tycoon|supercar|bugatti|ferrari|mclaren|limo|throne|king|queen/.test(n))return'luxury';
+ return'party';}
+function startFxMusic(title){stopFxMusic();
+ if(localStorage.getItem('sk_sound')==='off'||localStorage.getItem('sk_giftsound')==='off')return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const ctx=audioCtx,cat=fxMusicCat(title);
+  const master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
+  const scales={romantic:[261.6,329.6,392,523.3,392,329.6],party:[220,261.6,329.6,440,329.6,261.6],
+   luxury:[392,523.3,659.3,784,659.3,523.3],power:[110,110,130.8,98,110,146.8]}[cat];
+  const stepMs=cat==='romantic'?420:cat==='power'?300:340;let i=0,stopped=false;
+  const tone=(f,at,dur,type,vol)=>{const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type;o.frequency.value=f;const t=ctx.currentTime+at;
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.03);
+   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);};
+  const tick=()=>{if(stopped)return;const f=scales[i%scales.length];
+   tone(f,0,stepMs/1000*1.8,cat==='power'?'sawtooth':'triangle',cat==='romantic'?.09:.07);
+   if(cat!=='romantic')tone(f/2,0,stepMs/1000, 'sine',.1);
+   if(cat==='party'&&i%2===0)tone(1200,0,.05,'square',.02);
+   if(cat==='luxury'&&i%3===0)tone(f*2,.05,.5,'sine',.035);
+   i++;};
+  tick();const iv=setInterval(tick,stepMs);
+  _fxMusicStop=()=>{stopped=true;clearInterval(iv);try{master.gain.linearRampToValueAtTime(.0001,ctx.currentTime+.25);}catch(_){}};
+ }catch(_){}}
+function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off')return;
  let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
  const isEntry=/entered the room|entry/i.test(String(sub||''));
  const song=fxKey(title)==='sahil-song';
- const dur=song?16000:Math.min(ms||5200,isEntry?4800:12000);
+ const dur=song?30000:Math.min(ms||5200,isEntry?4800:30000); /* v102 big gift full-screen 20-30s, loop clip */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=86" autoplay playsinline preload="auto" ${dur>6000?'loop':''} ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=86" autoplay playsinline preload="auto" ${dur>5200?'loop':''} ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
    <b>${esc(title)}</b><span class="fx-sub">${esc(sub)}</span>
-   <span class="fx-sound" hidden>🔇 Tap for sound</span></div></div>`;
+   <span class="fx-sound" hidden>🔇 Tap for sound</span>
+   ${isEntry?'':'<span class="fx-progress"><i style="animation-duration:'+dur+'ms"></i></span><button class="fx-skip">Skip ⏭</button>'}</div></div>`;
  e.hidden=false;const v=e.querySelector('video');
  document.body.classList.add('fx-open'); /* fx video ke dauran peeche ki animations pause — video smooth */
- const close=()=>{clearTimeout(e._t);e.hidden=true;e.innerHTML='';document.body.classList.remove('fx-open');};
+ const close=()=>{clearTimeout(e._t);stopFxMusic();e.hidden=true;e.innerHTML='';document.body.classList.remove('fx-open');};
+ const sk=e.querySelector('.fx-skip');if(sk)sk.onclick=ev=>{ev.stopPropagation();close();};
+ if(!isEntry)startFxMusic(title);
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
@@ -848,7 +884,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
   <p class="home-create-note">Your room cover photo (DP) shows outside. The room with the most gifting comes on top 👑</p>${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
-   <img src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'assets/sahil-logo.jpg'):roomCover(r)}" alt=""></button>
+   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'assets/sahil-logo.jpg'):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
    <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
@@ -858,7 +894,7 @@ async function renderHome(){const {rooms}=await api('/api/rooms');const s=cat.se
    ${r.ownerId===me.id?`<span class="home-tools-row"><button class="camera-btn" onclick="roomCoverInfo()" aria-label="Room cover">📷</button>
    <button class="trash-btn" onclick="deleteMyRoom('${r.id}')" aria-label="Delete room">🗑️</button></span>`:''}</span></article>`;};
  const golden=(r,i)=>{const rank=r.rank||0;return `<div class="home-golden-wrap"><div class="home-golden">
-  <button onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}"><img src="${roomCover(r)}" alt="">
+  <button onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}"><img loading="lazy" decoding="async" src="${roomCover(r)}" alt="">
   <span class="home-golden-shade"></span>${rank&&rank<=3?`<span class="home-top">TOP${rank}</span>`:''}
   <span class="home-golden-tag">${esc(tag(r).slice(1))}</span><span class="home-golden-flag">${flag(r.country)}</span>
   <span class="home-golden-online"><span class="online-dot-live"></span>${roomOnline(r).online} online</span>
@@ -923,7 +959,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?18000:g.cost>=5000?10000:5200,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?12000:6000,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
  events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
@@ -1089,7 +1125,8 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
  const items=[
   ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`],
-           ['🐱','Send Sticker',`closeSeatMenu();toggleMicEmojiPanel(event,'${occ.userId}')`]]:[]),
+           ['🐱','Send Sticker',`closeSeatMenu();toggleMicEmojiPanel(event,'${occ.userId}')`],
+           ...(occ.userId!==me.id?[['🚩','Report ID',`closeSeatMenu();reportUser('${occ.userId}','${esc(occName).replace(/'/g,"\\'")}','${occ.displayId||''}')`]]:[])]:[]),
   ...(occ&&occ.userId!==me.id&&myRoomRank()>=2&&roomRankOfId(occ.userId)<myRoomRank()?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[]),
   [s.locked?'🔓':'🔒',s.locked?'Unlock mic':'Lock mic',"seatMenuDo('lock')"],
   [allLocked?'🔓':'🔐',allLocked?'Unlock all':'Lock all',"seatMenuDo('lockall')"],
@@ -2779,6 +2816,7 @@ window.openUserProfile=async(id)=>{
    ${room&&(room.seats||[]).some(x=>x.userId===u.id)?`<button class="gold" onclick="closeSheet();toggleMicEmojiPanel(null,'${u.id}')">🐱 Send Sticker</button>`:''}
    ${friend?`<button class="gold" onclick="closeSheet();openPrivateChat('${u.id}')">💬 Chat</button>`:''}
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
+   <button class="report-btn" onclick="reportUser('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">🚩 Report ID</button>
   </div>
   ${(()=>{const r=d.cpRel||{};
    if(r.isPartner)return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="sendCpGift('${u.id}','${esc(u.name).replace(/'/g,"\'")}')">💞 My CP Partner — Send CP Gift</button></div>`;
@@ -2848,6 +2886,74 @@ window.proposeCpById=async()=>{const v=($('cp-id')&&$('cp-id').value||'').trim()
 window.sendRelationship=async()=>{try{await post('/api/relationship',{displayId:$('rel-id').value,kind:$('rel-kind').value});toast('Sent');openRelationship();}catch(e){toast(e.message)}};
 window.reportIssue=async()=>{const text=await askSheet({title:'Report Issue',icon:'flag',hint:'Tell the Owner what went wrong. Your report goes straight to Sahil Khan.',label:'Describe the issue',placeholder:'Write the problem here…',multiline:true,okText:'Send Report'});if(!text||!text.trim())return;
  try{await post('/api/report',{text:text.trim()});toast('Report sent to Owner');}catch(e){toast(e.message)}};
+/* v102 Report ID with proof — 3 photos, 30s video, voice recording.
+   Auto-ban nahi: Owner proof dekh kar Accept (strike ban) ya Reject fake. */
+let _repPhotos=[],_repVideo=null,_repVoice=null,_repRec=null,_repTarget=null;
+function fileToDataUrl(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
+async function compressPhoto(f){const url=await fileToDataUrl(f);
+ return new Promise(res=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,900/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72));};
+  img.onerror=()=>res(url);img.src=url;});}
+window.reportUser=(userId,name,displayId)=>{_repPhotos=[];_repVideo=null;_repVoice=null;_repTarget={userId,name,displayId};
+ sheet(`<h2>🚩 Report ID — ${esc(name)} <span class="gold-id">ID ${esc(displayId||'')}</span></h2>
+ <p class="hint">Proof ke saath report Owner ko jayegi. Owner proof check karega — sahi proof par ID ban (30 min → 1 hour → permanent), fake report par ban nahi hoga.</p>
+ <label class="rep-label">Reason</label>
+ <select id="rep-reason"><option value="abuse">Gaali / badtameezi (chat)</option>
+ <option value="voice-abuse">Gaali / badtameezi (voice)</option>
+ <option value="other-app">Doosri app ka naam / screenshot / promo</option>
+ <option value="spam">Spam / link / number</option><option value="other">Other</option></select>
+ <label class="rep-label">Kya hua? Likhein</label>
+ <textarea id="rep-text" rows="3" placeholder="Bhai ye masla tha… room, time, kya kaha — sab likhein"></textarea>
+ <label class="rep-label">📷 Proof photos (max 3)</label>
+ <input type="file" id="rep-photos" accept="image/*" multiple onchange="repPhotosPicked(this)">
+ <div id="rep-photo-prev" class="rep-prev"></div>
+ <label class="rep-label">🎥 Proof video (max 30 second)</label>
+ <input type="file" id="rep-video" accept="video/*" onchange="repVideoPicked(this)">
+ <div id="rep-video-info" class="hint"></div>
+ <label class="rep-label">🎙️ Voice recording proof</label>
+ <div class="row"><button class="small gold" id="rep-rec-btn" onclick="repRecord()">● Record voice</button>
+ <span id="rep-voice-info" class="hint">Recording optional hai</span></div>
+ <button class="gold" style="width:100%;margin-top:12px" onclick="submitReport()">🚩 Send Report with Proof</button>`);};
+window.repPhotosPicked=async(inp)=>{const files=[...(inp.files||[])].slice(0,3);
+ if((inp.files||[]).length>3)toast('Sirf 3 photos — pehli 3 li gayi');
+ _repPhotos=[];for(const f of files)_repPhotos.push(await compressPhoto(f));
+ const p=$('rep-photo-prev');if(p)p.innerHTML=_repPhotos.map(x=>`<img src="${x}" alt="proof">`).join('');};
+window.repVideoPicked=async(inp)=>{const f=inp.files&&inp.files[0];_repVideo=null;const info=$('rep-video-info');
+ if(!f)return;
+ if(f.size>6.5*1024*1024){if(info)info.textContent='⚠️ Video boht bada hai — 30 second ki chhoti/compressed clip chunein';inp.value='';return;}
+ const url=URL.createObjectURL(f);const v=document.createElement('video');v.preload='metadata';v.src=url;
+ v.onloadedmetadata=async()=>{const dur=v.duration||0;URL.revokeObjectURL(url);
+  if(dur>30.5){if(info)info.textContent='⚠️ Video '+Math.round(dur)+' second hai — sirf 30 second tak allowed';inp.value='';return;}
+  _repVideo={data:await fileToDataUrl(f),duration:dur};
+  if(info)info.innerHTML='✅ Video proof ready — '+Math.round(dur)+' second';};
+ v.onerror=()=>{if(info)info.textContent='⚠️ Video read nahi hua — doosri clip try karein';};};
+window.repRecord=async()=>{const btn=$('rep-rec-btn'),info=$('rep-voice-info');
+ if(_repRec&&_repRec.state==='recording'){_repRec.stop();return;}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const chunks=[],t0=Date.now();_repRec=new MediaRecorder(stream);
+  _repRec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  _repRec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(chunks,{type:_repRec.mimeType||'audio/webm'});
+   _repVoice={data:await fileToDataUrl(blob),duration:(Date.now()-t0)/1000};
+   if(btn)btn.textContent='● Record voice';
+   if(info)info.textContent='✅ Voice proof ready — '+Math.round(_repVoice.duration)+' second';};
+  _repRec.start();if(btn)btn.textContent='■ Stop recording';
+  if(info)info.textContent='Recording… max 60 second';
+  setTimeout(()=>{if(_repRec&&_repRec.state==='recording')_repRec.stop();},60000);
+ }catch(e){toast('Mic permission chahiye voice proof ke liye');}};
+window.submitReport=async()=>{if(!_repTarget)return;
+ const text=($('rep-text')||{}).value||'';
+ if(!text.trim()&&!_repPhotos.length&&!_repVideo&&!_repVoice)
+  return toast('Reason likhein ya proof lagayein');
+ try{await post('/api/report',{targetId:_repTarget.userId,reason:($('rep-reason')||{}).value||'abuse',
+   text:text.trim(),photos:_repPhotos,video:_repVideo,voice:_repVoice,roomId:(room&&room.id)||''});
+  closeSheet();toast('🚩 Report proof ke saath Owner ko gaya');
+ }catch(e){toast(e.message)}};
+window.decideReport=async(id,decision)=>{try{const d=await post('/api/owner/report/decide',{id,decision},window._oh);
+ toast(decision==='accept'?('✅ Report accept — ID ban '+(d.permanent?'PERMANENT':d.mins+' minute')+' (strike '+d.strikes+')')
+  :'❌ Fake report reject — ban nahi laga (reporter fake count '+d.fakeReports+')');
+ openOwner();}catch(e){toast(e.message)}};
 window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value,bio:$('p-bio')?$('p-bio').value:me.bio})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
 window.followUser=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;renderProfile();}catch(e){toast(e.message)}};
 window.logout=async()=>{stopRtc(true);try{await post('/api/presence',{online:false});}catch(_){}stopPresence();try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;dmUnread=0;view='home';render();};
@@ -2948,8 +3054,18 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <h3 class="shine">Users (block / coins)</h3>${d.users.map(u=>`<p class="hint">${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span>${u.vip?` <b>VIP${u.vip}</b>`:''}${u.svip?` <b>SVIP${u.svip}</b>`:''}${(u.vipGrant&&u.vipGrant.permanent)||(u.svipGrant&&u.svipGrant.permanent)?' 👑 Permanent':''}
   ${u.blocked?icon('lock','ic sm'):''} <button class="small" onclick="ownerUser('${u.id}','${u.blocked?'unblock':'block'}')">${u.blocked?'Unblock':'Block'}</button>
   <button class="small" onclick="ownerUser('${u.id}','coins')">+10k coins</button></p>`).join('')}
- <h3 class="shine">Reports</h3>${d.reports.map(r=>`<p class="hint">${esc(r.name)}: ${esc(r.text)} • ${esc(r.status)}
-  ${r.status==='open'?`<button class="small" onclick="resolveReport('${r.id}')">Resolve</button>`:''}</p>`).join('')||'<p class="hint">None</p>'}`);
+ <h3 class="shine">🚩 Reports — proof inbox</h3>${d.reports.map(r=>`<div class="rep-card">
+  <p class="hint"><b>${esc(r.name)}</b> <span class="gold-id">ID ${esc(r.displayId||'')}</span>
+  ${r.targetId?`→ report <b>${esc(r.targetName||'')}</b> <span class="gold-id">ID ${esc(r.targetDisplayId||'')}</span>`:''}
+  • ${esc(r.reason||'')} • <b>${esc(r.status)}</b> • ${r.at?new Date(r.at).toLocaleString():''}</p>
+  ${r.text?`<p class="hint">${esc(r.text)}</p>`:''}
+  ${(r.photos&&r.photos.length)?`<div class="rep-prev">${r.photos.map(x=>`<img src="${x}" alt="proof photo" loading="lazy">`).join('')}</div>`:''}
+  ${r.video&&r.video.data?`<video class="rep-media" src="${r.video.data}" controls playsinline preload="metadata"></video><p class="hint">🎥 Video proof ${r.video.duration||''}s</p>`:''}
+  ${r.voice&&r.voice.data?`<audio class="rep-media" src="${r.voice.data}" controls preload="metadata"></audio><p class="hint">🎙️ Voice proof ${r.voice.duration||''}s</p>`:''}
+  ${r.status==='open'?(r.targetId?`<div class="row"><button class="small gold" onclick="decideReport('${r.id}','accept')">✅ Accept — ban ID</button>
+   <button class="small" onclick="decideReport('${r.id}','reject')">❌ Reject fake — no ban</button></div>`
+   :`<button class="small" onclick="resolveReport('${r.id}')">Resolve</button>`):''}
+ </div>`).join('')||'<p class="hint">None</p>'}`);
  }catch(e){localStorage.removeItem('sk_owner');toast(e.message);}};
 window.saveOwner=async()=>{const s=window._osettings;
  s.announcement=$('o-ann').value;s.banner=$('o-banner').value;

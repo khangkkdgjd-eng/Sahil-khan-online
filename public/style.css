@@ -3140,3 +3140,34 @@ body:has(.room-wrap) .toast{bottom:132px}
 .dock-photo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;font-size:18px;flex:none}
 .chat-img-wrap{display:block;margin-top:4px}.chat-img{max-width:210px;max-height:210px;border-radius:12px;border:1px solid rgba(255,215,0,.45)}
 .chat-report{background:none;border:0;cursor:pointer;font-size:12px;opacity:.75;padding:0 2px}
+/* v102 professional soft smooth anti-lag polish (no cartoon):
+   softer gradients/radius/shadows, GPU transform-only motion,
+   cheaper blur, smooth scrolling, offscreen cards skipped. */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.card,.item,.room-card,.home-golden,.sheet,.rep-card{border-radius:20px;box-shadow:0 6px 22px rgba(20,4,44,.28)}
+button{transition:transform .16s ease,opacity .16s ease}
+button:active{transform:scale(.97)}
+.sheet{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#app,.wrap{overscroll-behavior-y:contain}
+.home-golden,.item,.lb-row,.gift-record-row{content-visibility:auto;contain-intrinsic-size:auto 120px}
+img{image-rendering:auto}
+.fx-sub,.fx-close{backdrop-filter:blur(3px)}
+.fx-rays{opacity:.1}
+.fx-sparkles span{box-shadow:none}
+@media(max-width:480px){.fx-sparkles span:nth-child(n+15){display:none}}
+/* v102 report proof */
+.rep-label{display:block;margin:12px 0 5px;font-weight:900;color:#ffe9a8;font-size:13.5px}
+.rep-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rep-prev img{width:92px;height:92px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(255,215,0,.55)}
+.rep-card{padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,215,0,.28)}
+.rep-media{width:100%;max-height:300px;border-radius:14px;margin-top:8px;background:#000}
+.report-btn{color:#fca5a5}
+#rep-text{width:100%;box-sizing:border-box}
+/* v102 gift fx progress + skip */
+.fx-progress{display:block;width:min(72vw,340px);height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:4px}
+.fx-progress i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ffd700,#fff3b0);transform-origin:left;animation:fxProg linear forwards}
+@keyframes fxProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fx-skip{pointer-events:auto;padding:7px 20px;border-radius:999px;border:1.5px solid rgba(255,215,0,.8);background:rgba(15,4,36,.62);color:#ffe9a8;font-weight:900;font-size:13.5px}
+.fx-banner .fx-skip{margin-top:2px}
+@media(prefers-reduced-motion:reduce){.fx-progress i{animation:none}html{scroll-behavior:auto}}
