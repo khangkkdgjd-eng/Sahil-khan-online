@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=121;
+const BUILD_VERSION=122;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -841,6 +841,7 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
  st.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
   <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep</b></button>
+  <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
   <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Exit</b></button>
  </div></div>`);};
 window.closeRoomMenu=()=>{const o=document.querySelector('.room-menu-backdrop');if(o)o.remove();};
@@ -1066,7 +1067,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  return `<div class="seat ${s.userId?'taken':''} ${s.locked&&!s.userId?'locked-seat':''} ${s.userId&&s.mic?'micon':''}" data-seat="${s.n}" onclick="seatTap(${s.n})">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
- <div class="seat-name">${m?esc(m.name)+' <span class="seat-flame">🔥</span>':s.n}</div>
+ <div class="seat-name">${m?esc(m.name)+' <span class="seat-flame">🔥</span>'+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n}</div>
  </div>`;}
 function seatsHtml(){return room.seats.map(seatHtml).join('');}
 
@@ -1159,6 +1160,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   <div class="pro-room-sub">
     <span class="pro-no">${icon('crown','ic sm gold-ic')} <span id="room-no">${room.rank?'NO.'+room.rank:'NO.30+'}</span></span>
     <span class="pro-audience" title="Tap to see room members" onclick="openRoomMembers()" style="cursor:pointer"><span class="pro-aud-av">${avatarHtml(host,'avatar pro-aud-img')}<i>${icon('crown','ic sm gold-ic')}</i></span><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${roomOnline(room).total} inside</small></span>
+    <button class="pro-admins" onclick="openRoomAdmins()" title="Admin / Super Admin — Owner bana sakta hai">🛡️ Admins</button>
   </div>
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="setTimeout(()=>ytVolume(window._ytVol,true),500)"></iframe>`:`<div class="yt-empty"><span class="yt-cam">🎬</span></div>`}
@@ -1237,6 +1239,9 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
            ['🐱','Send Sticker',`closeSeatMenu();toggleMicEmojiPanel(event,'${occ.userId}')`],
            ...(occ.userId!==me.id?[['🚩','Report ID',`closeSeatMenu();reportUser('${occ.userId}','${esc(occName).replace(/'/g,"\\'")}','${occ.displayId||''}')`]]:[])]:[]),
   ...(occ&&occ.userId!==me.id&&myRoomRank()>=2&&roomRankOfId(occ.userId)<myRoomRank()?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[]),
+  ...(occ&&occ.userId!==me.id&&(room.ownerId===me.id||me.role==='owner')&&roomRoleOfId(occ.userId)!=='owner'?[
+    roomRoleOfId(occ.userId)==='admin'?['🛡️','Remove Admin',`closeSeatMenu();setRoomRole('${occ.userId}','none')`]:['🛡️','Make Admin',`closeSeatMenu();setRoomRole('${occ.userId}','admin')`],
+    roomRoleOfId(occ.userId)==='super'?['⭐','Remove Super Admin',`closeSeatMenu();setRoomRole('${occ.userId}','none')`]:['⭐','Make Super Admin',`closeSeatMenu();setRoomRole('${occ.userId}','super')`]]:[]),
   [s.locked?'🔓':'🔒',s.locked?'Unlock mic':'Lock mic',"seatMenuDo('lock')"],
   [allLocked?'🔓':'🔐',allLocked?'Unlock all':'Lock all',"seatMenuDo('lockall')"],
   ['⬆️','Up mic',"seatMenuDo('up')"],
@@ -1335,8 +1340,15 @@ async function ensureMic(force){
  window._micError=null;
  micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';
   tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())refreshMic();}};
-  tr.onmute=()=>{window._micMutedAt=Date.now();setTimeout(()=>{if(myMicOn()&&tr.muted&&tr.readyState==='live')refreshMic();},1800);};
-  tr.onunmute=()=>{window._micMutedAt=0;if(myMicOn()){syncRtc();startRelayCapture();}};});
+  tr.onmute=()=>{window._micMutedAt=Date.now();
+   /* v122 audio interruption (WhatsApp call/voice, phone call): doosri app
+      ne mic le liya — yahan foran auto-mute, relay band, seat waisi hi.
+      Mic wapas milte hi (onunmute) voice khud dobara live. */
+   window._audioInterrupted=true;try{tr.enabled=false;}catch(_){}try{stopRelayCapture();}catch(_){}
+   if(!document.hidden&&myMicOn())toast('Doosri app ne mic liya — yahan auto-mute 🔇 mic wapas milte hi voice live hogi');};
+  tr.onunmute=()=>{window._micMutedAt=0;window._audioInterrupted=false;
+   if(myMicOn()){try{tr.enabled=true;}catch(_){}syncRtc();startRelayCapture();
+    if(!document.hidden)toast('Mic wapas mil gaya — voice live hai 🎤');}};});
  startRtcLevels();if(myMicOn()&&relayNeeded())startRelayCapture();return micStream;})();
  try{return await micPromise;}finally{micPromise=null;}}
 let _micRefreshing=false;
@@ -1517,11 +1529,11 @@ function startVoiceWatchdog(){if(_voiceWatchdog)return;
   if(!events||events.readyState===2||(window._eventsRoomId===room.id&&t-(window._lastEventAt||0)>15000)){
    if(t-(window._eventsReconnectAt||0)>5000){window._eventsReconnectAt=t;connectRoomEvents(room.id);}}
   /* AudioContext suspended/interrupted (call, screen, WebView) = resume */
-  if(rtcCtx&&rtcCtx.state!=='running')rtcCtx.resume().catch(()=>{});
+  if(rtcCtx&&rtcCtx.state!=='running'&&!window._audioInterrupted)rtcCtx.resume().catch(()=>{});
   /* mic track mara/mute atka */
   const _mt=micStream&&micStream.getAudioTracks()[0];
   if(myMicOn()&&(!_mt||_mt.readyState!=='live')){if(t-(window._micRetryAt||0)>5000){window._micRetryAt=t;ensureMic(true).then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}}
-  else if(myMicOn()&&_mt&&_mt.muted&&t-(window._micMutedAt||t)>2500)refreshMic();
+  else if(myMicOn()&&_mt&&_mt.muted&&t-(window._micMutedAt||t)>2500&&!document.hidden)refreshMic(); /* hidden+muted = WhatsApp/call ne mic liya hoga, refresh se ladna nahi — wapas aane/onunmute par live */
   /* relay capture mara (ScriptProcessor band) = restart, phir bhi na chale to mic refresh */
   if(myMicOn()&&relayNeeded()){
    if(!relayNode)startRelayCapture();
@@ -3441,7 +3453,7 @@ let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
 function updateDmBadge(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);const b=$('dm-nav-badge');if(b){b.hidden=!total;b.textContent=total>99?'99+':total;}}
-async function dmHeartbeat(){if(!me||(document.hidden&&!room))return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;
+async function dmHeartbeat(){if(!me||(document.hidden&&!room))return;try{const d=await post('/api/presence',{away:!!document.hidden});dmUnread=d.unread||0;
  cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();
  if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
@@ -3457,7 +3469,7 @@ function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInt
    (privacy) — track pause rehta hai, seat par "Mic on" waisa hi dikhta hai.
    Gallery/camera picker aur mic-permission popup par kuch nahi hota.
    Exit button / Logout phir bhi foran leave hai. */
-const AWAY_GRACE_MS=5*60*1000;
+const AWAY_GRACE_MS=30*60*1000; /* v122 Koni: WhatsApp/minimize par ID seat par hi padi rahe */
 let _filePickAt=0,_awayAt=0;
 document.addEventListener('click',e=>{if(e.target&&e.target.matches&&e.target.matches('input[type=file]'))_filePickAt=Date.now();},true);
 function beaconPost(p,b){try{const tok=localStorage.getItem('sk_token');
