@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=112;
+const BUILD_VERSION=113;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2206,8 +2206,8 @@ let payMethod='easypaisa';
 window.selChannel=(m,el)=>{payMethod=m;const h=$('pay-method');if(h)h.value=m;
  document.querySelectorAll('.channel-card').forEach(x=>x.classList.toggle('sel',x===el));
  const c=(window._payChannels||[]).find(x=>x[0]===m),d=$('pay-account-detail');
- if(d&&c)d.innerHTML=`<span><b>${esc(c[1])}</b><small>${esc(c[3]||'Owner account number jald add hoga')}${c[4]?' • '+esc(c[4]):''}</small></span>
-  <button class="copy-pay-btn" onclick="copyPayAccount()">Copy</button>`;};
+ if(d&&c){const amt=window._selPackPrice; d.innerHTML=`<span><b>${esc(c[1])} — Owner Number</b><small class="rc-owner-num">${esc(c[3]||'Owner account number jald add hoga')}${c[4]?' • '+esc(c[4]):''}</small><small id="rc-amount">${amt?'Amount: Rs '+Number(amt).toLocaleString():'Pehle pack chunein — amount yahan ayega'}</small></span>
+  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button>`;}};
 
 /* ===== v36 Diamond exchange (screenshot) + owner targets 25k/50k ===== */
 function diaTargets(s){const t=(s.diamond&&s.diamond.targets)||[];
@@ -2289,15 +2289,19 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
   <button onclick="walletHistory()" aria-label="Recharge history">▤</button></span></div>
  <div class="rewards-banner"><span class="rewards-txt"><b>Recharge Rewards</b>
   <small>${maxBonus?'Bigger packs give up to +'+maxBonus.toLocaleString()+' bonus coins':'Bonus coins on selected packs'}</small></span></div>
+ <div class="rc-step"><span class="rc-step-n">1</span><b>Pack aur channel chunein</b></div>
  <h3 class="recharge-h"><span class="recharge-h-ic">▭</span> Recharge Channels
   <span class="recharge-country">◎ Pakistan <i>▾</i></span></h3>
  <div class="channel-grid">${channels.map(([m,name,col,num,title])=>`
   <button class="channel-card ${payMethod===m?'sel':''}" onclick="selChannel('${m}',this)" aria-label="${name}">
    ${payLogo(m)}<b>${name}</b>
    <small>${esc(num||'Owner will add')}</small>${title?`<small>${esc(title)}</small>`:''}</button>`).join('')}</div>
- <div id="pay-account-detail" class="pay-account-detail"><span><b>${esc(selCh[1])}</b>
-  <small>${esc(selCh[3]||'Owner account number jald add hoga')}${selCh[4]?' • '+esc(selCh[4]):''}</small></span>
-  <button class="copy-pay-btn" onclick="copyPayAccount()">Copy</button></div>
+ <div class="rc-step"><span class="rc-step-n">2</span><b>Owner number copy karke pay karein</b></div>
+ <div id="pay-account-detail" class="pay-account-detail rc-copy-box"><span><b>${esc(selCh[1])} — Owner Number</b>
+  <small class="rc-owner-num">${esc(selCh[3]||'Owner account number jald add hoga')}${selCh[4]?' • '+esc(selCh[4]):''}</small>
+  <small id="rc-amount">${selPackId?'Amount: Rs '+Number((s.coinPacks.find(p=>p.id===selPackId)||{}).price||0).toLocaleString():'Pehle pack chunein — amount yahan ayega'}</small></span>
+  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button></div>
+ <p class="recharge-note">Number copy karke Easypaisa / JazzCash / UPaisa app se itne paisay bhejein.</p>
  <input type="hidden" id="pay-method" value="${payMethod}">
  <h3 class="recharge-h"><span class="recharge-h-ic">🪙</span> Recharge Amounts</h3>
  <div class="pack-grid">${s.coinPacks.map(p=>`
@@ -2306,24 +2310,34 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
    <span class="pack-amount"><i class="gold-star-coin">★</i><b>${p.coins.toLocaleString()}</b></span>
    ${p.bonus?`<small class="pack-total">Total ${(p.coins+p.bonus).toLocaleString()} coins</small>`:''}
    <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
- <input class="recharge-input" id="pay-sender" placeholder="Your sender number">
- <input class="recharge-input" id="pay-txn" placeholder="Transaction ID (after paying)">
- <button class="recharge-btn" onclick="submitRecharge()">Recharge</button>
- <p class="recharge-note">Pay to the Owner account above, then submit. Coins come after Owner approval.<br>
+ <div class="rc-step"><span class="rc-step-n">3</span><b>Screenshot ya Transaction ID bhejein</b></div>
+ <label class="rc-shot-btn">📸 Payment Screenshot Chunein<input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
+ <div id="rc-shot-preview"></div>
+ <input class="recharge-input" id="pay-txn" placeholder="OR Transaction ID (screenshot na ho to)">
+ <input class="recharge-input" id="pay-sender" placeholder="Your sender number (optional)" value="${esc(localStorage.getItem('sk_sender_number')||'')}">
+ <button class="recharge-btn" onclick="submitRecharge()">✅ Submit — Coins Mangwayein</button>
+ <p class="recharge-note">Owner screenshot / txn check karke Approve karega, coins foran ID par aa jayenge.<br>
  Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
  <h3 class="recharge-h" id="my-recharges">My recharges</h3>
  ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}<br><small>txn ${esc(r.txn||'')} • ${r.at?new Date(r.at).toLocaleString():''}</small></span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
  </section></div>${nav()}`;}
-let selPackId=null;window.selPack=(id,el)=>{selPackId=id;
- document.querySelectorAll('.pack').forEach(x=>x.classList.toggle('sel',x===el));};
+let selPackId=null;window._selPackPrice=0;window.selPack=(id,el)=>{selPackId=id;
+ document.querySelectorAll('.pack').forEach(x=>x.classList.toggle('sel',x===el));
+ const p=(cat.settings.coinPacks||[]).find(x=>x.id===id);window._selPackPrice=p?p.price:0;
+ const a=$('rc-amount');if(a&&p)a.textContent='Amount: Rs '+Number(p.price).toLocaleString()+' bhejein';};
+let _rcShot='';
+window.pickRechargeShot=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;
+ try{_rcShot=await compressPhoto(f);const pv=$('rc-shot-preview');
+  if(pv)pv.innerHTML='<img class="rc-shot-img" src="'+_rcShot+'" alt="Payment screenshot"><p class="recharge-note">✅ Screenshot lag gaya</p>';}
+ catch(_){toast('Screenshot nahi laga — dobara chunein');}};
 let _rechargeBusy=false;
-window.submitRecharge=async()=>{if(_rechargeBusy)return;if(!selPackId)return toast('Choose a coin pack first');
- if(!$('pay-sender').value.trim())return toast('Write your sender number');
- if(!$('pay-txn').value.trim())return toast('Write the transaction ID after paying');
+window.submitRecharge=async()=>{if(_rechargeBusy)return;if(!selPackId)return toast('Step 1: pehle coin pack chunein');
+ if(!_rcShot&&!$('pay-txn').value.trim())return toast('Step 3: payment screenshot ya transaction ID dein');
+ const sender=$('pay-sender').value.trim();if(sender)localStorage.setItem('sk_sender_number',sender);
  _rechargeBusy=true;const btn=document.querySelector('.recharge-btn');if(btn){btn.disabled=true;btn.textContent='Sending…';}
- try{const d=await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender:$('pay-sender').value.trim(),txn:$('pay-txn').value.trim()});
- toast('✅ Recharge request Owner ko gaya — approval par 🪙 '+(d.recharge?d.recharge.coins.toLocaleString():'')+' coins milenge');renderWallet();}
- catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='Recharge';}}_rechargeBusy=false;};
+ try{const d=await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender,txn:$('pay-txn').value.trim(),screenshot:_rcShot});
+ _rcShot='';toast('✅ Recharge request Owner ko gaya — approval par 🪙 '+(d.recharge?d.recharge.coins.toLocaleString():'')+' coins milenge');renderWallet();}
+ catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='✅ Submit — Coins Mangwayein';}}_rechargeBusy=false;};
 window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;toast('Diamonds golds mein exchange ho gaye ✓');renderWallet();}
  catch(e){toast(e.message)}};
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
@@ -3220,6 +3234,7 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
   <p class="hint"><b>${esc(r.name||'')}</b> <span class="gold-id">ID ${esc(r.displayId||'')}</span> • <b class="st-${esc(r.status)}">${esc(r.status)}</b></p>
   <p class="hint">🪙 <b>${Number(r.coins||0).toLocaleString()} coins</b>${r.packBonus?' (pack '+Number(r.packCoins||0).toLocaleString()+' + bonus '+Number(r.packBonus).toLocaleString()+')':''} • <b>Rs ${Number(r.price||0).toLocaleString()}</b> • ${esc(r.method)}</p>
   <p class="hint">Sender number: <b>${esc(r.sender||'—')}</b> • Txn ID: <b>${esc(r.txn||'—')}</b></p>
+  ${r.screenshot?`<p class="hint">📸 Payment screenshot proof:</p><img class="rc-proof-img" src="${r.screenshot}" alt="Payment proof" onclick="window.open(this.src)">`:''}
   <p class="hint">${r.at?new Date(r.at).toLocaleString():''}</p>
   ${r.status==='pending'?`<div class="row"><button class="small gold" onclick="decideRecharge('${r.id}',true)">✅ Approve — coins bhejo</button>
   <button class="small" onclick="decideRecharge('${r.id}',false)">❌ Reject</button></div>`:''}
