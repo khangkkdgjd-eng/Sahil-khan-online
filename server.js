@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=117; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=118; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -849,8 +849,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const t=db.users.find(x=>x.id===key||x.displayId===key);
    if(!t)return send(res,404,{error:'Member not found'});
    const gifts=db.gifts.filter(g=>g.toId===t.id||g.fromId===t.id);
+   const gwTotals={recCoins:gifts.filter(g=>g.toId===t.id).reduce((a,g)=>a+(g.cost||0),0),sentCoins:gifts.filter(g=>g.fromId===t.id).reduce((a,g)=>a+(g.cost||0),0),recCount:gifts.filter(g=>g.toId===t.id).length,sentCount:gifts.filter(g=>g.fromId===t.id).length};
    return send(res,200,{user:pub(t),isMe:!!(u&&u.id===t.id),
-    gifts:gifts.slice(-2000).reverse().map(giftView),giftTotalTypes:GIFTS.length,
+    gifts:gifts.slice(-400).reverse().map(giftView),gwTotals,giftTotalTypes:GIFTS.length,
     relation:u&&u.id!==t.id?relationOf(u,t):null,
     cpRel:u&&u.id!==t.id?{isPartner:!!(cpBondOf(u.id)&&cpPartnerId(cpBondOf(u.id),u.id)===t.id),
      iHaveCp:!!cpBondOf(u.id),theyHaveCp:!!cpBondOf(t.id),
@@ -920,7 +921,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    if(type==='gift')saveNow();else save(); /* gift XP/level foran disk par — restart par bhi level waisa hi */
    return send(res,200,{message:msg,user:pub(u),relation:rel,intimacy:dmIntimacy(u.id,t.id),levelUp:giftLevelUp,cp:msg.cp||null});}
   if(p==='/api/moments'&&req.method==='GET'){const mine=u?db.gifts.filter(g=>g.fromId===u.id||g.toId===u.id):db.gifts.slice(-200);
-   return send(res,200,{gifts:mine.slice(-2000).reverse().map(giftView),giftTotalTypes:GIFTS.length,
+   const gwTotals=u?{recCoins:mine.filter(g=>g.toId===u.id).reduce((a,g)=>a+(g.cost||0),0),sentCoins:mine.filter(g=>g.fromId===u.id).reduce((a,g)=>a+(g.cost||0),0),recCount:mine.filter(g=>g.toId===u.id).length,sentCount:mine.filter(g=>g.fromId===u.id).length}:null;
+   return send(res,200,{gifts:mine.slice(-400).reverse().map(giftView),gwTotals,giftTotalTypes:GIFTS.length,
    posts:(db.posts||[]).slice(-50).reverse().map(x=>({...x,likes:(x.likedBy||[]).length,likedByMe:!!(u&&(x.likedBy||[]).includes(u.id))})),
    reports:u?db.reports.filter(r=>r.userId===u.id).slice(-10).reverse():[]});}
   if(p==='/api/moments/post'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
@@ -1315,8 +1317,8 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    const r={id:id(),userId:u.id,displayId:u.displayId,name:u.name,packId:pack.id,packCoins:pack.coins,packBonus:pack.bonus||0,coins:pack.coins+(pack.bonus||0),price:pack.price,
     method:b.method,sender:clean(b.sender,40),txn:clean(b.txn,60),screenshot:shot,status:'pending',at:now()};
    db.recharges.push(r);db.audit=db.audit||[];db.audit.unshift({action:'recharge-request ID '+u.displayId+' '+u.name+' Rs '+r.price+' '+r.method+' txn '+r.txn,at:now(),kind:'recharge',to:u.displayId});
-   saveNow();return send(res,200,{ok:true,recharge:r,message:'Recharge request Owner ko gaya — approval par coins milenge'});}
-  if(p==='/api/recharge/mine')return send(res,200,{recharges:u?db.recharges.filter(r=>r.userId===u.id).slice(-20).reverse():[]});
+   saveNow();return send(res,200,{ok:true,recharge:{...r,screenshot:undefined,hasScreenshot:!!r.screenshot},message:'Recharge request Owner ko gaya — approval par coins milenge'});}
+  if(p==='/api/recharge/mine')return send(res,200,{recharges:u?db.recharges.filter(r=>r.userId===u.id).slice(-20).reverse().map(r=>({...r,screenshot:undefined,hasScreenshot:!!r.screenshot})):[]});
   if(p==='/api/diamond/exchange'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    const d=db.settings.diamond;if(!d.enabled)return send(res,403,{error:'Diamond exchange is OFF — Owner decides'});
    const b=await readBody(req),amt=parseInt(b.amount,10)||0;
