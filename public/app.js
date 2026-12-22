@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=126;
+const BUILD_VERSION=127;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1043,7 +1043,7 @@ function connectRoomEvents(id){
  if(events){try{events.close();}catch(_){}}events=new EventSource(`/api/rooms/${id}/events`);window._eventsRoomId=id;window._lastEventAt=Date.now();const _ev=events;const _touch=()=>{if(events===_ev)window._lastEventAt=Date.now();};
  _ev.addEventListener('ping',e=>{_touch();try{const d=JSON.parse(e.data||'{}');maybeAutoUpdate(d.build!=null?d.build:d.version);}catch(_){}});
  _ev.addEventListener('rtc',e=>{_touch();try{handleRtc(JSON.parse(e.data));}catch(_){}});
-  _ev.addEventListener('voice',e=>{_touch();try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
+  _ev.addEventListener('voice',e=>{_touch();try{queueRelayVoice(JSON.parse(e.data));}catch(_){}});
  _ev.addEventListener('room',e=>{_touch();const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  _ev.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
@@ -1330,7 +1330,7 @@ async function ensureMic(force){
  window._micAskAt=Date.now(); /* permission popup minimize nahi hai */
  micPromise=(async()=>{
  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{
-  echoCancellation:true,noiseSuppression:true,autoGainControl:true,
+  echoCancellation:true,noiseSuppression:false,autoGainControl:true, /* v127: Android noiseSuppression halki awaz kaat-kaat kar deta tha — band; echo cancel + AGC on */
   sampleRate:{ideal:48000},channelCount:{ideal:1}},video:false});}
  catch(e1){ /* kuch WebView fancy settings reject kar dete hain — saada mic try karo */
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});}
@@ -1362,7 +1362,7 @@ async function refreshMic(){
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
   const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr|minptime|ptime)=/.test(x));
-  return 'a=fmtp:'+pt+' '+[...keep,'stereo=0','maxaveragebitrate=48000','useinbandfec=1','usedtx=0','cbr=0','minptime=20' /* v123: 48kbps + DTX off — patli/kati awaz nahi, full voice */].join(';');});}
+  return 'a=fmtp:'+pt+' '+[...keep,'stereo=0','maxaveragebitrate=36000','useinbandfec=1','usedtx=0','cbr=0','minptime=20','ptime=20' /* v127: 36kbps cap + FEC + DTX off — clear voice, uplink par bojh kam (double-send congestion se atak hoti thi) */].join(';');});}
 function rtcAnalyser(stream){try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   const src=rtcCtx.createMediaStreamSource(stream),an=rtcCtx.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.55;
@@ -1393,7 +1393,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
     rtcClosePeer(pid,false);syncRtc();continue;}
    if(e.pc&&_cs!=='connected')rtcNudge(pid,e);
    const _rl=analyserLevel(e.analyser);
-   if(_rl>.03&&e.audio&&!e.audio.paused)e.audibleAt=Date.now();
+   if(_rl>.03&&e.audio&&!e.audio.paused){e.audibleAt=Date.now();e.suppressUntil=Date.now()+6000;} /* v127 sticky: WebRTC sunai de to relay duplicate kuch der band rakho, path flap nahi */
    /* WebRTC se asal awaz aa rahi hai ya nahi — inbound bytes se pata chalta hai.
       Sirf 'connected' dekh kar relay band karne se one-way voice hoti thi:
       connection juda hota tha magar ek taraf ka track khamosh rehta tha. */
@@ -1403,7 +1403,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
      /* Sender ko batao: tumhari WebRTC awaz mujhe asal mein aa rahi hai —
         tab sender relay double-send band kar sakta hai. Bina is confirm ke
         relay chalta rehta hai, one-way voice wala bug wapas nahi aayega. */
-     if(e.audibleAt&&Date.now()-e.audibleAt<5000&&Date.now()-(e.heardSentAt||0)>4000){
+     if(e.audibleAt&&Date.now()-e.audibleAt<5000&&Date.now()-(e.heardSentAt||0)>2500){
       e.heardSentAt=Date.now();rtcSignal(pid,'heard',{ok:true});}}).catch(()=>{});
     if(e.audio&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
    const _lt=micStream&&micStream.getAudioTracks()[0];
@@ -1443,7 +1443,7 @@ function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
  e.pc=pc;e.audio=audio;
  const tr=pc.addTransceiver('audio',{direction:'sendrecv'});e.sender=tr.sender;
  try{const p=e.sender.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];
-  p.encodings[0].maxBitrate=40000;p.encodings[0].priority='high';p.encodings[0].networkPriority='high';await e.sender.setParameters(p);}catch(_){}
+  p.encodings[0].maxBitrate=32000;p.encodings[0].priority='high';p.encodings[0].networkPriority='high';await e.sender.setParameters(p);}catch(_){}
  const localTrack=micStream&&micStream.getAudioTracks()[0];
  if(localTrack){try{await e.sender.replaceTrack(localTrack);}catch(_){}}
  pc.ontrack=ev=>{const stream=ev.streams&&ev.streams[0]?ev.streams[0]:new MediaStream([ev.track]);
@@ -1479,6 +1479,11 @@ async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')r
     if(localTrack&&e.pc.signalingState==='stable'){if(e.initiator)rtcMakeOffer(pid,e);else rtcSignal(pid,'hello',null);}}
    if(e.initiator&&e.pc.signalingState==='stable'&&!e.pc.localDescription)rtcMakeOffer(pid,e);
    else rtcNudge(pid,e);}
+  /* v127 mesh uplink: har peer alag upload stream hai — zyada log hon to
+     per-peer bitrate ghatao warna apni hi awaz uplink congestion se atke */
+  const _br=others.length>6?20000:others.length>3?24000:32000;
+  for(const e of rtcPeers.values()){if(e.sender&&e._br!==_br){e._br=_br;
+   try{const pp=e.sender.getParameters();if(pp.encodings&&pp.encodings[0]){pp.encodings[0].maxBitrate=_br;e.sender.setParameters(pp).catch(()=>{});}}catch(_){}}}
   startRtcLevels();
  }catch(_){}finally{rtcSyncBusy=false;if(rtcSyncAgain){rtcSyncAgain=false;syncRtc();}}}
 async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)return;
@@ -1562,7 +1567,7 @@ function startVoiceWatchdog(){if(_voiceWatchdog)return;
    backlog bane to purani awaz chhod kar live rehta hai, aur sunne wali
    taraf adaptive jitter buffer + soft filter/compressor hai taake awaz
    naram, saaf aur bina kate aaye. */
-let relayNode=null,relaySrc=null,relayStream=null,relayPcm=[],relaySeq=0,relaySending=false,relayLastProcessAt=0,relayStartedAt=0;
+let relayNode=null,relaySrc=null,relayStream=null,relayPcm=[],relaySeq=0,relayLastProcessAt=0,relayStartedAt=0;
 const relaySid=Math.random().toString(36).slice(2,10);
 let relayRate=16000,relayRtt=0,relaySlowHits=0,relayFastHits=0,relaySpeechUntil=0,relayNoise=0.004,relayGain=1,relayHp=0,relayHpPrev=0;
 const relayPlay={}; // fromId -> {next,jitter,seq,chain}
@@ -1599,35 +1604,60 @@ function relayNeeded(){ /* v106: relay HAMESHA on jab koi sunne wala ho.
    awaz asal mein sunai de rahi ho (level proof). */
  if(!room||!me)return false;
  return (room.members||[]).some(m=>m.userId&&m.userId!==me.id);}
-function relayAdapt(rtt){ /* net ki asal speed dekh kar rate badlo */
+function relaySendPaused(){ /* v127: sab sunne walon ne confirm kiya ke WebRTC awaz
+   asal mein sunai de rahi hai (level proof 'heard') to relay double-send band —
+   uplink aadha khali, apni awaz congestion se nahi atke gi. Ek bhi listener
+   bina confirm ke ho to relay chalta rehta hai (one-way wala bug nahi). */
+ if(!room||!me)return false;
+ const others=(room.members||[]).filter(m=>m.userId&&m.userId!==me.id);
+ if(!others.length)return false;
+ const t=Date.now();
+ return others.every(m=>{const e=rtcPeers.get(m.userId);
+  return e&&e.pc&&e.pc.connectionState==='connected'&&e.heardAt&&t-e.heardAt<6500;});}
+function relaySetRate(nr){ /* rate badlo magar buffered awaz phenko mat — purana
+   buffer purani rate par bhej kar switch karo (pehle relayPcm=[] se tukda gayab hota tha) */
+ if(nr===relayRate)return;
+ if(relayPcm.length>=relayRate*0.04&&Date.now()<relaySpeechUntil&&!relaySendPaused())
+  sendRelayChunk(relayPcm.splice(0,relayPcm.length),relayRate);
+ relayPcm=[];relayRate=nr;relaySlowHits=0;relayFastHits=0;}
+function relayAdapt(rtt){ /* net + queue dekh kar rate ladder 16k->12k->8k.
+   Queue lambi = uplink peeche hai, foran halka karo warna cap par awaz kat-ti hai */
  relayRtt=relayRtt?relayRtt*.7+rtt*.3:rtt;
- if(relayRtt>950||relayPcm.length>relayRate*0.9){relaySlowHits++;relayFastHits=0;}
- else if(relayRtt<320){relayFastHits++;relaySlowHits=0;}
- if(relayRate===16000&&relaySlowHits>=3){relayRate=8000;relayPcm=[];relaySlowHits=0;}
- else if(relayRate===8000&&relayFastHits>=5){relayRate=16000;relayPcm=[];relayFastHits=0;}}
-function relayFlush(){
- if(relaySending||!room)return;
- const minChunk=relayRate*0.12; /* v123 120ms — chhota chunk, smooth flow, atak kam */
- if(relayPcm.length<minChunk)return;
- if(Date.now()>relaySpeechUntil){relayPcm=relayPcm.slice(-Math.floor(relayRate*0.25));return;} /* khamoshi mat bhejo, sirf pre-roll rakho */
- const samples=relayPcm.splice(0,Math.floor(relayRate*0.24)); /* v123 0.24s tak ek POST */
- const bytes=adpcmEncode(samples),rate=relayRate;
- relaySending=true;const t0=Date.now();
+ const q=relayPcm.length/relayRate;
+ if(relayRtt>500||q>0.45){relaySlowHits++;relayFastHits=0;}
+ else if(relayRtt<300&&q<0.3){relayFastHits++;relaySlowHits=0;}
+ if(relaySlowHits>=2){relaySetRate(relayRate===16000?12000:8000);}
+ else if(relayFastHits>=10){relaySetRate(relayRate===8000?12000:16000);}}
+let relayInFlight=0;
+function sendRelayChunk(samples,rate){
+ const bytes=adpcmEncode(samples);
+ relayInFlight++;const t0=Date.now();let settled=false;
  let bin='';for(let i=0;i<bytes.length;i+=1024)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+1024));
  const _send=post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,sid:relaySid,codec:'adpcm',rate,n:samples.length,data:btoa(bin)});
- Promise.race([_send,new Promise(r=>setTimeout(r,4000))])
-  .catch(()=>{}).finally(()=>{relaySending=false;relayAdapt(Date.now()-t0);relayFlush();});}
+ const done=()=>{if(settled)return;settled=true;relayInFlight--;relayAdapt(Date.now()-t0);relayFlush();};
+ Promise.race([_send,new Promise(r=>setTimeout(r,4000))]).then(done,done);}
+function relayFlush(){
+ if(!room||relaySendPaused())return;
+ const chunk=Math.floor(relayRate*0.16); /* v127 160ms fixed chunk */
+ if(relayPcm.length<chunk)return;
+ if(Date.now()>relaySpeechUntil){relayPcm=relayPcm.slice(-Math.floor(relayRate*0.25));return;} /* khamoshi mat bhejo, sirf pre-roll rakho */
+ /* v127 PIPELINE: pehle ek waqt mein sirf 1 POST jata tha — RTT 400-600ms ho
+    to queue bhar jati, cap par beech ki awaz kat jati = atak-atak. Ab 3 POST
+    ek saath (HTTP/2), receiver seq reorder karke sahi tartib mein bajata hai. */
+ while(relayInFlight<3&&relayPcm.length>=chunk&&Date.now()<relaySpeechUntil)
+  sendRelayChunk(relayPcm.splice(0,chunk),relayRate);}
 function startRelayCapture(){
  if(relayNode||!micStream)return;
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   relayStream=micStream;
   relaySrc=rtcCtx.createMediaStreamSource(micStream);
-  relayNode=rtcCtx.createScriptProcessor(4096,1,1);
+  relayNode=rtcCtx.createScriptProcessor(2048,1,1); /* v127 chhota block — main thread par halka, capture gap kam */
   const inRate=rtcCtx.sampleRate;
   relayStartedAt=Date.now();relayLastProcessAt=Date.now();
   relayNode.onaudioprocess=ev=>{relayLastProcessAt=Date.now();
    if(!myMicOn()||!relayNeeded()){relayPcm=[];return;}
+   if(relaySendPaused()){relayPcm=[];return;} /* WebRTC confirm hai — purana buffer resume par replay na ho */
    const ch=ev.inputBuffer.getChannelData(0),ratio=inRate/relayRate;
    const outLen=Math.floor(ch.length/ratio);
    let sumSq=0,peak=0;
@@ -1640,7 +1670,7 @@ function startRelayCapture(){
     relayPcm.push(v);sumSq+=v*v;const av=Math.abs(v);if(av>peak)peak=av;}
    const rms=Math.sqrt(sumSq/Math.max(1,outLen));
    if(rms<0.008)relayNoise=Math.min(0.006,relayNoise*.97+rms*.03);else relayNoise=Math.max(0.002,relayNoise*.995); /* noise floor sirf khamoshi mein seekho, cap ke saath — warna bolte hue floor awaz tak chadh kar VAD band kar deta tha */
-   if(rms>Math.max(0.004,relayNoise*2)||peak>0.015)relaySpeechUntil=Date.now()+1200; /* bolna + hangover — halki awaz bhi pakdo */
+   if(rms>Math.max(0.003,relayNoise*1.6)||peak>0.012)relaySpeechUntil=Date.now()+1800; /* v127 naram VAD + lamba hangover — jumle ke beech saans par gate band nahi */ /* bolna + hangover — halki awaz bhi pakdo */
    /* naram auto-gain: halki awaz uthao, tez awaz dabao — ahista ahista */
    if(peak>0.02){const want=Math.max(.65,Math.min(2.6,0.72/Math.max(peak,.05)));
     relayGain+=(want-relayGain)*0.06;}
@@ -1654,7 +1684,7 @@ function startRelayCapture(){
   relayNode.connect(mute);mute.connect(rtcCtx.destination);
  }catch(_){relayNode=null;}}
 function stopRelayCapture(){try{if(relayNode){relayNode.onaudioprocess=null;relayNode.disconnect();}}catch(_){}
- try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayStream=null;relayPcm=[];}
+ try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayStream=null;relayPcm=[];relaySpeechUntil=0;}
 function relayChain(st){ /* soft playback: lowpass + compressor — saaf, naram awaz */
  if(st.chain)return st.chain;
  const lp=rtcCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=.4;
@@ -1665,15 +1695,13 @@ function relayChain(st){ /* soft playback: lowpass + compressor — saaf, naram 
  const g=rtcCtx.createGain();g.gain.value=roomSpeakerOff?0:1.15;st.gain=g;
  hp.connect(warm);warm.connect(lp);lp.connect(comp);comp.connect(g);g.connect(rtcCtx.destination);
  return st.chain=hp;}
-function playRelayVoice(d){
+function scheduleRelayVoice(d){
  if(roomSpeakerOff)return; /* speaker off — relay awaz schedule hi nahi, backlog burst bhi nahi */
  if(!room||!me||!d||d.from===me.id||!d.data)return;
- const peer=rtcPeers.get(d.from);
- if(peer&&peer.audibleAt&&Date.now()-peer.audibleAt<1500&&peer.audio&&!peer.audio.paused
-    &&peer.pc&&peer.pc.connectionState==='connected')return; /* WebRTC awaz asal mein SUNAI de rahi — tabhi duplicate roko */
+ /* duplicate suppression queueRelayVoice mein hai (sticky + seq consume) */
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
-  const bin=atob(d.data),rate=(d.rate===8000?8000:16000);
+  const bin=atob(d.data),rate=([8000,12000,16000].includes(d.rate)?d.rate:16000);
   let samples;
   if(d.codec==='adpcm'){const bytes=new Uint8Array(bin.length);
    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -1685,10 +1713,8 @@ function playRelayVoice(d){
   for(let i=0;i<fade;i++){const f=i/fade;samples[i]*=f;samples[n-1-i]*=f;}
   const buf=rtcCtx.createBuffer(1,n,rate);buf.getChannelData(0).set(samples);
   const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.45,seq:0,chain:null,last:null,lastRate:0,sid:null,lastAt:0});
-  if((d.sid&&st.sid&&d.sid!==st.sid)||(d.seq&&st.seq&&d.seq<=st.seq&&Date.now()-st.lastAt>2500)){
-   st.seq=0;st.next=0;st._prevSeq=0;}
+  if(d.sid&&st.sid&&d.sid!==st.sid){st.next=0;st._prevSeq=0;}
   if(d.sid)st.sid=d.sid;st.lastAt=Date.now();
-  if(d.seq&&st.seq&&d.seq<=st.seq)return;
   if(d.seq)st.seq=d.seq;
   if(rtcCtx.state==='suspended'){rtcCtx.resume().catch(()=>{});
    if(rtcCtx.state==='suspended'){st.next=0;return;}}
@@ -1709,6 +1735,44 @@ function playRelayVoice(d){
   src.start(t0);st.next=t0+buf.duration;st.last=samples.slice();st.lastRate=rate;
   window._relayHeardAt=Date.now();
  }catch(_){}}
+function queueRelayVoice(d){ /* v127 pipeline reorder: parallel POST kabhi ulta
+   pahunche to chunk phenko mat — 280ms tak tartib ka intezar, phir gap PLC se bharo */
+ if(roomSpeakerOff||!room||!me||!d||d.from===me.id||!d.data)return;
+ const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.45,seq:0,chain:null,last:null,lastRate:0,sid:null,lastAt:0,pending:{},expected:0,holdT:null});
+ if(d.sid&&st.sid&&d.sid!==st.sid){st.pending={};st.expected=0;clearTimeout(st.holdT);st.holdT=null;}
+ if(d.sid)st.sid=d.sid;
+ const peer=rtcPeers.get(d.from);
+ if(peer&&peer.suppressUntil&&Date.now()<peer.suppressUntil&&peer.audio&&!peer.audio.paused
+    &&peer.pc&&peer.pc.connectionState==='connected'&&peer.inboundAt&&Date.now()-peer.inboundAt<3500){
+  /* WebRTC awaz sunai de rahi + bytes aa rahe — relay duplicate roko, seq consume karo */
+  if(d.seq){st.expected=d.seq+1;for(const k in st.pending)if(+k<=d.seq)delete st.pending[k];}
+  return;}
+ if(!d.seq){scheduleRelayVoice(d);return;}
+ if(st.expected&&d.seq<st.expected)return; /* purana/late chunk */
+ if(!st.expected||d.seq===st.expected){
+  scheduleRelayVoice(d);st.expected=d.seq+1;
+  while(st.pending[st.expected]){const nd=st.pending[st.expected];delete st.pending[st.expected];
+   scheduleRelayVoice(nd);st.expected=nd.seq+1;}
+  return;}
+ st.pending[d.seq]=d;
+ if(Object.keys(st.pending).length>6){ /* bohat peeche — sabse purana chalao, gap PLC */
+  const ks=Object.keys(st.pending).map(Number).sort((a,b)=>a-b);
+  st.expected=ks[0];const nd=st.pending[ks[0]];delete st.pending[ks[0]];
+  scheduleRelayVoice(nd);st.expected=nd.seq+1;
+  while(st.pending[st.expected]){const n2=st.pending[st.expected];delete st.pending[st.expected];
+   scheduleRelayVoice(n2);st.expected=n2.seq+1;}
+  return;}
+ if(!st.holdT)st.holdT=setTimeout(()=>{st.holdT=null;
+  const ks=Object.keys(st.pending).map(Number).sort((a,b)=>a-b);
+  if(!ks.length)return;st.expected=ks[0];
+  while(st.pending[st.expected]){const nd=st.pending[st.expected];delete st.pending[st.expected];
+   scheduleRelayVoice(nd);st.expected=nd.seq+1;}
+  if(Object.keys(st.pending).length&&!st.holdT)st.holdT=setTimeout(()=>{st.holdT=null;
+   const k2=Object.keys(st.pending).map(Number).sort((a,b)=>a-b);
+   if(k2.length){st.expected=k2[0];
+    while(st.pending[st.expected]){const nd=st.pending[st.expected];delete st.pending[st.expected];
+     scheduleRelayVoice(nd);st.expected=nd.seq+1;}}},280);
+ },280);}
 function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement('div');
  b.id='voice-status';b.className='voice-status';document.body.appendChild(b);
  b.onclick=()=>{if(room&&view==='room'&&myMicOn()&&!micStream)
