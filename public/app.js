@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=122;
+const BUILD_VERSION=123;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1364,7 +1364,7 @@ async function refreshMic(){
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
   const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr|minptime|ptime)=/.test(x));
-  return 'a=fmtp:'+pt+' '+[...keep,'stereo=0','maxaveragebitrate=32000','useinbandfec=1','usedtx=1','minptime=20'].join(';');});}
+  return 'a=fmtp:'+pt+' '+[...keep,'stereo=0','maxaveragebitrate=48000','useinbandfec=1','usedtx=0','cbr=0','minptime=20' /* v123: 48kbps + DTX off — patli/kati awaz nahi, full voice */].join(';');});}
 function rtcAnalyser(stream){try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   const src=rtcCtx.createMediaStreamSource(stream),an=rtcCtx.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.55;
@@ -1603,16 +1603,16 @@ function relayNeeded(){ /* v106: relay HAMESHA on jab koi sunne wala ho.
  return (room.members||[]).some(m=>m.userId&&m.userId!==me.id);}
 function relayAdapt(rtt){ /* net ki asal speed dekh kar rate badlo */
  relayRtt=relayRtt?relayRtt*.7+rtt*.3:rtt;
- if(relayRtt>650||relayPcm.length>relayRate*0.7){relaySlowHits++;relayFastHits=0;}
+ if(relayRtt>950||relayPcm.length>relayRate*0.9){relaySlowHits++;relayFastHits=0;}
  else if(relayRtt<320){relayFastHits++;relaySlowHits=0;}
- if(relayRate===16000&&relaySlowHits>=2){relayRate=8000;relayPcm=[];relaySlowHits=0;}
- else if(relayRate===8000&&relayFastHits>=8){relayRate=16000;relayPcm=[];relayFastHits=0;}}
+ if(relayRate===16000&&relaySlowHits>=3){relayRate=8000;relayPcm=[];relaySlowHits=0;}
+ else if(relayRate===8000&&relayFastHits>=5){relayRate=16000;relayPcm=[];relayFastHits=0;}}
 function relayFlush(){
  if(relaySending||!room)return;
- const minChunk=relayRate*0.2; /* 200ms */
+ const minChunk=relayRate*0.12; /* v123 120ms — chhota chunk, smooth flow, atak kam */
  if(relayPcm.length<minChunk)return;
- if(Date.now()>relaySpeechUntil){relayPcm=relayPcm.slice(-Math.floor(relayRate*0.15));return;} /* khamoshi mat bhejo, sirf pre-roll rakho */
- const samples=relayPcm.splice(0,Math.floor(relayRate*0.4)); /* 0.4s tak ek POST — chhota chunk, kam delay */
+ if(Date.now()>relaySpeechUntil){relayPcm=relayPcm.slice(-Math.floor(relayRate*0.25));return;} /* khamoshi mat bhejo, sirf pre-roll rakho */
+ const samples=relayPcm.splice(0,Math.floor(relayRate*0.24)); /* v123 0.24s tak ek POST */
  const bytes=adpcmEncode(samples),rate=relayRate;
  relaySending=true;const t0=Date.now();
  let bin='';for(let i=0;i<bytes.length;i+=1024)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+1024));
@@ -1637,15 +1637,15 @@ function startRelayCapture(){
     const a=Math.floor(i*ratio),b=Math.max(a+1,Math.floor((i+1)*ratio));
     let v=0;for(let j=a;j<b&&j<ch.length;j++)v+=ch[j];v/=(b-a);
     /* halka high-pass: neeche ki garaj/rumble saaf */
-    relayHp=0.985*(relayHp+v-relayHpPrev);relayHpPrev=v;v=relayHp;
-    v*=relayGain;v=Math.tanh(v*1.15)/1.15; /* soft limiter — phatti awaz nahi */
+    relayHp=0.992*(relayHp+v-relayHpPrev) /* v123 halka hp — bass/warmth bache, patli awaz nahi */;relayHpPrev=v;v=relayHp;
+    v*=relayGain;v=Math.tanh(v*1.05)/1.05; /* soft limiter — phatti awaz nahi */
     relayPcm.push(v);sumSq+=v*v;const av=Math.abs(v);if(av>peak)peak=av;}
    const rms=Math.sqrt(sumSq/Math.max(1,outLen));
    if(rms<0.008)relayNoise=Math.min(0.006,relayNoise*.97+rms*.03);else relayNoise=Math.max(0.002,relayNoise*.995); /* noise floor sirf khamoshi mein seekho, cap ke saath — warna bolte hue floor awaz tak chadh kar VAD band kar deta tha */
-   if(rms>Math.max(0.004,relayNoise*2)||peak>0.015)relaySpeechUntil=Date.now()+900; /* bolna + hangover — halki awaz bhi pakdo */
+   if(rms>Math.max(0.004,relayNoise*2)||peak>0.015)relaySpeechUntil=Date.now()+1200; /* bolna + hangover — halki awaz bhi pakdo */
    /* naram auto-gain: halki awaz uthao, tez awaz dabao — ahista ahista */
-   if(peak>0.02){const want=Math.max(.65,Math.min(2.4,0.62/Math.max(peak,.05)));
-    relayGain+=(want-relayGain)*0.04;}
+   if(peak>0.02){const want=Math.max(.65,Math.min(2.6,0.72/Math.max(peak,.05)));
+    relayGain+=(want-relayGain)*0.06;}
    const cap=Math.floor(relayRate*0.9);
    if(relayPcm.length>cap)relayPcm.splice(0,relayPcm.length-Math.floor(relayRate*0.5)); /* backlog = purani awaz chhodo, live raho */
    relayFlush();};
@@ -1659,12 +1659,13 @@ function stopRelayCapture(){try{if(relayNode){relayNode.onaudioprocess=null;rela
  try{if(relaySrc)relaySrc.disconnect();}catch(_){}relayNode=null;relaySrc=null;relayStream=null;relayPcm=[];}
 function relayChain(st){ /* soft playback: lowpass + compressor — saaf, naram awaz */
  if(st.chain)return st.chain;
- const lp=rtcCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6800;lp.Q.value=.4;
- const hp=rtcCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+ const lp=rtcCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=.4;
+ const hp=rtcCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;
  const comp=rtcCtx.createDynamicsCompressor();
  comp.threshold.value=-24;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;
- const g=rtcCtx.createGain();g.gain.value=roomSpeakerOff?0:1.05;st.gain=g;
- hp.connect(lp);lp.connect(comp);comp.connect(g);g.connect(rtcCtx.destination);
+ const warm=rtcCtx.createBiquadFilter();warm.type='peaking';warm.frequency.value=220;warm.Q.value=.8;warm.gain.value=3; /* v123 warmth — bhari pyari awaz */
+ const g=rtcCtx.createGain();g.gain.value=roomSpeakerOff?0:1.15;st.gain=g;
+ hp.connect(warm);warm.connect(lp);lp.connect(comp);comp.connect(g);g.connect(rtcCtx.destination);
  return st.chain=hp;}
 function playRelayVoice(d){
  if(roomSpeakerOff)return; /* speaker off — relay awaz schedule hi nahi, backlog burst bhi nahi */
@@ -1685,7 +1686,7 @@ function playRelayVoice(d){
   const fade=Math.min(80,Math.floor(n/4)); /* kinare naram — click/tukda nahi sunega */
   for(let i=0;i<fade;i++){const f=i/fade;samples[i]*=f;samples[n-1-i]*=f;}
   const buf=rtcCtx.createBuffer(1,n,rate);buf.getChannelData(0).set(samples);
-  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.35,seq:0,chain:null,last:null,lastRate:0,sid:null,lastAt:0});
+  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.45,seq:0,chain:null,last:null,lastRate:0,sid:null,lastAt:0});
   if((d.sid&&st.sid&&d.sid!==st.sid)||(d.seq&&st.seq&&d.seq<=st.seq&&Date.now()-st.lastAt>2500)){
    st.seq=0;st.next=0;st._prevSeq=0;}
   if(d.sid)st.sid=d.sid;st.lastAt=Date.now();
@@ -1698,8 +1699,8 @@ function playRelayVoice(d){
   const gap=d.seq&&st._prevSeq&&d.seq>st._prevSeq+1;if(d.seq)st._prevSeq=d.seq;
   let t0;
   if(st.next<nowT+0.04){ /* underrun/net hichki — buffer thoda bada karo, phir smooth chalega */
-   st.jitter=Math.min(.9,st.jitter+.12);t0=nowT+st.jitter;}
-  else{t0=st.next;st.jitter=Math.max(.3,st.jitter-.003);} /* smooth hai to bohat ahista delay kam */
+   st.jitter=Math.min(1.0,st.jitter+.15);t0=nowT+st.jitter;}
+  else{t0=st.next;st.jitter=Math.max(.4,st.jitter-.002);} /* smooth hai to bohat ahista delay kam */
   if(gap&&st.last&&st.lastRate===rate){ /* PLC: khoya chunk = pichla chunk halka fade-repeat, khamoshi/atak nahi */
    const rep=new Float32Array(st.last);for(let i=0;i<rep.length;i++)rep[i]*=.55*(1-i/rep.length*.6);
    const rb=rtcCtx.createBuffer(1,rep.length,rate);rb.getChannelData(0).set(rep);
@@ -1742,7 +1743,7 @@ function speakerBtnPaint(){document.querySelectorAll('.tb-speaker').forEach(b=>{
 function applyRoomSpeaker(){
  for(const e of rtcPeers.values())if(e.audio){e.audio.muted=roomSpeakerOff;
   if(!roomSpeakerOff&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
- for(const k in relayPlay){const st=relayPlay[k];if(st&&st.gain)try{st.gain.gain.value=roomSpeakerOff?0:1.05;}catch(_){}}
+ for(const k in relayPlay){const st=relayPlay[k];if(st&&st.gain)try{st.gain.gain.value=roomSpeakerOff?0:1.15;}catch(_){}}
  if(songAudio)songAudio.muted=roomSpeakerOff;
  try{if(roomSpeakerOff)ytCmd('mute');
   else{ytCmd('setVolume',[window._ytVol==null?80:window._ytVol]);if((window._ytVol||0)>0)ytCmd('unMute');}}catch(_){}
@@ -1975,7 +1976,7 @@ const BG_ACTS=[['Dance','dance'],['Laugh','laugh'],['Kiss','kiss'],['Clap','clap
 const BG_ANIM={Dance:'dance',Laugh:'laugh',Kiss:'kiss',Clap:'clap',Wave:'wave',Sing:'sway',Like:'bounce',Heart:'kiss',Surprise:'shake',Angry:'shake',Shy:'sway',Celebrate:'bounce',Cool:'sway',LaughCry:'laugh',Hug:'sway',Sleep:'sleep'};
 function bgSticker(name){const m=/^(Boy|Girl) (.+)$/.exec(name||'');if(!m)return null;const act=BG_ACTS.find(x=>x[0]===m[2]);if(!act)return null;
  return{kind:m[1].toLowerCase(),act:act[1],label:m[2],anim:BG_ANIM[m[2]]||'bounce',
-  src:'/assets/stickers/'+m[1].toLowerCase()+'-'+act[1]+(m[1]==='Girl'?'.webp?v=108':'.svg?v=108')};}
+  src:'/assets/stickers/'+m[1].toLowerCase()+'-'+act[1]+'.webp?v=123' /* v123 boy bhi glossy webp (svg live par missing tha, broken dikhta tha) */};}
 function stickerAnim(n){const bg=bgSticker(n);if(bg)return bg.anim;return (CAT_CFG[n]||[])[3]||'bounce';}
 function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 /* v89 REAL glossy cat sticker images (original generated sheets, sliced
