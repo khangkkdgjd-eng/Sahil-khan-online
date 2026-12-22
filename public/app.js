@@ -3270,11 +3270,11 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
   else if(m.cpKind==='proposal'&&st==='pending'&&mine)
    acts=`<div class="cp-pm-state">⏳ Pending — partner ke PM Accept ka wait hai</div>
     <div class="cp-pm-acts"><button class="gold" onclick="resendCp('${m.cpRequestId}')">Resend 💞</button><button onclick="cancelCp('${m.cpRequestId}')">Cancel proposal</button></div>`;
-  else if(st==='accepted')acts=`<div class="cp-pm-state ok">${esc(m.text||'💞 CP lag gaya')}</div>`;
+  else if(st==='accepted'&&m.cpKind==='proposal')acts=`<div class="cp-pm-state ok">✅ Accepted — CP lag gaya 💞</div>`;
   else if(st==='rejected')acts=`<div class="cp-pm-state">💔 Proposal reject ho gaya</div>`;
   else if(st==='cancelled')acts=`<div class="cp-pm-state">Proposal cancel ho gaya</div>`;
   body=`<div class="cp-pm-card">
-   <div class="cp-pm-head">${cpHeartSvg(st==='accepted'?(me.cp?me.cp.level:10):3,44)}<b>${m.cpKind==='proposal'?'💞 CP Proposal':esc(m.text||'💞 CP')}</b></div>
+   <div class="cp-pm-head">${cpHeartSvg(st==='accepted'?(me.cp?me.cp.level:10):3,34)}<b>${m.cpKind==='proposal'?'💞 CP Proposal':esc(m.text||'💞 CP')}</b></div>
    ${m.cpKind==='proposal'?`<div class="cp-pm-from">${avatarHtml(sender,'avatar mini-av')}
     <span><b>${esc(sender.name)}</b><small>ID ${esc(sender.displayId||'')} • Lv${sender.level||0}</small></span></div>
     <p>${mine?'Aapne CP proposal bheja hai. Partner yahin PM mein Accept karega to dono ki CP lag jayegi.':'Aapko CP partner banana chahta hai. Accept karte hi dono ki CP lag jayegi — dil seats ke beech shining karega.'}</p>`:''}
@@ -3282,8 +3282,8 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
  else body=`<div class="dm-text${isEmojiOnly(m.text||'')?' dm-emoji-big':''}">${esc(m.text||'')}</div>`;
  return `<div class="dm-row ${mine?'mine':'theirs'}">
   ${mine?'':dmAvatar(u,'avatar dm-msg-av')}
-  <div class="dm-bubble ${m.type}">${body}${dmTierBadge(u)}
-   <small class="dm-meta">${dmTime(m.at)}${mine?(m.readAt?' <span class="dm-read">✓✓</span>':' ✓'):''}</small></div>
+  <div class="dm-bubble ${m.type}">${body}
+   <small class="dm-meta">${dmTierBadge(u)}<span>${dmTime(m.at)}${mine?(m.readAt?' <span class="dm-read">✓✓</span>':' ✓'):''}</span></small></div>
   ${mine?dmAvatar(u,'avatar dm-msg-av'):''}</div>`;}
 function dmMessagesHtml(){if(!dmMessages.length)return`<div class="dm-empty chat-empty"><div>💬</div>
   <b>${dmRelation&&dmRelation.friend?'Chat shuru karein':'Friend banein, phir chat hogi'}</b>
@@ -3302,16 +3302,16 @@ function dmComposerHtml(){const r=dmRelation||{};
      <button onclick="followUser('${dmOther.id}','chat')">Unfollow</button>`
     :`<span>Chat ke liye dono ka follow zaroori hai</span>
      <button class="gold" onclick="followUser('${dmOther.id}','chat')">Follow karein</button>`}</div>`;
- if(dmRec)return`<div class="dm-rec-bar"><span class="dm-rec-dot"></span><span class="dm-rec-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Recording… <span id="dm-rec-time">0"</span></b>
-   <button onclick="cancelDmVoice()">Cancel</button><button class="gold" onclick="sendDmVoice()">Send voice ➤</button></div>`;
+ if(dmRec)return`<div class="dm-rec-bar"><button class="dm-rec-x" onclick="cancelDmVoice()" aria-label="Cancel recording">✕</button><span class="dm-rec-dot"></span><span class="dm-rec-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="dm-rec-time">0:00</b>
+   <button class="dm-rec-send" onclick="sendDmVoice()" aria-label="Send voice">➤</button></div>`;
  return `<div id="dm-emoji-row" class="dm-emoji-wrap" hidden><div class="emoji-panel">${emojiPanelHtml('dm-input')}</div></div>
   <div id="dm-plus-row" class="dm-plus-row" hidden>
    <label>📷 Photo<input type="file" accept="image/*" class="file-overlay" onchange="dmImagePicked(this)"></label>
    <label>📸 Camera<input type="file" accept="image/*" capture="environment" class="file-overlay" onchange="dmImagePicked(this)"></label>
    <label>🎤 Voice file<input type="file" accept="audio/*" class="file-overlay" onchange="dmAudioPicked(this)"></label></div>
   <div class="dm-composer">
-   <button class="dm-comp-btn dm-mic-btn" onclick="startDmVoice()" aria-label="Voice message record karein" title="Voice message">🎙️<small>Voice</small></button>
-   <input id="dm-input" placeholder="Message likhein…" maxlength="1000" autocomplete="off"
+   <button id="dm-mic" class="dm-comp-btn dm-mic-btn" onpointerdown="dmMicDown(event)" onpointerup="dmMicUp(event)" onpointercancel="dmMicUp(event)" oncontextmenu="return false" aria-label="Hold or tap to record voice" title="Hold or tap — voice message">🎙️</button>
+   <input id="dm-input" placeholder="Message…" maxlength="1000" autocomplete="off"
     onkeydown="if(event.key==='Enter')sendDmText()" oninput="dmSendToggle()">
    <button class="dm-comp-btn dm-emoji-btn" onclick="toggleDmRow('dm-emoji-row')" aria-label="Emoji" title="Emoji">😊</button>
    <button class="dm-comp-btn" onclick="toggleDmRow('dm-plus-row')" aria-label="Photo">＋</button>
@@ -3324,10 +3324,10 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
  $('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head chat-head">
   <button class="dm-back" onclick="go('messages')" aria-label="Back">‹</button>
   ${dmAvatar(u,'avatar dm-head-av')}
-  <div class="dm-head-main"><b><span class="presence-dot inline ${u.online?'online':'offline'}"></span>${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
-   <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')} • Lv${u.level||0}</small></div>
-  ${u.cp&&me.cp&&u.cp.partner&&u.cp.partner.id===me.id?`<span class="dm-intimacy cp-dm" title="CP Partner">💞 CP Lv${u.cp.level}</span>`:''}
-  <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span>
+  <div class="dm-head-main"><b class="dm-head-name">${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
+   <small class="dm-head-sub ${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')} • Lv${u.level||0}</small></div>
+  <span class="dm-head-pills">${u.cp&&me.cp&&u.cp.partner&&u.cp.partner.id===me.id?`<span class="dm-intimacy cp-dm" title="CP Partner">💞 CP Lv${u.cp.level}</span>`:''}
+  <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span></span>
   <button class="dm-head-btn" onclick="openDmMenu()" aria-label="Chat options">⋮</button></header>
   <main id="dm-messages" class="dm-messages">${dmMessagesHtml()}</main>
   <footer id="dm-composer-wrap">${dmComposerHtml()}</footer></div>`;
@@ -3359,7 +3359,7 @@ async function renderChat(){if(!me)return render();
 window.toggleDmRow=id=>{const e=$(id);if(!e)return;const show=e.hidden;
  ['dm-emoji-row','dm-plus-row'].forEach(x=>{const n=$(x);if(n)n.hidden=true;});e.hidden=!show;};
 window.dmEmoji=e=>pickEmoji(e,'dm-input');
-window.dmSendToggle=()=>{const i=$('dm-input'),b=$('dm-send');if(b)b.hidden=!(i&&i.value.trim());};
+window.dmSendToggle=()=>{const i=$('dm-input'),b=$('dm-send'),mic=$('dm-mic'),typing=!!(i&&i.value.trim());if(b)b.hidden=!typing;if(mic)mic.hidden=typing;};
 async function postDm(payload){try{const d=await post('/api/dm/'+dmOther.id,{...payload,
    cid:'dm'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)});
   if(d.message&&!dmMessages.some(m=>m.id===d.message.id))dmMessages.push(d.message);
@@ -3384,6 +3384,12 @@ window.dmAudioPicked=async input=>{const f=input.files&&input.files[0];input.val
  try{const data=await fileToDataUrl(f);
   const dur=await new Promise(res=>{const a=new Audio(data);a.onloadedmetadata=()=>res(Math.min(60,Math.max(1,Math.round(a.duration||1))));a.onerror=()=>res(1);});
   await postDm({type:'voice',data,duration:dur});}catch(e){toast('Voice nahi gaya — dobara try karein');}};
+let dmMicPress=0,dmMicHold=false;
+window.dmMicDown=e=>{e.preventDefault();dmMicPress=Date.now();dmMicHold=false;
+ clearTimeout(window._dmMicT);window._dmMicT=setTimeout(()=>{dmMicHold=true;startDmVoice();},320);};
+window.dmMicUp=e=>{e.preventDefault();clearTimeout(window._dmMicT);
+ if(dmMicHold){if(dmRec)sendDmVoice();else window._dmMicSendOnReady=true;dmMicHold=false;return;}
+ if(Date.now()-dmMicPress<320&&!dmRec)startDmVoice();};
 window.startDmVoice=async()=>{if(dmRec)return;
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Voice record is phone/browser mein nahi — ＋ se voice file bhejein');
   const r=$('dm-plus-row');if(r)r.hidden=false;return;}
@@ -3401,9 +3407,9 @@ window.startDmVoice=async()=>{if(dmRec)return;
    if(blob.size>650000){toast('Voice bada ho gaya — chhota record karein');paintChat(false);return;}
    try{const data=await fileToDataUrl(blob);await postDm({type:'voice',data,duration:dur});}
     catch(e){toast('Voice nahi gaya — dobara try karein');paintChat(false);}};
-  rec.start();paintChat(false);
-  dmRec.timer=setInterval(()=>{const el=$('dm-rec-time'),sec=Math.floor((Date.now()-dmRec.started)/1000);
-   if(el)el.textContent=sec+'"';if(sec>=60)sendDmVoice();},250);
+  rec.start();paintChat(false);if(window._dmMicSendOnReady){window._dmMicSendOnReady=false;setTimeout(()=>sendDmVoice(),450);}
+  dmRec.timer=setInterval(()=>{if(!dmRec)return;const el=$('dm-rec-time'),sec=Math.floor((Date.now()-dmRec.started)/1000);
+   if(el)el.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=60)sendDmVoice();},250);
  }catch(e){toast('Mic permission dein, phir voice record hoga');}};
 window.cancelDmVoice=()=>{if(dmRec){dmRec.send=false;try{dmRec.rec.stop();}catch(_){dmRec=null;paintChat(false);}}};
 window.sendDmVoice=()=>{if(dmRec){dmRec.send=true;try{dmRec.rec.stop();}catch(_){dmRec=null;paintChat(false);}}};
