@@ -15,6 +15,46 @@ fr:{home:'Accueil',games:'Jeux',wallet:'Portefeuille',profile:'Profil',create:'C
 const t=k=>(L[lang]||L.en)[k]||L.en[k];
 function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout(()=>e.hidden=true,3400);}
 
+/* ===== v111 AUTO-UPDATE sab ke liye (Koni) =====
+   Server par naya build aate hi har khuli app khud refresh ho jaye —
+   kisi ko batana na pade ke voice/update nahi aaya. Check: har 60s,
+   window focus / tab visible hone par, aur room SSE ping (har 10s)
+   mein aane wale build number se. Naya build mile to "Updating…"
+   toast + ek hi baar reload. Login localStorage token se bacha rehta
+   hai; room mein ho to room id sessionStorage mein rakh kar reload ke
+   baad seedha usi room mein wapas join (seat server par grace mein
+   rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
+   usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
+const BUILD_VERSION=111;
+let _updateBusy=false,_updateChecking=false;
+function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
+function maybeAutoUpdate(serverBuild){
+ const nb=_buildNum(serverBuild);
+ if(!nb||nb<=BUILD_VERSION||_updateBusy)return false;
+ let doneFor=0;try{doneFor=_buildNum(sessionStorage.getItem('sk_update_reloaded_for'));}catch(_){}
+ if(doneFor>=nb)return false; /* is build ke liye pehle hi reload ho chuka — loop nahi */
+ _updateBusy=true;
+ try{sessionStorage.setItem('sk_update_reloaded_for',String(nb));
+  if(room&&room.id&&(view==='room'||window._roomKept))sessionStorage.setItem('sk_update_room',room.id);
+  else sessionStorage.removeItem('sk_update_room');}catch(_){}
+ toast('🔄 Updating… naya version aa gaya hai, app khud refresh hogi');
+ setTimeout(()=>{try{location.reload();}catch(_){location.href=location.pathname;}},900);
+ return true;}
+async function checkForUpdate(){
+ if(_updateBusy||_updateChecking||navigator.onLine===false)return;_updateChecking=true;
+ try{const ctl=('AbortController' in window)?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),5000):null;
+  const r=await fetch('/api/version?t='+Date.now(),{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined});
+  if(to)clearTimeout(to);
+  if(r.ok){const d=await r.json().catch(()=>({}));maybeAutoUpdate(d.build!=null?d.build:d.version);}
+ }catch(_){}
+ _updateChecking=false;}
+setInterval(checkForUpdate,60000);
+window.addEventListener('focus',checkForUpdate);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate();});
+window.addEventListener('online',checkForUpdate);
+setTimeout(checkForUpdate,4000);
+
 /* ===== v90: room top REAL signal indicator (Koni 2026-12-22) =====
    Honest limit: browser/APK WebView exact SIM signal (dBm) nahi de sakta.
    Ye bars FAKE/random nahi hain — asal measured connection quality se bante
@@ -984,20 +1024,33 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  return'assets/cover-party.webp';}
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
-window.joinRoom=async(id,pw)=>{if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
-catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
- if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
- events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
-  events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
- events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
- events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
- events.addEventListener('held',e=>{try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
- events.onopen=async()=>{syncRtc();try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
- events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
+/* v110: SSE managed connection — server har 10s named ping bhejta hai.
+   Pehle sirf comment-ping tha aur client par koi watchdog nahi tha: proxy/
+   mobile net SSE chup-chaap maar de to EventSource khamosh pada rehta,
+   relay voice + signaling dono ruk jate, banda back karke dobara aata tab
+   voice chalti — aur ~1 minute baad phir wahi. Ab 15s khamoshi = khud
+   reconnect (room chhode bina), onopen par peers+relay dobara sync. */
+function connectRoomEvents(id){
+ if(events){try{events.close();}catch(_){}}events=new EventSource(`/api/rooms/${id}/events`);window._eventsRoomId=id;window._lastEventAt=Date.now();const _ev=events;const _touch=()=>{if(events===_ev)window._lastEventAt=Date.now();};
+ _ev.addEventListener('ping',e=>{_touch();try{const d=JSON.parse(e.data||'{}');maybeAutoUpdate(d.build!=null?d.build:d.version);}catch(_){}});
+ _ev.addEventListener('rtc',e=>{_touch();try{handleRtc(JSON.parse(e.data));}catch(_){}});
+  _ev.addEventListener('voice',e=>{_touch();try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
+ _ev.addEventListener('room',e=>{_touch();const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
+ _ev.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
+ _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
+ _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
+ _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?12000:6000,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
- events.addEventListener('party',e=>{const d=JSON.parse(e.data);toast(d.text);});
- events.addEventListener('entry',e=>{const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
+ _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
+ _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room');});
+ _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
+  if(_ev.readyState===2){const wait=Math.min(5000,1000*Math.pow(2,window._eventsRetry||0));window._eventsRetry=(window._eventsRetry||0)+1;
+   setTimeout(()=>{if(room&&room.id===id&&events===_ev)connectRoomEvents(id);},wait);}};
+ startVoiceWatchdog();}
+window.joinRoom=async(id,pw)=>{if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
+catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
+ connectRoomEvents(id);
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
  }catch(e){toast(e.message)}finally{window._joining=false;}};
 
@@ -1413,7 +1466,7 @@ async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)retu
   rtcClosePeer(d.from,false);_pe=null;}
  const e=await rtcPeer(d.from),pc=e.pc;
  if(d.kind==='offer'&&d.data&&d.data.gen)e.remoteGen=d.data.gen;
- try{if(d.kind==='hello'){e.lastNudgeAt=0;await rtcNudge(d.from,e);}
+ try{if(d.kind==='hello'){e.lastNudgeAt=0;if(myMicOn()){if(!micStream)ensureMic().catch(()=>{});else if(!relayNode)startRelayCapture();}await rtcNudge(d.from,e);}
   else if(d.kind==='offer'&&d.data&&d.data.sdp&&d.data.sdp===e.lastRemoteOfferSdp&&pc.remoteDescription){
    /* wahi offer dobara aaya (replay/retry) — jawab dobara bhej do, connection mat todo */
    if(e.lastAnswer)await rtcSignal(d.from,'answer',e.lastAnswer);}
@@ -1438,6 +1491,44 @@ function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)
  for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,sendBye);
  if(micStream){micStream.getTracks().forEach(tr=>tr.stop());micStream=null;}
  window._localAnalyser=null;window._rtcTapToast=false;}
+/* v110 voice watchdog: har 2s, hidden ho tab bhi (levels timer hidden par
+   ruk jata tha). Khamosh SSE / suspended AudioContext / mara hua relay
+   capture / atka peer — sab room chhode bina <10s mein revive. */
+let _voiceWatchdog=null;
+function startVoiceWatchdog(){if(_voiceWatchdog)return;
+ _voiceWatchdog=setInterval(()=>{try{
+  if(!room||!me)return;
+  const t=Date.now();
+  /* SSE khamosh >15s (ping har 10s aana chahiye) ya band = reconnect */
+  if(!events||events.readyState===2||(window._eventsRoomId===room.id&&t-(window._lastEventAt||0)>15000)){
+   if(t-(window._eventsReconnectAt||0)>5000){window._eventsReconnectAt=t;connectRoomEvents(room.id);}}
+  /* AudioContext suspended/interrupted (call, screen, WebView) = resume */
+  if(rtcCtx&&rtcCtx.state!=='running')rtcCtx.resume().catch(()=>{});
+  /* mic track mara/mute atka */
+  const _mt=micStream&&micStream.getAudioTracks()[0];
+  if(myMicOn()&&(!_mt||_mt.readyState!=='live')){if(t-(window._micRetryAt||0)>5000){window._micRetryAt=t;ensureMic(true).then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}}
+  else if(myMicOn()&&_mt&&_mt.muted&&t-(window._micMutedAt||t)>2500)refreshMic();
+  /* relay capture mara (ScriptProcessor band) = restart, phir bhi na chale to mic refresh */
+  if(myMicOn()&&relayNeeded()){
+   if(!relayNode)startRelayCapture();
+   else if(t-relayLastProcessAt>3000&&t-relayStartedAt>3000){
+    if(t-(window._relayRestartAt||0)>6000){window._relayRestartAt=t;stopRelayCapture();startRelayCapture();
+     setTimeout(()=>{if(myMicOn()&&relayNode&&Date.now()-relayLastProcessAt>3000)refreshMic();},3500);}}}
+  /* peers: failed/disconnected/ice-broken jaldi revive */
+  for(const[pid,e]of rtcPeers){if(!e.pc)continue;
+   const cs=e.pc.connectionState,ics=e.pc.iceConnectionState;
+   if(cs==='failed'||ics==='failed'){window._rtcAttempt=window._rtcAttempt||{};window._rtcAttempt[pid]=(window._rtcAttempt[pid]||0)+1;rtcClosePeer(pid,false);syncRtc();continue;}
+   if((cs==='disconnected'||ics==='disconnected')&&t-(e.discAt||t)>6000){
+    window._rtcAttempt=window._rtcAttempt||{};window._rtcAttempt[pid]=(window._rtcAttempt[pid]||0)+1;rtcClosePeer(pid,false);syncRtc();continue;}
+   if(cs!=='connected'&&t-(e.createdAt||0)>15000){rtcClosePeer(pid,false);syncRtc();continue;}
+   if(e.audio&&e.audio.srcObject&&e.audio.paused&&!roomSpeakerOff)e.audio.play().catch(()=>{});
+   /* seat mic on, peer connected, magar 12s se na WebRTC bytes na relay —
+      sender taraf kuch atka hai; hello bhej kar usay jagao (relay asal
+      bharosa hai, ye sirf signaling zinda rakhne ke liye) */
+   const seat=room.seats.find(s=>s.userId===pid);
+   if(seat&&seat.mic&&cs==='connected'&&t-(e.inboundAt||e.createdAt||t)>12000&&t-(e.helloAt||0)>12000){
+    e.helloAt=t;rtcSignal(pid,'hello',null);}}
+ }catch(_){}},2000);}
 /* ===== Server-relay voice fallback (halki + clear, slow-net friendly) =====
    WebRTC direct na jude to voice server se (HTTPS POST + SSE) jati hai.
    Pehle 16kHz mu-law = 128kbps+base64 tha — slow net par atak-atak kar aati
@@ -1447,7 +1538,7 @@ function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)
    backlog bane to purani awaz chhod kar live rehta hai, aur sunne wali
    taraf adaptive jitter buffer + soft filter/compressor hai taake awaz
    naram, saaf aur bina kate aaye. */
-let relayNode=null,relaySrc=null,relayStream=null,relayPcm=[],relaySeq=0,relaySending=false;
+let relayNode=null,relaySrc=null,relayStream=null,relayPcm=[],relaySeq=0,relaySending=false,relayLastProcessAt=0,relayStartedAt=0;
 const relaySid=Math.random().toString(36).slice(2,10);
 let relayRate=16000,relayRtt=0,relaySlowHits=0,relayFastHits=0,relaySpeechUntil=0,relayNoise=0.004,relayGain=1,relayHp=0,relayHpPrev=0;
 const relayPlay={}; // fromId -> {next,jitter,seq,chain}
@@ -1510,7 +1601,8 @@ function startRelayCapture(){
   relaySrc=rtcCtx.createMediaStreamSource(micStream);
   relayNode=rtcCtx.createScriptProcessor(4096,1,1);
   const inRate=rtcCtx.sampleRate;
-  relayNode.onaudioprocess=ev=>{
+  relayStartedAt=Date.now();relayLastProcessAt=Date.now();
+  relayNode.onaudioprocess=ev=>{relayLastProcessAt=Date.now();
    if(!myMicOn()||!relayNeeded()){relayPcm=[];return;}
    const ch=ev.inputBuffer.getChannelData(0),ratio=inRate/relayRate;
    const outLen=Math.floor(ch.length/ratio);
@@ -1523,8 +1615,8 @@ function startRelayCapture(){
     v*=relayGain;v=Math.tanh(v*1.15)/1.15; /* soft limiter — phatti awaz nahi */
     relayPcm.push(v);sumSq+=v*v;const av=Math.abs(v);if(av>peak)peak=av;}
    const rms=Math.sqrt(sumSq/Math.max(1,outLen));
-   if(rms<relayNoise*1.6)relayNoise=relayNoise*.95+rms*.05; /* noise floor seekho */
-   if(rms>Math.max(0.0045,relayNoise*2.2)||peak>0.02)relaySpeechUntil=Date.now()+900; /* bolna + hangover — halki awaz bhi pakdo */
+   if(rms<0.008)relayNoise=Math.min(0.006,relayNoise*.97+rms*.03);else relayNoise=Math.max(0.002,relayNoise*.995); /* noise floor sirf khamoshi mein seekho, cap ke saath — warna bolte hue floor awaz tak chadh kar VAD band kar deta tha */
+   if(rms>Math.max(0.004,relayNoise*2)||peak>0.015)relaySpeechUntil=Date.now()+900; /* bolna + hangover — halki awaz bhi pakdo */
    /* naram auto-gain: halki awaz uthao, tez awaz dabao — ahista ahista */
    if(peak>0.02){const want=Math.max(.65,Math.min(2.4,0.62/Math.max(peak,.05)));
     relayGain+=(want-relayGain)*0.04;}
@@ -1576,7 +1668,7 @@ function playRelayVoice(d){
   if(rtcCtx.state==='suspended'){rtcCtx.resume().catch(()=>{});
    if(rtcCtx.state==='suspended'){st.next=0;return;}}
   const nowT=rtcCtx.currentTime;
-  if(st.next>nowT+1.5)return; /* bohat peeche chal raha — live rehne ke liye chhodo */
+  if(st.next>nowT+1.5)st.next=nowT+0.1; /* schedule atak gaya — reset karke live par wapas, chunk hamesha ke liye drop nahi */
   const gap=d.seq&&st._prevSeq&&d.seq>st._prevSeq+1;if(d.seq)st._prevSeq=d.seq;
   let t0;
   if(st.next<nowT+0.04){ /* underrun/net hichki — buffer thoda bada karo, phir smooth chalega */
@@ -3292,7 +3384,7 @@ let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
 function updateDmBadge(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);const b=$('dm-nav-badge');if(b){b.hidden=!total;b.textContent=total>99?'99+':total;}}
-async function dmHeartbeat(){if(!me||document.hidden)return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;
+async function dmHeartbeat(){if(!me||(document.hidden&&!room))return;try{const d=await post('/api/presence',{});dmUnread=d.unread||0;
  cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();
  if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
@@ -3320,15 +3412,18 @@ function goAway(){if(!me||_awayAt)return;
  if(Date.now()-(window._micAskAt||0)<8000)return; /* mic permission popup */
  _awayAt=Date.now();
  /* background se voice na jaye — mic pause, magar seat/room/online waisa hi */
- try{if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=false);}catch(_){}
- try{stopRelayCapture();}catch(_){}
+ /* v110: room mein mic on ho to screen band/minimize par voice BAND nahi —
+    phone ka ~1 minute screen timeout hi voice khatam kar raha tha. Mic sirf
+    tab pause jab room mein nahi / mic off hai. */
+ if(!(room&&myMicOn())){try{if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=false);}catch(_){}
+  try{stopRelayCapture();}catch(_){}}
  beaconPost('/api/presence',{away:true});}
 function backFromAway(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500);
  if(!_awayAt){dmHeartbeat();return;}
  const awayMs=Date.now()-_awayAt;_awayAt=0;dmHeartbeat();
  if(awayMs<AWAY_GRACE_MS){ /* grace ke andar wapas — sab waisa hi */
   try{if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());}catch(_){}
-  if(room){syncRtc();if(view==='room')patchRoomDom();}
+  if(room){if(!events||events.readyState===2||Date.now()-(window._lastEventAt||0)>15000)connectRoomEvents(room.id);syncRtc();if(myMicOn())startRelayCapture();if(view==='room')patchRoomDom();}
   if(awayMs>10000&&room)toast('Welcome back — aap room mein hi hain 🎤');
   return;}
  /* grace khatam — ab leave + offline, Home khulega */
@@ -3639,7 +3734,10 @@ window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toas
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
  if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
 (async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
- cat=await api('/api/catalog');const _meD=await api('/api/me');me=_meD.user;cpIncoming=(_meD.cpState&&_meD.cpState.incoming)||[];if(me){startPresence();refreshDmSummary();}render();})();
+ cat=await api('/api/catalog');const _meD=await api('/api/me');me=_meD.user;cpIncoming=(_meD.cpState&&_meD.cpState.incoming)||[];if(me){startPresence();refreshDmSummary();}render();
+ /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
+ let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
+ if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}})();
 
 /* ===== v105 Koni: keyboard par room still, sirf type bar upar =====
    Room height sab se badi dekhi hui height par lock (--room-h px).
