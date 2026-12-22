@@ -4621,3 +4621,53 @@ body.fx-open .voice-status{display:none!important}
 .chat-av .vfr-shine,.mini-av .vfr-shine,.ranked-img .vfr-shine,
 .dm-av .vfr-shine,.stack-av .vfr-shine{display:none!important}
 @media(prefers-reduced-motion:reduce){.vfr-full,.vfr-live .vfr-shine{animation:none}}
+
+/* ===== v186: Greedy BILKUL chhota (Koni screenshot) =====
+   Screenshot mein sheet poori chaudi aur ~72% unchi thi — ab centre mein
+   chhoti si sheet: chaudi 82vw/max 288px, unchai max 54dvh. Room upar
+   aur dono side nazar aayega, mic seat par baithe sukoon se khelo.
+   Tile ~46px tap layak rakha hai. Sirf room Greedy; Supercar/Games same. */
+.greedy-sheet.greedy-compact{left:0;right:0;margin-inline:auto;width:min(82vw,288px);
+ bottom:8px;max-height:54dvh;padding:4px 6px 6px;border-radius:18px;border-width:1.5px}
+.greedy-compact .greedy-sheet-head{gap:2px;margin-bottom:4px}
+.greedy-compact .sheet-grab{width:34px;height:3px}
+.greedy-compact .sheet-back{padding:3px 10px!important;font-size:11px;border-radius:999px}
+.greedy-compact .greedy-frame{width:100%;padding:4px;border-radius:14px;border-width:2px}
+.greedy-compact .greedy-top{gap:4px;padding:3px 4px;margin-bottom:4px;border-radius:8px}
+.greedy-compact .g-top-box small{font-size:8.5px;letter-spacing:.4px}
+.greedy-compact .g-pill.g-big{padding:2px 4px;font-size:13px;border-radius:7px}
+.greedy-compact .g-side-lb{top:52px;right:3px;width:26px;font-size:11px;padding:3px 0 2px;border-radius:8px}
+.greedy-compact .greedy-grid{gap:2px;padding:3px;border-radius:10px}
+.greedy-compact .tile{border-radius:7px}
+.greedy-compact .tile-mult{font-size:9px;padding:0 4px}
+.greedy-compact .greedy-center{border-radius:10px;padding:2px}
+.greedy-compact .lf-title{font-size:16px}
+.greedy-compact .lf-stage{font-size:10px;margin:0 0 2px}
+.greedy-compact .lf-clock{font-size:20px;padding:0 8px;border-radius:7px;letter-spacing:1px}
+.greedy-compact .live-dps{margin:3px 0;padding:3px;font-size:10px}
+.greedy-compact #g-chips{margin-top:4px}
+.greedy-compact .chiprow{gap:3px}
+.greedy-compact .chip{max-width:30px;font-size:9.5px;border-width:2px}
+.greedy-compact .betbtn{height:30px;font-size:13px;border-radius:9px}
+.greedy-compact .greedy-bottombar{gap:4px;margin-top:5px;padding:3px;border-radius:10px}
+.greedy-compact .gb-btn{width:26px;height:26px;border-radius:8px;font-size:13px}
+.greedy-compact .greedy-bottombar .history-strip{min-height:26px;padding:2px}
+.greedy-compact .hist-tile{width:24px;height:24px;border-radius:6px}
+.greedy-compact #g-anticheat{margin:4px auto 0;padding:2px 9px;font-size:10px}
+.greedy-compact .greedy-result-sheet{margin-top:5px;padding:6px;border-radius:12px}
+.greedy-compact .gr-result-fruit{width:52px;height:52px}
+.greedy-compact .gr-win-pill{min-width:76px;padding:3px 12px;font-size:14px}
+.greedy-compact .gr-participate{font-size:11px}
+.greedy-compact .gr-biggest{font-size:13px}
+.greedy-compact .gr-pod{width:60px}
+.greedy-compact .gr-pod-av{width:34px!important;height:34px!important}
+@media(max-width:380px){
+ .greedy-sheet.greedy-compact{width:min(84vw,276px);max-height:56dvh;bottom:6px;padding:4px 5px 6px}
+ .greedy-compact .chip{max-width:29px}
+ .greedy-compact .gb-btn{width:25px;height:25px}
+}
+@media(max-height:640px){
+ .greedy-sheet.greedy-compact{width:min(78vw,258px);max-height:60dvh}
+ .greedy-compact .lf-title{font-size:14px}
+ .greedy-compact .lf-clock{font-size:17px}
+}
