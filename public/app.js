@@ -35,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=144;
+const BUILD_VERSION=145;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -291,7 +291,7 @@ const GIFT_IMG={'CP Love Heart':'heart','CP Rose Rain':'love-flowers','CP Diamon
 'Beauty':'rose','Handsome':'tycoon','Lucky':'gold-fountain','Kiss Fun':'heart','Celebrity Gift':'crown',
 'Gold Coins':'gold-fountain','Tribe':'palace','Prop Bag':'vault','Task Reward':'crown','Title Medal':'crown',
 'Invitation':'love-flowers','Relationship':'dating-hearts','Report':'palace','Theme':'palace','Decoration':'love-flowers',
-'Mic Ring':'diamond-ring','Music':'oud','Pyara Song':'pyara-song','Pyara Song 2':'pyara-song-2','Pyara Song 3':'pyara-song-3','Pyara Song 4':'pyara-song-4','Pyara Song 5':'pyara-song-5','Pyara Song 6':'pyara-song-6','Pyara Song 7':'pyara-song-7','Pyara Song 8':'pyara-song-8','Midnight Aura Drive':'attitude-a1','Crimson Wing Royalty':'attitude-a2','Palm Street Phantom':'attitude-a3','Neon City Emperor':'attitude-a4','Rain Street Legend':'attitude-a5','Skyline Night Monarch':'attitude-a6','Neon Dream Sultan':'attitude-a7','Midnight Royal Walk':'attitude-b1','Black Shades King':'attitude-b2','Silver Suit Attitude':'attitude-b3','Golden Shades Queen':'attitude-b4','Neon Style Diva':'attitude-b5','Pink Power Walk':'attitude-b6','Scarlet Lady Grace':'attitude-b7','Royal Marina Yacht':'attitude-c1','Skyline King Tower':'attitude-c2','Private Jet Class':'attitude-c3','Palace Resort Pool':'attitude-c4','Royal Diamond Sparkle':'attitude-c5','Golden Perfume Aura':'attitude-c6','Golden Time Royal':'attitude-c7','Calc':'gold-fountain','Share':'love-flowers'};
+'Mic Ring':'diamond-ring','Music':'oud','Pyara Song':'pyara-song','Pyara Song 2':'pyara-song-2','Pyara Song 3':'pyara-song-3','Pyara Song 4':'pyara-song-4','Pyara Song 5':'pyara-song-5','Pyara Song 6':'pyara-song-6','Pyara Song 7':'pyara-song-7','Pyara Song 8':'pyara-song-8','Pyara Song 9':'pyara-song-9','Pyara Song 10':'pyara-song-10','Pyara Song 11':'pyara-song-11','Pyara Song 12':'pyara-song-12','Black Shade Nawab':'style-01','Golden Shade Swag':'style-02','Neon Pink Attitude':'style-03','Neon City King':'style-04','Midnight Jacket King':'style-05','Silent Style Hero':'style-06','Blue Neon Star':'style-07','Neon Shades Queen':'style-08','Pink Shades Diva':'style-09','Cyber Visor Style':'style-10','Sequin Night Queen':'style-11','Golden Dress Glow':'style-12','White Dress Charm':'style-13','Scarlet Fringe Dance':'style-14','Neon Party Squad':'style-15','Royal Couple Walk':'style-16','Vintage Car King Pose':'style-17','Scarlet Dance Queen':'style-18','Royal Suit Entry':'style-19','Neon Party Diva':'style-20','Calc':'gold-fountain','Share':'love-flowers'};
 const ENTRY_IMG={'E-bike':'e-bike','King':'king-throne','Angel':'angel','Pink car':'pink-car','TIGER':'tiger','Lion':'lion','plane':'plane','Sahil Bugatti':'blue-supercar','Red sportcar':'red-supercar','Love spaceship':'love-spaceship'};
 
 /* Every Mall item shows a real demo picture (entryArt mapping from demo). */
@@ -390,7 +390,7 @@ function giftDpKey(g){const n=(g&&g.name)||'';
 function dedupeGifts(list){const ids=new Set(),names=new Set(),dps=new Set(),out=[];
  for(const g of list||[]){if(!g)continue;
   const id=String(g.id||''),nm=String(g.name||'').toLowerCase(),dp=giftDpKey(g);
-  const dpExempt=/^pyara-song/.test(id)||/^attitude-/.test(id)||g.cat==='Celebrity';
+  const dpExempt=/^pyara-song/.test(id)||/^style-/.test(id)||g.cat==='Celebrity';
   if((id&&ids.has(id))||(nm&&names.has(nm))||(!dpExempt&&dps.has(dp)))continue;
   if(id)ids.add(id);if(nm)names.add(nm);if(!dpExempt)dps.add(dp);out.push(g);}
  return out;}
@@ -542,16 +542,18 @@ const THEME_BG=['linear-gradient(160deg,#4c1d95,#7c3aed 55%,#1e1b4b)','linear-gr
 'linear-gradient(160deg,#facc15,#b45309 60%,#291002)','linear-gradient(160deg,#06b6d4,#155e75 60%,#082f2e)',
 'linear-gradient(160deg,#581c87,#db2777 60%,#160a2e)'];
 function themeStyle(th){if(room&&room.customTheme&&th&&/custom/i.test(th.name))
- return `background-image:linear-gradient(rgba(20,5,40,.3),rgba(20,5,40,.5)),url(${room.customTheme});background-size:cover;background-position:center;`;
- if(th&&th.img)return `background-image:linear-gradient(rgba(20,5,40,.25),rgba(20,5,40,.45)),url(${th.img});background-size:cover;background-position:center;`;
+ return `background-image:url(${room.customTheme});background-size:cover;background-position:center;`;
+ if(th&&th.img)return `background-image:url(${th.img});background-size:cover;background-position:center;`;
  const i=cat.themes.indexOf(th);return `background:${THEME_BG[i<0?0:i%THEME_BG.length]};`;}
 const DEFAULT_ROOM_BG='assets/themes/golden-palace.webp';
 function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
+ /* v145 HD theme assets: purani cached low-res copy na aaye */
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=145';
  return src;}
-function themeImgTag(th){return `<img loading="lazy" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'"><span class="room-bg-shade" aria-hidden="true"></span>`;}
+function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
    warna YouTube iframe dobara banta aur song band/restart ho jata tha. */
 function patchThemeDom(){if(!room||view!=='room')return false;const img=document.querySelector('.room-stage .room-bg');if(!img)return false;
@@ -611,9 +613,9 @@ function gameSnd(kind,arg){if(localStorage.getItem('sk_sound')==='off')return;
  }catch(_){}}
 function tickSnd(final){gameSnd(final?'land':'tick');}
 /* v143: 21 attitude video gifts (Pexels stock, apni DP, filmy dialogue + disco/remix music) + Pyara Song 6-8 — fx file seedha naam se, generic regex se pehle */
-const ATTITUDE_FX={'midnight aura drive':'attitude-a1','crimson wing royalty':'attitude-a2','palm street phantom':'attitude-a3','neon city emperor':'attitude-a4','rain street legend':'attitude-a5','skyline night monarch':'attitude-a6','neon dream sultan':'attitude-a7','midnight royal walk':'attitude-b1','black shades king':'attitude-b2','silver suit attitude':'attitude-b3','golden shades queen':'attitude-b4','neon style diva':'attitude-b5','pink power walk':'attitude-b6','scarlet lady grace':'attitude-b7','royal marina yacht':'attitude-c1','skyline king tower':'attitude-c2','private jet class':'attitude-c3','palace resort pool':'attitude-c4','royal diamond sparkle':'attitude-c5','golden perfume aura':'attitude-c6','golden time royal':'attitude-c7'};
+const ATTITUDE_FX={'black shade nawab':'style-01','golden shade swag':'style-02','neon pink attitude':'style-03','neon city king':'style-04','midnight jacket king':'style-05','silent style hero':'style-06','blue neon star':'style-07','neon shades queen':'style-08','pink shades diva':'style-09','cyber visor style':'style-10','sequin night queen':'style-11','golden dress glow':'style-12','white dress charm':'style-13','scarlet fringe dance':'style-14','neon party squad':'style-15','royal couple walk':'style-16','vintage car king pose':'style-17','scarlet dance queen':'style-18','royal suit entry':'style-19','neon party diva':'style-20'};
 function fxKey(name){const n=String(name).toLowerCase();if(ATTITUDE_FX[n])return ATTITUDE_FX[n];
- const map=[[/pyara song 8|sahil song 8/,'sahil-song-8'],[/pyara song 7|sahil song 7/,'sahil-song-7'],[/pyara song 6|sahil song 6/,'sahil-song-6'],[/pyara song 5|sahil song 5/,'sahil-song-5'],[/pyara song 4|sahil song 4/,'sahil-song-4'],[/pyara song 3|sahil song 3/,'sahil-song-3'],[/pyara song 2|sahil song 2/,'sahil-song-2'],[/pyara song|sahil song/,'sahil-song'],[/cp rose rain|rose rain/,'petals'],[/cp diamond heart|diamond heart/,'diamond'],[/cp love heart|love heart|couple heart sky|dancing couple|pink couple|cp couple/,'couple'],[/golden cp rings|cp rings/,'ring'],[/cp bear/,'bear'],[/cp wedding suits|cp royal wedding|royal wedding|royal couple suit|bride|groom/,'wedding'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
+ const map=[[/pyara song 12|sahil song 12/,'sahil-song-12'],[/pyara song 11|sahil song 11/,'sahil-song-11'],[/pyara song 10|sahil song 10/,'sahil-song-10'],[/pyara song 9|sahil song 9/,'sahil-song-9'],[/pyara song 8|sahil song 8/,'sahil-song-8'],[/pyara song 7|sahil song 7/,'sahil-song-7'],[/pyara song 6|sahil song 6/,'sahil-song-6'],[/pyara song 5|sahil song 5/,'sahil-song-5'],[/pyara song 4|sahil song 4/,'sahil-song-4'],[/pyara song 3|sahil song 3/,'sahil-song-3'],[/pyara song 2|sahil song 2/,'sahil-song-2'],[/pyara song|sahil song/,'sahil-song'],[/cp rose rain|rose rain/,'petals'],[/cp diamond heart|diamond heart/,'diamond'],[/cp love heart|love heart|couple heart sky|dancing couple|pink couple|cp couple/,'couple'],[/golden cp rings|cp rings/,'ring'],[/cp bear/,'bear'],[/cp wedding suits|cp royal wedding|royal wedding|royal couple suit|bride|groom/,'wedding'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
  [/bear/,'bear'],[/elephant/,'elephant'],[/wolf/,'wolf'],[/cobra/,'cobra'],[/camel/,'camel'],[/horse|carriage/,'horse'],
  [/bubu|bunny|rabbit/,'bunny'],[/cat|biu/,'cat'],[/bomb|boom/,'bomb'],[/hammer/,'hammer'],[/boxing/,'boxing'],
  [/space battleship|battleship/,'nebula'],[/war|battle/,'war'],[/rocket|spaceship/,'rocket'],[/plane/,'plane'],[/jet/,'jet'],[/thunder.*motorcycle/,'bike'],
@@ -667,7 +669,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=144',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=145',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -717,7 +719,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  let e=$('fx-overlay');if(!e){e=document.createElement('div');e.id='fx-overlay';document.body.appendChild(e);}
  const snd=localStorage.getItem('sk_sound')!=='off'&&localStorage.getItem('sk_giftsound')!=='off';
  const isEntry=/entered the room|entry/i.test(String(sub||''));
- const song=fxKey(title).startsWith('sahil-song')||fxKey(title).startsWith('attitude-'); /* v143 attitude: filmy dialogue + disco music video ke andar, upar synth bed nahi */
+ const song=fxKey(title).startsWith('sahil-song')||fxKey(title).startsWith('style-'); /* v143 attitude: filmy dialogue + disco music video ke andar, upar synth bed nahi */
  /* v135: neeche beech mein chhota pyara sender -> receiver naam (sab gifts) */
  let fxFrom=(opts&&opts.from)||'',fxTo=(opts&&opts.to)||'',fxQty=(opts&&opts.qty)||0;
  if(!fxFrom&&!isEntry){const m=String(sub||'').match(/^(.+?)\s*→\s*(.+?)(?:\s*×(\d+))?$/);if(m){fxFrom=m[1];fxTo=m[2];fxQty=+m[3]||fxQty;}}
@@ -725,7 +727,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=144" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=145" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -740,7 +742,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=144';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=145';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -856,9 +858,9 @@ window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;const 
  sheet(`<div class="opt-head"><span class="opt-head-logo">⚙️</span><div><h2>Room Settings</h2><p>Members, mic seats aur room — sab yahin se</p></div></div>
  <div class="rs-sec"><b>🎤 Mic Seats — members badhao / kam karo</b>
   <div class="rs-seatrow"><button class="rs-step" ${isHost?'':'disabled'} onclick="rsSeatStep(-1)">−</button>
-  <div class="rs-seatnum"><b id="rs-seat-count">${sc}</b><small>mic seats (2–15)</small></div>
+  <div class="rs-seatnum"><b id="rs-seat-count">${sc}</b><small>mic seats (2–20)</small></div>
   <button class="rs-step" ${isHost?'':'disabled'} onclick="rsSeatStep(1)">+</button></div>
-  <div class="rs-quick">${[2,4,8,10,12,15].map(n=>`<button class="${sc===n?'on':''}" ${isHost?'':'disabled'} onclick="rsSetSeats(${n})">${n} mic</button>`).join('')}</div></div>
+  <div class="rs-quick">${[2,4,8,10,15,20].map(n=>`<button class="${sc===n?'on':''}" ${isHost?'':'disabled'} onclick="rsSetSeats(${n})">${n} mic</button>`).join('')}</div></div>
  <div class="rs-sec"><b>🏠 Room Mode</b>
   <div class="mode-grid">${ROOM_MODES_UI.map(([k,label,sub])=>`<button class="mode-btn ${room.type===k?'on':''}" ${isHost?`onclick="setRoomMode('${k}')"`:'disabled'}><b>${label}</b><small>${sub}</small>${room.type===k?'<em>✓ Current</em>':''}</button>`).join('')}</div></div>
  <div class="rs-sec"><b>✏️ Room Name & Notice</b>
@@ -876,8 +878,8 @@ window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;const 
   <button onclick="shareRoom()">💌 Invite / Share</button>
   <button onclick="openRoomGame('greedy')">🍎 Greedy</button>
  </div>`);};
-window.rsSeatStep=d=>{const el=$('rs-seat-count');if(!el)return;let n=parseInt(el.textContent,10)+d;n=Math.max(2,Math.min(15,n));el.textContent=n;};
-window.rsSetSeats=n=>{const el=$('rs-seat-count');if(el)el.textContent=n;};
+window.rsSeatStep=d=>{const el=$('rs-seat-count');if(!el)return;let n=parseInt(el.textContent,10)+d;n=Math.max(2,Math.min(20,n));el.textContent=n;}; /* v145: 2-20 */
+window.rsSetSeats=n=>{const el=$('rs-seat-count');if(el)el.textContent=Math.max(2,Math.min(20,parseInt(n,10)||2));};
 window.saveRoomSettings=async()=>{if(!room)return;
  const body={name:$('rs-name')?.value,notice:$('rs-notice')?.value,
   seatCount:parseInt($('rs-seat-count')?.textContent,10)||undefined,
@@ -1222,7 +1224,7 @@ function connectRoomEvents(id){
   if(_ev.readyState===2){const wait=Math.min(5000,1000*Math.pow(2,window._eventsRetry||0));window._eventsRetry=(window._eventsRetry||0)+1;
    setTimeout(()=>{if(room&&room.id===id&&events===_ev)connectRoomEvents(id);},wait);}};
  startVoiceWatchdog();}
-window.joinRoom=async(id,pw)=>{window._roomEnteredAt=Date.now();if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
+window.joinRoom=async(id,pw)=>{window._roomEnteredAt=Date.now();if(window._joining)return;pushNav();window._chatPillN=0;window._chatStick=true;window._joining=true;try{let jd;try{jd=await post(`/api/rooms/${id}/join`,pw?{password:pw}:{});}
 catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
  connectRoomEvents(id);
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨'),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
@@ -1234,6 +1236,9 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${s.userId?avatarHtml(m,'avatar seat-av'):(s.locked?icon('lock','seat-ic'):icon('mic','seat-ic dim'))}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':''}">${icon('mic','ic sm')}</span>`:''}</div>
  <div class="seat-name">${m?esc(m.name)+' <span class="seat-flame">🔥</span>'+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n}</div>
  </div>`;}
+/* v145 mic seats 2-20: zyada seats = chhoti saaf grid (style.css
+   seats-d1/d2/d3), theme peeche dikhta rahe, naam simple ek line. */
+function seatsDensityClass(n){return n>=16?'seats-d3':n>=11?'seats-d2':n>=9?'seats-d1':'';}
 function seatsHtml(){return room.seats.map(seatHtml).join('');}
 
 /* Dono CP partner mic seats par hon to beech mein shining dil (level size/rang/wings) */
@@ -1268,6 +1273,7 @@ function seatSig(s){const mm=room.members.find(x=>x.userId===s.userId);
   mm?mm.picture||'':'',roomRoleOfId(s.userId)||'',mm&&mm.cp?mm.cp.partnerId+'/'+mm.cp.level:'',
   mm&&mm.equipped?mm.equipped['Mic Seat Effects']||'':'',mm&&mm.equipped?mm.equipped.frameOff?'off':(mm.equipped['VIP Frame']||mm.equipped.Frame||''):''].join(':');}
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
+ const _dc='seats '+seatsDensityClass(room.seats.length);if(box.className!==_dc)box.className=_dc;box.dataset.seatCount=room.seats.length; /* v145: seat count badle to grid size bhi foran, bina re-render */
  /* Per-seat patch: sirf badli hui seat ka DOM badlo, baaki seats ke img
     nodes waisay ke waisay — DP/frame dobara load/decode nahi, blink nahi. */
  const nodes=box.querySelectorAll('[data-seat]');
@@ -1297,7 +1303,7 @@ function renderRoom(keepChat){preloadFx(); /* v120: burst render throttle — pe
  if(keepChat)_rrKeep=true;if(_rrQueued)return;_rrQueued=true;
  requestAnimationFrame(()=>{_rrQueued=false;_rrLast=Date.now();const k=_rrKeep;_rrKeep=false;_renderRoomNow(k);});}
 function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&$('chat')?$('chat').innerHTML:'';
- const _chatWasBottom=keepChat&&$('chat')?chatNearBottom($('chat')):true;
+ const _chatWasBottom=keepChat&&$('chat')?(window._chatStick||chatNearBottom($('chat'))):true;
  const _chatOldScroll=keepChat&&$('chat')?$('chat').scrollTop:0;
  const _draft=keepChat&&$('chat-input')?$('chat-input').value:'';
  const _ytDraft=keepChat&&$('yt-input')?$('yt-input').value:null;
@@ -1335,11 +1341,11 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
    <div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
   ${room.type==='chat'?`<div class="chat-host-centre"><span class="chat-host-ring">${avatarHtml(host,'avatar chat-host-av')}</span><b>${esc(host.name||room.ownerName)}</b><small>${icon('crown','ic sm gold-ic')} Host</small></div>`:''}
-  <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats" id="seats">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
+  <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
-  <div id="chat" class="chat" onscroll="if(chatNearBottom(this,60)){window._chatPillN=0;chatPillPaint();}">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
-  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="setTimeout(()=>chatScrollBottom(document.getElementById('chat'),true),120)" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div id="chat" class="chat" onscroll="_chatOnScroll(this)">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
+  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="window._chatStick=true;setTimeout(()=>chatScrollBottom(document.getElementById('chat'),false),120)" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
   <div class="room-toolbar">
    <button class="tb-btn" onclick="document.getElementById('chat-input')?.focus()" aria-label="Chat" title="Chat">${icon('bubble','ic')}</button>
    <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
@@ -1381,7 +1387,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     if(window._ytPlayingState!==undefined&&window._ytPlayingState!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');
     _morphed=true;}}}catch(_){_morphed=false;}
  if(!_morphed)$('app').innerHTML=_html;requestAnimationFrame(positionCpHearts);
- if(keepChat){const _c=$('chat');if(_c){if(_chatWasBottom)chatScrollBottom(_c,false);else _c.scrollTop=_chatOldScroll;}
+ if(keepChat){const _c=$('chat');if(_c){if(_chatWasBottom){window._chatStick=true;chatScrollBottom(_c,false);}else _c.scrollTop=_chatOldScroll;}
   chatPillPaint();}
  window._ytPlayingState=room.yt?!!room.yt.playing:undefined;
  if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
@@ -2130,15 +2136,30 @@ function showSeatEmoji(m){const seat=document.querySelector(`[data-seat="${m.sea
    message ho to smooth scroll, purani chat parh rahe ho to zabardasti
    nahi kheenchna, 'naya message' pill dikhao, tap par neeche. */
 function chatNearBottom(el,px){return !el||el.scrollHeight-el.scrollTop-el.clientHeight<(px||140);}
-function chatScrollBottom(el,smooth){if(!el)return;
- requestAnimationFrame(()=>{try{el.scrollTo({top:el.scrollHeight,behavior:smooth?'smooth':'auto'});}
-  catch(_){el.scrollTop=el.scrollHeight;}
-  setTimeout(()=>{if(chatNearBottom(el,220))el.scrollTop=el.scrollHeight;},smooth?380:60);});}
+/* v145 room auto-scroll (Koni: naya message neeche aata, chat khud scroll
+   nahi hoti, haath se karna padta). Pehle sirf usi lamhe ki position dekhi
+   jati thi: smooth scroll chalte hue room re-render purani scrollTop
+   restore karke scroll cancel kar deta, aur node replace ho jaye to
+   rAF wala scroll mare hue node par lagta. Ab stick-to-bottom state:
+   neeche ho to naya/apna message hamesha bottom par le jata hai,
+   upar history parh rahe ho to nahi kheenchta — New message pill. */
+window._chatStick=true;window._chatAutoUntil=0;
+function chatScrollBottom(el,smooth){if(!el)return;const id=el.id;
+ const go=()=>{const t=el.isConnected?el:document.getElementById(id);if(!t)return;
+  window._chatAutoUntil=Date.now()+450;
+  try{t.scrollTo({top:t.scrollHeight,behavior:smooth?'smooth':'auto'});}
+  catch(_){t.scrollTop=t.scrollHeight;}};
+ go();requestAnimationFrame(go);setTimeout(go,smooth?420:90);
+ setTimeout(()=>{const t=document.getElementById(id);
+  if(t&&chatNearBottom(t,260))t.scrollTop=t.scrollHeight;},smooth?700:220);}
+window._chatOnScroll=el=>{if(Date.now()<window._chatAutoUntil)return;
+ window._chatStick=chatNearBottom(el,90);
+ if(window._chatStick){window._chatPillN=0;chatPillPaint();}};
 window._chatPillN=0;window._dmPillN=0;
 function chatPillPaint(){const b=$('chat-new-pill');if(!b)return;
  b.hidden=!window._chatPillN;
  b.textContent='⬇ '+(window._chatPillN>1?window._chatPillN+' new messages':'New message');}
-window.chatPillTap=()=>{window._chatPillN=0;chatPillPaint();chatScrollBottom($('chat'),true);};
+window.chatPillTap=()=>{window._chatPillN=0;window._chatStick=true;chatPillPaint();chatScrollBottom($('chat'),true);};
 function dmPillPaint(){const b=$('dm-new-pill');if(!b)return;
  b.hidden=!window._dmPillN;
  b.textContent='⬇ '+(window._dmPillN>1?window._dmPillN+' new messages':'New message');}
@@ -2146,19 +2167,20 @@ window.dmPillTap=()=>{window._dmPillN=0;dmPillPaint();chatScrollBottom($('dm-mes
 function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
  if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
  const key=m.cid||m.id;
- if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();return;}}
+ if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();
+  if((me&&m.userId===me.id)||window._chatStick){window._chatStick=true;window._chatPillN=0;chatPillPaint();chatScrollBottom(c,false);}
+  return;}}
  const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;if(m.id)d.dataset.cid=m.id;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
  const _micE=m.micEmoji&&m.sticker;
  d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
- const _near=chatNearBottom(c),_own=m.pending||(me&&m.userId===me.id);
+ const _near=window._chatStick||chatNearBottom(c,240),_own=m.pending||(me&&m.userId===me.id);
  c.appendChild(d);while(c.children.length>80)c.firstChild.remove();
  const _img=d.querySelector('.chat-img');
- if(_img)_img.addEventListener('load',()=>{if(_own||chatNearBottom(c,260))chatScrollBottom(c,false);});
- if(_own){window._chatPillN=0;chatPillPaint();chatScrollBottom(c,true);}
- else if(_near)chatScrollBottom(c,true);
+ if(_img)_img.addEventListener('load',()=>{if(_own||window._chatStick||chatNearBottom(c,260))chatScrollBottom(c,false);});
+ if(_own||_near){window._chatStick=true;window._chatPillN=0;chatPillPaint();chatScrollBottom(c,false);}
  else{window._chatPillN++;chatPillPaint();}}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
@@ -2395,7 +2417,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}" loading="lazy">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=145" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
@@ -3803,6 +3825,18 @@ window.openEvents=()=>{const st=(cat&&cat.settings)||{};const pct=room?Math.min(
  <button style="flex:1" onclick="${room?'openTopGifters()':'openRanking()'}">${room?'Top Gifters':'Ranking'}</button></div>`);};
 /* ===== v35 Private chat: follow-back friends, presence, voice/image/gift ===== */
 let dmPeople=[],dmSuggestions=[],dmUnread=0,dmOther=null,dmRelation=null,dmMessages=[],dmIntimacy=0;
+/* v145 DM instant-open: pehle openPrivateChat cache phenk kar dmOther={id}
+   kar deta tha aur renderChat sirf "Loading chat..." dikha kar poori
+   thread ka wait karta tha — bhaari payload/slow net par screen wahi
+   atki rehti, composer bhi nahi. Ab: inbox/thread cache se header,
+   purane messages aur composer FORAN, thread peeche load hoti hai;
+   fail ho to error + Dobara try (kabhi infinite loading nahi). */
+let dmThreadCache=new Map(),dmLoading=false,dmThreadErr='',dmOpenSeq=0,dmServerAt=0;
+function dmCacheSave(){if(dmOther&&dmOther.id)dmThreadCache.set(dmOther.id,
+ {user:dmOther,relation:dmRelation,intimacy:dmIntimacy,messages:dmMessages.slice(-60),serverAt:dmServerAt});}
+function dmKnownPerson(id){const p=[...dmPeople,...dmSuggestions].find(x=>x.user&&x.user.id===id);if(p)return p;
+ const cp=(cpIncoming||[]).find(r=>r.from&&r.from.id===id);
+ return cp?{user:cp.from,relation:{friend:false,follower:true,cpThread:true}}:null;}
 let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,dmAudio=null,dmPlayingId='';
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
@@ -3883,7 +3917,14 @@ function dmDay(at){const d=new Date(at),nowD=new Date();
  const y=new Date(nowD);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return'Yesterday';
  return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});}
 window.openInbox=()=>go('messages');
-window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';room=null;window._roomKept=false;dmOther={id};dmMessages=[];dmRelation=null;window._dmPillN=0;window._dmForceBottom=true;window.scrollTo(0,0);renderChat();};
+window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';room=null;window._roomKept=false;
+ const cached=dmThreadCache.get(id),known=dmKnownPerson(id);
+ dmOther=(cached&&cached.user)||(known&&known.user)||{id};
+ dmRelation=(cached&&cached.relation)||(known&&known.relation)||null;
+ dmMessages=cached?cached.messages.slice():[];
+ dmIntimacy=cached?cached.intimacy||0:(known?known.intimacy||0:0);
+ dmServerAt=cached?cached.serverAt||0:0;dmThreadErr='';
+ window._dmPillN=0;window._dmForceBottom=true;window.scrollTo(0,0);renderChat();};
 function dmPersonRow(p){const u=displayUser(p.user),r=p.relation||{},last=p.lastMessage;
  const action=p.cpProposal?`<button class="dm-row-btn gold cp-inbox-btn" onclick="event.stopPropagation();openPrivateChat('${u.id}')">💞 CP Proposal</button>`
   :r.friend?`<button class="dm-row-btn gold" onclick="event.stopPropagation();openPrivateChat('${u.id}')">Chat</button>`
@@ -3970,17 +4011,28 @@ function dmMsgHtml(m){const mine=m.fromId===me.id,u=mine?displayUser(me):display
   <div class="dm-bubble ${m.type}">${body}
    <small class="dm-meta">${dmTierBadge(u)}<span>${dmTime(m.at)}${mine?(m.readAt?' <span class="dm-read">✓✓</span>':' ✓'):''}</span></small></div>
   ${mine?dmAvatar(u,'avatar dm-msg-av'):''}</div>`;}
-function dmMessagesHtml(){if(!dmMessages.length)return`<div class="dm-empty chat-empty"><div>💬</div>
+function dmMessagesHtml(){if(!dmMessages.length){
+  if(dmLoading)return`<div class="dm-empty chat-empty"><div>💬</div><b>Loading chat…</b>
+   <p>Neeche message likh sakte hain — chat khud aa jayegi.</p></div>`;
+  if(dmThreadErr)return`<div class="dm-empty chat-empty"><div>📶</div><b>Chat load nahi hui</b>
+   <p>${esc(dmThreadErr)} — internet check karke dobara try karein.</p>
+   <button class="gold" onclick="renderChat()">↻ Dobara try karein</button></div>`;
+  return`<div class="dm-empty chat-empty"><div>💬</div>
   <b>${dmRelation&&dmRelation.friend?'Chat shuru karein':'Friend banein, phir chat hogi'}</b>
-  <p>${dmRelation&&dmRelation.friend?'Message, voice, photo ya gift bhejein ❤️':'Dono ek dusre ko follow karein — follow back hote hi chat khul jayegi.'}</p></div>`;
- let lastDay='',lastAt=0,out='';
+  <p>${dmRelation&&dmRelation.friend?'Message, voice, photo ya gift bhejein ❤️':'Dono ek dusre ko follow karein — follow back hote hi chat khul jayegi.'}</p></div>`;}
+ let lastDay='',lastAt=0,out=dmThreadErr?`<div class="dm-empty chat-empty"><div>📶</div>
+  <b>Refresh nahi hua</b><p>${esc(dmThreadErr)}</p>
+  <button class="gold" onclick="renderChat()">↻ Dobara try karein</button></div>`:'';
  for(const m of dmMessages){const day=dmDay(m.at);
   if(day!==lastDay){out+=`<div class="dm-day">${day}</div>`;lastDay=day;lastAt=0;}
   else if(m.at-lastAt>30*60000)out+=`<div class="dm-clock">${dmTime(m.at)}</div>`;
   out+=dmMsgHtml(m);lastAt=m.at;}
  return out;}
 function dmComposerHtml(){const r=dmRelation||{};
- if(!r.friend&&!r.cpThread)return`<div class="dm-follow-bar">
+ /* relation abhi pata nahi (load ho raha hai) to composer foran usable —
+    server mana kare to follow-bar khud aa jayegi. Sirf pakka non-friend
+    par follow-bar. */
+ if(dmRelation&&!r.friend&&!r.cpThread)return`<div class="dm-follow-bar">
    ${r.follower?`<span><b>${esc(displayUser(dmOther).name)}</b> ne aapko follow kiya hai</span>
      <button class="gold" onclick="followUser('${dmOther.id}','chat')">Follow back — chat khulegi</button>`
     :r.following?`<span>Follow request bhej di hai — <b>${esc(displayUser(dmOther).name)}</b> ke follow back ka wait karein</span>
@@ -4010,8 +4062,8 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
  $('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head chat-head">
   <button class="dm-back" onclick="go('messages')" aria-label="Back">‹</button>
   ${dmAvatar(u,'avatar dm-head-av')}
-  <div class="dm-head-main"><b class="dm-head-name">${esc(u.name)} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
-   <small class="dm-head-sub ${u.online?'dm-online-txt':'dm-offline-txt'}">${lastSeenText(u)} • ID ${esc(u.displayId||'')} • Lv${u.level||0}</small></div>
+  <div class="dm-head-main"><b class="dm-head-name">${esc(u.name||'Chat')} ${(u.vip||u.svip||u.role==='owner')?'🔥':''}</b>
+   <small class="dm-head-sub ${u.online?'dm-online-txt':'dm-offline-txt'}">${u.name?lastSeenText(u)+' • ID '+esc(u.displayId||'')+' • Lv'+(u.level||0):'Loading…'}</small></div>
   <span class="dm-head-pills">${u.cp&&me.cp&&u.cp.partner&&u.cp.partner.id===me.id?`<span class="dm-intimacy cp-dm" title="CP Partner">💞 CP Lv${u.cp.level}</span>`:''}
   <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span></span>
   <button class="dm-head-btn" onclick="openDmMenu()" aria-label="Chat options">⋮</button></header>
@@ -4025,35 +4077,43 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
   else if(scrollBottom){window._dmPillN++;box.scrollTop=oldScroll;}
   else box.scrollTop=wasBottom?box.scrollHeight:oldScroll;}
  dmPillPaint();}
-async function loadDmThread(since){const d=await api('/api/dm/'+dmOther.id+(since?'?since='+since:''));
- dmOther=d.user;dmRelation=d.relation;dmIntimacy=d.intimacy||0;if(d.me)me=d.me;
+async function loadDmThread(since){const id=dmOther&&dmOther.id;
+ if(!id)throw new Error('Chat nahi mili');
+ /* v145: open par 6s x2 attempts (pehle 7s x3 = ~22s loading), poll par
+    5s x1 taake dmPollBusy atka na rahe. UI pehle se khuli hoti hai. */
+ const d=await api('/api/dm/'+id+(since?'?since='+since:''),
+  since?{timeout:5000,attempts:1}:{timeout:6000,attempts:2});
+ if(!dmOther||dmOther.id!==id)return d; /* doosri chat khul gayi — purana jawab is mein nahi ghusega */
+ dmOther=d.user;dmRelation=d.relation;dmIntimacy=d.intimacy||0;
+ if(d.me)me={...me,...d.me}; /* lite merge: profilePhotos/inventory purane me se */
+ if(d.serverTime)dmServerAt=d.serverTime;
  if(since){const byId=new Map(dmMessages.map(m=>[m.id,m]));
   for(const m of d.messages||[]){const old=byId.get(m.id);
    if(old)Object.assign(old,m);else dmMessages.push(m);}
   dmMessages.sort((a,b)=>a.at-b.at);}
  else dmMessages=d.messages||[];
+ dmThreadErr='';dmCacheSave();
  dmUnread=Math.max(0,dmUnread-(d.messages||[]).filter(m=>m.toId===me.id).length);updateDmBadge();return d;}
 async function renderChat(){if(!me)return render();
- $('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head">
-  <button class="dm-back" onclick="go('messages')">‹</button><div class="dm-head-main"><b>Chat</b><small>Loading…</small></div></header>
-  <main class="dm-messages"><p class="dm-loading">Loading chat…</p></main></div>`;
- try{await loadDmThread(0);}catch(e){
-  if(view!=='chat')return;
-  if(!dmOther||!dmOther.name){$('app').innerHTML=`<div class="dm-page dm-chat-page"><header class="dm-head">
-   <button class="dm-back" onclick="go('messages')">‹</button><div class="dm-head-main"><b>Chat</b><small>Load nahi hui</small></div></header>
-   <main class="dm-messages"><div class="dm-empty"><div>📶</div><b>Chat load nahi hui</b>
-   <p>${esc(e.message||'Network slow hai')}</p>
-   <button class="gold" onclick="renderChat()">↻ Dobara try karein</button></div></main></div>`;return;}
-  toast(e.message);}
- if(view!=='chat')return;paintChat(true);
+ const seq=++dmOpenSeq,id=dmOther&&dmOther.id;
+ dmLoading=true;dmThreadErr='';
+ try{paintChat(true);}catch(_){} /* cache-first: header+composer foran */
+ try{await loadDmThread(0);}
+ catch(e){if(view!=='chat'||seq!==dmOpenSeq||!dmOther||dmOther.id!==id)return;
+  dmLoading=false;dmThreadErr=e.message||'Network slow hai';
+  try{paintChat(false);}catch(_){}return;} /* error + retry, loading atki nahi */
+ if(view!=='chat'||seq!==dmOpenSeq||!dmOther||dmOther.id!==id)return;
+ dmLoading=false;
+ try{paintChat(true);}catch(e){dmThreadErr='Chat dikh nahi rahi — dobara try karein';
+  try{paintChat(false);}catch(_){}}
  clearInterval(dmTimer);dmTimer=setInterval(async()=>{if(view!=='chat'){clearInterval(dmTimer);return;}if(document.hidden)return;
   if(dmPollBusy||dmRec)return;dmPollBusy=true;
-  try{const since=dmMessages.length?dmMessages[dmMessages.length-1].at:0;
-   const before=dmMessages.length,wasOnline=dmOther&&dmOther.online;
+  try{const since=dmMessages.length?dmMessages[dmMessages.length-1].at:(dmServerAt||0);
+   const before=dmMessages.length,wasOnline=dmOther&&dmOther.online,hadErr=!!dmThreadErr;
    const cpSig=dmMessages.filter(m=>m.type==='cp').map(m=>m.id+':'+(m.cpStatus||'')).join(',');
    await loadDmThread(since);
    const cpSig2=dmMessages.filter(m=>m.type==='cp').map(m=>m.id+':'+(m.cpStatus||'')).join(',');
-   if(view==='chat'&&(dmMessages.length!==before||cpSig!==cpSig2||(dmOther&&dmOther.online)!==wasOnline))paintChat(dmMessages.length!==before);
+   if(view==='chat'&&(hadErr||dmMessages.length!==before||cpSig!==cpSig2||(dmOther&&dmOther.online)!==wasOnline))paintChat(dmMessages.length!==before);
   }catch(_){}finally{dmPollBusy=false;}},3000);}
 window.toggleDmRow=id=>{const e=$(id);if(!e)return;const show=e.hidden;
  ['dm-emoji-row','dm-plus-row'].forEach(x=>{const n=$(x);if(n)n.hidden=true;});e.hidden=!show;};
@@ -4062,11 +4122,16 @@ window.dmSendToggle=()=>{const i=$('dm-input'),b=$('dm-send'),mic=$('dm-mic'),ty
 async function postDm(payload){try{const d=await post('/api/dm/'+dmOther.id,{...payload,
    cid:'dm'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)});
   if(d.message&&!dmMessages.some(m=>m.id===d.message.id))dmMessages.push(d.message);
-  if(d.user)me=d.user;if(d.relation)dmRelation=d.relation;if(d.intimacy!=null)dmIntimacy=d.intimacy;
+  if(d.user)me={...me,...d.user};if(d.relation)dmRelation=d.relation;if(d.intimacy!=null)dmIntimacy=d.intimacy;
+  dmThreadErr='';dmCacheSave();
   window._dmForceBottom=true;paintChat(true);return d;}catch(e){toast(e.message);
-   try{await loadDmThread(0);paintChat(false);}catch(_){}return null;}}
+   /* v145: error par poori thread dobara load nahi (wahi bhaari payload
+      phir atakta tha) — chat waisi ki waisi, poll khud sync kar lega. */
+   try{paintChat(false);}catch(_){}return null;}}
 window.sendDmText=async()=>{const i=$('dm-input');if(!i||!i.value.trim())return;
- const text=i.value.trim();i.value='';const er=$('dm-emoji-row');if(er)er.hidden=true;dmSendToggle();await postDm({type:'text',text});};
+ const text=i.value.trim();i.value='';const er=$('dm-emoji-row');if(er)er.hidden=true;dmSendToggle();
+ const ok=await postDm({type:'text',text});
+ if(!ok){const i2=$('dm-input');if(i2){i2.value=text;dmSendToggle();}}}; /* fail par likha message wapas */
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();
  r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
 async function compressImage(file){const url=URL.createObjectURL(file);

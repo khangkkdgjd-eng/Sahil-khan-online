@@ -3700,3 +3700,118 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .dm-room-invite{display:flex;flex-direction:column;gap:5px;min-width:190px}
 .dm-room-invite small{opacity:.85}
 .dm-join-room{margin-top:4px;padding:10px;border:none;border-radius:12px;font-weight:900;cursor:pointer}
+
+/* ===== v145: room theme HD saaf — theme poori clear peeche, mic seats
+   seedha theme par. Koi curtain/panel/blur/dark shade seats ke upar nahi,
+   har mode (normal/family/sweet/couple/chat/meeting/youtube) mein. ===== */
+.room-stage .room-bg{object-fit:cover;object-position:center;filter:none!important;
+ transform:none!important;opacity:1!important;image-rendering:auto;
+ content-visibility:visible}
+.room-bg-shade{display:none!important;background:none!important;backdrop-filter:none!important}
+.room-content>.seats-wrap,.room-stage .seats-wrap,
+.sweet-seats-wrap,.family-seats-wrap,.couple-seats-wrap,.chat-seats-wrap,
+.meeting-seats-wrap,.youtube-seats-wrap,.normal-seats-wrap{
+ background:none!important;box-shadow:none!important;border:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.family-majlis{display:none!important}
+.room-stage .seat,.room-stage .seat.locked-seat,.room-stage .seats{
+ background:none!important;box-shadow:none!important;border:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* original red mic waisa hi, bas theme par saaf khada */
+.room-stage .seat .face{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.room-stage .seat-name,.room-stage .pro-no,.room-stage .pro-audience,
+.room-stage .mic-level,.room-stage .demo-chat-tabs .chipbtn{
+ text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.75)}
+/* chat: panel ki jagah halki si neeche wali parat, theme dikhta rahe */
+.room-stage .chat{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.16))!important;
+ border-color:rgba(255,215,0,.22)!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;box-shadow:none!important}
+.room-stage .room-chatbar{background:rgba(10,4,24,.42)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.room-stage .room-toolbar{background:none!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.room-stage .demo-room-head{background:none!important;backdrop-filter:none!important}
+.theme-thumb{object-fit:cover;object-position:center;filter:none}
+
+/* ===== v145 mic seats 2-20 (har mode): seats zyada hon to grid khud
+   chhoti/saaf ho jati hai — 11-15 par 5 column x 3 row, 16-20 par
+   5 column x 4 row, DP/naam chhote simple, koi panel/shade nahi,
+   theme peeche saaf dikhta rahe. Default counts (Couple 2, Meeting 4,
+   Family/Chat/YouTube 8, Normal/Sweet 10) bilkul waisay hi. ===== */
+/* 9-10 seats un modes mein jahan default is se kam hai: halki shrink,
+   Family ki pinned majlis jagah reset taake 9th/10th seat tarteeb se aaye */
+.family-room .seats.seats-d1 .seat{grid-column:auto;grid-row:auto}
+.couple-room .seats.seats-d1{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;margin:6px 0 0;gap:6px 2px}
+.family-room .seats.seats-d1,.chat-room .seats.seats-d1,
+.yt-room .seats.seats-d1,.meeting-room .seats.seats-d1{gap:6px 3px;margin:4px 0 0}
+.room-stage .family-room .seats.seats-d1 .seat .face,.room-stage .chat-room .seats.seats-d1 .seat .face,
+.room-stage .yt-room .seats.seats-d1 .seat .face,.room-stage .meeting-room .seats.seats-d1 .seat .face,
+.room-stage .couple-room .seats.seats-d1 .seat .face,
+.room-stage .family-room .seats.seats-d1 .seat-av,.room-stage .chat-room .seats.seats-d1 .seat-av,
+.room-stage .yt-room .seats.seats-d1 .seat-av,.room-stage .meeting-room .seats.seats-d1 .seat-av,
+.room-stage .couple-room .seats.seats-d1 .seat-av{width:44px;height:44px}
+.room-stage .family-room .seats.seats-d1 .seat.taken .face,.room-stage .chat-room .seats.seats-d1 .seat.taken .face,
+.room-stage .yt-room .seats.seats-d1 .seat.taken .face,.room-stage .meeting-room .seats.seats-d1 .seat.taken .face,
+.room-stage .couple-room .seats.seats-d1 .seat.taken .face,
+.room-stage .family-room .seats.seats-d1 .seat.taken .seat-av,.room-stage .chat-room .seats.seats-d1 .seat.taken .seat-av,
+.room-stage .yt-room .seats.seats-d1 .seat.taken .seat-av,.room-stage .meeting-room .seats.seats-d1 .seat.taken .seat-av,
+.room-stage .couple-room .seats.seats-d1 .seat.taken .seat-av{width:52px;height:52px}
+/* naam shrink sirf un modes mein jahan 9-10 default se zyada hai;
+   Normal/Sweet 10 bilkul waisa hi */
+.family-room .seats.seats-d1 .seat-name,.chat-room .seats.seats-d1 .seat-name,
+.yt-room .seats.seats-d1 .seat-name,.meeting-room .seats.seats-d1 .seat-name,
+.couple-room .seats.seats-d1 .seat-name{font-size:11px;margin-top:3px}
+.family-room .seats.seats-d1 .seat.taken .seat-name,.chat-room .seats.seats-d1 .seat.taken .seat-name,
+.yt-room .seats.seats-d1 .seat.taken .seat-name,.meeting-room .seats.seats-d1 .seat.taken .seat-name,
+.couple-room .seats.seats-d1 .seat.taken .seat-name{margin-top:9px}
+/* 11-20: har mode ek hi saaf 5-column grid, Sweet/Family ki pinned
+   jagahen reset (warna 11+ seats idhar-udhar/overlap hotay) */
+.room-stage .seats.seats-d2,.room-stage .seats.seats-d3{
+ grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;justify-items:center;
+ align-items:start;margin:4px 0 0;background:none!important;box-shadow:none!important;border:none!important}
+.room-stage .seats.seats-d2 .seat,.room-stage .seats.seats-d3 .seat{
+ grid-column:auto;grid-row:auto;padding:0;min-height:0;gap:0;background:none!important;box-shadow:none!important;border:none!important}
+.room-stage .seats.seats-d2{gap:6px 2px}
+.room-stage .seats.seats-d3{gap:4px 2px}
+.room-stage .seats.seats-d2 .seat .face,.room-stage .seats.seats-d2 .seat-av{width:42px;height:42px}
+.room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:50px;height:50px}
+.room-stage .seats.seats-d3 .seat .face,.room-stage .seats.seats-d3 .seat-av{width:37px;height:37px}
+.room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:44px;height:44px}
+.room-stage .seats.seats-d2 .seat-ic{width:19px;height:19px}
+.room-stage .seats.seats-d3 .seat-ic{width:17px;height:17px}
+.room-stage .seats.seats-d2 .seat-mic-ic{width:17px;height:17px;right:-4px;bottom:-3px}
+.room-stage .seats.seats-d3 .seat-mic-ic{width:15px;height:15px;right:-3px;bottom:-2px}
+.room-stage .seats.seats-d3 .seat-mic-ic .ic{width:9px;height:9px}
+/* naam simple: ek line, chhota, flame nahi — lamba naam ... se katay */
+.room-stage .seats.seats-d2 .seat-name,.room-stage .seats.seats-d3 .seat-name{
+ max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.room-stage .seats.seats-d2 .seat-name{font-size:11px;line-height:1.1;margin-top:3px}
+.room-stage .seats.seats-d2 .seat.taken .seat-name{margin-top:8px}
+.room-stage .seats.seats-d3 .seat-name{font-size:10.5px;line-height:1.1;margin-top:2px}
+.room-stage .seats.seats-d3 .seat.taken .seat-name{margin-top:7px}
+.room-stage .seats.seats-d2 .seat-flame,.room-stage .seats.seats-d3 .seat-flame{display:none}
+/* Sweet dil zyada seats par chhota/halka — theme aur seats dono saaf */
+.room-stage:has(.seats-d2) .sweet-heart{width:min(240px,66%);opacity:.65}
+.room-stage:has(.seats-d3) .sweet-heart{width:min(210px,58%);opacity:.5}
+/* Chat host centre aur YouTube screen zyada seats par shrink,
+   taake 20 seats + chat + toolbar ek hi screen par fit rahen */
+.chat-room:has(.seats-d2) .chat-host-ring,.chat-room:has(.seats-d2) .chat-host-av{width:48px;height:48px}
+.chat-room:has(.seats-d3) .chat-host-ring,.chat-room:has(.seats-d3) .chat-host-av{width:42px;height:42px}
+.chat-room:has(.seats-d3) .chat-host-centre b{font-size:12px}
+.yt-room:has(.seats-d2) .yt-screen iframe.yt,.yt-room:has(.seats-d2) .yt-screen .yt-empty{max-height:18lvh}
+.yt-room:has(.seats-d3) .yt-screen iframe.yt,.yt-room:has(.seats-d3) .yt-screen .yt-empty{max-height:13lvh}
+.yt-room:has(.seats-d3) .mic-level{display:none}
+/* zyada seats par wrap ki purani padding bhi kam — theme zyada dikhe */
+.room-stage .seats-wrap:has(>.seats-d2),.room-stage .seats-wrap:has(>.seats-d3){padding:2px 4px}
+/* chhoti / kam-height screen par aur shrink, scroll nahi */
+@media(max-width:380px){
+ .room-stage .seats.seats-d2 .seat .face,.room-stage .seats.seats-d2 .seat-av{width:39px;height:39px}
+ .room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:46px;height:46px}
+ .room-stage .seats.seats-d3 .seat .face,.room-stage .seats.seats-d3 .seat-av{width:34px;height:34px}
+ .room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:40px;height:40px}
+ .room-stage .seats.seats-d3 .seat-name{font-size:10px}}
+@media(max-height:700px){
+ .room-stage .seats.seats-d2 .seat .face,.room-stage .seats.seats-d2 .seat-av{width:38px;height:38px}
+ .room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:45px;height:45px}
+ .room-stage .seats.seats-d3 .seat .face,.room-stage .seats.seats-d3 .seat-av{width:34px;height:34px}
+ .room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:40px;height:40px}}
