@@ -7,22 +7,22 @@
    Live voice: WebRTC mesh (STUN; optional TURN via TURN_URL/TURN_USERNAME/
    TURN_CREDENTIAL env) with signaling over SSE. Social OAuth needs dev keys;
    JSON file persistence (DATA_FILE) — use Postgres + paid disk at scale. */
-const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),zlib=require('zlib');
 const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret-change-me';
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=127; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=128; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
   payments:{easypaisa:{number:'',title:''},jazzcash:{number:'',title:''},upaisa:{number:'',title:''},bank:{name:'',title:'',iban:''}},
-  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:''},
+  diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:'',agora:''},agoraAppId:'c3f800baf0394c39b2cfb403c6ff93c7',
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
  games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
  vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],devices:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
-try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.devices=db.devices||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
+try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:'',agora:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.devices=db.devices||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 const GAME_KEYS=['greedy','supercar','football'];
 const clampNum=(v,lo,hi,def)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):def;};
 const cleanTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v):'00:00';
@@ -40,9 +40,37 @@ db.settings.payments=db.settings.payments||{};for(const k of['easypaisa','jazzca
 normalizeGameSettings();
 /* v116: Koni ke screenshot wale exact 12 coin packs — purane packs ek dafa migrate, uske baad Owner panel se editable */
 if(db.settings.coinPacksVersion!==116){db.settings.coinPacks=[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}];db.settings.coinPacksVersion=116;}
-db.settings.loginKeys=db.settings.loginKeys||{};if(!db.settings.loginKeys.x)db.settings.loginKeys.x='VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:''},db.settings.loginSecrets||{});
+db.settings.loginKeys=db.settings.loginKeys||{};if(!db.settings.loginKeys.x)db.settings.loginKeys.x='VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:'',agora:''},db.settings.loginSecrets||{});
+/* v128 Agora voice (Koni): App ID public hai, App Certificate SECRET hai —
+   Owner panel mein masked field, server par hi rehta hai, catalog/client ko
+   kabhi nahi jata. Certificate na ho to client purani voice par fallback. */
+const AGORA_APP_ID_DEFAULT='c3f800baf0394c39b2cfb403c6ff93c7';
+if(!/^[0-9a-fA-F]{32}$/.test(String(db.settings.agoraAppId||'')))db.settings.agoraAppId=AGORA_APP_ID_DEFAULT;
+const agoraAppId=()=>/^[0-9a-fA-F]{32}$/.test(String(db.settings.agoraAppId||''))?db.settings.agoraAppId:AGORA_APP_ID_DEFAULT;
+const agoraCertificate=()=>String(process.env.AGORA_APP_CERTIFICATE||(db.settings.loginSecrets||{}).agora||'').trim();
+/* Agora AccessToken2 (007) — zero-dependency implementation (agora-token
+   reference algorithm): signing key = HMAC(HMAC(cert, issueTs), salt)
+   packed little-endian; RTC service type 1, privileges 1 join / 2 audio /
+   3 video / 4 data, expiry seconds-from-now; zlib deflate + base64. */
+function agoraRtcToken(channel,uid,expireSec){
+ const appId=agoraAppId(),cert=agoraCertificate();
+ if(!/^[0-9a-fA-F]{32}$/.test(cert))return '';
+ const issueTs=Math.floor(now()/1000),expire=Math.max(60,Math.min(86400,expireSec||3600));
+ const salt=1+Math.floor(Math.random()*99999998);
+ const u16=v=>{const b=Buffer.alloc(2);b.writeUInt16LE(v&0xffff);return b;};
+ const u32=v=>{const b=Buffer.alloc(4);b.writeUInt32LE(v>>>0);return b;};
+ const str=v=>{const b=Buffer.isBuffer(v)?v:Buffer.from(String(v),'utf8');return Buffer.concat([u16(b.length),b]);};
+ const hmac=(key,msg)=>crypto.createHmac('sha256',key).update(msg).digest();
+ let signing=hmac(u32(issueTs),cert);signing=hmac(u32(salt),signing);
+ const privs=[[1,expire],[2,expire],[3,expire],[4,expire]];
+ const service=Buffer.concat([u16(1),u16(privs.length),
+  ...privs.flatMap(([k,v])=>[u16(k),u32(v)]),str(channel),str(uid)]);
+ const info=Buffer.concat([str(appId),u32(issueTs),u32(expire),u32(salt),u16(1),service]);
+ const signature=hmac(signing,info);
+ const content=Buffer.concat([str(signature),info]);
+ return '007'+zlib.deflateSync(content).toString('base64');}
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
-const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':''}};};
+const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':'',agora:ls.agora?'saved':''}};};
 let st=null;function saveNow(){clearTimeout(st);try{fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});const tmp=DATA_FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(db));fs.renameSync(tmp,DATA_FILE);}catch(e){console.error(e.message)}}
 function save(){clearTimeout(st);st=setTimeout(saveNow,700);}
 process.on('SIGTERM',()=>{saveNow();process.exit(0);});process.on('SIGINT',()=>{saveNow();process.exit(0);});
@@ -795,7 +823,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''}},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};global._catK=_ck;global._catB=_catBody;return send(res,200,_catBody);}
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};global._catK=_ck;global._catB=_catBody;return send(res,200,_catBody);}
   if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,20).map(pub);
    const rooms=roomsByHeat().slice(0,10).map(roomView);return send(res,200,{top,rooms});}
   if(p.startsWith('/api/auth/')&&req.method==='POST'){const b=await readBody(req);
@@ -1027,7 +1055,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|mode|role|generous|report|unban|settings))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|agora|mode|role|generous|report|unban|settings))?$/.exec(p);
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -1056,6 +1084,18 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     pairCpSeats(room,u.id,true);save();broadcast(room.id,'room',roomView(room));
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=ei?{name:u.name,item:ei.name}:null;if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
+   if(action==='agora'){ /* v128: Agora RTC token — sirf room member ko,
+      channel = room, uid = displayId. Certificate na ho to enabled:false,
+      client purani WebRTC+relay voice par hi chalta rahega (fallback). */
+    if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Room join karein pehle'});
+    const cert=agoraCertificate();
+    if(!/^[0-9a-fA-F]{32}$/.test(cert))return send(res,200,{enabled:false,appId:agoraAppId()});
+    const channel='sk-'+room.id;
+    let uid=parseInt(u.displayId,10);
+    if(!uid||uid<1)uid=parseInt(crypto.createHash('sha256').update(u.id).digest('hex').slice(0,8),16)%2000000000+1;
+    const expireSec=3600,token=agoraRtcToken(channel,uid,expireSec);
+    if(!token)return send(res,200,{enabled:false,appId:agoraAppId()});
+    return send(res,200,{enabled:true,appId:agoraAppId(),channel,uid,token,expiresAt:now()+expireSec*1000});}
    if(action==='rtc'){ /* WebRTC signaling: offer/answer/ice/bye to one member, via SSE */
     const kind=clean(b.kind,10),to=clean(b.to,40);
     if(!['offer','answer','ice','bye','hello','heard'].includes(kind))return send(res,400,{error:'Unknown rtc kind'});
@@ -1550,11 +1590,12 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     db.settings=Object.assign(db.settings,inc);
     /* Secrets: khaali ya 'saved' placeholder aaye to purana secret hi rahega;
        naya likha ho tabhi badlega. Catalog mein secrets kabhi nahi jaate. */
-    const incSecrets=inc.loginSecrets||{};db.settings.loginSecrets={google:prevSecrets.google||'',x:prevSecrets.x||'',facebook:prevSecrets.facebook||''};
-    for(const k of['google','x','facebook']){const v=String(incSecrets[k]||'').trim();if(v&&v!=='saved')db.settings.loginSecrets[k]=v;}
+    const incSecrets=inc.loginSecrets||{};db.settings.loginSecrets={google:prevSecrets.google||'',x:prevSecrets.x||'',facebook:prevSecrets.facebook||'',agora:prevSecrets.agora||''};
+    for(const k of['google','x','facebook','agora']){const v=String(incSecrets[k]||'').trim();if(v&&v!=='saved')db.settings.loginSecrets[k]=v;}
     db.settings.loginKeys=Object.assign({},prevKeys,inc.loginKeys||{});
     if(!db.settings.loginKeys.x)db.settings.loginKeys.x=prevKeys.x||'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ';
     if(!db.settings.loginKeys.google)db.settings.loginKeys.google=prevKeys.google||'';
+    if(!/^[0-9a-fA-F]{32}$/.test(String(db.settings.agoraAppId||'')))db.settings.agoraAppId=AGORA_APP_ID_DEFAULT;
     normalizeGameSettings();db.settings.coinPacksVersion=116; /* owner edits ke baad packs dobara migrate nahi honge */
     for(const k of GAME_KEYS){const r=rounds[k];if(r&&!r.result&&!r.bets.length)newRound(k);}
     db.audit.unshift({action:'settings games '+GAME_KEYS.map(k=>k+' win '+db.settings.games.controls[k].winPercent+'% round '+db.settings.games.controls[k].roundSeconds+'s').join(', '),at:now()});saveNow();
