@@ -3259,3 +3259,50 @@ img{image-rendering:auto}
 .dm-wave i{background:rgba(255,255,255,.9)}
 .dm-row.theirs .dm-wave i{background:#c4b5fd}
 @media(max-width:380px){.dm-head-name{font-size:15px}.dm-intimacy{font-size:10px;padding:2px 7px}.dm-bubble{max-width:76vw}.dm-comp-btn{width:38px;height:38px}.dm-mic-btn,.dm-send,.dm-gift-btn{width:40px;height:40px}}
+
+/* ===== v105 Koni: keyboard khulne par room STILL — seats/host/dil apni
+   jagah, sirf message type bar keyboard ke upar. Room height bade
+   viewport (100lvh, svh/vh fallback) par lock, JS --room-h px mein
+   band kar deta hai taake keyboard room ko sikode hi na. ===== */
+body:has(.room-wrap){height:100vh;height:100svh;height:100lvh;overflow:hidden;overscroll-behavior:none}
+#app:has(.room-wrap){height:100vh;height:100svh;height:100lvh}
+.room-wrap,.room-stage{height:100vh;height:100svh;height:100lvh}
+.room-bg{height:100vh;height:100svh;height:100lvh}
+body.kb-locked:has(.room-wrap),body.kb-locked #app:has(.room-wrap),
+body.kb-locked .room-wrap,body.kb-locked .room-stage,body.kb-locked .room-bg{height:var(--room-h)}
+/* seat/host size lvh par — keyboard se chhote nahi honge (max-height
+   wale compact rule bhi yahan haar jate hain, ye block sab se aakhir mein hai) */
+.demo-room .seat .face,.demo-room .seat-av{width:52px;height:52px}
+.demo-room .seat.taken .face,.demo-room .seat.taken .seat-av,
+.sweet-room .seat.taken .face,.sweet-room .seat.taken .seat-av,
+.family-room .seat.taken .face,.family-room .seat.taken .seat-av,
+.chat-room .seat.taken .face,.chat-room .seat.taken .seat-av,
+.meeting-room .seat.taken .face,.meeting-room .seat.taken .seat-av{width:min(64px,8.6lvh);height:min(64px,8.6lvh)}
+.family-room .seat.taken .face,.family-room .seat.taken .seat-av{width:min(56px,7lvh);height:min(56px,7lvh)}
+.sweet-room .seat.taken .face,.sweet-room .seat.taken .seat-av{width:min(62px,8lvh);height:min(62px,8lvh)}
+.yt-room .seat.taken .face,.yt-room .seat.taken .seat-av{width:min(54px,7.4lvh);height:min(54px,7.4lvh)}
+.couple-room .seat.taken .face,.couple-room .seat.taken .seat-av{width:min(84px,11lvh);height:min(84px,11lvh)}
+.pro-host-card{min-height:78px}
+.pro-host-dp{width:80px;height:68px}
+.pro-host-av{width:64px;height:64px}
+.mic-level{display:flex;margin:2px 2px 0}
+.yt-screen iframe.yt,.yt-screen .yt-empty{max-height:23lvh}
+.room-emoji-panel.mic-emoji-panel{max-height:56lvh}
+/* chat seats ke neeche apni fixed jagah — seats par overlay nahi */
+.room-content>.seats-wrap{flex:none}
+.room-content>.mic-level,.room-content>.demo-chat-tabs,
+.room-content>.room-chatbar,.room-content>.room-toolbar{flex:none}
+.room-content>.chat{flex:1 1 0;min-height:44px;height:auto;max-height:none;margin:3px 0 2px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* keyboard khula: sirf type bar upar uthta hai, baaki sab still.
+   --kb-lift overlay keyboard mein kb height, resize keyboard mein 0
+   (wahan visible bottom hi keyboard ke upar hai). */
+body.kb-open .room-chatbar{position:fixed;left:8px;right:8px;bottom:calc(var(--kb-lift,0px) + 6px);
+ z-index:45;max-width:884px;margin:0 auto}
+body.kb-open .room-content>.chat{padding-bottom:calc(var(--kb,0px) + 56px)}
+/* compact chat lines — badge overlap/wrap kachra khatam */
+.room-content .chat-msg{font-size:13px;line-height:1.4;margin:3px 0;overflow-wrap:anywhere}
+.room-content .chat-msg b{font-size:13px}
+.room-content .chat-msg .badge{display:inline-block;white-space:nowrap;vertical-align:1px}
+.room-content .chat-msg .lv-badge,.room-content .chat-msg .cp-badge{font-size:9.5px;padding:0 5px;line-height:1.6}
+.room-content .chat-msg .room-role-badge{font-size:9.5px;padding:0 5px}
+.room-content .chat-av{width:22px!important;height:22px!important;vertical-align:-5px}

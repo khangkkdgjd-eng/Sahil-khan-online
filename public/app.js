@@ -3487,3 +3487,37 @@ window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',ic
  if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
 (async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
  cat=await api('/api/catalog');const _meD=await api('/api/me');me=_meD.user;cpIncoming=(_meD.cpState&&_meD.cpState.incoming)||[];if(me){startPresence();refreshDmSummary();}render();})();
+
+/* ===== v105 Koni: keyboard par room still, sirf type bar upar =====
+   Room height sab se badi dekhi hui height par lock (--room-h px).
+   visualViewport se keyboard height; overlay keyboard (Chrome) mein
+   bar kb jitna upar, resize keyboard (APK WebView) mein bar visible
+   bottom par — seats/host/dil kabhi sikudte nahi. */
+window._kbCalc=(roomH,innerH,vvH,vvTop)=>{const vis=(vvH!=null?vvH+(vvTop||0):innerH);
+ const kb=Math.max(0,Math.min(roomH-vis,roomH*0.75));
+ const resized=innerH<roomH-80;
+ return {kb:Math.round(kb),lift:resized?0:Math.round(kb),open:kb>80};};
+(function(){let roomH=window.innerHeight,lastW=window.innerWidth;
+ const root=document.documentElement;
+ function apply(){const vv=window.visualViewport;
+  if(Math.abs(window.innerWidth-lastW)>2){lastW=window.innerWidth;roomH=window.innerHeight;}
+  if(window.innerHeight>roomH&&(!vv||vv.height>window.innerHeight-80))roomH=window.innerHeight;
+  const r=window._kbCalc(roomH,window.innerHeight,vv?vv.height:null,vv?vv.offsetTop:0);
+  root.style.setProperty('--room-h',roomH+'px');
+  root.style.setProperty('--kb',r.kb+'px');
+  root.style.setProperty('--kb-lift',r.lift+'px');
+  document.body.classList.add('kb-locked');
+  const inChat=document.activeElement&&document.activeElement.id==='chat-input';
+  const open=r.open&&!!inChat&&!!document.querySelector('.room-wrap');
+  const was=document.body.classList.contains('kb-open');
+  document.body.classList.toggle('kb-open',open);
+  if(open){window.scrollTo(0,0);
+   if(!was){const c=document.getElementById('chat');
+    if(c)requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}}}
+ if(window.visualViewport){visualViewport.addEventListener('resize',apply);
+  visualViewport.addEventListener('scroll',apply);}
+ window.addEventListener('resize',apply);
+ window.addEventListener('orientationchange',()=>setTimeout(apply,60));
+ document.addEventListener('focusin',()=>setTimeout(apply,30));
+ document.addEventListener('focusout',()=>setTimeout(apply,30));
+ apply();})();
