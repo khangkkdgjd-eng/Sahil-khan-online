@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=182;
+const BUILD_VERSION=183;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -476,7 +476,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=182" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=183" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -543,7 +543,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=182';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=183';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -552,7 +552,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=182" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=183" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -633,10 +633,14 @@ function syncBackBtn(){let b=$('global-back');if(!b){b=document.createElement('b
 window.goBack=async()=>{if(window._emojiPanelOpen){closeEmojiPanel();return;}const sh=$('sheet');if(sh&&!sh.hidden){closeSheet();syncBackBtn();return;}
  if(room&&!window._roomKept){await leaveRoom();syncBackBtn();return;}
  let prev=navStack.pop();while(prev&&(prev===view||prev==='room'||prev==='chat'))prev=navStack.pop();
- view=prev||'home';room=null;window._seatMenu=null;window._seatInvite=false;
- if(events)events.close();clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();syncBackBtn();};
+ view=prev||'home';window._seatMenu=null;window._seatInvite=false;
+ if(window._keptRoomId)window._roomKept=true;else{room=null;if(events)events.close();}
+ clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();syncBackBtn();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack();});
-window.go=v=>{if(window._emojiPanelOpen)closeEmojiPanel();pushNav();view=v;room=null;window._seatMenu=null;window._seatInvite=false;closeSheet();if(events)events.close();clearInterval(gameTimer);clearInterval(dmTimer);window.scrollTo(0,0);render();};
+window.go=v=>{if(window._emojiPanelOpen)closeEmojiPanel();pushNav();view=v;window._seatMenu=null;window._seatInvite=false;closeSheet();clearInterval(gameTimer);clearInterval(dmTimer);
+ /* v183: room enter hai to Exit tak left nahi — nav/Keep par room+SSE zinda */
+ if(window._keptRoomId){window._roomKept=true;}else{room=null;if(events)events.close();}
+ window.scrollTo(0,0);render();};
 function header(){return `<div class="hero"><h1><span class="logo-dp"><img loading="lazy" decoding="async" src="${OWNER_DP}" alt=""></span>Sahil Khan</h1><p>Voice Club • Live Rooms</p>
  ${me?`<p><b>${esc(me.name)}</b> <span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}<br>${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0} • Lv${me.level}</p>`:''}</div>`;}
 
@@ -794,7 +798,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=182',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=183',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -866,7 +870,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=182" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=183" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -879,7 +883,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=182&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=183&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -1461,6 +1465,7 @@ function connectRoomEvents(id){
   _ev.addEventListener('voice',e=>{_touch();try{queueRelayVoice(JSON.parse(e.data));}catch(_){}});
  _ev.addEventListener('room',e=>{_touch();const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  _ev.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
+ _ev.addEventListener('clearchat',e=>{_touch();const c=$('chat');if(c)c.innerHTML='';window._lastChatAt=Date.now();}); /* v183 brush clear sab ki screen se */
  _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
@@ -1473,7 +1478,7 @@ function connectRoomEvents(id){
    setTimeout(()=>{if(room&&room.id===id&&events===_ev)connectRoomEvents(id);},wait);}};
  startVoiceWatchdog();}
 window.joinRoom=async(id,pw)=>{window._roomEnteredAt=Date.now();if(window._joining)return;pushNav();window._chatPillN=0;window._chatStick=true;window._joining=true;try{let jd;try{jd=await postRetry(`/api/rooms/${id}/join`,pw?{password:pw}:{},'⏳ Room khul raha hai — thoda wait karein');}
-catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
+catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;window._keptRoomId=room.id;try{localStorage.setItem('sk_kept_room',room.id);}catch(_){}rememberMySeat();view='room';window._pendingEntry=jd.entry||null;
  connectRoomEvents(id);
  renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨',0,{itemId:en.itemId,color:en.color,entryName:en.name,entryPicture:en.picture,entryCustomDp:en.customDp,entryDisplayId:en.displayId,entryRole:en.role,entryVip:en.vip,entrySvip:en.svip,entryEquipped:en.equipped}),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
  }catch(e){toast(e.message)}finally{window._joining=false;}};
@@ -1615,7 +1620,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   <div class="mic-level events-only"><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat" onscroll="_chatOnScroll(this)">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
-  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="window._chatStick=true;setTimeout(()=>chatScrollBottom(document.getElementById('chat'),false),120)" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><button class="chat-brush" onclick="clearRoomChat()" title="Chat clear" aria-label="Chat clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5l6 6-7.2 7.2a2.1 2.1 0 0 1-3 0l-3-3a2.1 2.1 0 0 1 0-3z"/><path d="M7.3 13.7L3 21l7.3-4.3"/></svg></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="window._chatStick=true;setTimeout(()=>chatScrollBottom(document.getElementById('chat'),false),120)" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
   <div class="room-toolbar">
    <button class="tb-btn" onclick="document.getElementById('chat-input')?.focus()" aria-label="Chat" title="Chat">${icon('bubble','ic')}</button>
    <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
@@ -1715,7 +1720,20 @@ window.seatInvite=async(userId)=>{const n=window._seatMenu;
   const s=room.seats.find(x=>x.n===n);
   window._seatMenu=null;window._seatInvite=false;
   toast((s&&s.name?s.name:'Member')+' invited to mic '+n);refreshSeatMenu();patchRoomDom();syncRtc();}catch(e){toast(e.message)}};
-async function seatPost(n,payload){room=(await postRetry(`/api/rooms/${room.id}/seat`,{seat:n,...payload},'⏳ Mic mil raha hai — thoda wait karein')).room;}
+async function seatPost(n,payload){room=(await postRetry(`/api/rooms/${room.id}/seat`,{seat:n,...payload},'⏳ Mic mil raha hai — thoda wait karein')).room;rememberMySeat();}
+function rememberMySeat(){try{if(!room||!me)return;const x=(room.seats||[]).find(z=>z.userId===me.id);
+ if(x)localStorage.setItem('sk_my_seat',JSON.stringify({roomId:room.id,n:x.n,mic:!!x.mic}));
+ else if(window._keptRoomId===room.id)localStorage.removeItem('sk_my_seat');}catch(_){}}
+/* v183: server se ID nikal bhi gayi ho (deploy/lamba background) to chup-chaap
+   wahi room + wahi mic seat dobara — entry dobara nahi bajegi */
+let _rejoinBusy=false;
+async function silentRejoin(){const rid=window._keptRoomId;if(!rid||!me||_rejoinBusy)return;_rejoinBusy=true;
+ try{let seat=null,mic=true;try{const sv=JSON.parse(localStorage.getItem('sk_my_seat')||'null');if(sv&&sv.roomId===rid){seat=sv.n;mic=!!sv.mic;}}catch(_){}
+  const jd=await post(`/api/rooms/${rid}/join`,{silent:true,seat,mic});
+  room=jd.room;window._lastRoomId=rid;rememberMySeat();
+  if(!events||events.readyState===2||window._eventsRoomId!==rid)connectRoomEvents(rid);
+  if(view==='room'){renderRoom(true);syncRtc();}else if(view==='home')renderHome();
+ }catch(_){}finally{_rejoinBusy=false;}}
 window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);if(!s)return;
  const isHost=myRoomRank()>=1;
  const mySeat=room.seats.find(x=>x.userId===me.id);
@@ -2399,7 +2417,7 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();syncRtc();
   toast(on?'Mic on — voice live hai 🎤':'Mic mute — gaana phir bhi chalega 🎵 double mute par band hoga');}
  catch(e){mine.mic=!on;if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=!on);patchRoomDom();toast(e.message)}};
-window.leaveRoom=async()=>{if(songAudio&&!songAudio.paused)songAudio.pause();songWasPlaying=false;songSaveMeta(true); /* v180 gaana+playlist save, wapas aane par wahi milega */stopRtc(true);window._lastRoomId=null;if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
+window.leaveRoom=async()=>{if(songAudio&&!songAudio.paused)songAudio.pause();songWasPlaying=false;songSaveMeta(true); /* v180 gaana+playlist save, wapas aane par wahi milega */stopRtc(true);window._lastRoomId=null;window._keptRoomId=null;try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){} /* v183: sirf Exit par hi left */if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{const s=room&&room.seats.find(x=>x.n===n);
  /* v133 Koni: khaali mic tap = chhota menu (Change Mic + Invite + Close);
@@ -2476,6 +2494,10 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
    const st=el.querySelector('.chat-state');if(st)st.textContent=' ⚠ tap to retry';
    el.onclick=()=>{el.classList.remove('chat-failed');el.classList.add('chat-pending');const s2=el.querySelector('.chat-state');if(s2)s2.textContent=' …';deliverChat(cid,text);};}
   toast('Message nahi gaya — message par tap karke dobara bhejein');}}
+window.clearRoomChat=async()=>{if(!room)return;const c=$('chat');
+ if(myRoomRank()>=1){const ok=await askSheet({title:'Chat clear karein?',hint:'Room ki saari chat sab ke liye clear ho jayegi.',noField:true,okText:'Clear Chat'});if(!ok)return;
+  try{await post(`/api/rooms/${room.id}/clearchat`,{});if(c)c.innerHTML='';window._lastChatAt=Date.now();toast('Chat clear ho gayi 🧹');}catch(e){toast(e.message)}}
+ else{if(c)c.innerHTML='';window._lastChatAt=Date.now();toast('Chat clear ho gayi — sirf aapki screen 🧹');}};
 window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;closeEmojiPanel();inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
@@ -2684,7 +2706,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
 const ANIM_STICKERS=new Set(('boy-dance boy-laugh boy-kiss boy-clap boy-wave boy-sing boy-like boy-heart boy-surprise boy-angry boy-shy boy-celebrate boy-cool boy-laughcry boy-hug boy-sleep girl-dance girl-laugh girl-kiss girl-clap girl-wave girl-sing girl-like girl-heart girl-surprise girl-angry girl-shy girl-celebrate girl-cool girl-laughcry girl-hug girl-sleep welcome goodbye laugh laughcry dance disco clap celebrate heart hug sing-songs shy cool run like cheering').split(' '));
 function catStickerSvg(name,anim){
  const slug=stickerSlug(name);
- if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=182" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
+ if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=183" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  return `<img class="cat-img" src="/assets/stickers/${slug}.webp?v=89" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
@@ -3970,7 +3992,7 @@ window.decideReport=async(id,decision)=>{try{const d=await post('/api/owner/repo
  openOwner();}catch(e){toast(e.message)}};
 window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value,bio:$('p-bio')?$('p-bio').value:me.bio})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
 window.followUser=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;renderProfile();}catch(e){toast(e.message)}};
-window.logout=async()=>{stopRtc(true);try{await post('/api/presence',{online:false});}catch(_){}stopPresence();try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;dmUnread=0;view='home';render();};
+window.logout=async()=>{stopRtc(true);try{await post('/api/presence',{online:false});}catch(_){}stopPresence();try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){}window._keptRoomId=null;closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;dmUnread=0;view='home';render();};
 window.claimOwner=async()=>{const pin=await askSheet({title:'Owner Claim',icon:'crown',hint:'Only if you are Sahil Khan and no owner exists yet.',label:'Create your Owner PIN (4+ digits)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Claim Owner'});
  if(!pin)return;try{const d=await post('/api/owner/claim',{pin});me=d.user;localStorage.setItem('sk_owner',d.token);
  toast('You are Owner — ID 1111');render();}catch(e){toast(e.message)}};
@@ -4181,12 +4203,14 @@ let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
 function updateDmBadge(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);const b=$('dm-nav-badge');if(b){b.hidden=!total;b.textContent=total>99?'99+':total;}}
-async function dmHeartbeat(){if(!me||(document.hidden&&!room))return;try{const d=await post('/api/presence',{away:!!document.hidden});dmUnread=d.unread||0;
+async function dmHeartbeat(){if(!me||(document.hidden&&!room&&!window._keptRoomId))return;try{const d=await post('/api/presence',{away:!!document.hidden,roomId:window._keptRoomId||(room&&room.id)||undefined});dmUnread=d.unread||0;
+ if(d.inRoom===false&&window._keptRoomId)silentRejoin(); /* v183 ID nikal gayi ho to khud wapas, wahi seat */
  cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();
  if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
   toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Chat (PM) mein Accept karein');}}catch(_){}}
-function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room)dmHeartbeat();},25000); /* v168: 20s->25s (fresh window 75s) */}
+function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room||window._keptRoomId)dmHeartbeat();},20000); /* v183: Keep/background mein bhi heartbeat, 20s */
+ if(!window._onlineHook){window._onlineHook=true;window.addEventListener('online',()=>{dmHeartbeat();if(window._keptRoomId&&(!events||events.readyState===2))connectRoomEvents(window._keptRoomId);});}}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
 /* ===== Grace period: minimize = foran leave/offline NAHI (Koni) =====
    Zara sa idhar-udhar (WhatsApp, call, screen band) ho jaye to banda room
@@ -4197,7 +4221,7 @@ function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInt
    (privacy) — track pause rehta hai, seat par "Mic on" waisa hi dikhta hai.
    Gallery/camera picker aur mic-permission popup par kuch nahi hota.
    Exit button / Logout phir bhi foran leave hai. */
-const AWAY_GRACE_MS=30*60*1000; /* v122 Koni: WhatsApp/minimize par ID seat par hi padi rahe */
+const AWAY_GRACE_MS=12*60*60*1000; /* v183 server grace ke barabar */ /* v122 Koni: WhatsApp/minimize par ID seat par hi padi rahe */
 let _filePickAt=0,_awayAt=0;
 document.addEventListener('click',e=>{if(e.target&&e.target.matches&&e.target.matches('input[type=file]'))_filePickAt=Date.now();},true);
 function beaconPost(p,b){try{const tok=localStorage.getItem('sk_token');
@@ -4224,13 +4248,11 @@ function backFromAway(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500)
   if(room){if(!events||events.readyState===2||Date.now()-(window._lastEventAt||0)>15000)connectRoomEvents(room.id);syncRtc();if(myMicOn())startRelayCapture();if(view==='room')patchRoomDom();}
   if(awayMs>10000&&room)toast('Welcome back — aap room mein hi hain 🎤');
   return;}
- /* grace khatam — ab leave + offline, Home khulega */
- if(room){const rid=room.id;try{stopSong();}catch(_){}try{stopRtc(false);}catch(_){}
-  if(events)events.close();events=null;room=null;window._roomKept=false;
-  window._seatMenu=null;window._seatInvite=false;view='home';
-  beaconPost(`/api/rooms/${rid}/leave`,{offline:true});render();
-  toast('Bohat der bahar rahe — room se leave ho gaye. Dobara join karein 🏠');}
- else beaconPost('/api/presence',{online:false});}
+ /* v183 Koni: kitni bhi der bahar raho, Exit tak room left NAHI — wapas
+    aane par wahi room, wahi mic seat (silent rejoin agar server se nikli ho) */
+ try{if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());}catch(_){}
+ if(window._keptRoomId){if(!events||events.readyState===2||Date.now()-(window._lastEventAt||0)>15000)connectRoomEvents(window._keptRoomId);silentRejoin();syncRtc();if(myMicOn())startRelayCapture();if(view==='room')patchRoomDom();toast('Welcome back — aap room mein hi hain 🎤');}
+}
 document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('anim-paused',document.hidden);if(document.hidden)goAway();else backFromAway();});
 window.addEventListener('pagehide',()=>goAway());
 window.addEventListener('pageshow',e=>{if(e.persisted)backFromAway();});
@@ -4257,7 +4279,7 @@ function dmDay(at){const d=new Date(at),nowD=new Date();
  const y=new Date(nowD);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return'Yesterday';
  return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});}
 window.openInbox=()=>go('messages');
-window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';room=null;window._roomKept=false;
+window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';if(window._keptRoomId)window._roomKept=true;else room=null; /* v183 DM khulne par room left nahi */
  const cached=dmThreadCache.get(id),known=dmKnownPerson(id);
  dmOther=(cached&&cached.user)||(known&&known.user)||{id};
  dmRelation=(cached&&cached.relation)||(known&&known.relation)||null;
@@ -4601,6 +4623,7 @@ window.bootApp=async()=>{try{songRestore();}catch(_){} /* v180 saved gaane pehle
   /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
   let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
   if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}
+  else if(me){try{const _kr=localStorage.getItem('sk_kept_room')||'';if(_kr){window._keptRoomId=_kr;window._roomKept=true;silentRejoin();}}catch(_){}} /* v183 app dobara khula, Exit nahi kiya tha — ID wahi room/mic par */
  }catch(e){window.__skBooted=true;
   try{const _r=parseInt(sessionStorage.getItem('sk_boot_retries')||'0',10)||0;
    if(_r<2){sessionStorage.setItem('sk_boot_retries',String(_r+1));setTimeout(()=>bootApp(),4000);}}catch(_){}

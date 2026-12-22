@@ -4549,3 +4549,8 @@ body.fx-open .voice-status{display:none!important}
  .greedy-sheet.greedy-compact{max-height:76dvh}
  .greedy-compact .greedy-frame{width:min(100%,300px)}
 }
+
+/* v183 chat clear brush — chhota sa, chat bar mein */
+.chat-brush{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:#ffe9a8;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.chat-brush svg{width:17px;height:17px}
+.chat-brush:active{transform:scale(.92);background:rgba(255,226,122,.25)}
