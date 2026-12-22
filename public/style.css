@@ -3306,3 +3306,93 @@ body.kb-open .room-content>.chat{padding-bottom:calc(var(--kb,0px) + 56px)}
 .room-content .chat-msg .lv-badge,.room-content .chat-msg .cp-badge{font-size:9.5px;padding:0 5px;line-height:1.6}
 .room-content .chat-msg .room-role-badge{font-size:9.5px;padding:0 5px}
 .room-content .chat-av{width:22px!important;height:22px!important;vertical-align:-5px}
+
+/* v106 naya message pill — purani chat parhte waqt auto-scroll zabardasti nahi */
+.chat-new-pill{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;z-index:46;
+ border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;color:#fff;
+ background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 6px 18px rgba(124,58,237,.45);cursor:pointer}
+.chat-new-pill[hidden]{display:none}
+.dm-chat-page{position:relative}
+.dm-new-pill{bottom:84px}
+body.kb-open .chat-new-pill{bottom:calc(var(--kb-lift,0px) + 122px)}
+
+/* ===== v107: gift box = big professional BOTTOM sheet =====
+   Neeche se slide-up, upar room/host/mic seats dikhte rahte hain.
+   Header+receiver+tabs upar fix, gift grid beech mein scroll,
+   quantity + Send neeche fix. */
+#sheet:has(.gift-sheet){max-height:68dvh;height:68dvh;padding:0;overflow:hidden;
+ border-radius:26px 26px 0 0;border-top:2px solid rgba(255,215,0,.85);
+ background:linear-gradient(180deg,#2a1454 0%,#1b0b38 34%,#12081f 100%);
+ box-shadow:0 -18px 55px rgba(0,0,0,.65),0 -2px 24px rgba(255,183,0,.35)}
+.gift-sheet{display:flex;flex-direction:column;height:100%;min-height:0;padding:6px 14px calc(10px + env(safe-area-inset-bottom))}
+.gift-sheet-in{animation:giftSheetUp .42s cubic-bezier(.22,1.15,.36,1)}
+@keyframes giftSheetUp{from{transform:translateY(105%)}to{transform:translateY(0)}}
+.gift-sheet-handle{flex:none;width:46px;height:5px;border-radius:99px;margin:2px auto 8px;
+ background:linear-gradient(90deg,transparent,#ffd700,transparent);opacity:.85}
+.gift-sheet-head{flex:none;display:flex;align-items:center;gap:11px;padding:2px 2px 10px;
+ border-bottom:1px solid rgba(255,215,0,.22)}
+.gift-sheet-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gift-sheet-title>b{font-size:20px;font-weight:900;letter-spacing:.3px;
+ background:linear-gradient(90deg,#ffe27a,#ffb300,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gift-sheet-title span{font-size:12.5px;font-weight:700;color:#e9d5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift-balance{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
+ font-weight:900;font-size:13.5px;color:#3a2400;background:linear-gradient(135deg,#ffe27a,#ffb300);
+ box-shadow:0 4px 14px rgba(255,179,0,.5),inset 0 1px 0 #fff}
+.gift-sheet-x{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);
+ background:rgba(255,255,255,.10);color:#fff;font-size:15px;font-weight:900;line-height:1}
+.gift-sheet-x:active{transform:scale(.92)}
+/* shining gift box — lid uchhalta hai, sparkles chamakte hain */
+.giftbox{position:relative;flex:none;width:52px;height:52px;animation:gbBounce 1.6s ease-in-out infinite;
+ filter:drop-shadow(0 6px 14px rgba(219,39,119,.55))}
+@keyframes gbBounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+.gb-body{position:absolute;left:6px;right:6px;bottom:3px;height:30px;border-radius:5px 5px 8px 8px;
+ background:linear-gradient(160deg,#f472b6,#db2777 55%,#9d174d);box-shadow:inset 0 -8px 14px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.5)}
+.gb-lid{position:absolute;left:2px;right:2px;bottom:31px;height:11px;border-radius:5px;z-index:2;
+ background:linear-gradient(160deg,#f9a8d4,#ec4899 60%,#be185d);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 1px 2px #fff;
+ animation:gbLid 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes gbLid{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-5px) rotate(-4deg)}}
+.gb-ribbon{position:absolute;left:50%;top:8px;bottom:3px;width:9px;transform:translateX(-50%);z-index:3;border-radius:3px;
+ background:linear-gradient(180deg,#fff3c4,#ffd700 55%,#f59e0b);box-shadow:0 0 10px rgba(255,215,0,.8)}
+.gb-bow{position:absolute;left:50%;top:0;width:22px;height:13px;transform:translateX(-50%);z-index:4;
+ background:radial-gradient(ellipse 10px 7px at 22% 50%,#ffe27a 55%,transparent 58%),radial-gradient(ellipse 10px 7px at 78% 50%,#ffe27a 55%,transparent 58%);
+ filter:drop-shadow(0 0 6px rgba(255,215,0,.9))}
+.gb-spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;z-index:5;
+ box-shadow:0 0 9px 3px rgba(255,230,150,.95);animation:gbSpark 1.3s ease-in-out infinite}
+.gb-spark.s1{top:2px;left:0}.gb-spark.s2{top:10px;right:0;animation-delay:.45s}.gb-spark.s3{bottom:8px;left:-2px;width:3.5px;height:3.5px;animation-delay:.85s}
+@keyframes gbSpark{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+/* receiver row compact */
+.gift-sheet .gift-ids{flex:none;padding:9px 2px 7px}
+.gift-sheet .gift-id-card{width:78px;padding:7px 4px 6px;border-radius:14px}
+.gift-sheet .gift-id-av{width:38px;height:38px}
+.gift-sheet .gift-id-status{display:none}
+.gift-tabs{flex:none;padding:2px 0 8px;scrollbar-width:none}
+.gift-tabs::-webkit-scrollbar{display:none}
+/* gift grid — sirf ye scroll hota hai */
+.gift-grid-wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 1px 8px}
+.gift-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:640px){.gift-grid{grid-template-columns:repeat(6,1fr)}}
+.gift-grid .item{padding:8px 4px 7px;border-radius:15px;border:1.5px solid rgba(255,255,255,.13);
+ background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));transition:transform .13s ease,border-color .13s ease,box-shadow .13s ease}
+.gift-grid .item:active{transform:scale(.95)}
+.gift-grid .item.on{border-color:#ffd700;background:linear-gradient(180deg,rgba(255,183,0,.34),rgba(219,39,119,.24));
+ box-shadow:0 0 0 2px rgba(255,215,0,.6),0 8px 20px rgba(245,158,11,.45)}
+.gift-grid .item .art{width:100%;height:62px;border-radius:11px}
+.gift-grid .item-name{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gift-grid .price{font-size:11px;font-weight:900;color:#fde68a;display:inline-flex;align-items:center;gap:3px}
+.gift-celeb{width:100%;margin-top:10px;padding:10px;border-radius:13px;font-weight:800;font-size:13px;
+ border:1.5px dashed rgba(255,215,0,.55);background:rgba(255,183,0,.10);color:#fde68a}
+/* quantity + Send neeche FIX */
+.gift-sheet-foot{flex:none;display:flex;align-items:center;gap:9px;padding-top:9px;
+ border-top:1px solid rgba(255,215,0,.22)}
+.gift-sheet-foot .gift-qty-row{margin:0;flex:none}
+.gift-sheet-foot .gift-qty-btn{padding:7px 10px;font-size:13px}
+.gift-sel-name{flex:1;min-width:0;font-size:12px;font-weight:800;color:#e9d5ff;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.gift-send-btn{flex:none;border:none;border-radius:999px;padding:13px 22px;font-size:15.5px;font-weight:900;color:#3a2400;
+ background:linear-gradient(135deg,#ffe27a,#ffb300 60%,#ff8a00);
+ box-shadow:0 7px 20px rgba(255,160,0,.55),inset 0 1px 0 #fff;transition:transform .13s ease,opacity .13s ease}
+.gift-send-btn:active{transform:scale(.95)}
+.gift-send-btn:disabled{opacity:.45;box-shadow:none}
+@media(max-width:400px){.gift-sheet-foot .gift-qty-btn{padding:6px 8px;font-size:12px}
+ .gift-send-btn{padding:12px 16px;font-size:14px}.gift-sel-name{display:none}}
+@media(prefers-reduced-motion:reduce){.gift-sheet-in,.giftbox,.gb-lid,.gb-spark{animation:none}}

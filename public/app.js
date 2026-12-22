@@ -949,14 +949,14 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  return'assets/cover-party.webp';}
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
-window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
+window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._chatPillN=0;window._joining=true;try{const jd=await post(`/api/rooms/${id}/join`);room=jd.room;window._lastRoomId=room.id;view='room';window._pendingEntry=jd.entry||null;
  if(events)events.close();events=new EventSource(`/api/rooms/${id}/events`);
  events.addEventListener('rtc',e=>{try{handleRtc(JSON.parse(e.data));}catch(_){}});
   events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
  events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  events.addEventListener('held',e=>{try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
- events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
+ events.onopen=async()=>{syncRtc();try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift==='Pyara Song'?16000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?12000:6000,g.cp&&g.cp.cpGift?{cp:true,cpLevel:g.cp.partner?g.cp.level:0}:null);if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
@@ -1027,6 +1027,8 @@ function refreshSeatMenu(){const old=document.querySelector('.seat-menu-backdrop
  if(old&&html)old.outerHTML=html;else if(old&&!html)old.remove();
  else if(html){const st=document.querySelector('.room-stage');if(st)st.insertAdjacentHTML('beforeend',html);}}
 function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&$('chat')?$('chat').innerHTML:'';
+ const _chatWasBottom=keepChat&&$('chat')?chatNearBottom($('chat')):true;
+ const _chatOldScroll=keepChat&&$('chat')?$('chat').scrollTop:0;
  const _draft=keepChat&&$('chat-input')?$('chat-input').value:'';
  const _ytDraft=keepChat&&$('yt-input')?$('yt-input').value:null;
  const _focusId=keepChat&&document.activeElement?document.activeElement.id:'';
@@ -1064,8 +1066,8 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats" id="seats">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
-  <div id="chat" class="chat">${old}</div>
-  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div id="chat" class="chat" onscroll="if(chatNearBottom(this,60)){window._chatPillN=0;chatPillPaint();}">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
+  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="setTimeout(()=>chatScrollBottom(document.getElementById('chat'),true),120)" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
   <div class="room-toolbar">
    <button class="tb-btn" onclick="document.getElementById('chat-input')?.focus()" aria-label="Chat" title="Chat">${icon('bubble','ic')}</button>
    <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
@@ -1106,6 +1108,8 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
     if(window._ytPlayingState!==undefined&&window._ytPlayingState!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');
     _morphed=true;}}}catch(_){_morphed=false;}
  if(!_morphed)$('app').innerHTML=_html;requestAnimationFrame(positionCpHearts);
+ if(keepChat){const _c=$('chat');if(_c){if(_chatWasBottom)chatScrollBottom(_c,false);else _c.scrollTop=_chatOldScroll;}
+  chatPillPaint();}
  window._ytPlayingState=room.yt?!!room.yt.playing:undefined;
  if(keepChat){const ci=$('chat-input');if(ci&&_draft)ci.value=_draft;
   const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
@@ -1209,9 +1213,10 @@ function rtcSignal(to,kind,data){if(!room||!me)return Promise.resolve();
  return post(`/api/rooms/${room.id}/rtc`,{to,kind,data}).catch(()=>{});}
 function myMicOn(){return !!(room&&me&&room.seats.some(s=>s.userId===me.id&&s.mic));}
 let micPromise=null;
-async function ensureMic(){
- if(micStream&&micStream.getAudioTracks().some(tr=>tr.readyState==='live')){
+async function ensureMic(force){
+ if(!force&&micStream&&micStream.getAudioTracks().some(tr=>tr.readyState==='live'&&!tr.muted)){
   micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());return micStream;}
+ if(force&&micStream){try{micStream.getTracks().forEach(tr=>tr.stop());}catch(_){}micStream=null;stopRelayCapture();window._localAnalyser=null;}
  if(micPromise)return micPromise;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Mic is browser mein available nahi');
  window._micAskAt=Date.now(); /* permission popup minimize nahi hai */
@@ -1224,9 +1229,21 @@ async function ensureMic(){
   catch(e2){window._micError=(e2&&e2.name)||'error';throw e2;}}
  window._micError=null;
  micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';
-  tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())syncRtc();}};});
+  tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())refreshMic();}};
+  tr.onmute=()=>{window._micMutedAt=Date.now();setTimeout(()=>{if(myMicOn()&&tr.muted&&tr.readyState==='live')refreshMic();},1800);};
+  tr.onunmute=()=>{window._micMutedAt=0;if(myMicOn()){syncRtc();startRelayCapture();}};});
  startRtcLevels();if(myMicOn()&&relayNeeded())startRelayCapture();return micStream;})();
  try{return await micPromise;}finally{micPromise=null;}}
+let _micRefreshing=false;
+async function refreshMic(){
+ if(_micRefreshing||!myMicOn())return;
+ if(Date.now()-(window._micRefreshAt||0)<4000)return;
+ window._micRefreshAt=Date.now();_micRefreshing=true;
+ try{await ensureMic(true);
+  const lt=micStream&&micStream.getAudioTracks()[0];
+  for(const e of rtcPeers.values())if(e.sender&&lt){try{await e.sender.replaceTrack(lt);}catch(_){}}
+  stopRelayCapture();startRelayCapture();syncRtc();
+ }catch(_){}finally{_micRefreshing=false;}}
 function tuneOpusSdp(sdp){return String(sdp||'').replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,params)=>{
   if(!/minptime|useinbandfec|stereo|maxaveragebitrate/.test(params))return m;
   const keep=params.split(';').map(x=>x.trim()).filter(x=>x&&!/^(stereo|maxaveragebitrate|useinbandfec|usedtx|cbr|minptime|ptime)=/.test(x));
@@ -1248,15 +1265,20 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const el=mine&&document.querySelector(`[data-seat="${mine.n}"]`);if(el)el.classList.toggle('speaking-live',lv>.14);}
   else if(track)track.style.width='8%';
   if(myMicOn()&&micStream&&relayNeeded()){if(relayNode&&relayStream!==micStream)stopRelayCapture();startRelayCapture();}
-  else stopRelayCapture(); /* sab WebRTC confirm kar dein to capture bhi band — CPU/net free */
+  else if(!myMicOn())stopRelayCapture();
   if(myMicOn()&&!micStream&&Date.now()-(window._micRetryAt||0)>5000){window._micRetryAt=Date.now();syncRtc();}
+  const _mt=micStream&&micStream.getAudioTracks()[0];
+  if(myMicOn()&&_mt&&(_mt.readyState!=='live'||(_mt.muted&&Date.now()-(window._micMutedAt||Date.now())>2500)))refreshMic();
   updateVoiceStatus();
   for(const[pid,e]of rtcPeers){
-   if(e.pc&&e.pc.connectionState!=='connected'&&Date.now()-(e.createdAt||0)>14000){
-    /* 14s se nahi juda — pura peer dobara banao (relay-only try bhi hoga) */
+   const _cs=e.pc&&e.pc.connectionState;
+   if(e.pc&&(_cs==='failed'||_cs==='closed'||(_cs==='disconnected'&&Date.now()-(e.discAt||Date.now())>8000)
+      ||(_cs!=='connected'&&Date.now()-(e.createdAt||0)>20000))){
     window._rtcAttempt=window._rtcAttempt||{};window._rtcAttempt[pid]=(window._rtcAttempt[pid]||0)+1;
     rtcClosePeer(pid,false);syncRtc();continue;}
-   if(e.pc&&e.pc.connectionState!=='connected')rtcNudge(pid,e);
+   if(e.pc&&_cs!=='connected')rtcNudge(pid,e);
+   const _rl=analyserLevel(e.analyser);
+   if(_rl>.03&&e.audio&&!e.audio.paused)e.audibleAt=Date.now();
    /* WebRTC se asal awaz aa rahi hai ya nahi — inbound bytes se pata chalta hai.
       Sirf 'connected' dekh kar relay band karne se one-way voice hoti thi:
       connection juda hota tha magar ek taraf ka track khamosh rehta tha. */
@@ -1266,7 +1288,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
      /* Sender ko batao: tumhari WebRTC awaz mujhe asal mein aa rahi hai —
         tab sender relay double-send band kar sakta hai. Bina is confirm ke
         relay chalta rehta hai, one-way voice wala bug wapas nahi aayega. */
-     if(e.inboundAt&&Date.now()-e.inboundAt<5000&&Date.now()-(e.heardSentAt||0)>4000){
+     if(e.audibleAt&&Date.now()-e.audibleAt<5000&&Date.now()-(e.heardSentAt||0)>4000){
       e.heardSentAt=Date.now();rtcSignal(pid,'heard',{ok:true});}}).catch(()=>{});
     if(e.audio&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
    const _lt=micStream&&micStream.getAudioTracks()[0];
@@ -1279,7 +1301,7 @@ async function rtcMakeOffer(pid,e,restart){if(!e.pc||e.makingOffer||e.pc.signali
  e.makingOffer=true;try{const offer=await e.pc.createOffer(restart?{iceRestart:true}:undefined);
   offer.sdp=tuneOpusSdp(offer.sdp);await e.pc.setLocalDescription(offer);
   e.lastOfferAt=Date.now();
-  await rtcSignal(pid,'offer',{type:e.pc.localDescription.type,sdp:e.pc.localDescription.sdp});
+  await rtcSignal(pid,'offer',{type:e.pc.localDescription.type,sdp:e.pc.localDescription.sdp,gen:e.gen});
  }catch(_){}finally{e.makingOffer=false;}}
 /* Offer dobara bhejo jab tak voice connect na ho — pehla offer dusre phone
    ke sunne se pehle gaya ho to bhi voice jud jayegi, khamoshi nahi rahegi. */
@@ -1288,7 +1310,7 @@ async function rtcNudge(pid,e){if(!e.pc||e.pc.connectionState==='connected')retu
  if(e.initiator){
   if(!e.pc.localDescription)return rtcMakeOffer(pid,e);
   if(e.pc.signalingState==='have-local-offer'&&t-(e.lastOfferAt||0)>3500){
-   e.lastOfferAt=t;return rtcSignal(pid,'offer',{type:e.pc.localDescription.type,sdp:e.pc.localDescription.sdp});}
+   e.lastOfferAt=t;return rtcSignal(pid,'offer',{type:e.pc.localDescription.type,sdp:e.pc.localDescription.sdp,gen:e.gen});}
   if(e.pc.signalingState==='stable'&&(e.pc.connectionState==='failed'||e.pc.connectionState==='disconnected'))
    return rtcMakeOffer(pid,e,true);
  }else if(!e.pc.remoteDescription||e.pc.connectionState==='failed'||e.pc.connectionState==='disconnected'){
@@ -1296,7 +1318,7 @@ async function rtcNudge(pid,e){if(!e.pc||e.pc.connectionState==='connected')retu
 function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
  /* Entry pehle map mein daalo — syncRtc aur offer ek saath aayein to do
     alag connections ban kar voice adhoori reh jati thi. */
- e={pc:null,audio:null,analyser:null,makingOffer:false,pendingIce:[],polite:me.id>pid,initiator:me.id<pid,restartTimer:null,lastOfferAt:0,lastNudgeAt:0,lastRemoteOfferSdp:null,lastAnswer:null,connectedToast:false,ready:null,createdAt:Date.now()};
+ e={pc:null,audio:null,analyser:null,makingOffer:false,pendingIce:[],polite:me.id>pid,initiator:me.id<pid,restartTimer:null,lastOfferAt:0,lastNudgeAt:0,lastRemoteOfferSdp:null,lastAnswer:null,connectedToast:false,ready:null,createdAt:Date.now(),gen:Math.random().toString(36).slice(2,10),remoteGen:null,audibleAt:0,inboundAt:0,discAt:0};
  rtcPeers.set(pid,e);
  e.ready=(async()=>{
  const _att=(window._rtcAttempt&&window._rtcAttempt[pid])||0;
@@ -1316,9 +1338,9 @@ function rtcPeer(pid){let e=rtcPeers.get(pid);if(e)return e.ready;
  pc.onnegotiationneeded=()=>{if(e.initiator)rtcMakeOffer(pid,e);};
  pc.onconnectionstatechange=()=>{const st=pc.connectionState;
   if(st==='failed'){rtcNudge(pid,e);}
-  else if(st==='disconnected'){clearTimeout(e.restartTimer);
+  else if(st==='disconnected'){e.discAt=Date.now();clearTimeout(e.restartTimer);
    e.restartTimer=setTimeout(()=>rtcNudge(pid,e),3000);}
-  else if(st==='connected'){clearTimeout(e.restartTimer);
+  else if(st==='connected'){e.discAt=0;clearTimeout(e.restartTimer);
    if(audio.srcObject)audio.play().catch(()=>{});
    if(!e.connectedToast){e.connectedToast=true;toast('Voice connect ho gayi — ab bol sakte hain 🔊');}}};
  return e;})();
@@ -1347,7 +1369,12 @@ async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')r
 async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)return;
  if(d.kind==='bye'){rtcClosePeer(d.from,false);return;}
  if(d.kind==='heard'){const pe=rtcPeers.get(d.from);if(pe)pe.heardAt=Date.now();return;}
+ if(d.at&&Date.now()-d.at>20000&&(d.kind==='offer'||d.kind==='answer'||d.kind==='ice'))return;
+ let _pe=rtcPeers.get(d.from);
+ if(d.kind==='offer'&&d.data&&d.data.gen&&_pe&&_pe.remoteGen&&d.data.gen!==_pe.remoteGen){
+  rtcClosePeer(d.from,false);_pe=null;}
  const e=await rtcPeer(d.from),pc=e.pc;
+ if(d.kind==='offer'&&d.data&&d.data.gen)e.remoteGen=d.data.gen;
  try{if(d.kind==='hello'){e.lastNudgeAt=0;await rtcNudge(d.from,e);}
   else if(d.kind==='offer'&&d.data&&d.data.sdp&&d.data.sdp===e.lastRemoteOfferSdp&&pc.remoteDescription){
    /* wahi offer dobara aaya (replay/retry) — jawab dobara bhej do, connection mat todo */
@@ -1360,7 +1387,7 @@ async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)retu
    for(const c of e.pendingIce.splice(0)){try{await pc.addIceCandidate(c);}catch(_){}}
    const answer=await pc.createAnswer();answer.sdp=tuneOpusSdp(answer.sdp);
    await pc.setLocalDescription(answer);
-   e.lastAnswer={type:pc.localDescription.type,sdp:pc.localDescription.sdp};
+   e.lastAnswer={type:pc.localDescription.type,sdp:pc.localDescription.sdp,gen:e.gen};
    await rtcSignal(d.from,'answer',e.lastAnswer);
   }else if(d.kind==='answer'){
    if(pc.signalingState!=='stable'){await pc.setRemoteDescription(d.data);
@@ -1383,6 +1410,7 @@ function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)
    taraf adaptive jitter buffer + soft filter/compressor hai taake awaz
    naram, saaf aur bina kate aaye. */
 let relayNode=null,relaySrc=null,relayStream=null,relayPcm=[],relaySeq=0,relaySending=false;
+const relaySid=Math.random().toString(36).slice(2,10);
 let relayRate=16000,relayRtt=0,relaySlowHits=0,relayFastHits=0,relaySpeechUntil=0,relayNoise=0.004,relayGain=1,relayHp=0,relayHpPrev=0;
 const relayPlay={}; // fromId -> {next,jitter,seq,chain}
 const ADPCM_STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
@@ -1409,17 +1437,15 @@ function adpcmDecode(bytes,count){let pred=0,idx=0;const out=new Float32Array(co
  return out;}
 function mulawDecode(u){u=~u&0xFF;const sign=u&0x80,exp=(u>>4)&7,man=u&0x0F;
  let sample=(((man<<3)+132)<<exp)-132;return (sign?-sample:sample)/32768;}
-function relayNeeded(){ /* Relay sirf tab bhejo jab koi sunne wala WebRTC se
-   confirm na kar raha ho. Sab peers 'heard' bhej rahe hon (asal inbound
-   bytes dekh kar) to relay capture/send band — double-send ka bojh khatam,
-   WebRTC ko poori uplink milti hai, awaz atakti nahi. Koi peer confirm
-   band kare (7s) to relay khud wapas shuru. Receiver duplicate-suppression
-   waisa hi hai. */
+function relayNeeded(){ /* v106: relay HAMESHA on jab koi sunne wala ho.
+   v86 mein 'heard' milte hi relay band ho jata tha, magar heard sirf
+   inbound bytes par banta tha — autoplay band / khamosh track par bhi
+   bytes aate hain, awaz nahi. Natija: WebRTC khamosh + relay band =
+   dusre bande ki voice bilkul gayab. Ab relay hamesha bhejta hai
+   (khamoshi VAD se rukti hai), duplicate sirf tab rukta hai jab WebRTC
+   awaz asal mein sunai de rahi ho (level proof). */
  if(!room||!me)return false;
- const others=(room.members||[]).filter(m=>m.userId&&m.userId!==me.id);
- if(!others.length)return false;
- return others.some(m=>{const e=rtcPeers.get(m.userId);
-  return !(e&&e.heardAt&&Date.now()-e.heardAt<7000);});}
+ return (room.members||[]).some(m=>m.userId&&m.userId!==me.id);}
 function relayAdapt(rtt){ /* net ki asal speed dekh kar rate badlo */
  relayRtt=relayRtt?relayRtt*.7+rtt*.3:rtt;
  if(relayRtt>650||relayPcm.length>relayRate*0.7){relaySlowHits++;relayFastHits=0;}
@@ -1435,7 +1461,8 @@ function relayFlush(){
  const bytes=adpcmEncode(samples),rate=relayRate;
  relaySending=true;const t0=Date.now();
  let bin='';for(let i=0;i<bytes.length;i+=1024)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+1024));
- post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,codec:'adpcm',rate,n:samples.length,data:btoa(bin)})
+ const _send=post(`/api/rooms/${room.id}/voice`,{seq:++relaySeq,sid:relaySid,codec:'adpcm',rate,n:samples.length,data:btoa(bin)});
+ Promise.race([_send,new Promise(r=>setTimeout(r,4000))])
   .catch(()=>{}).finally(()=>{relaySending=false;relayAdapt(Date.now()-t0);relayFlush();});}
 function startRelayCapture(){
  if(relayNode||!micStream)return;
@@ -1459,7 +1486,7 @@ function startRelayCapture(){
     relayPcm.push(v);sumSq+=v*v;const av=Math.abs(v);if(av>peak)peak=av;}
    const rms=Math.sqrt(sumSq/Math.max(1,outLen));
    if(rms<relayNoise*1.6)relayNoise=relayNoise*.95+rms*.05; /* noise floor seekho */
-   if(rms>Math.max(0.009,relayNoise*3.2)||peak>0.045)relaySpeechUntil=Date.now()+650; /* bolna + hangover */
+   if(rms>Math.max(0.0045,relayNoise*2.2)||peak>0.02)relaySpeechUntil=Date.now()+900; /* bolna + hangover — halki awaz bhi pakdo */
    /* naram auto-gain: halki awaz uthao, tez awaz dabao — ahista ahista */
    if(peak>0.02){const want=Math.max(.65,Math.min(2.4,0.62/Math.max(peak,.05)));
     relayGain+=(want-relayGain)*0.04;}
@@ -1486,7 +1513,8 @@ function relayChain(st){ /* soft playback: lowpass + compressor — saaf, naram 
 function playRelayVoice(d){
  if(!room||!me||!d||d.from===me.id||!d.data)return;
  const peer=rtcPeers.get(d.from);
- if(peer&&peer.inboundAt&&Date.now()-peer.inboundAt<2500)return; /* WebRTC awaz asal mein aa rahi — duplicate roko */
+ if(peer&&peer.audibleAt&&Date.now()-peer.audibleAt<1500&&peer.audio&&!peer.audio.paused
+    &&peer.pc&&peer.pc.connectionState==='connected')return; /* WebRTC awaz asal mein SUNAI de rahi — tabhi duplicate roko */
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
   const bin=atob(d.data),rate=(d.rate===8000?8000:16000);
@@ -1500,9 +1528,14 @@ function playRelayVoice(d){
   const fade=Math.min(80,Math.floor(n/4)); /* kinare naram — click/tukda nahi sunega */
   for(let i=0;i<fade;i++){const f=i/fade;samples[i]*=f;samples[n-1-i]*=f;}
   const buf=rtcCtx.createBuffer(1,n,rate);buf.getChannelData(0).set(samples);
-  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.35,seq:0,chain:null,last:null,lastRate:0});
-  if(d.seq&&st.seq&&d.seq<=st.seq)return; /* purana/out-of-order chunk chhodo */
+  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.35,seq:0,chain:null,last:null,lastRate:0,sid:null,lastAt:0});
+  if((d.sid&&st.sid&&d.sid!==st.sid)||(d.seq&&st.seq&&d.seq<=st.seq&&Date.now()-st.lastAt>2500)){
+   st.seq=0;st.next=0;st._prevSeq=0;}
+  if(d.sid)st.sid=d.sid;st.lastAt=Date.now();
+  if(d.seq&&st.seq&&d.seq<=st.seq)return;
   if(d.seq)st.seq=d.seq;
+  if(rtcCtx.state==='suspended'){rtcCtx.resume().catch(()=>{});
+   if(rtcCtx.state==='suspended'){st.next=0;return;}}
   const nowT=rtcCtx.currentTime;
   if(st.next>nowT+1.5)return; /* bohat peeche chal raha — live rehne ke liye chhodo */
   const gap=d.seq&&st._prevSeq&&d.seq>st._prevSeq+1;if(d.seq)st._prevSeq=d.seq;
@@ -1537,7 +1570,8 @@ function updateVoiceStatus(){
  if(b.textContent!==_t)b.textContent=_t;if(b.className!==_c)b.className=_c;}
 
 document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});
- if(rtcCtx&&rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
+ try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});}catch(_){}
  if(room&&view==='room'&&myMicOn()&&!micStream&&!window._micAsking){window._micAsking=true;
   ensureMic().then(()=>syncRtc()).catch(()=>{}).finally(()=>{window._micAsking=false;});}},{passive:true});
 window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
@@ -1566,6 +1600,23 @@ function showSeatEmoji(m){const seat=document.querySelector(`[data-seat="${m.sea
    :`<span class="sme-cat anim-${stickerAnim(m.sticker)}">${catStickerSvg(m.sticker)}</span><span class="sme-name">${esc(m.sticker)}</span>`)
   +`<span class="sme-from">${esc(m.name||'')}</span>`;
  seat.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450);},4200);}
+/* v106 chat auto-scroll: naya message khud upar aaye — near-bottom ya apna
+   message ho to smooth scroll, purani chat parh rahe ho to zabardasti
+   nahi kheenchna, 'naya message' pill dikhao, tap par neeche. */
+function chatNearBottom(el,px){return !el||el.scrollHeight-el.scrollTop-el.clientHeight<(px||140);}
+function chatScrollBottom(el,smooth){if(!el)return;
+ requestAnimationFrame(()=>{try{el.scrollTo({top:el.scrollHeight,behavior:smooth?'smooth':'auto'});}
+  catch(_){el.scrollTop=el.scrollHeight;}
+  setTimeout(()=>{if(chatNearBottom(el,220))el.scrollTop=el.scrollHeight;},smooth?380:60);});}
+window._chatPillN=0;window._dmPillN=0;
+function chatPillPaint(){const b=$('chat-new-pill');if(!b)return;
+ b.hidden=!window._chatPillN;
+ b.textContent='⬇ '+(window._chatPillN>1?window._chatPillN+' new messages':'New message');}
+window.chatPillTap=()=>{window._chatPillN=0;chatPillPaint();chatScrollBottom($('chat'),true);};
+function dmPillPaint(){const b=$('dm-new-pill');if(!b)return;
+ b.hidden=!window._dmPillN;
+ b.textContent='⬇ '+(window._dmPillN>1?window._dmPillN+' new messages':'New message');}
+window.dmPillTap=()=>{window._dmPillN=0;dmPillPaint();chatScrollBottom($('dm-messages'),true);};
 function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
  if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
  const key=m.cid||m.id;
@@ -1576,7 +1627,13 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  const _micE=m.micEmoji&&m.sticker;
  d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
- const _near=c.scrollTop+c.clientHeight>c.scrollHeight-90;c.appendChild(d);while(c.children.length>80)c.firstChild.remove();if(_near||m.pending)requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
+ const _near=chatNearBottom(c),_own=m.pending||(me&&m.userId===me.id);
+ c.appendChild(d);while(c.children.length>80)c.firstChild.remove();
+ const _img=d.querySelector('.chat-img');
+ if(_img)_img.addEventListener('load',()=>{if(_own||chatNearBottom(c,260))chatScrollBottom(c,false);});
+ if(_own){window._chatPillN=0;chatPillPaint();chatScrollBottom(c,true);}
+ else if(_near)chatScrollBottom(c,true);
+ else{window._chatPillN++;chatPillPaint();}}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
  }catch(e){const el=document.querySelector(`[data-cid="${cid}"]`);
@@ -1636,9 +1693,9 @@ window.closeSheet=()=>{if(_askResolve){const r=_askResolve;_askResolve=null;r(nu
 let giftTab='Recommend';window.setGiftTab=c=>{giftTab=c;openGifts(true);};
 window.pickGiftTo=id=>{giftTo=id;
  document.querySelectorAll('.gift-id-card').forEach(el=>el.classList.toggle('on',el.dataset.uid===id));
- const m=(room.members||[]).find(x=>x.userId===id),sum=$('gift-to-summary');
- if(sum&&m)sum.innerHTML='🎁 Gift jayega: <b>'+esc(displayUser(m).name)+'</b> <span class="gold-id">ID '+esc(m.displayId)+'</span> — ab gift tap karein';};
-window.pickGiftQty=q=>{giftQty=q;document.querySelectorAll('.gift-qty-btn').forEach(el=>el.classList.toggle('on',+el.dataset.q===q));};
+ const m=(room.members||[]).find(x=>x.userId===id),nm=$('gift-to-name');
+ if(nm&&m)nm.textContent=displayUser(m).name;};
+window.pickGiftQty=q=>{giftQty=q;document.querySelectorAll('.gift-qty-btn').forEach(el=>el.classList.toggle('on',+el.dataset.q===q));const g=(cat.gifts||[]).find(x=>x.id===giftSel);if(g)pickGift(g.id,g.price||0,g.name);};
 function giftIdCardsHtml(){
  const seatOf=id=>room.seats.find(x=>x.userId===id);
  const rank=m=>m.userId===room.ownerId?0:(seatOf(m.userId)&&seatOf(m.userId).mic)?1:seatOf(m.userId)?2:m.online?3:4;
@@ -1651,23 +1708,39 @@ function giftIdCardsHtml(){
    <span class="gift-id-num">ID ${esc(m.displayId)} • Lv${d.level||0}</span>
    <span class="gift-id-status">${status}${d.vip?' • VIP'+d.vip:''}${d.svip?' • SVIP'+d.svip:''}${m.cp?' • 💞 CP Lv'+m.cp.level:''}</span>
    <span class="gift-id-check">✓</span></button>`;}).join('');}
+let giftSel='';
+window.pickGift=(gid,price,name)=>{giftSel=gid;
+ document.querySelectorAll('.gift-sheet .item').forEach(el=>el.classList.toggle('on',el.dataset.gid===gid));
+ const b=$('gift-send-btn');if(b){b.disabled=false;
+  b.innerHTML='🎁 Send'+(giftQty>1?' ×'+giftQty:'')+(price?' • '+(price*giftQty).toLocaleString()+' coins':' • FREE');}
+ const t=$('gift-sel-name');if(t)t.textContent=name||'';};
+window.sendSelectedGift=()=>{if(!giftSel)return toast('Pehle ek gift select karein');sendGift(giftSel);};
 window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','CP','Relation','Country','Celebrity','SVIP','Fun','Bag'];
- if(!keep){giftQty=1;giftTo=presetTo||(room.ownerId!==me.id?room.ownerId:'');}
+ if(!keep){giftQty=1;giftSel='';giftTo=presetTo||(room.ownerId!==me.id?room.ownerId:'');}
  if(giftTo&&!(room.members||[]).some(m=>m.userId===giftTo))giftTo=room.ownerId!==me.id?room.ownerId:'';
  const sel=(room.members||[]).find(m=>m.userId===giftTo);
- sheet(`<h2>${icon('gift')} Gifts — ${coinIc()} ${coins()}</h2>
- <div class="gift-ids-head"><b>🎁 Gift kisko bhejein?</b><span>Room ki saari IDs (${room.members.length}) — ID tap karo, phir gift tap karo</span></div>
+ const list=(()=>{let l=cat.gifts.filter(g=>g.cat===giftTab);
+  if(giftTab==='Recently Used'){const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]');l=r.map(id=>cat.gifts.find(g=>g.id===id)).filter(Boolean);}
+  if(giftTab==='Bag')l=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));return l;})();
+ const selGift=list.find(g=>g.id===giftSel);
+ sheet(`<div class="gift-sheet${keep?'':' gift-sheet-in'}">
+ <div class="gift-sheet-handle"></div>
+ <div class="gift-sheet-head">
+  <div class="giftbox" aria-hidden="true"><i class="gb-spark s1"></i><i class="gb-spark s2"></i><i class="gb-spark s3"></i><span class="gb-lid"></span><span class="gb-body"></span><span class="gb-ribbon"></span><span class="gb-bow"></span></div>
+  <div class="gift-sheet-title"><b>🎁 Gifts</b><span>Gift jayega: <b id="gift-to-name">${sel?esc(displayUser(sel).name):'—'}</b>${sel?' <span class="gold-id">ID '+esc(sel.displayId)+'</span>':''}</span></div>
+  <span class="gift-balance">${coinIc()} ${coins()}</span>
+  <button class="gift-sheet-x" onclick="closeSheet()" aria-label="Close">✕</button>
+ </div>
  <div class="gift-ids">${giftIdCardsHtml()}</div>
- <p class="gift-to-summary" id="gift-to-summary">${sel?'🎁 Gift jayega: <b>'+esc(displayUser(sel).name)+'</b> <span class="gold-id">ID '+esc(sel.displayId)+'</span> — ab gift tap karein':'Pehle upar se ek ID select karein'}</p>
- <div class="level-bar"><span>Lv${me.level}</span><i style="width:${(()=>{const lo=me.levelXp||0,hi=me.nextLevelXp||lo;return Math.max(0,Math.min(100,Math.round(((me.xp||0)-lo)/Math.max(1,hi-lo)*100)));})()}%"></i><span>${me.level>=100?'MAX':'Lv'+(me.level+1)}</span></div>
- <p class="hint center" style="margin:2px 0 6px">${me.level>=100?'👑 MAX Level 100 — is se upar level nahi, aap sab se top par hain!':`${(me.xp||0).toLocaleString()} XP • ${Math.max(0,(me.nextLevelXp||0)-(me.xp||0)).toLocaleString()} XP to Lv${me.level+1} — easy till Lv20, harder after, max Lv100. Your level grows only when YOU send gifts, and the room you send in grows too. Level never drops 👑`}</p>
- <div class="gift-qty-row"><span>Quantity</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
- <div class="chips">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
- <div class="grid">${(()=>{let list=cat.gifts.filter(g=>g.cat===giftTab);
-  if(giftTab==='Recently Used'){const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]');list=r.map(id=>cat.gifts.find(g=>g.id===id)).filter(Boolean);}
-  if(giftTab==='Bag')list=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));
-  return list.map(g=>`<button class="item" onclick="sendGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>';})()}</div>
- <button style="width:100%" onclick="makeCelebrity()">Create my Celebrity gift (2000 coins)</button>`);};
+ <div class="chips gift-tabs">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
+ <div class="gift-grid-wrap"><div class="grid gift-grid">${list.map(g=>`<button class="item ${giftSel===g.id?'on':''}" data-gid="${g.id}" onclick="pickGift('${g.id}',${g.price||0},'${esc(g.name).replace(/'/g,"\\'")}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>'}</div>
+ <button class="gift-celeb" onclick="makeCelebrity()">✨ Create my Celebrity gift (2000 coins)</button></div>
+ <div class="gift-sheet-foot">
+  <div class="gift-qty-row"><span>Qty</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
+  <span class="gift-sel-name" id="gift-sel-name">${selGift?esc(selGift.name):''}</span>
+  <button class="gift-send-btn" id="gift-send-btn" ${selGift?'':'disabled'} onclick="sendSelectedGift()">🎁 Send${selGift&&giftQty>1?' ×'+giftQty:''}${selGift?(selGift.price?' • '+(selGift.price*giftQty).toLocaleString()+' coins':' • FREE'):''}</button>
+ </div>
+ </div>`,true);};
 window.makeCelebrity=async()=>{try{await post('/api/celebrity',{});cat=await api('/api/catalog');toast('Celebrity gift created!');if(room){giftTab='Celebrity';openGifts(true);}else sheet(`<h2>${icon('gift','ic gold-ic')} Celebrity Gift</h2><p class="hint">Your celebrity gift (2000 coins) is ready. Join a room, tap Gift, open the Celebrity tab to send it.</p><button class="gold" style="width:100%" onclick="closeSheet();go('home')">Go to Rooms</button>`);}catch(e){toast(e.message)}};
 function levelUpToast(d){if(d&&d.levelUp&&d.levelUp.to>d.levelUp.from)
  setTimeout(()=>toast('🎉 Level Up! Lv'+d.levelUp.from+' → Lv'+d.levelUp.to+' — ye level hamesha aapka rahega 👑'),400);}
@@ -3209,7 +3282,7 @@ function dmDay(at){const d=new Date(at),nowD=new Date();
  const y=new Date(nowD);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return'Yesterday';
  return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});}
 window.openInbox=()=>go('messages');
-window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';room=null;window._roomKept=false;dmOther={id};dmMessages=[];dmRelation=null;window.scrollTo(0,0);renderChat();};
+window.openPrivateChat=id=>{pushNav();closeSheet();view='chat';room=null;window._roomKept=false;dmOther={id};dmMessages=[];dmRelation=null;window._dmPillN=0;window._dmForceBottom=true;window.scrollTo(0,0);renderChat();};
 function dmPersonRow(p){const u=displayUser(p.user),r=p.relation||{},last=p.lastMessage;
  const action=p.cpProposal?`<button class="dm-row-btn gold cp-inbox-btn" onclick="event.stopPropagation();openPrivateChat('${u.id}')">💞 CP Proposal</button>`
   :r.friend?`<button class="dm-row-btn gold" onclick="event.stopPropagation();openPrivateChat('${u.id}')">Chat</button>`
@@ -3312,6 +3385,7 @@ function dmComposerHtml(){const r=dmRelation||{};
   <div class="dm-composer">
    <button id="dm-mic" class="dm-comp-btn dm-mic-btn" onpointerdown="dmMicDown(event)" onpointerup="dmMicUp(event)" onpointercancel="dmMicUp(event)" oncontextmenu="return false" aria-label="Hold or tap to record voice" title="Hold or tap — voice message">🎙️</button>
    <input id="dm-input" placeholder="Message…" maxlength="1000" autocomplete="off"
+    onfocus="setTimeout(()=>chatScrollBottom(document.getElementById('dm-messages'),true),120)"
     onkeydown="if(event.key==='Enter')sendDmText()" oninput="dmSendToggle()">
    <button class="dm-comp-btn dm-emoji-btn" onclick="toggleDmRow('dm-emoji-row')" aria-label="Emoji" title="Emoji">😊</button>
    <button class="dm-comp-btn" onclick="toggleDmRow('dm-plus-row')" aria-label="Photo">＋</button>
@@ -3329,10 +3403,16 @@ function paintChat(scrollBottom){syncBackBtn();if(view!=='chat'||!dmOther)return
   <span class="dm-head-pills">${u.cp&&me.cp&&u.cp.partner&&u.cp.partner.id===me.id?`<span class="dm-intimacy cp-dm" title="CP Partner">💞 CP Lv${u.cp.level}</span>`:''}
   <span class="dm-intimacy" title="Intimacy">💙 ${dmIntimacy}</span></span>
   <button class="dm-head-btn" onclick="openDmMenu()" aria-label="Chat options">⋮</button></header>
-  <main id="dm-messages" class="dm-messages">${dmMessagesHtml()}</main>
+  <main id="dm-messages" class="dm-messages">${dmMessagesHtml()}</main><button id="dm-new-pill" class="chat-new-pill dm-new-pill" hidden onclick="dmPillTap()"></button>
   <footer id="dm-composer-wrap">${dmComposerHtml()}</footer></div>`;
  const inp=$('dm-input');if(inp&&draft){inp.value=draft;dmSendToggle();}
- const box=$('dm-messages');if(box)box.scrollTop=(scrollBottom||wasBottom)?box.scrollHeight:oldScroll;}
+ const box=$('dm-messages');
+ if(box){box.onscroll=()=>{if(chatNearBottom(box,60)){window._dmPillN=0;dmPillPaint();}};
+  if(scrollBottom&&wasBottom)chatScrollBottom(box,!!oldBox);
+  else if(scrollBottom&&window._dmForceBottom){window._dmForceBottom=false;window._dmPillN=0;chatScrollBottom(box,true);}
+  else if(scrollBottom){window._dmPillN++;box.scrollTop=oldScroll;}
+  else box.scrollTop=wasBottom?box.scrollHeight:oldScroll;}
+ dmPillPaint();}
 async function loadDmThread(since){const d=await api('/api/dm/'+dmOther.id+(since?'?since='+since:''));
  dmOther=d.user;dmRelation=d.relation;dmIntimacy=d.intimacy||0;if(d.me)me=d.me;
  if(since){const byId=new Map(dmMessages.map(m=>[m.id,m]));
@@ -3364,7 +3444,7 @@ async function postDm(payload){try{const d=await post('/api/dm/'+dmOther.id,{...
    cid:'dm'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)});
   if(d.message&&!dmMessages.some(m=>m.id===d.message.id))dmMessages.push(d.message);
   if(d.user)me=d.user;if(d.relation)dmRelation=d.relation;if(d.intimacy!=null)dmIntimacy=d.intimacy;
-  paintChat(true);return d;}catch(e){toast(e.message);
+  window._dmForceBottom=true;paintChat(true);return d;}catch(e){toast(e.message);
    try{await loadDmThread(0);paintChat(false);}catch(_){}return null;}}
 window.sendDmText=async()=>{const i=$('dm-input');if(!i||!i.value.trim())return;
  const text=i.value.trim();i.value='';const er=$('dm-emoji-row');if(er)er.hidden=true;dmSendToggle();await postDm({type:'text',text});};
