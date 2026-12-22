@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=117;
+const BUILD_VERSION=118;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2168,7 +2168,7 @@ window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
 function coinPackArt(coinsAmt){
  const src=coinsAmt>=1000000?'/assets/coin-chest.webp':coinsAmt>=500000?'/assets/coin-bag.webp':'/assets/coin-stack.webp';
- return `<img class="pack-art" src="${src}" alt="" loading="lazy" decoding="async">`;}
+ return `<span class="pack-art-wrap"><span class="pack-art-fallback">🪙</span><img class="pack-art" src="${src}?v=118" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="this.remove()"></span>`;}
 
 function payLogo(m){
  if(m==='easypaisa')return `<img class="pay-logo-img" src="/assets/pay-easypaisa.webp" alt="Easypaisa">`;
@@ -2663,9 +2663,10 @@ function giftWallSection(key,title,cards,totalTypes,rerender){const showAll=wind
 
 /* v115: compact gift wall — profile par sirf chhota summary strip + top 8 chhote icons,
    lambi list profile par render nahi hoti (lag khatam). Detail tap par sheet mein lazy load. */
-function giftWallCompact(u,gifts,own){
+function giftWallCompact(u,gifts,own,totals){
  const received=gifts.filter(g=>g.toId===u.id),sent=gifts.filter(g=>g.fromId===u.id);
- const recCoins=received.reduce((a,g)=>a+(g.cost||0),0),sentCoins=sent.reduce((a,g)=>a+(g.cost||0),0);
+ const recCoins=totals?totals.recCoins:received.reduce((a,g)=>a+(g.cost||0),0),sentCoins=totals?totals.sentCoins:sent.reduce((a,g)=>a+(g.cost||0),0);
+ const recCount=totals?totals.recCount:received.length,sentCount=totals?totals.sentCount:sent.length;
  const cards=buildGiftCards(received,gifts);
  window._momGifts=gifts;window._giftWall={all:cards};
  window._giftWallCtx={gifts,userId:u.id,name:u.name,own:!!own};
@@ -2673,8 +2674,8 @@ function giftWallCompact(u,gifts,own){
  return `<section class="card gw-compact">
   <div class="gw-head"><h3>🎁 Gift Wall</h3><button class="gw-view" onclick="openGiftWallSheet()">Details ›</button></div>
   <div class="gw-strip">
-   <span class="gw-stat"><b>${recCoins.toLocaleString()}</b><small>coins received • ${received.length} gifts</small></span>
-   <span class="gw-stat"><b>${sentCoins.toLocaleString()}</b><small>coins sent • ${sent.length} gifts</small></span>
+   <span class="gw-stat"><b>${recCoins.toLocaleString()}</b><small>coins received • ${recCount} gifts</small></span>
+   <span class="gw-stat"><b>${sentCoins.toLocaleString()}</b><small>coins sent • ${sentCount} gifts</small></span>
   </div>
   ${top.length?`<div class="gw-icons">${top.map((c,i)=>`<button class="gw-icon" onclick="giftWallDetail('all',${i})" title="${esc(c.gift)} ×${c.count}">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()}</b><small>${esc(c.gift)}</small></button>`).join('')}</div>`
    :'<p class="hint dark-hint gw-empty">Abhi koi gift nahi mila</p>'}
@@ -2920,7 +2921,7 @@ async function renderProfile(){
   :`<button style="width:100%" onclick="claimOwner()">${icon('crown')} Owner claim (first time only)</button>`}
   <button style="width:100%;margin-top:8px" onclick="logout()">Logout</button>
  </section>
- ${giftWallCompact(meD,mine,true)}
+ ${giftWallCompact(meD,mine,true,mom.gwTotals)}
  <section class="card"><h2>${icon('trophy','ic gold-ic')} Leaderboard</h2>
   ${lb.top.map((u,i)=>`<p class="lb-row">${i+1}. <button class="lb-profile-btn" onclick="openUserProfile('${u.id}')" title="View profile">${avatarHtml(u,'avatar mini-av')} ${esc(u.name)}</button>
   <span class="gold-id">${esc(u.displayId)}</span> ${badges(u)} — ${(u.points||0).toLocaleString()} pts
@@ -3113,7 +3114,7 @@ window.openUserProfile=async(id)=>{
    if(r.iHaveCp)return `<p class="hint center">💞 Aapka CP pehle se hai — ek banda, ek hi CP</p>`;
    if(r.theyHaveCp)return `<p class="hint center">💞 ${esc(u.name)} ka CP pehle se hai</p>`;
    return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="proposeCp('${u.id}')">💞 Make CP</button></div>`;})()}
-  ${giftWallCompact(u,gifts,false)}
+  ${giftWallCompact(u,gifts,false,d.gwTotals)}
   </div>`);
  }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">'+esc(e.message)+'</p>');}};
 window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
