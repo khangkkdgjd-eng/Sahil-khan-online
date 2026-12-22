@@ -3136,3 +3136,7 @@ body:has(.room-wrap) .toast{bottom:132px}
 .chip{max-width:46px;font-size:12.5px}
 .betbtn{height:42px;font-size:16px;border-radius:12px}
 .hand-hint{display:none!important}
+/* v101 room moderation: chat photo + report */
+.dock-photo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;font-size:18px;flex:none}
+.chat-img-wrap{display:block;margin-top:4px}.chat-img{max-width:210px;max-height:210px;border-radius:12px;border:1px solid rgba(255,215,0,.45)}
+.chat-report{background:none;border:0;cursor:pointer;font-size:12px;opacity:.75;padding:0 2px}

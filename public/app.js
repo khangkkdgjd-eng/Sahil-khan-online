@@ -69,8 +69,21 @@ window.addEventListener('online',()=>{_sig.ping=null;sigTick();});
 window.addEventListener('offline',()=>{_sig.ping=null;sigPaint();});
 try{const _c=navigator.connection;if(_c&&_c.addEventListener)_c.addEventListener('change',sigTick);}catch(_){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sigTick();});
+/* v101 one account per device: persistent device id (localStorage +
+   cookie backup) + halka fingerprint. Server isi se pehla account bandhta
+   hai; doosra naya account isi device par nahi banta. */
+function deviceId(){let v='';try{v=localStorage.getItem('sk_device_id')||'';}catch(_){}
+ if(!v){const m=/(?:^|;\s*)sk_device=([^;]+)/.exec(document.cookie||'');if(m)v=decodeURIComponent(m[1]);}
+ if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('dev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));}
+ try{localStorage.setItem('sk_device_id',v);}catch(_){}
+ try{document.cookie='sk_device='+encodeURIComponent(v)+'; Path=/; Max-Age=31536000; SameSite=Lax';}catch(_){}
+ return v;}
+function deviceFp(){try{const n=navigator,s=screen||{};
+ const raw=[n.userAgent||'',n.language||'',n.platform||'',n.hardwareConcurrency||'',s.width+'x'+s.height,s.colorDepth||'',Intl.DateTimeFormat().resolvedOptions().timeZone||''].join('|');
+ let h=5381;for(let i=0;i<raw.length;i++)h=((h<<5)+h+raw.charCodeAt(i))>>>0;return h.toString(36);}catch(_){return'';}}
+const DEVICE_ID=deviceId();
 async function api(p,o={}){const tok=localStorage.getItem('sk_token');const canRetry=!o.method||o.method==='GET'||o.retry;let lastErr;
- for(let i=0;i<(canRetry?6:1);i++){try{const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
+ for(let i=0;i<(canRetry?6:1);i++){try{const r=await fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json','x-device-id':DEVICE_ID,...(tok?{Authorization:'Bearer '+tok}:{}),...(o.headers||{})}});
   const d=await r.json().catch(()=>({}));if(r.ok)return d;
   const e=new Error(d.error||'Error '+r.status);e.status=r.status;
   if(!canRetry||![502,503,504].includes(r.status))throw e;lastErr=e;
@@ -600,7 +613,11 @@ window.openRoomAdmins=()=>{if(!room)return;
   <p><b>👑 Owner</b> — sab se upar. Admin/Super sirf Owner bana sakta hai; Super Admin Owner se kam hai, Owner ko mute/kick/down nahi kar sakta.</p>
  </div>
  ${iAmOwner?'<p class="hint">Member ke naam ke saath Admin ya Super dabayein. Dobara dabane se role hat jayega.</p>':'<p class="hint">Aapka role: <b>'+(myRoomRole()==='super'?'⭐ Super Admin':myRoomRole()==='admin'?'🛡️ Admin':'Member')+'</b> — role sirf room Owner de sakta hai.</p>'}
- <div class="admin-list">${list.map(row).join('')||'<p class="hint">Room mein koi member nahi</p>'}</div>`);};
+ <div class="admin-list">${list.map(row).join('')||'<p class="hint">Room mein koi member nahi</p>'}</div>
+ ${myRoomRank()>=1?`<h3 class="shine">🚫 Room ban unban (Admin)</h3>
+ <p class="hint">Gaali / doosri app / link par 30 minute room ban lagta hai. ID likh kar unban karein.</p>
+ <div class="row"><input id="unban-id" placeholder="Member ID" inputmode="numeric">
+ <button class="small gold" onclick="adminUnbanById()">Unban</button></div>`:''}`);};
 window.setRoomRole=async(userId,role)=>{if(window._roleBusy)return;window._roleBusy=true;
  try{const d=await post(`/api/rooms/${room.id}/role`,{userId,role});room=d.room;
   const m=(room.members||[]).find(x=>x.userId===userId);
@@ -738,7 +755,7 @@ async function render(){syncBackBtn();const a=$('app');
 window.setLang=v=>{lang=v;localStorage.setItem('sk_lang',v);document.dir=(v==='ur'||v==='ar')?'rtl':'ltr';render();};
 /* v93: OAuth fail redirect (?auth=x-not-configured waghera) par saaf message */
 (()=>{const a=new URLSearchParams(location.search).get('auth');if(!a)return;
- const msgs={'x-not-configured':'X login abhi on nahi — Owner ko Owner panel mein X Client Secret daalna hai.','google-not-configured':'Google login abhi on nahi — Owner ko Owner panel mein Google Client Secret daalna hai.','x-denied':'X login cancel ho gaya.','blocked':'Ye account blocked hai.'};
+ const msgs={'x-not-configured':'X login abhi on nahi — Owner ko Owner panel mein X Client Secret daalna hai.','google-not-configured':'Google login abhi on nahi — Owner ko Owner panel mein Google Client Secret daalna hai.','x-denied':'X login cancel ho gaya.','blocked':'Ye account blocked hai.','device-limit':'Only one account per device — is device par pehle se account hai. Apne purane account se Login karo.','facebook-not-configured':'Facebook login abhi on nahi — Owner ko Owner panel mein Facebook App Secret daalna hai.'};
  setTimeout(()=>toast(msgs[a]||('Login nahi hua ('+a+') — dobara try karo.')),600);
  history.replaceState(null,'',location.pathname);})();
 window.oauthLogin=provider=>{
@@ -746,7 +763,7 @@ window.oauthLogin=provider=>{
  const key=(((cat||{}).settings||{}).loginKeys||{})[provider];
  if(!key){const msg=names[provider]+' login is not switched on yet — Owner must add the '+names[provider]+' developer key in the Owner panel first.';
   const h=$('oauth-hint');if(h)h.textContent=msg;toast(msg);return;}
- const state=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ const state=Math.random().toString(36).slice(2)+Date.now().toString(36)+'~'+DEVICE_ID;
  sessionStorage.setItem('sk_oauth_state',state);
  const redirect=location.origin+'/auth/'+provider+'/callback';
  const q=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
@@ -755,7 +772,7 @@ window.oauthLogin=provider=>{
   google:'https://accounts.google.com/o/oauth2/v2/auth?'+q({client_id:key,redirect_uri:redirect,response_type:'code',scope:'openid email profile',state}),
   x:'https://twitter.com/i/oauth2/authorize?'+q({response_type:'code',client_id:key,redirect_uri:redirect,scope:'tweet.read users.read',state,code_challenge:state,code_challenge_method:'plain'})};
  location.href=urls[provider];};
-window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').value.trim(),email:$('email').value.trim().toLowerCase(),password:$('password').value,country:$('country').value};
+window.auth=async(kind)=>{if(window._authBusy)return;const b={name:$('name').value.trim(),email:$('email').value.trim().toLowerCase(),password:$('password').value,country:$('country').value,deviceId:DEVICE_ID,deviceFp:deviceFp()};
  if(kind!=='guest'){if(!b.email.includes('@'))return toast('Write your email first');if(b.password.length<6)return toast('Password must be 6+ characters');}
  window._authBusy=true;try{const d=await post('/api/auth/'+kind,b);if(d.token)localStorage.setItem('sk_token',d.token);me=d.user;room=null;view='home';homeTab='Party';startPresence();refreshDmSummary();await render();toast(kind==='guest'?'Welcome Guest':'Welcome '+me.name+' — ID '+me.displayId+' • Lv'+me.level);
   if(me.role!=='owner'&&!me.picture&&!localStorage.getItem('sk_setup_'+me.id)){localStorage.setItem('sk_setup_'+me.id,'1');
@@ -902,6 +919,7 @@ window.joinRoom=async(id)=>{if(window._joining)return;pushNav();window._joining=
   events.addEventListener('voice',e=>{try{playRelayVoice(JSON.parse(e.data));}catch(_){}});
  events.addEventListener('room',e=>{const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  events.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
+ events.addEventListener('held',e=>{try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
  events.onopen=async()=>{try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  events.addEventListener('gift',e=>{const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
@@ -1011,7 +1029,7 @@ function renderRoom(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&
   <div class="mic-level"><span>${icon('mic','ic sm')} Mic level</span><div class="mic-track"><i style="width:${mySeat&&mySeat.mic?42:8}%"></i></div><button class="treasure-box" onclick="openEvents()" title="Events" aria-label="Events"><span class="treasure-chest">${icon('gift','ic')}</span><span class="treasure-pct">${treasure}%</span><small>Events</small></button></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat">${old}</div>
-  <div class="room-chatbar"><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><input id="chat-input" placeholder="Type a message…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
   <div class="room-toolbar">
    <button class="tb-btn" onclick="document.getElementById('chat-input')?.focus()" aria-label="Chat" title="Chat">${icon('bubble','ic')}</button>
    <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
@@ -1515,16 +1533,17 @@ function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)retur
  if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
  const key=m.cid||m.id;
  if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();return;}}
- const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;
+ const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;if(m.id)d.dataset.cid=m.id;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
  const _micE=m.micEmoji&&m.sticker;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.pending?' <span class="chat-state">…</span>':''}`;
+ d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(_bub.name)}">${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
  const _near=c.scrollTop+c.clientHeight>c.scrollHeight-90;c.appendChild(d);while(c.children.length>80)c.firstChild.remove();if(_near||m.pending)requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
 async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id}/chat`,{method:'POST',retry:true,body:JSON.stringify({text,cid})});
   delete window._pendingChats[cid];addChat(d.message);
  }catch(e){const el=document.querySelector(`[data-cid="${cid}"]`);
+  if(e.status===403){if(el)el.remove();delete window._pendingChats[cid];toast(e.message);return;}
   if(el){el.classList.remove('chat-pending');el.classList.add('chat-failed');
    const st=el.querySelector('.chat-state');if(st)st.textContent=' ⚠ tap to retry';
    el.onclick=()=>{el.classList.remove('chat-failed');el.classList.add('chat-pending');const s2=el.querySelector('.chat-state');if(s2)s2.textContent=' …';deliverChat(cid,text);};}
@@ -1534,6 +1553,21 @@ window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.
  window._pendingChats[cid]=v;
  addChat({cid,cp:me.cp?{partnerId:me.cp.partner&&me.cp.partner.id,level:me.cp.level}:null,name:me.name,displayId:me.displayId,role:me.role,roomRole:myRoomRole(),picture:me.picture,equipped:me.equipped,vip:me.vip,svip:me.svip,level:me.level,text:v,pending:true,at:Date.now()});
  deliverChat(cid,v);};
+window.reportRoomMsg=async(messageId)=>{if(!room)return;
+ try{await post(`/api/rooms/${room.id}/report`,{messageId});
+  const el=document.querySelector(`[data-cid="${messageId}"]`);if(el)el.remove();
+  toast('🚩 Report Owner ko gaya — message hold ho gaya');}catch(e){toast(e.message)}};
+window.roomImagePicked=async input=>{const f=input.files&&input.files[0];input.value='';if(!f||!room)return;
+ const caption=await askSheet({title:'Photo caption',hint:'Caption likhna hai to likhein — doosri app ka naam / link / number mana hai, warna 30 minute room ban.',label:'Caption (optional)',placeholder:'Caption…',okText:'Send Photo'});
+ if(caption===null)return;
+ try{toast('Photo bhej raha hoon…');const data=await compressImage(f);
+  const d=await post(`/api/rooms/${room.id}/chat`,{type:'image',data,text:(caption||'').trim()});
+  addChat(d.message);}catch(e){toast(e.message)}};
+window.adminUnbanById=async()=>{const v=(($('unban-id')||{}).value||'').trim();if(!v)return toast('Member ID likhein');
+ try{await post(`/api/rooms/${room.id}/unban`,{displayId:v});toast('Room ban hat gaya ✓');closeSheet();}catch(e){toast(e.message)}};
+window.adminUnban=async(userId)=>{if(!room)return;
+ try{await post(`/api/rooms/${room.id}/unban`,{userId});toast('Room ban hat gaya ✓');closeSheet();}
+ catch(e){toast(e.message)}};
 function ytIdFrom(v){const m=String(v||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
  if(m)return m[1];const t=String(v||'').trim();return /^[A-Za-z0-9_-]{11}$/.test(t)?t:'';}
 window._ytVol=Math.min(100,Math.max(0,+(localStorage.getItem('sk_yt_vol')??80)||0));
@@ -2850,6 +2884,7 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <input id="o-t-host" type="number" value="${(s.targets||{}).host||0}" title="host target"></div>
  <label class="setrow">Maintenance mode <input type="checkbox" id="o-maint" style="width:auto" ${s.maintenance?'checked':''}></label>
  <input id="o-fb" placeholder="Facebook App ID" value="${esc((s.loginKeys||{}).facebook||'')}">
+ <input id="o-fb-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).facebook==='saved'?'Facebook App Secret — saved hai (khaali chhodo, wahi rahega)':'Facebook App Secret'}">
  <input id="o-go" placeholder="Google Client ID" value="${esc((s.loginKeys||{}).google||'')}">
  <input id="o-go-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).google==='saved'?'Google Client Secret — saved hai (khaali chhodo, wahi rahega)':'Google Client Secret'}">
  <input id="o-x" placeholder="X Client ID" value="${esc((s.loginKeys||{}).x||'')}">
@@ -2899,6 +2934,17 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <select id="o-cp-lv">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}"${i===10?' selected':''}>CP Lv${i}${i===10?' MAX':''}</option>`).join('')}</select></div>
  <div class="row"><button class="small gold" onclick="ownerCpDirect('set')">💞 Direct CP lagao</button>
  <button class="small" onclick="ownerCpDirect('remove')">CP hatao</button></div>
+ <h3 class="shine">🚫 Room moderation bans</h3>
+ ${(d.moderation||[]).map(m=>`<p class="hint">${m.roomBanPermanent?'🚫 <b>PERMANENT BAN</b>':m.roomMuteUntil>Date.now()?'🚫 <b>BANNED</b> till '+new Date(m.roomMuteUntil).toLocaleTimeString():'✅'} ${esc(m.name)} <span class="gold-id">${esc(m.displayId)}</span> • strikes ${m.modStrikes}
+  <button class="small" onclick="ownerMod('${m.id}','unban')">Unban</button>
+  <button class="small" onclick="ownerMod('${m.id}','ban')">Ban 30m</button>
+  <button class="small" onclick="ownerMod('${m.id}','reset-strikes')">Reset strikes</button></p>`).join('')||'<p class="hint">No moderation bans</p>'}
+ <h3 class="shine">📱 Device bans — one account per device</h3>
+ <p class="hint">Ek device = ek account. Naya account banane ki koshish par device new registrations ke liye ban ho jata hai; purana account phir bhi login kar sakta hai. Unban karne se device par ek naya account ban sakega.</p>
+ <div class="row"><input id="o-dev-id" placeholder="Member ID se unban (e.g. 1005)" inputmode="numeric">
+ <button class="small gold" onclick="ownerDeviceUnban()">Unban by ID</button></div>
+ ${(d.devices||[]).map(dv=>`<p class="hint">${dv.banned?'🚫 <b>BANNED</b>':'✅'} ${esc(dv.name||'')} <span class="gold-id">${esc(dv.displayId||'')}</span> • device ${esc(dv.short)} • accounts ${dv.accounts} • attempts ${dv.attempts} • ${dv.lastAt?new Date(dv.lastAt).toLocaleString():''}
+  <button class="small" onclick="ownerDeviceUnban('${dv.key}')">Unban device</button></p>`).join('')||'<p class="hint">No devices yet</p>'}
  <h3 class="shine">Users (block / coins)</h3>${d.users.map(u=>`<p class="hint">${esc(u.name)} <span class="gold-id">${esc(u.displayId)}</span>${u.vip?` <b>VIP${u.vip}</b>`:''}${u.svip?` <b>SVIP${u.svip}</b>`:''}${(u.vipGrant&&u.vipGrant.permanent)||(u.svipGrant&&u.svipGrant.permanent)?' 👑 Permanent':''}
   ${u.blocked?icon('lock','ic sm'):''} <button class="small" onclick="ownerUser('${u.id}','${u.blocked?'unblock':'block'}')">${u.blocked?'Unblock':'Block'}</button>
   <button class="small" onclick="ownerUser('${u.id}','coins')">+10k coins</button></p>`).join('')}
@@ -2914,7 +2960,7 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.diamond={enabled:$('o-dia-on').checked,ratio:+$('o-dia-r').value||1,min:+$('o-dia-m').value||100,target:(s.diamond||{}).target||0,targets:diaTargets(s).map((t,i)=>({diamonds:+$('o-dia-t'+i+'-d').value||t.diamonds,amount:+$('o-dia-t'+i+'-a').value||0}))};
  s.targets={...(s.targets||{}),dailyGift:+$('o-t-daily').value,host:+$('o-t-host').value};
  s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value.trim(),google:$('o-go').value.trim()||(s.loginKeys||{}).google||'',x:$('o-x').value.trim()||(s.loginKeys||{}).x||''};
- s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||''};
+ s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||''};
  s.games={greedy:$('o-g-greedy-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
   controls:Object.fromEntries(['greedy','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
@@ -2935,6 +2981,12 @@ window.ownerCpDirect=async(action)=>{const aDisplayId=($('o-cp-a').value||'').tr
  try{const d=await post('/api/owner/cp-direct',{action,aDisplayId,bDisplayId,level:+$('o-cp-lv').value||10},window._oh);
   toast(action==='remove'?'CP hata diya':'💞 Direct CP lag gaya — Lv'+d.level+(d.level>=10?' MAX 👑':''));openOwner();}
  catch(e){toast(e.message)}};
+window.ownerMod=async(id,action)=>{try{await post('/api/owner/moderation',{userId:id,action},window._oh);
+ toast('Done ✓');openOwner();}catch(e){toast(e.message)}};
+window.ownerDeviceUnban=async(key)=>{const displayId=key?'':(($('o-dev-id')||{}).value||'').trim();
+ if(!key&&!displayId)return toast('Member ID likhein');
+ try{const d=await post('/api/owner/device',key?{deviceKey:key}:{displayId},window._oh);
+  toast('Device unban ho gaya ('+d.unbanned+') — ab naya account ban sakta hai');openOwner();}catch(e){toast(e.message)}};
 window.resolveReport=async(id)=>{try{await post('/api/owner/report/resolve',{id},window._oh);toast('Report resolved');openOwner();}catch(e){toast(e.message)}};
 
 window.openTopGifters=async(period)=>{period=['daily','weekly','monthly'].includes(period)?period:'daily';
