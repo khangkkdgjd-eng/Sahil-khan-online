@@ -4554,3 +4554,48 @@ body.fx-open .voice-status{display:none!important}
 .chat-brush{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:#ffe9a8;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .chat-brush svg{width:17px;height:17px}
 .chat-brush:active{transform:scale(.92);background:rgba(255,226,122,.25)}
+
+/* ===== v184 Koni: typing/message bar + search bar bilkul chhota,
+   stylish pyara — mota bada bar khatam. Sirf size/style, kaam wahi:
+   room typing (photo/brush/send), DM typing, home search, DM/share
+   search, YouTube search. Buttons tap layak (30px) rakhe hain. ===== */
+/* room typing bar: patli pyari pill */
+.room-chatbar{gap:5px;margin-top:3px;padding:3px 3px 3px 8px;
+ border:1px solid rgba(250,204,21,.55);
+ box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+.room-chatbar:focus-within{border-color:rgba(250,204,21,.95);
+ box-shadow:0 4px 14px rgba(0,0,0,.42),0 0 0 2px rgba(250,204,21,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.room-chatbar input{font-size:13px;height:28px;letter-spacing:.1px}
+.room-chatbar input::placeholder{font-size:12.5px;color:rgba(255,255,255,.6)}
+.room-chatbar .dock-photo{width:30px;height:30px;font-size:15px}
+.room-chatbar .chat-brush{width:28px;height:28px}
+.room-chatbar .chat-brush svg{width:15px;height:15px}
+.room-chatbar .dock-send{width:30px;height:30px;font-size:14px}
+.yt-room .room-chatbar{margin-top:2px}
+.yt-room .room-chatbar input{height:26px}
+.yt-room .room-chatbar .dock-send{width:28px;height:28px}
+/* DM typing bar: chhoti pyari */
+.dm-composer{gap:5px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.dm-composer input{padding:7px 12px;font-size:13.5px;border-width:1px}
+.dm-composer input::placeholder{font-size:13px}
+.dm-comp-btn{width:34px;height:34px;font-size:16px}
+.dm-mic-btn,.dm-send,.dm-gift-btn{width:36px;height:36px;font-size:16px}
+/* search bars: home + DM/share — patle, chhota likha */
+.home-search{padding:8px 14px;margin:6px 0;font-size:13.5px}
+.home-search::placeholder{font-size:13px}
+.dm-search{gap:6px;margin:8px 14px 2px;padding:0 11px;font-size:13px}
+.dm-search input{padding:8px 0;font-size:13.5px}
+.dm-search input::placeholder{font-size:13px}
+.share-sheet .share-search{margin:4px 0 6px}
+/* YouTube search bar: aur patli chhoti */
+.yt-room .yt-searchbar{height:28px;padding:2px 2px 2px 9px;border-width:1px}
+.yt-room .yt-searchbar input{font-size:12px;height:22px;padding:2px}
+.yt-room .yt-searchbar input::placeholder{font-size:11.5px}
+.yt-room .yt-searchbar button{width:23px;height:23px;font-size:11.5px}
+@media(max-width:380px){
+ .room-chatbar{gap:4px;padding-left:6px}
+ .room-chatbar input{font-size:12.5px;height:27px}
+ .room-chatbar .dock-photo,.room-chatbar .dock-send{width:29px;height:29px}
+ .dm-composer input{padding:7px 11px;font-size:13px}
+ .dm-comp-btn{width:32px;height:32px}
+ .dm-mic-btn,.dm-send,.dm-gift-btn{width:34px;height:34px}}
