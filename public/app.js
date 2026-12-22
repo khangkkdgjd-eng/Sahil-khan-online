@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=118;
+const BUILD_VERSION=119;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2168,7 +2168,7 @@ window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
 function coinPackArt(coinsAmt){
  const src=coinsAmt>=1000000?'/assets/coin-chest.webp':coinsAmt>=500000?'/assets/coin-bag.webp':'/assets/coin-stack.webp';
- return `<span class="pack-art-wrap"><span class="pack-art-fallback">🪙</span><img class="pack-art" src="${src}?v=118" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="this.remove()"></span>`;}
+ return `<span class="pack-art-wrap"><span class="pack-art-fallback">🪙</span><img class="pack-art" src="${src}?v=119" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="this.remove()"></span>`;}
 
 function payLogo(m){
  if(m==='easypaisa')return `<img class="pay-logo-img" src="/assets/pay-easypaisa.webp" alt="Easypaisa">`;
