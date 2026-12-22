@@ -35,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=145;
+const BUILD_VERSION=146;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -291,7 +291,7 @@ const GIFT_IMG={'CP Love Heart':'heart','CP Rose Rain':'love-flowers','CP Diamon
 'Beauty':'rose','Handsome':'tycoon','Lucky':'gold-fountain','Kiss Fun':'heart','Celebrity Gift':'crown',
 'Gold Coins':'gold-fountain','Tribe':'palace','Prop Bag':'vault','Task Reward':'crown','Title Medal':'crown',
 'Invitation':'love-flowers','Relationship':'dating-hearts','Report':'palace','Theme':'palace','Decoration':'love-flowers',
-'Mic Ring':'diamond-ring','Music':'oud','Pyara Song':'pyara-song','Pyara Song 2':'pyara-song-2','Pyara Song 3':'pyara-song-3','Pyara Song 4':'pyara-song-4','Pyara Song 5':'pyara-song-5','Pyara Song 6':'pyara-song-6','Pyara Song 7':'pyara-song-7','Pyara Song 8':'pyara-song-8','Pyara Song 9':'pyara-song-9','Pyara Song 10':'pyara-song-10','Pyara Song 11':'pyara-song-11','Pyara Song 12':'pyara-song-12','Black Shade Nawab':'style-01','Golden Shade Swag':'style-02','Neon Pink Attitude':'style-03','Neon City King':'style-04','Midnight Jacket King':'style-05','Silent Style Hero':'style-06','Blue Neon Star':'style-07','Neon Shades Queen':'style-08','Pink Shades Diva':'style-09','Cyber Visor Style':'style-10','Sequin Night Queen':'style-11','Golden Dress Glow':'style-12','White Dress Charm':'style-13','Scarlet Fringe Dance':'style-14','Neon Party Squad':'style-15','Royal Couple Walk':'style-16','Vintage Car King Pose':'style-17','Scarlet Dance Queen':'style-18','Royal Suit Entry':'style-19','Neon Party Diva':'style-20','Calc':'gold-fountain','Share':'love-flowers'};
+'Mic Ring':'diamond-ring','Music':'oud','Pyara Song':'pyara-song','Pyara Song 2':'pyara-song-2','Pyara Song 3':'pyara-song-3','Pyara Song 4':'pyara-song-4','Pyara Song 5':'pyara-song-5','Pyara Song 6':'pyara-song-6','Pyara Song 7':'pyara-song-7','Pyara Song 8':'pyara-song-8','Pyara Song 9':'pyara-song-9','Pyara Song 10':'pyara-song-10','Pyara Song 11':'pyara-song-11','Pyara Song 12':'pyara-song-12','Pyara Song 13':'pyara-song-13','Black Shade Nawab':'style-01','Golden Shade Swag':'style-02','Neon Pink Attitude':'style-03','Neon City King':'style-04','Midnight Jacket King':'style-05','Silent Style Hero':'style-06','Blue Neon Star':'style-07','Neon Shades Queen':'style-08','Pink Shades Diva':'style-09','Cyber Visor Style':'style-10','Sequin Night Queen':'style-11','Golden Dress Glow':'style-12','White Dress Charm':'style-13','Scarlet Fringe Dance':'style-14','Neon Party Squad':'style-15','Royal Couple Walk':'style-16','Vintage Car King Pose':'style-17','Scarlet Dance Queen':'style-18','Royal Suit Entry':'style-19','Neon Party Diva':'style-20','Calc':'gold-fountain','Share':'love-flowers'};
 const ENTRY_IMG={'E-bike':'e-bike','King':'king-throne','Angel':'angel','Pink car':'pink-car','TIGER':'tiger','Lion':'lion','plane':'plane','Sahil Bugatti':'blue-supercar','Red sportcar':'red-supercar','Love spaceship':'love-spaceship'};
 
 /* Every Mall item shows a real demo picture (entryArt mapping from demo). */
@@ -551,7 +551,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  /* v145 HD theme assets: purani cached low-res copy na aaye */
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=145';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=146';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -615,7 +615,7 @@ function tickSnd(final){gameSnd(final?'land':'tick');}
 /* v143: 21 attitude video gifts (Pexels stock, apni DP, filmy dialogue + disco/remix music) + Pyara Song 6-8 — fx file seedha naam se, generic regex se pehle */
 const ATTITUDE_FX={'black shade nawab':'style-01','golden shade swag':'style-02','neon pink attitude':'style-03','neon city king':'style-04','midnight jacket king':'style-05','silent style hero':'style-06','blue neon star':'style-07','neon shades queen':'style-08','pink shades diva':'style-09','cyber visor style':'style-10','sequin night queen':'style-11','golden dress glow':'style-12','white dress charm':'style-13','scarlet fringe dance':'style-14','neon party squad':'style-15','royal couple walk':'style-16','vintage car king pose':'style-17','scarlet dance queen':'style-18','royal suit entry':'style-19','neon party diva':'style-20'};
 function fxKey(name){const n=String(name).toLowerCase();if(ATTITUDE_FX[n])return ATTITUDE_FX[n];
- const map=[[/pyara song 12|sahil song 12/,'sahil-song-12'],[/pyara song 11|sahil song 11/,'sahil-song-11'],[/pyara song 10|sahil song 10/,'sahil-song-10'],[/pyara song 9|sahil song 9/,'sahil-song-9'],[/pyara song 8|sahil song 8/,'sahil-song-8'],[/pyara song 7|sahil song 7/,'sahil-song-7'],[/pyara song 6|sahil song 6/,'sahil-song-6'],[/pyara song 5|sahil song 5/,'sahil-song-5'],[/pyara song 4|sahil song 4/,'sahil-song-4'],[/pyara song 3|sahil song 3/,'sahil-song-3'],[/pyara song 2|sahil song 2/,'sahil-song-2'],[/pyara song|sahil song/,'sahil-song'],[/cp rose rain|rose rain/,'petals'],[/cp diamond heart|diamond heart/,'diamond'],[/cp love heart|love heart|couple heart sky|dancing couple|pink couple|cp couple/,'couple'],[/golden cp rings|cp rings/,'ring'],[/cp bear/,'bear'],[/cp wedding suits|cp royal wedding|royal wedding|royal couple suit|bride|groom/,'wedding'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
+ const map=[[/pyara song 13|sahil song 13/,'sahil-song-13'],[/pyara song 12|sahil song 12/,'sahil-song-12'],[/pyara song 11|sahil song 11/,'sahil-song-11'],[/pyara song 10|sahil song 10/,'sahil-song-10'],[/pyara song 9|sahil song 9/,'sahil-song-9'],[/pyara song 8|sahil song 8/,'sahil-song-8'],[/pyara song 7|sahil song 7/,'sahil-song-7'],[/pyara song 6|sahil song 6/,'sahil-song-6'],[/pyara song 5|sahil song 5/,'sahil-song-5'],[/pyara song 4|sahil song 4/,'sahil-song-4'],[/pyara song 3|sahil song 3/,'sahil-song-3'],[/pyara song 2|sahil song 2/,'sahil-song-2'],[/pyara song|sahil song/,'sahil-song'],[/cp rose rain|rose rain/,'petals'],[/cp diamond heart|diamond heart/,'diamond'],[/cp love heart|love heart|couple heart sky|dancing couple|pink couple|cp couple/,'couple'],[/golden cp rings|cp rings/,'ring'],[/cp bear/,'bear'],[/cp wedding suits|cp royal wedding|royal wedding|royal couple suit|bride|groom/,'wedding'],[/lion|king of beasts/,'lion'],[/tiger/,'tiger'],[/eagle/,'eagle'],[/falcon/,'falcon'],[/dragon/,'dragon'],
  [/bear/,'bear'],[/elephant/,'elephant'],[/wolf/,'wolf'],[/cobra/,'cobra'],[/camel/,'camel'],[/horse|carriage/,'horse'],
  [/bubu|bunny|rabbit/,'bunny'],[/cat|biu/,'cat'],[/bomb|boom/,'bomb'],[/hammer/,'hammer'],[/boxing/,'boxing'],
  [/space battleship|battleship/,'nebula'],[/war|battle/,'war'],[/rocket|spaceship/,'rocket'],[/plane/,'plane'],[/jet/,'jet'],[/thunder.*motorcycle/,'bike'],
@@ -669,7 +669,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=145',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=146',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -727,7 +727,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=145" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=146" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -742,7 +742,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=145';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=146';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -2417,7 +2417,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=145" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=146" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
