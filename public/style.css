@@ -4599,3 +4599,25 @@ body.fx-open .voice-status{display:none!important}
  .dm-composer input{padding:7px 11px;font-size:13px}
  .dm-comp-btn{width:32px;height:32px}
  .dm-mic-btn,.dm-send,.dm-gift-btn{width:34px;height:34px}}
+
+/* ===== v185: VIP7/SVIP8 frame ASLI look + shining ZYADA, jhoolna BAND =====
+   Koni: frame asli look nahi de raha, ulta jhoolna zyada hai — centre mein
+   baithao, thoda sa hilna do, shining zyada do. Asset v185 mein metallic
+   gradient ring/specular highlight/faceted gem/bevel banner baked hai.
+   Movement ab centre par baitha: sirf +-0.55deg dheere (4.6s), upar-neeche
+   bob aur bada scale khatam — frame apni jagah centre mein rehta hai.
+   Shine sweep zyada tez/chamkeeli (sirf transform/opacity, lag nahi). */
+.vfr-full{transform-origin:50% 50%;animation:vfrCentre185 4.6s ease-in-out infinite alternate;will-change:transform}
+@keyframes vfrCentre185{from{transform:translate(-50%,-50%) rotate(-.55deg) scale(1)}
+ to{transform:translate(-50%,-50%) rotate(.55deg) scale(1.008)}}
+/* shining zyada: do chamak band ring par ghoomti hain, asal metal jaisi */
+.vfr-live .vfr-shine{display:block!important;opacity:.95;animation-duration:2.8s;
+ background:conic-gradient(from 0deg,transparent 0 34%,rgba(255,255,255,.35) 42%,rgba(255,255,255,1) 50%,rgba(255,244,200,.55) 57%,transparent 66% 82%,rgba(255,255,255,.5) 90%,transparent 97% 100%);
+ -webkit-mask:radial-gradient(circle,transparent 59%,#000 62%,#000 78%,transparent 81%);
+ mask:radial-gradient(circle,transparent 59%,#000 62%,#000 78%,transparent 81%)}
+.vfr-lion>img{filter:contrast(1.06) saturate(1.12) brightness(1.04) drop-shadow(0 3px 6px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(255,190,0,.95))}
+.vfr-dragon>img{filter:contrast(1.06) saturate(1.12) brightness(1.04) drop-shadow(0 3px 6px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(80,190,255,.95))}
+/* chhoti DP par shine band hi rahe — saaf + halka */
+.chat-av .vfr-shine,.mini-av .vfr-shine,.ranked-img .vfr-shine,
+.dm-av .vfr-shine,.stack-av .vfr-shine{display:none!important}
+@media(prefers-reduced-motion:reduce){.vfr-full,.vfr-live .vfr-shine{animation:none}}
