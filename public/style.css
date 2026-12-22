@@ -4376,3 +4376,70 @@ body.fx-open .voice-status{display:none!important}
 .sme-cat.anim-sleep{animation:natSleep 2.8s ease-in-out infinite}
 @media(max-width:380px){.seat-mic-emoji{width:112px}.sme-cat{width:92px;height:92px}.sme-bg{width:108px;height:108px}}
 @media(prefers-reduced-motion:reduce){.seat-mic-emoji,.sme-cat,.cat-sticker-art,.dock-cat,.sme-cat::after{animation:none!important}}
+
+/* ===== v178: AAG neeche centre banner/munh se — laal, zyada, zyada der =====
+   Koni: frame zabardast hai, aag nazar nahi aa rahi thi. Upar wali aag
+   seat/profile ke overflow mein clip + chhoti + sirf pal bhar thi.
+   Ab aag neeche VIP7/SVIP8 banner ke upar medallion ke munh (frame ke
+   ~86% centre) se neeche ki taraf badi laal laptein: cycle 4.8s, aag
+   ~3.4s saaf dikhti hai, phir halka saans lekar dobara. Frame/DP waisa
+   hi, sirf transform/opacity — lag nahi. */
+.vfr-topfire{display:none!important}
+.vfr-mouthfire{position:absolute;left:50%;top:79%;width:66%;height:34%;z-index:9;
+ pointer-events:none;transform:translateX(-50%)}
+.vfr-mouthfire .vfr-fire{left:50%;top:0;width:100%;height:100%;
+ transform-origin:50% 4%;opacity:0;filter:blur(.8px) drop-shadow(0 6px 14px rgba(255,45,0,.75));
+ background:radial-gradient(ellipse 34% 26% at 50% 8%,rgba(255,252,220,1),rgba(255,214,64,.96) 46%,transparent 74%),
+  radial-gradient(ellipse 52% 46% at 50% 34%,rgba(255,140,0,.96),rgba(255,64,0,.88) 56%,transparent 80%),
+  radial-gradient(ellipse 78% 72% at 50% 62%,rgba(255,52,0,.82),rgba(205,10,10,.62) 58%,transparent 84%),
+  radial-gradient(ellipse 96% 92% at 50% 84%,rgba(185,8,8,.5),transparent 78%);
+ clip-path:polygon(40% 0,60% 0,74% 16%,92% 42%,100% 74%,82% 100%,64% 88%,50% 100%,36% 88%,18% 100%,0 74%,8% 42%,26% 16%);
+ animation:vfrMouthFire 4.8s ease-in-out infinite;will-change:transform,opacity}
+.vfr-mouthfire .vfr-fire>i{top:2%;width:40%;height:56%;filter:blur(.6px);
+ background:radial-gradient(ellipse at 50% 16%,#fffef4,rgba(255,226,130,.96) 48%,transparent 76%)}
+@keyframes vfrMouthFire{0%,6%{opacity:0;transform:translateX(-50%) scale(.32,.26) rotate(0)}
+ 16%{opacity:1;transform:translateX(-50%) scale(1.1,1.14) rotate(-1.2deg)}
+ 28%{opacity:.96;transform:translateX(-50%) scale(.96,1.02) rotate(1.1deg)}
+ 40%{opacity:1;transform:translateX(-50%) scale(1.06,1.1) rotate(-.8deg)}
+ 54%{opacity:.94;transform:translateX(-50%) scale(.98,1.04) rotate(.9deg)}
+ 68%{opacity:.9;transform:translateX(-50%) scale(1.02,1) rotate(-.5deg)}
+ 80%{opacity:.55;transform:translateX(-50%) scale(.82,.8) rotate(0)}
+ 90%,100%{opacity:0;transform:translateX(-50%) scale(.5,.45) rotate(0)}}
+/* side laptein — aag chaudi aur zinda lage, cartoon emoji nahi */
+.vfr-tongue{position:absolute;top:10%;width:34%;height:78%;opacity:0;pointer-events:none;
+ filter:blur(1px) drop-shadow(0 4px 10px rgba(255,60,0,.7));
+ background:radial-gradient(ellipse 60% 42% at 50% 30%,rgba(255,170,0,.95),rgba(255,64,0,.85) 58%,transparent 82%),
+  radial-gradient(ellipse 84% 70% at 50% 68%,rgba(220,20,10,.66),transparent 80%);
+ clip-path:polygon(42% 0,62% 6%,88% 38%,100% 78%,70% 100%,50% 86%,26% 100%,4% 72%,16% 34%);
+ animation:vfrTongue 4.8s ease-in-out infinite;will-change:transform,opacity}
+.vfr-tongue.t1{left:2%;transform-origin:78% 4%}
+.vfr-tongue.t2{right:2%;transform-origin:22% 4%;animation-delay:.22s}
+@keyframes vfrTongue{0%,8%{opacity:0;transform:scale(.3,.24) rotate(0)}
+ 20%{opacity:.95;transform:scale(1,1.08) rotate(-3deg)}
+ 38%{opacity:.85;transform:scale(.92,.98) rotate(2.4deg)}
+ 56%{opacity:.92;transform:scale(1.02,1.05) rotate(-2deg)}
+ 74%{opacity:.5;transform:scale(.8,.78) rotate(0)}
+ 88%,100%{opacity:0;transform:scale(.45,.4) rotate(0)}}
+/* chingariyan munh se neeche, badi aur laal-narangi, zyada der */
+.vfr-mouthfire .vfr-ember{top:6%;width:7%;height:11%;z-index:9;
+ background:radial-gradient(circle,#fff7cc,#ffb300 42%,#ff3d00 72%,transparent 82%);
+ filter:drop-shadow(0 0 6px rgba(255,80,0,.95));animation-duration:4.8s}
+.vfr-mouthfire .vfr-ember.e2{animation-delay:.18s}
+.vfr-mouthfire .vfr-ember.e3{animation-delay:.36s}
+.vfr-mouthfire .vfr-ember.e4{animation-name:vfrEmber4;animation-delay:.55s}
+@keyframes vfrEmber4{0%,14%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 24%{opacity:1}82%,100%{opacity:0;transform:translate(90%,330%) scale(1.15)}}
+.vfr-mouthfire .vfr-ember.e1{animation-name:vfrMEmber1}
+.vfr-mouthfire .vfr-ember.e2{animation-name:vfrMEmber2}
+.vfr-mouthfire .vfr-ember.e3{animation-name:vfrMEmber3}
+@keyframes vfrMEmber1{0%,12%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 22%{opacity:1}80%,100%{opacity:0;transform:translate(-320%,360%) scale(1.1)}}
+@keyframes vfrMEmber2{0%,12%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 22%{opacity:1}80%,100%{opacity:0;transform:translate(230%,400%) scale(1.05)}}
+@keyframes vfrMEmber3{0%,12%{opacity:0;transform:translate(-50%,0) scale(.6)}
+ 22%{opacity:1}82%,100%{opacity:0;transform:translate(-60%,460%) scale(1.2)}}
+/* chhoti DP par aag band — saaf + halka; profile/seat/host par poori */
+.chat-av .vfr-mouthfire,.mini-av .vfr-mouthfire,.ranked-img .vfr-mouthfire,
+.dm-av .vfr-mouthfire,.stack-av .vfr-mouthfire,.mic-menu-av .vfr-mouthfire,
+.gift-id-av .vfr-mouthfire,.mic-emoji-av .vfr-mouthfire{display:none}
+@media(prefers-reduced-motion:reduce){.vfr-mouthfire{display:none}}
