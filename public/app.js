@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=116;
+const BUILD_VERSION=117;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2167,21 +2167,8 @@ window.openFrameSheet=(from)=>{const fr=frameInfo(displayUser(me));
 window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');if(from==='task')renderProfile();else openVip();}catch(e){toast(e.message)}};
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
 function coinPackArt(coinsAmt){
- const tier=coinsAmt>=50000?3:coinsAmt>=10000?2:coinsAmt>=3000?1:0;
- const stack=(x,base,n,w)=>{let out='';for(let i=0;i<n;i++){const y=base-i*7;
-  out+=`<rect x="${x-w/2}" y="${y-6}" width="${w}" height="7" rx="3.5" fill="url(#cgold)" stroke="#b45309" stroke-width="1"/><ellipse cx="${x}" cy="${y-6}" rx="${w/2}" ry="4.5" fill="#ffe27a" stroke="#b45309" stroke-width="1"/>`;}
-  return out;};
- const coin=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#cgold)" stroke="#b45309" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="none" stroke="#fff3b0" stroke-width="1.4"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-size="${r*1.05}" font-weight="900" fill="#92400e">$</text>`;
- const bag=(x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-16 22C-22 6-12-6-4-10l-3-8h14l-3 8c8 4 18 16 12 32z" fill="#b45309" stroke="#78350f" stroke-width="2"/><path d="M-7-10h14" stroke="#ffd700" stroke-width="4" stroke-linecap="round"/><text y="14" text-anchor="middle" font-size="17" font-weight="900" fill="#ffe27a">$</text></g>`;
- const spark=(x,y)=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffb300"/>`;
- const body=tier===0?stack(50,72,3,44)+coin(78,38,15)+spark(22,26)
-  :tier===1?stack(34,74,4,38)+stack(68,74,6,38)+coin(50,26,14)+spark(86,20)
-  :tier===2?stack(24,76,4,32)+stack(52,76,7,34)+stack(80,76,5,32)+bag(52,58,.72)+spark(14,18)+spark(90,16)
-  :stack(20,78,6,30)+stack(82,78,6,30)+bag(51,52,1.05)+coin(51,18,13)+spark(12,14)+spark(92,12)
-   +`<path d="M38 34l4-9 6 6 5-8 5 8 6-6 4 9z" fill="#ffd700" stroke="#b45309" stroke-width="1.4"/>`;
- return `<svg class="pack-art" viewBox="0 0 104 86" aria-hidden="true"><defs>
- <linearGradient id="cgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ffb300"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
- <ellipse cx="52" cy="79" rx="42" ry="5" fill="#f59e0b" opacity=".22"/>${body}</svg>`;}
+ const src=coinsAmt>=1000000?'/assets/coin-chest.webp':coinsAmt>=500000?'/assets/coin-bag.webp':'/assets/coin-stack.webp';
+ return `<img class="pack-art" src="${src}" alt="" loading="lazy" decoding="async">`;}
 
 function payLogo(m){
  if(m==='easypaisa')return `<img class="pay-logo-img" src="/assets/pay-easypaisa.webp" alt="Easypaisa">`;

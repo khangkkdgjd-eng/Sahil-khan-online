@@ -3486,13 +3486,16 @@ body.kb-open .chat-new-pill{bottom:calc(var(--kb-lift,0px) + 122px)}
 .pack.sk-pack.sel::after{transform:translateX(120%)}
 .sk-pack .pack-bonus{position:static;background:linear-gradient(180deg,#f43f5e,#be123c);color:#fff;font-size:12px;font-weight:900;padding:3px 14px;border-radius:999px;box-shadow:0 3px 10px rgba(244,63,94,.5);white-space:nowrap}
 .sk-pack .pack-bonus-spacer{height:22px}
-.sk-pack .pack-main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.sk-pack .pack-art{width:62px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
-.sk-pack .pack-coins-num{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;min-width:0}
+.sk-pack .pack-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%}
+.sk-pack .pack-art{width:104px;height:92px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(250,204,21,.35))}
+.sk-pack .pack-coins-num{display:flex;flex-direction:row;align-items:baseline;gap:6px;line-height:1.05;min-width:0}
 .sk-pack .pack-coins-num b{font-size:clamp(19px,5.6vw,26px);font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);white-space:nowrap}
 .sk-pack .pack-coins-num small{font-size:13px;font-weight:700;color:#e9d5ff}
 .sk-pack .pack-total{margin:0;padding:2px 12px;border-radius:999px;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#451a03;font-size:12px;font-weight:900;white-space:nowrap}
 .sk-pack .pack-price{margin-top:auto;width:100%;padding:9px 4px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#ffb300 60%,#f59e0b);color:#3a2400;font-size:19px;font-weight:900;text-align:center;box-shadow:0 5px 14px rgba(245,158,11,.5),inset 0 1px 0 rgba(255,255,255,.7)}
 .pack.sk-pack.sel .pack-price{background:linear-gradient(180deg,#fff3b0,#ffd21f 60%,#ffb300)}
-@media(max-width:380px){.sk-pack .pack-art{width:50px}.sk-packs-head{font-size:20px}}
+@media(max-width:380px){.sk-pack .pack-art{width:92px;height:82px}.sk-packs-head{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.pack.sk-pack,.pack.sk-pack::after{transition:none}}
+
+/* v117 real coin art */
+.pack.sk-pack{min-height:212px}
