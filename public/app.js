@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=127;
+const BUILD_VERSION=128;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1294,7 +1294,7 @@ window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find
   window._seatMenu=null;window._seatInvite=false;
   toast(msg);refreshSeatMenu();patchRoomDom();
   const mineAfter=room.seats.find(x=>x.userId===me.id);
-  if(mineAfter&&mineAfter.mic)ensureMic().then(()=>syncRtc()).catch(()=>toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤'));
+  if(mineAfter&&mineAfter.mic&&!agoraActive)ensureMic().then(()=>syncRtc()).catch(()=>toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤'));
   else syncRtc();
  }catch(e){toast(e.message)}};
 window.seatInvite=async(userId)=>{const n=window._seatMenu;
@@ -1320,6 +1320,98 @@ async function rtcIceServers(){if(rtcIceCache)return rtcIceCache;
 function rtcSignal(to,kind,data){if(!room||!me)return Promise.resolve();
  return post(`/api/rooms/${room.id}/rtc`,{to,kind,data}).catch(()=>{});}
 function myMicOn(){return !!(room&&me&&room.seats.some(s=>s.userId===me.id&&s.mic));}
+/* ===== v128 Agora voice (Koni: mukammal voice server change, HD smooth) =====
+   Room voice ab Agora SDRTN se jati hai — kam net par bhi clear, atak kam.
+   Channel = room id, uid = displayId. Publish sirf jab mic seat + Mic on;
+   audience sirf sunta hai. Certificate server par na ho / token ya SDK fail
+   ho to purani WebRTC+relay voice khud fallback chalti hai (voice band
+   nahi hoti), aur har 20s dobara Agora check hota hai — Owner certificate
+   daalte hi sab khud Agora par aa jate hain, refresh ki zaroorat nahi. */
+let agoraClient=null,agoraTrack=null,agoraRoomId=null,agoraUid=null,agoraActive=false,
+ agoraJoining=null,agoraSdkPromise=null,agoraRetryAt=0,agoraPublished=false,agoraMicError=null;
+const agoraRemote=new Map(),agoraLevels=new Map();
+function loadAgoraSdk(){if(window.AgoraRTC)return Promise.resolve(window.AgoraRTC);
+ if(agoraSdkPromise)return agoraSdkPromise;
+ agoraSdkPromise=new Promise((resolve,reject)=>{
+  const sc=document.createElement('script');
+  sc.src='https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js';
+  sc.async=true;
+  const to=setTimeout(()=>reject(new Error('Agora SDK timeout')),15000);
+  sc.onload=()=>{clearTimeout(to);window.AgoraRTC?resolve(window.AgoraRTC):reject(new Error('Agora SDK missing'));};
+  sc.onerror=()=>{clearTimeout(to);agoraSdkPromise=null;reject(new Error('Agora SDK load fail'));};
+  document.head.appendChild(sc);});
+ return agoraSdkPromise;}
+async function agoraPublishSync(){
+ if(!agoraActive||!agoraClient)return;
+ try{
+  if(myMicOn()){
+   if(!agoraTrack){
+    agoraTrack=await AgoraRTC.createMicrophoneAudioTrack({AEC:true,ANS:true,AGC:true,
+     encoderConfig:{sampleRate:48000,bitrate:64,stereo:false}}); /* HD voice, kam net par Agora khud adapt karta hai */
+    agoraMicError=null;}
+   await agoraTrack.setEnabled(true);
+   if(!agoraPublished){await agoraClient.publish(agoraTrack);agoraPublished=true;}
+  }else if(agoraTrack){await agoraTrack.setEnabled(false);} /* seat mic off / owner mute / down = awaz band */
+ }catch(e){agoraMicError=(e&&e.name)||'mic-error';
+  if(myMicOn())toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}}
+async function agoraSubscribe(user){
+ try{await agoraClient.subscribe(user,'audio');
+  if(user.audioTrack){agoraRemote.set(user.uid,user.audioTrack);
+   user.audioTrack.setVolume(roomSpeakerOff?0:100);user.audioTrack.play();}
+ }catch(_){}}
+async function syncAgora(){
+ if(!room||!me)return false;
+ if(agoraActive&&agoraRoomId===room.id){agoraPublishSync();return true;}
+ if(agoraJoining)return agoraJoining;
+ if(Date.now()<agoraRetryAt)return false;
+ const rid=room.id;
+ agoraJoining=(async()=>{
+  let client=null;
+  try{
+   const d=await api(`/api/rooms/${rid}/agora`);
+   if(!d||!d.enabled||!d.token){agoraRetryAt=Date.now()+20000;return false;} /* certificate nahi — purani voice fallback */
+   await loadAgoraSdk();
+   if(!room||room.id!==rid)return false;
+   /* double voice na ho: purane peers + relay + purana mic band */
+   try{stopRelayCapture();}catch(_){}
+   for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,false);
+   if(micStream){try{micStream.getTracks().forEach(tr=>tr.stop());}catch(_){}micStream=null;window._localAnalyser=null;}
+   client=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
+   agoraClient=client;
+   client.on('user-published',(user,mediaType)=>{if(mediaType==='audio'&&agoraClient===client)agoraSubscribe(user);});
+   client.on('user-unpublished',(user,mediaType)=>{if(mediaType==='audio'){agoraRemote.delete(user.uid);agoraLevels.delete(user.uid);}});
+   client.on('user-left',user=>{agoraRemote.delete(user.uid);agoraLevels.delete(user.uid);});
+   client.on('volume-indicator',volumes=>{const t=Date.now();
+    (volumes||[]).forEach(v=>agoraLevels.set(v.uid,{level:v.level,at:t}));});
+   client.on('token-privilege-will-expire',async()=>{
+    try{const nd=await api(`/api/rooms/${rid}/agora`);
+     if(nd&&nd.token&&agoraClient===client)await client.renewToken(nd.token);}catch(_){}});
+   client.on('connection-state-change',(cur)=>{
+    if(agoraClient!==client)return;
+    if(cur==='DISCONNECTED'&&agoraActive){agoraActive=false;agoraPublished=false;
+     agoraRetryAt=Date.now()+3000;syncRtc();}}); /* gir jaye to purani voice + dobara Agora try */
+   try{client.enableAudioVolumeIndicator();}catch(_){}
+   await client.join(d.appId,d.channel,d.token,d.uid);
+   if(!room||room.id!==rid){try{await client.leave();}catch(_){}return false;}
+   agoraActive=true;agoraRoomId=rid;agoraUid=d.uid;agoraPublished=false;
+   startRtcLevels();
+   for(const user of client.remoteUsers||[])if(user.hasAudio)agoraSubscribe(user);
+   await agoraPublishSync();
+   return true;
+  }catch(e){
+   agoraActive=false;agoraPublished=false;agoraRetryAt=Date.now()+15000;
+   if(client){try{await client.leave();}catch(_){}if(agoraClient===client)agoraClient=null;}
+   if(agoraTrack){try{agoraTrack.close();}catch(_){}agoraTrack=null;}
+   if(myMicOn()&&room&&room.id===rid)ensureMic().catch(()=>{}); /* fallback voice ke liye mic wapas */
+   return false;
+  }finally{agoraJoining=null;}
+ })();
+ return agoraJoining;}
+function stopAgora(){agoraActive=false;agoraRoomId=null;agoraUid=null;agoraPublished=false;
+ agoraRemote.clear();agoraLevels.clear();
+ if(agoraTrack){try{agoraTrack.stop();agoraTrack.close();}catch(_){}agoraTrack=null;}
+ if(agoraClient){const c=agoraClient;agoraClient=null;try{c.leave().catch(()=>{});}catch(_){}}}
+
 let micPromise=null;
 async function ensureMic(force){
  if(!force&&micStream&&micStream.getAudioTracks().some(tr=>tr.readyState==='live'&&!tr.muted)){
@@ -1373,6 +1465,23 @@ function analyserLevel(an){if(!an)return 0;const buf=an._buf||(an._buf=new Uint8
 function startRtcLevels(){if(rtcLevelTimer)return;
  rtcLevelTimer=setInterval(()=>{if(!room||document.hidden){return;}
   const track=document.querySelector('.mic-track i');
+  if(agoraActive){ /* v128 speaking glow Agora volume se */
+   const lv=(agoraTrack&&myMicOn())?agoraTrack.getVolumeLevel():0;
+   if(track){const _w=myMicOn()?Math.max(8,Math.round(Math.min(1,lv*1.6)*100)):8;
+    if(Math.abs(_w-(track._w||0))>3){track._w=_w;track.style.width=_w+'%';}}
+   if(myMicOn()&&!agoraTrack&&Date.now()-(window._agoraMicRetryAt||0)>5000){
+    window._agoraMicRetryAt=Date.now();agoraPublishSync();}
+   for(const seat of room.seats){if(!seat.userId)continue;
+    const el=document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
+    let speaking=false;
+    if(seat.userId===me.id)speaking=!!(seat.mic&&lv>.04);
+    else if(seat.mic){const m=(room.members||[]).find(x=>x.userId===seat.userId);
+     const uid=m?parseInt(m.displayId,10):0;
+     const vi=uid?agoraLevels.get(uid):null;
+     const rt=uid?agoraRemote.get(uid):null;
+     speaking=!!((vi&&Date.now()-vi.at<1200&&vi.level>6)||(rt&&rt.getVolumeLevel()>.04));}
+    el.classList.toggle('speaking-live',speaking);}
+   updateVoiceStatus();return;}
   if(micStream&&myMicOn()){if(!window._localAnalyser)window._localAnalyser=rtcAnalyser(micStream);
    const lv=analyserLevel(window._localAnalyser);
    if(track){const _w=Math.max(8,Math.round(lv*100));if(Math.abs(_w-(track._w||0))>3){track._w=_w;track.style.width=_w+'%';}}
@@ -1464,7 +1573,9 @@ function rtcClosePeer(pid,sendBye){const e=rtcPeers.get(pid);if(!e)return;rtcPee
  clearTimeout(e.restartTimer);try{if(e.pc)e.pc.close();}catch(_){}
  try{if(e.audio){e.audio.pause();e.audio.srcObject=null;e.audio.remove();}}catch(_){}
  if(sendBye)rtcSignal(pid,'bye',null);}
-async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')return;
+async function syncRtc(){if(!room||!me)return;
+ if(await syncAgora())return; /* Agora live — purani mesh/relay band, double voice nahi */
+ if(typeof RTCPeerConnection==='undefined')return;
  if(rtcSyncBusy){rtcSyncAgain=true;return;}rtcSyncBusy=true;
  try{const others=(room.members||[]).map(m=>m.userId).filter(x=>x&&x!==me.id);
   for(const pid of[...rtcPeers.keys()])if(!others.includes(pid))rtcClosePeer(pid,false);
@@ -1486,7 +1597,7 @@ async function syncRtc(){if(!room||!me||typeof RTCPeerConnection==='undefined')r
    try{const pp=e.sender.getParameters();if(pp.encodings&&pp.encodings[0]){pp.encodings[0].maxBitrate=_br;e.sender.setParameters(pp).catch(()=>{});}}catch(_){}}}
   startRtcLevels();
  }catch(_){}finally{rtcSyncBusy=false;if(rtcSyncAgain){rtcSyncAgain=false;syncRtc();}}}
-async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)return;
+async function handleRtc(d){if(agoraActive)return;if(!room||!me||!d||d.to!==me.id||d.from===me.id)return;
  if(d.kind==='bye'){rtcClosePeer(d.from,false);return;}
  if(d.kind==='heard'){const pe=rtcPeers.get(d.from);if(pe)pe.heardAt=Date.now();return;}
  if(d.at&&Date.now()-d.at>20000&&(d.kind==='offer'||d.kind==='answer'||d.kind==='ice'))return;
@@ -1516,7 +1627,7 @@ async function handleRtc(d){if(!room||!me||!d||d.to!==me.id||d.from===me.id)retu
    if(pc.remoteDescription){try{await pc.addIceCandidate(d.data);}catch(_){}}
    else e.pendingIce.push(d.data);}
  }catch(_){}}
-function stopRtc(sendBye){stopRelayCapture();const _vs=$('voice-status');if(_vs)_vs.hidden=true;
+function stopRtc(sendBye){stopAgora();stopRelayCapture();const _vs=$('voice-status');if(_vs)_vs.hidden=true;
  for(const pid of[...rtcPeers.keys()])rtcClosePeer(pid,sendBye);
  if(micStream){micStream.getTracks().forEach(tr=>tr.stop());micStream=null;}
  window._localAnalyser=null;window._rtcTapToast=false;}
@@ -1533,6 +1644,8 @@ function startVoiceWatchdog(){if(_voiceWatchdog)return;
    if(t-(window._eventsReconnectAt||0)>5000){window._eventsReconnectAt=t;connectRoomEvents(room.id);}}
   /* AudioContext suspended/interrupted (call, screen, WebView) = resume */
   if(rtcCtx&&rtcCtx.state!=='running'&&!window._audioInterrupted)rtcCtx.resume().catch(()=>{});
+  if(agoraActive)return; /* Agora khud reconnect/adapt karta hai */
+  if(Date.now()>=agoraRetryAt&&!agoraJoining)syncRtc(); /* certificate aate hi Agora on, warna purani voice */
   /* mic track mara/mute atka */
   const _mt=micStream&&micStream.getAudioTracks()[0];
   if(myMicOn()&&(!_mt||_mt.readyState!=='live')){if(t-(window._micRetryAt||0)>5000){window._micRetryAt=t;ensureMic(true).then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}}
@@ -1595,7 +1708,7 @@ function adpcmDecode(bytes,count){let pred=0,idx=0;const out=new Float32Array(co
  return out;}
 function mulawDecode(u){u=~u&0xFF;const sign=u&0x80,exp=(u>>4)&7,man=u&0x0F;
  let sample=(((man<<3)+132)<<exp)-132;return (sign?-sample:sample)/32768;}
-function relayNeeded(){ /* v106: relay HAMESHA on jab koi sunne wala ho.
+function relayNeeded(){if(agoraActive)return false; /* v106: relay HAMESHA on jab koi sunne wala ho.
    v86 mein 'heard' milte hi relay band ho jata tha, magar heard sirf
    inbound bytes par banta tha — autoplay band / khamosh track par bhi
    bytes aate hain, awaz nahi. Natija: WebRTC khamosh + relay band =
@@ -1646,7 +1759,7 @@ function relayFlush(){
     ek saath (HTTP/2), receiver seq reorder karke sahi tartib mein bajata hai. */
  while(relayInFlight<3&&relayPcm.length>=chunk&&Date.now()<relaySpeechUntil)
   sendRelayChunk(relayPcm.splice(0,chunk),relayRate);}
-function startRelayCapture(){
+function startRelayCapture(){if(agoraActive)return;
  if(relayNode||!micStream)return;
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});
@@ -1735,7 +1848,7 @@ function scheduleRelayVoice(d){
   src.start(t0);st.next=t0+buf.duration;st.last=samples.slice();st.lastRate=rate;
   window._relayHeardAt=Date.now();
  }catch(_){}}
-function queueRelayVoice(d){ /* v127 pipeline reorder: parallel POST kabhi ulta
+function queueRelayVoice(d){if(agoraActive)return; /* v127 pipeline reorder: parallel POST kabhi ulta
    pahunche to chunk phenko mat — 280ms tak tartib ka intezar, phir gap PLC se bharo */
  if(roomSpeakerOff||!room||!me||!d||d.from===me.id||!d.data)return;
  const st=relayPlay[d.from]||(relayPlay[d.from]={next:0,jitter:.45,seq:0,chain:null,last:null,lastRate:0,sid:null,lastAt:0,pending:{},expected:0,holdT:null});
@@ -1775,24 +1888,24 @@ function queueRelayVoice(d){ /* v127 pipeline reorder: parallel POST kabhi ulta
  },280);}
 function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement('div');
  b.id='voice-status';b.className='voice-status';document.body.appendChild(b);
- b.onclick=()=>{if(room&&view==='room'&&myMicOn()&&!micStream)
-  ensureMic().then(()=>{syncRtc();toast('Mic on — voice live hai 🎤');updateVoiceStatus();})
+ b.onclick=()=>{if(room&&view==='room'&&myMicOn()&&!micStream&&!agoraTrack)
+  (agoraActive?agoraPublishSync():ensureMic()).then(()=>{syncRtc();toast('Mic on — voice live hai 🎤');updateVoiceStatus();})
   .catch(()=>{toast('Mic Allow nahi hua — phone Settings > Apps > Sahil Khan > Permissions > Microphone ON karein');updateVoiceStatus();});};}return b;}
 function updateVoiceStatus(){
  const b=voiceStatusEl();
  if(!room||view!=='room'){b.hidden=true;return;}
  /* Koni: mic live/connect wala green pill nahi dikhana — status andar secret rahe.
     Sirf mic permission ka asal masla ho tab tap wala pill aaye, warna simple Mic on/off hi dikhe. */
- if(!(myMicOn()&&!micStream)){b.hidden=true;return;}
+ if(!(myMicOn()&&!micStream&&!agoraTrack)){b.hidden=true;return;}
  b.hidden=false;
- const _t=window._micError?'🎤 Mic band hai — yahan tap karein, Allow dabayein':'🎤 Mic permission ke liye yahan tap karein — Allow dabayein';
+ const _t=(window._micError||agoraMicError)?'🎤 Mic band hai — yahan tap karein, Allow dabayein':'🎤 Mic permission ke liye yahan tap karein — Allow dabayein';
  const _c='voice-status warn tap';
  if(b.textContent!==_t)b.textContent=_t;if(b.className!==_c)b.className=_c;}
 
 document.addEventListener('pointerdown',()=>{for(const e of rtcPeers.values())if(e.audio&&e.audio.srcObject)e.audio.play().catch(()=>{});
  try{rtcCtx=rtcCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(rtcCtx.state==='suspended')rtcCtx.resume().catch(()=>{});}catch(_){}
- if(room&&view==='room'&&myMicOn()&&!micStream&&!window._micAsking){window._micAsking=true;
+ if(room&&view==='room'&&myMicOn()&&!micStream&&!agoraActive&&!window._micAsking){window._micAsking=true;
   ensureMic().then(()=>syncRtc()).catch(()=>{}).finally(()=>{window._micAsking=false;});}},{passive:true});
 /* v109: room speaker off — sirf APNE phone par poore room ki awaz band
    (WebRTC + relay + gaana/YouTube), emergency ke liye. Apna mic bilkul
@@ -1803,6 +1916,7 @@ function speakerBtnPaint(){document.querySelectorAll('.tb-speaker').forEach(b=>{
  b.setAttribute('aria-label',roomSpeakerOff?'Speaker on karein':'Speaker off — room ki awaz band');
  b.title='Speaker '+(roomSpeakerOff?'off — tap to on':'on — tap to off');});}
 function applyRoomSpeaker(){
+ for(const tr of agoraRemote.values()){try{tr.setVolume(roomSpeakerOff?0:100);if(!roomSpeakerOff)tr.play();}catch(_){}}
  for(const e of rtcPeers.values())if(e.audio){e.audio.muted=roomSpeakerOff;
   if(!roomSpeakerOff&&e.audio.srcObject&&e.audio.paused)e.audio.play().catch(()=>{});}
  for(const k in relayPlay){const st=relayPlay[k];if(st&&st.gain)try{st.gain.gain.value=roomSpeakerOff?0:1.15;}catch(_){}}
@@ -1816,10 +1930,10 @@ window.toggleRoomSpeaker=()=>{roomSpeakerOff=!roomSpeakerOff;
  toast(roomSpeakerOff?'🔇 Speaker OFF — room ki koi awaz nahi aayegi, aapka mic chalta rahega':'🔊 Speaker ON — room ki awaz aa rahi hai');};
 window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  if(!mine)return toast('Take a mic seat first');if(mine.ownerMuted&&!mine.mic)return toast('Owner ne mute kiya hai — song bhi band hai');
- if(mine.mic&&!micStream){try{await ensureMic();syncRtc();toast('Mic on — voice live hai 🎤');}
+ if(mine.mic&&!micStream&&!agoraTrack){try{if(agoraActive)await agoraPublishSync();else await ensureMic();syncRtc();toast('Mic on — voice live hai 🎤');}
   catch(_){toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}return;}
  const on=!mine.mic;
- if(on){try{await ensureMic();}catch(_){return toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}}
+ if(on&&!agoraActive){try{await ensureMic();}catch(_){return toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}}
  mine.mic=on;patchRoomDom();
  if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=on);
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();syncRtc();
@@ -3379,6 +3493,10 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <input id="o-x" placeholder="X Client ID" value="${esc((s.loginKeys||{}).x||'')}">
  <input id="o-x-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).x==='saved'?'X Client Secret — saved hai (khaali chhodo, wahi rahega)':'X Client Secret'}">
  <p class="hint">🔐 Client Secret sirf Owner ke liye hai — members ko kabhi nahi dikhta. Naya secret likh kar Save karo; khaali chhoda to purana saved secret hi rahega.</p>
+ <h3 class="shine">🎙️ Agora Voice Server — HD voice</h3>
+ <p class="hint">Room voice Agora server se jayegi (kam net par bhi clear). App ID neeche hai; Agora Console se <b>App Certificate</b> copy karke yahan daalo aur Save karo — voice khud Agora par on ho jayegi. Certificate khaali ho to purani voice chalti rahegi.</p>
+ <input id="o-agora-id" placeholder="Agora App ID" value="${esc(s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7')}">
+ <input id="o-agora-cert" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).agora==='saved'?'Agora App Certificate — saved hai (khaali chhodo, wahi rahega)':'Agora App Certificate'}">
  <h3 class="shine">🎮 Games Control — Winning % + Timing (Owner)</h3>
  <p class="hint">Winning % = players ko average kitna % wapas milega. Baaki % Owner saving. Misal: Winning 80% rakho to Owner saving 20%. Result round shuru hote hi lock ho jata hai (Anti-Cheat), setting next round se apply hogi — khaali round par foran.</p>
  ${[['greedy','🍎 Greedy — Lucky Fruits'],['supercar','🏎️ Supercar'],['football','⚽ Bounty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
@@ -3455,7 +3573,8 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.diamond={enabled:$('o-dia-on').checked,ratio:+$('o-dia-r').value||1,min:+$('o-dia-m').value||100,target:(s.diamond||{}).target||0,targets:diaTargets(s).map((t,i)=>({diamonds:+$('o-dia-t'+i+'-d').value||t.diamonds,amount:+$('o-dia-t'+i+'-a').value||0}))};
  s.targets={...(s.targets||{}),dailyGift:+$('o-t-daily').value,host:+$('o-t-host').value};
  s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value.trim(),google:$('o-go').value.trim()||(s.loginKeys||{}).google||'',x:$('o-x').value.trim()||(s.loginKeys||{}).x||''};
- s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||''};
+ s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||'',agora:$('o-agora-cert').value.trim()||(s.loginSecrets||{}).agora||''};
+ s.agoraAppId=$('o-agora-id').value.trim()||s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7';
  s.games={greedy:$('o-g-greedy-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
   controls:Object.fromEntries(['greedy','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
@@ -3552,6 +3671,7 @@ function goAway(){if(!me||_awayAt)return;
     phone ka ~1 minute screen timeout hi voice khatam kar raha tha. Mic sirf
     tab pause jab room mein nahi / mic off hai. */
  if(!(room&&myMicOn())){try{if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=false);}catch(_){}
+  try{if(agoraTrack)agoraTrack.setEnabled(false);}catch(_){}
   try{stopRelayCapture();}catch(_){}}
  beaconPost('/api/presence',{away:true});}
 function backFromAway(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500);
