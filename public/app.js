@@ -47,7 +47,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=164;
+const BUILD_VERSION=165;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -381,7 +381,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance'&&ENTRY_ICON[name])return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame" style="--fc:${color||'#ffd700'}">${frameArt(id,name,color)}</span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=165" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -448,11 +448,11 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=79';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=165';
  return `<span class="vip-frame-real" aria-hidden="true"><img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?frameArt(fr.id,fr.name,fr.color,true)
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=165" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -1158,7 +1158,9 @@ async function renderHome(){let rooms;
   <p class="hint">Ek hi simple room. Family, Sweet, Couple, YouTube ya Greedy — sab room ke andar Settings se hoga.</p>
   <input id="room-name" placeholder="Room name">
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
- const createBtn=`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
+ const createBtn=myRoom?`<button class="home-create-btn" onclick="joinRoom('${myRoom.id}')">🏠 Open My Room</button>
+  <p class="home-create-note">Ek hi room hai — Sweet, Family, YouTube sab mode isi room ke andar Settings se badlo.</p>`
+ :`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
   <p class="home-create-note">Your room cover photo (DP) shows outside. The room with the most gifting comes on top 👑</p>${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
@@ -1226,7 +1228,7 @@ function roomCover(r){const t=String(r.type||'').toLowerCase();
  if(/poetry/.test(t))return'assets/cover-poetry.webp';
  return'assets/cover-party.webp';}
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
- try{const {room:r}=await post('/api/rooms',{name:$('room-name').value,country:$('room-country').value});roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
+ try{const d=await post('/api/rooms',{name:$('room-name')?$('room-name').value:'',country:$('room-country')?$('room-country').value:''});const r=d.room;roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}if(d.oneRoom)toast('🏠 Aapka ek hi room hai — wahi khul raha hai');await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
 /* v110: SSE managed connection — server har 10s named ping bhejta hai.
    Pehle sirf comment-ping tha aur client par koi watchdog nahi tha: proxy/
    mobile net SSE chup-chaap maar de to EventSource khamosh pada rehta,

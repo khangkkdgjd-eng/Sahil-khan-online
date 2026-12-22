@@ -4055,3 +4055,37 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
 .yt-room .yt-volume input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
 .yt-room .yt-volume b{display:block;min-width:32px;font-size:11px}
 @media(max-width:380px){.yt-room .yt-controls .yt-volume{flex-basis:138px}.yt-room .yt-volume b{display:block}}
+
+/* ===== v165: HD+ shining frames (purane sab khatam) + seat DP thodi badi =====
+   Frame overlay 148% -> 140%: DP frame ke andar badi saaf, ring DP kinare par.
+   Shine halki smooth (3.4s spin, glow slow) — lag nahi. */
+.vip-frame-real{width:140%;height:140%}
+.vip-frame-mini .vip-frame-real{width:138%;height:138%}
+.vip-card-dp .vip-frame-real{width:142%;height:142%}
+.chat-av .vip-frame-real{width:132%;height:132%}
+.mini-av .vip-frame-real{width:134%;height:134%}
+.pro-host-av .vip-frame-real{width:136%;height:136%}
+.seat-av .vip-frame-real{width:140%;height:140%}
+.royal-dp .vip-frame-real{width:calc((100% - 16px)*1.4);height:calc((100% - 16px)*1.4)}
+.bought-frame{border-color:transparent!important;box-shadow:none!important}
+.bought-frame::before,.bought-frame::after{display:none!important}
+.vfr-shine{animation-duration:4.2s;opacity:.65}
+.vip-frame-real>img{animation-duration:2.8s}
+.art-frame-hd{background:radial-gradient(circle at 50% 42%,#3b2a6b,#17102e 75%);overflow:hidden;padding:2px}
+.art-frame-hd img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+/* mic seat DP thodi si badi (zyada nahi), naam saaf neeche */
+.room-stage .seats .seat.taken .face,.room-stage .seats .seat.taken .seat-av{width:74px;height:74px}
+.room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:66px;height:66px}
+.room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:58px;height:58px}
+.room-stage.yt-room .seats .seat.taken .face,.room-stage.yt-room .seats .seat.taken .seat-av{width:54px;height:54px}
+.room-stage.yt-room .seats.seats-d2 .seat.taken .face,.room-stage.yt-room .seats.seats-d2 .seat.taken .seat-av{width:50px;height:50px}
+.room-stage.yt-room .seats.seats-d3 .seat.taken .face,.room-stage.yt-room .seats.seats-d3 .seat.taken .seat-av{width:44px;height:44px}
+@media(max-height:700px){
+ .room-stage .seats .seat.taken .face,.room-stage .seats .seat.taken .seat-av{width:66px;height:66px}
+ .room-stage .seats.seats-d2 .seat.taken .face,.room-stage .seats.seats-d2 .seat.taken .seat-av{width:60px;height:60px}
+ .room-stage .seats.seats-d3 .seat.taken .face,.room-stage .seats.seats-d3 .seat.taken .seat-av{width:54px;height:54px}
+ .room-stage.yt-room .seats .seat.taken .face,.room-stage.yt-room .seats .seat.taken .seat-av{width:50px;height:50px}}
+.room-stage .family-room .seats.seats-d1 .seat.taken .face,.room-stage .chat-room .seats.seats-d1 .seat.taken .face,
+.room-stage .meeting-room .seats.seats-d1 .seat.taken .face,.room-stage .couple-room .seats.seats-d1 .seat.taken .face,
+.room-stage .family-room .seats.seats-d1 .seat.taken .seat-av,.room-stage .chat-room .seats.seats-d1 .seat.taken .seat-av,
+.room-stage .meeting-room .seats.seats-d1 .seat.taken .seat-av,.room-stage .couple-room .seats.seats-d1 .seat.taken .seat-av{width:62px;height:62px}
