@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=143; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=144; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -159,8 +159,33 @@ const lastMicEmojiAt=new Map(); // userId -> last mic-emoji/sticker ms (spam rok
 const ONLINE_GRACE_MS=30*60*1000;
 const presenceAway=new Map(); // userId -> away since (minimize/WhatsApp, seat phir bhi usi ki)
 const explicitOffline=new Set(); /* Exit/Logout = foran offline, grace nahi */
-function touchPresence(u,persist){if(!u)return;const t=now();explicitOffline.delete(u.id);presence.set(u.id,t);u.lastSeen=t;if(persist)save();}
-function isOnline(u){if(!u||explicitOffline.has(u.id))return false;const ts=presence.get(u.id)||u.lastSeen||0;return !!ts&&now()-ts<ONLINE_GRACE_MS;}
+/* v144 presence sach: ONLINE sirf fresh heartbeat (75s, client har 20s bhejta
+   hai) — 30min seat-grace online NAHI banata, band app fake online nahi
+   dikhega. Inside = room members (away seated grace mein inside, label alag).
+   Ek user ke kai session/device = count phir bhi EK; ek session band ho to
+   dusra fresh session online/seat bachata hai. */
+const ONLINE_FRESH_MS=75*1000;
+const presenceSessions=new Map(); /* userId -> Map(sessId->{ts,away}) */
+function sessKey(req){const h=req&&req.headers&&req.headers['x-sk-session'];const k=String(h||'legacy').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40);return k||'legacy';}
+function freshSessions(uid){const m=presenceSessions.get(uid);if(!m)return[];
+ const t=now();for(const[k,v]of m)if(t-v.ts>ONLINE_FRESH_MS)m.delete(k);
+ if(!m.size)presenceSessions.delete(uid);return[...m.values()];}
+function touchPresence(u,persist,req,away){if(!u)return;const t=now();explicitOffline.delete(u.id);
+ presence.set(u.id,t);u.lastSeen=t;
+ if(!presenceSessions.has(u.id))presenceSessions.set(u.id,new Map());
+ const m=presenceSessions.get(u.id),k=sessKey(req),old=m.get(k);
+ m.set(k,{ts:t,away:away!=null?!!away:!!(old&&old.away)});
+ if(persist)save();}
+function dropSession(u,req){if(!u)return 0;const m=presenceSessions.get(u.id);
+ if(m)m.delete(sessKey(req));const left=freshSessions(u.id).length;
+ if(!left){presence.delete(u.id);presenceAway.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();}
+ return left;}
+function isOnline(u){if(!u||explicitOffline.has(u.id))return false;
+ if(freshSessions(u.id).length)return true;
+ const ts=presence.get(u.id)||0;return !!ts&&now()-ts<ONLINE_FRESH_MS;}
+function isAwayId(uid){const f=freshSessions(uid);
+ if(f.length)return f.every(x=>x.away);
+ return presenceAway.has(uid)&&now()-(presence.get(uid)||0)<ONLINE_GRACE_MS;}
 function send(res,code,body,type){const raw=type?body:JSON.stringify(body);
  /* v120 lag: bade JSON (catalog/rooms/profile) gzip — slow net par 5-8x halka */
  if(!type&&raw.length>2048&&/gzip/.test((res.req&&res.req.headers['accept-encoding'])||'')){
@@ -398,7 +423,7 @@ function followIndex(){let total=0;for(const x of db.users||[])total+=(x.followi
 function followerCounts(){return followIndex().counts;}
 function pub(u){if(!u)return null;levels(u);const _fc=followerCounts();return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:presenceAway.has(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+ picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
 /* v132 lite user: inbox/leaderboard/chat-head ke liye sirf dikhne wali
    cheezein. Poora pub() profilePhotos (3x data-URL), inventory, following
    waghera bhejta tha — 80 bandon par payload MBs mein chala jata tha. */
@@ -419,7 +444,7 @@ function dpUrl(u){if(!u||!u.picture)return '';
 function pubLite(u){if(!u)return null;levels(u);
  return{id:u.id,displayId:u.displayId,name:u.name,picture:dpUrl(u),customDp:!!u.customDp,
   role:u.role,vip:u.vip||0,svip:u.svip||0,level:u.level||0,points:u.points||0,
-  equipped:u.equipped||{},online:isOnline(u),away:presenceAway.has(u.id),
+  equipped:u.equipped||{},online:isOnline(u),away:isAwayId(u.id),
   lastSeen:presence.get(u.id)||u.lastSeen||0,cp:cpLite(u.id)};}
 function giftView(g){const from=userById(g.fromId),to=userById(g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
@@ -456,9 +481,13 @@ function pruneRoomMembers(room){if(!room)return false;
 /* Ghost cleanup: grace period (5 minute) se zyada heartbeat na aaye to hi
    room se leave + seat khaali + offline. Us se pehle banda room mein baitha
    online nazar aata hai. Room khud saved rehta hai. */
+const _onlineSig=new Map();
 setInterval(()=>{let changed=false;for(const room of db.rooms||[]){
-  if(pruneRoomMembers(room)){changed=true;try{broadcast(room.id,'room',roomView(room));}catch(_){}}}
- if(changed)save();},20000);
+  const pruned=pruneRoomMembers(room);
+  const sig=(room.members||[]).map(m=>m.userId+':'+(isOnline(userById(m.userId))?1:0)+(isAwayId(m.userId)?'a':'')).sort().join(',');
+  if(pruned||_onlineSig.get(room.id)!==sig){_onlineSig.set(room.id,sig);
+   if(pruned)changed=true;try{broadcast(room.id,'room',roomView(room));}catch(_){}}}
+ if(changed)save();},15000);
 const rtcSignals=new Map(); // roomId -> recent voice signals, replayed when a member's SSE (re)connects so an offer sent before they were listening is never lost
 function storeRtcSignal(roomId,sig){const arr=rtcSignals.get(roomId)||[];arr.push(sig);
  const cut=now()-120000;rtcSignals.set(roomId,arr.filter(x=>x.at>cut).slice(-300));}
@@ -700,10 +729,10 @@ function roomView(r){if(pruneRoomMembers(r))save();try{pairCpSeats(r,null,false)
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
-  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,onlineCount:onlineMembers.length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
+ memberCount:members.length,insideCount:members.length,onlineCount:onlineMembers.length,awayCount:members.filter(m=>m.away).length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
  seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,members,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
 /* v129 slim room card (home/leaderboard list): pehle har room ka FULL
@@ -716,12 +745,12 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
  const all=(r.members||[]).map(m=>{const u=userById(m.userId);if(!u)return null;levels(u);
   return{userId:m.userId,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,
    level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},
-   online:isOnline(u),away:presenceAway.has(u.id),seat:seatOf[u.id]||null};}).filter(Boolean);
+   online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null};}).filter(Boolean);
  const online=all.filter(m=>m.online);
  const preview=[...online,...all.filter(m=>!m.online)].slice(0,8);
  const o=userById(r.ownerId);if(o)levels(o);
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
-  memberCount:all.length,onlineCount:online.length,
+  memberCount:all.length,insideCount:all.length,onlineCount:online.length,awayCount:all.filter(m=>m.away).length,
   seatedCount:new Set((r.seats||[]).filter(x=>x.userId).map(x=>x.userId)).size,
   audienceCount:all.filter(m=>!m.seat).length,
   micOnCount:(r.seats||[]).filter(x=>x.userId&&x.mic).length,
@@ -838,7 +867,7 @@ function dmIntimacy(a,b){let msgs=0,giftCoins=0,relPts=0;
  for(const r of db.relationships||[])if((r.fromId===a&&r.toId===b)||(r.fromId===b&&r.toId===a))relPts+=r.points||0;
  return msgs+Math.floor(giftCoins/100)+relPts;}
 function dmLastView(last){return last?{type:last.type,
- text:last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?String(last.text||'').slice(0,120):last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),
+ text:last.type==='room-invite'?('🏠 Room invite — '+(last.roomName||'Room')):last.type==='cp'?(last.text||'💞 CP Proposal'):last.type==='text'?String(last.text||'').slice(0,120):last.type==='voice'?'🎤 Voice message':last.type==='image'?'📷 Photo':'🎁 '+(last.giftName||'Gift'),
  fromId:last.fromId,at:last.at}:null;}
 /* v132 INBOX single-pass (Koni: Loading friends atka hua tha).
    Pehle: har bande (60 people + 20 suggestions) ke liye dmPerson ->
@@ -1039,7 +1068,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(!chk.ok)return send(res,403,{error:DEVICE_MSG+' — this device already has an account. Please login with your existing account.',code:'device-limit'});
     const u=chk.upgrade||makeUser({name:b.name||'Guest '+Math.floor(1000+Math.random()*9000),guest:true,country:b.country});
     bindDeviceLogin(devKey,u,'guest');
-    touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
+    touchPresence(u,true,req);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/register')){const email=clean(b.email,120).toLowerCase();
     if(!email.includes('@')||String(b.password||'').length<6)return send(res,400,{error:'Valid email + password 6+ chars'});
     if(userByEmail(email))return send(res,409,{error:'Email already registered'});
@@ -1050,24 +1079,26 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      if(clean(b.name,40))u.name=clean(b.name,40);if(b.country)u.country=b.country;}
     else u=makeUser({name:clean(b.name,40)||email.split('@')[0],email,password:b.password,country:b.country});
     bindDeviceLogin(devKey,u,'email');
-    touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
+    touchPresence(u,true,req);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=userByEmail(email);
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
     if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
     bindDeviceLogin(devKey,u,'email');
-    touchPresence(u,true);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
-   if(p.endsWith('/logout')){const lu=currentUser(req);if(lu){presence.delete(lu.id);presenceAway.delete(lu.id);explicitOffline.add(lu.id);lu.lastSeen=now();
+    touchPresence(u,true,req);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
+   if(p.endsWith('/logout')){const lu=currentUser(req);if(lu&&!dropSession(lu,req)){lu.lastSeen=now();
      for(const r of db.rooms||[]){if((r.members||[]).some(m=>m.userId===lu.id)){r.members=r.members.filter(m=>m.userId!==lu.id);r.seats.forEach(x=>{if(x.userId===lu.id){x.userId=null;x.name=null;x.mic=false;}});try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
      saveNow();}res.setHeader('Set-Cookie','sk_session=; HttpOnly; Path=/; Max-Age=0');return send(res,200,{ok:true});}}
-  if(p==='/api/me'){const mu=currentUser(req);if(mu)bindDeviceLogin(deviceFromReq(req,null),mu,'session');touchPresence(mu,false);if(mu)repairCpVisibility();return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
-  const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false);
+  if(p==='/api/me'){const mu=currentUser(req);if(mu)bindDeviceLogin(deviceFromReq(req,null),mu,'session');touchPresence(mu,false,req);if(mu)repairCpVisibility();return send(res,200,{user:pub(mu),cpState:cpStateFor(mu)});}
+  const u=currentUser(req);if(u&&p!=='/api/presence')touchPresence(u,false,req);
   if(p==='/api/presence'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   if(b.online===false){presence.delete(u.id);presenceAway.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();
+   if(b.online===false){if(!dropSession(u,req)){
      for(const r of db.rooms||[]){if((r.members||[]).some(m=>m.userId===u.id)||(r.seats||[]).some(x=>x.userId===u.id)){
       r.members=(r.members||[]).filter(m=>m.userId!==u.id);
       r.seats.forEach(x=>{if(x.userId===u.id){x.userId=null;x.name=null;x.mic=false;}});
-      try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
-     save();}else{touchPresence(u,true);if(b.away)presenceAway.set(u.id,now());else presenceAway.delete(u.id);} /* away:true = minimize/WhatsApp, seat+online grace mein rehta hai */
+      try{broadcast(r.id,'room',roomView(r));}catch(_){}}}}
+     save();}else{touchPresence(u,true,req,!!b.away);
+     if(b.away&&!presenceAway.has(u.id))presenceAway.set(u.id,now());
+     if(!b.away)presenceAway.delete(u.id);} /* away:true = minimize/WhatsApp, seat+online grace mein rehta hai */
    repairCpVisibility();
    const cpPend=(db.cpRequests||[]).filter(r=>r.toId===u.id&&r.status==='pending');
    return send(res,200,{ok:true,online:isOnline(u),unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length,
@@ -1258,7 +1289,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|agora|mode|role|generous|report|unban|settings))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|kick|party|notice|delete|rtc|voice|agora|mode|role|generous|report|unban|settings|share))?$/.exec(p);
   if(rm){const room=roomById(rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -1271,7 +1302,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(eu)for(const sig of(rtcSignals.get(room.id)||[]))
      if(sig.to===eu.id&&sig.at>now()-30000)res.write(`event: rtc\ndata: ${JSON.stringify(sig)}\n\n`);
     if(!subs.has(room.id))subs.set(room.id,new Set());subs.get(room.id).add(res);
-    const eu0=currentUser(req);if(eu0)touchPresence(eu0,false);
+    const eu0=currentUser(req);if(eu0)touchPresence(eu0,false,req);
     const ping=setInterval(()=>{if(res.writableEnded||res.destroyed){clearInterval(ping);subs.get(room.id)?.delete(res);return;}
      try{res.write(`event: ping\ndata: ${JSON.stringify({at:now(),build:BUILD_VERSION,version:'v'+BUILD_VERSION})}\n\n`)}catch(_){clearInterval(ping);subs.get(room.id)?.delete(res);}},10000);
     req.on('close',()=>{clearInterval(ping);subs.get(room.id)?.delete(res);});return;}
@@ -1287,6 +1318,24 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     pairCpSeats(room,u.id,true);save();broadcast(room.id,'room',roomView(room));
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=ei?{name:u.name,item:ei.name}:null;if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
+   if(action==='share'){ /* v144 room share dost ko PM invite — seat/mic chhode baghair */
+    if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Room join karein pehle'});
+    const t=userById(clean(b.userId,40));
+    if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
+    if(t.blocked||u.blocked)return send(res,403,{error:'Blocked by Owner'});
+    const rel=relationOf(u,t);
+    if(!rel.friend&&!rel.following&&!rel.follower)
+     return send(res,403,{error:'Pehle follow karein — phir room share hoga'});
+    if(room.members.some(m=>m.userId===t.id))
+     return send(res,200,{ok:true,already:true,message:'Woh pehle se room mein hai'});
+    const dup=(db.privateMessages||[]).find(m=>m.type==='room-invite'&&m.fromId===u.id&&m.toId===t.id&&m.roomId===room.id&&now()-m.at<60000);
+    if(dup)return send(res,200,{ok:true,duplicate:true,message:'Invite bhej diya hai'});
+    const msg={id:id(),cid:null,fromId:u.id,toId:t.id,type:'room-invite',at:now(),readAt:null,
+     roomId:room.id,roomName:room.name,roomOwnerName:room.ownerName||'',
+     text:'🏠 Mere room mein aao — '+room.name};
+    db.privateMessages=db.privateMessages||[];db.privateMessages.push(msg);
+    if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);
+    save();return send(res,200,{ok:true,message:'Room invite bhej diya 💌'});}
    if(action==='agora'){ /* v128: Agora RTC token — sirf room member ko,
       channel = room, uid = displayId. Certificate na ho to enabled:false,
       client purani WebRTC+relay voice par hi chalta rahega (fallback). */
@@ -1327,7 +1376,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     return send(res,200,{ok:true});}
    if(action==='leave'){room.members=room.members.filter(m=>m.userId!==u.id);
     room.seats.forEach(s=>{if(s.userId===u.id){s.userId=null;s.name=null;s.mic=false;}});
-    if(b.offline){presence.delete(u.id);explicitOffline.add(u.id);u.lastSeen=now();} /* explicit offline (grace khatam / purana client) */
+    if(b.offline){dropSession(u,req);} /* explicit offline (grace khatam / purana client) */
     saveNow();broadcast(room.id,'room',roomView(room));return send(res,200,{ok:true,kept:true});}
    if(action==='role'){/* sirf room Owner (ya app Owner) Admin/Super Admin bana sakta hai */
     if(room.ownerId!==u.id&&u.role!=='owner')return send(res,403,{error:'Sirf room Owner Admin bana sakta hai'});
