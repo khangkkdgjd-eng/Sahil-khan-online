@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=124;
+const BUILD_VERSION=125;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -717,25 +717,25 @@ window.kickMember=async(userId)=>{if(myRoomRank()<2)return toast('Kick sirf Owne
 
 window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id);
  const tile=(ic,label,fn,col)=>`<button class="opt-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><span>${label}</span></button>`;
- sheet(`<div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
+ sheet(`<div class="room-opts"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
  <div class="opt-grid">
  ${tile('gift','Gift','openGifts()','#f59e0b')}
  ${tile('game','Greedy',"openRoomGame('greedy')",'#f97316')}
- ${tile('spark','Room Settings','openRoomSettings()','#facc15')}
+ ${tile('spark','Settings','openRoomSettings()','#facc15')}
  ${tile('crown','Admins','openRoomAdmins()','#f59e0b')}
- ${tile('guitar','Music / Radio','openAudioPlayer()','#db2777')}
+ ${tile('guitar','Music','openAudioPlayer()','#db2777')}
  ${tile('palette','Theme','openThemes()','#a855f7')}
  ${tile('paw','Stickers','openStickers()','#ec4899')}
- ${tile('game','Apps / Party','openEntertainment()','#38bdf8')}
+ ${tile('game','Party','openEntertainment()','#38bdf8')}
  ${tile('bubble','Chat',"closeSheet();setTimeout(()=>document.getElementById('chat-input')?.focus(),60)",'#22c55e')}
  ${tile('flag','Notice','editNotice()','#f97316')}
  ${tile('bag','Mall',"openMall('Frame')",'#fb7185')}
  ${tile('ring','Mic Ring',"openMall('Mic Seat Effects')",'#eab308')}
  ${tile('trophy','Events','openEvents()','#ef4444')}
  ${tile('users','Share','shareRoom()','#06b6d4')}
- ${tile('mic',mine&&mine.mic?'Mute Mic':'Unmute Mic','closeSheet();toggleMic()','#10b981')}
+ ${tile('mic',mine&&mine.mic?'Mute':'Unmute','closeSheet();toggleMic()','#10b981')}
  ${tile('lock','Leave Seat','closeSheet();leaveSeat()','#94a3b8')}
- </div>`);};
+ </div></div>`);};
 
 
 /* One room, modes inside settings: Normal/Family/Sweet/Couple/YouTube/Chat/Meeting */

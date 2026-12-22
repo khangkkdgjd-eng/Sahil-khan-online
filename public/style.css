@@ -3560,3 +3560,19 @@ button:active{transform:scale(.97);}
 .gift-sel-name{display:none}
 .gift-send-btn{flex:1 1 auto;min-width:0;max-width:42%;padding:10px 12px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){.gift-sheet .gift-id-card{width:58px}.gift-sheet-foot .gift-qty-btn{padding:5px 6px;font-size:11px}.gift-send-btn{font-size:12.5px;padding:9px 8px}}
+
+/* v125 Room Options compact — chhoti sheet, chhote tiles, smooth/lag kam */
+#sheet:has(.room-opts){max-height:56dvh;padding:12px 12px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+#sheet:has(.room-opts)>button:last-child{margin-top:8px!important;padding:9px;font-size:13.5px;border-radius:12px}
+.room-opts .opt-head{gap:9px;margin-bottom:9px}
+.room-opts .opt-head-logo{width:36px;height:36px;border-radius:12px;box-shadow:0 0 12px rgba(255,190,0,.45)}
+.room-opts .opt-head-logo .ic{width:20px;height:20px}
+.room-opts .opt-head h2{font-size:18px;line-height:1.1}
+.room-opts .opt-head p{font-size:11px;margin-top:1px}
+.room-opts .opt-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(min-width:640px){.room-opts .opt-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.room-opts .opt-tile{min-width:0;gap:4px;padding:8px 2px 7px;border-radius:13px;font-size:11px;line-height:1.1}
+.room-opts .opt-tile span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-opts .opt-logo{width:34px;height:34px;border-width:1.5px;box-shadow:0 3px 9px rgba(0,0,0,.4),0 0 8px color-mix(in srgb,var(--oc) 55%,transparent)}
+.room-opts .opt-logo .ic{width:18px;height:18px}
+@media(max-width:380px){.room-opts .opt-grid{gap:5px}.room-opts .opt-tile{padding:7px 1px 6px;font-size:10.5px}.room-opts .opt-logo{width:31px;height:31px}.room-opts .opt-logo .ic{width:16px;height:16px}}
