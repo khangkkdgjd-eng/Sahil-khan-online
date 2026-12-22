@@ -35,7 +35,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=151;
+const BUILD_VERSION=152;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -551,7 +551,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
     Show a real picture behind the seats instead. */
  if(!src||!th||th.id==='theme0'||((room&&room.type==='sweet'||room&&room.type==='family')&&th.id==='theme38'))src=room&&room.type==='sweet'?'assets/themes/couple-heart-sky.webp':room&&room.type==='family'?'assets/themes/magic-lamp.webp':DEFAULT_ROOM_BG;
  /* v145 HD theme assets: purani cached low-res copy na aaye */
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=151';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=152';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -669,7 +669,7 @@ function startFxMusic(title){stopFxMusic();
 function stopFxMusic(){if(_fxMusicStop){try{_fxMusicStop();}catch(_){}_fxMusicStop=null;}}
 let _fxPreloaded=false;
 function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
- const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=151',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
+ const warm=()=>{['sahil-song','sahil-song-2','sahil-song-3','sahil-song-4','sahil-song-5','sahil-song-6','sahil-song-7','sahil-song-8','sahil-song-9','sahil-song-10','sahil-song-11','sahil-song-12','sahil-song-13','sahil-song-14','sahil-song-15','sahil-song-16','sahil-song-17','style-01','style-08','supercar-gold','lion','couple','crown' /* v139 Rose full-screen nahi, preload bhi nahi */].forEach(k=>{try{fetch('/assets/fx/'+k+'.mp4?v=152',{headers:{Range:'bytes=0-262143'}}).catch(()=>{});}catch(_){}});};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,2500);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
    seat se ud kar receiver ki seat DP par land kare, wahin thahre. Baaki
@@ -727,7 +727,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:26},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=151" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title)}.mp4?v=152" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:22},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ SAHIL KHAN ${isEntry?'ENTRY':'GIFT'} ✨</small>
@@ -742,7 +742,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=151';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=152';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -873,8 +873,8 @@ window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;const 
  <div class="rs-actions">
   <button onclick="openThemes()">🎨 Theme</button>
   <button onclick="openRoomAdmins()">👑 Admins</button>
-  <button onclick="rsLockAll(true)">🔇 Saare Mic Lock</button>
-  <button onclick="rsLockAll(false)">🎤 Saare Mic Unlock</button>
+  <button onclick="rsLockAll(true)">🔒 All Mic Lock</button>
+  <button onclick="rsLockAll(false)">🔓 All Mic Unlock</button>
   <button onclick="shareRoom()">💌 Invite / Share</button>
   <button onclick="openRoomGame('greedy')">🍎 Greedy</button>
  </div>`);};
@@ -889,7 +889,7 @@ window.saveRoomSettings=async()=>{if(!room)return;
  catch(e){toast(e.message)}};
 window.rsLockAll=async(locked)=>{if(!room)return;const mine=room.seats.find(x=>x.userId===me.id)||room.seats[0];
  try{room=(await post(`/api/rooms/${room.id}/seat`,{seat:mine?mine.n:1,action:'lockall',locked})).room;
-  patchRoomDom();toast(locked?'Saare mic lock ho gaye 🔇':'Saare mic unlock ho gaye 🎤');openRoomSettings();}
+  patchRoomDom();toast(locked?'All mics locked 🔒':'All mics unlocked 🔓');openRoomSettings();}
  catch(e){toast(e.message)}};
 window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;window._modeBusy=true;
  try{const d=await post(`/api/rooms/${room.id}/mode`,{mode});room=d.room;closeSheet();renderRoom(true);
@@ -1412,15 +1412,23 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
  const myRank=myRoomRank();
  const canModerate=!!occ&&(occ.userId===me.id||me.role==='owner'||(myRank>=1&&roomRankOfId(occ.userId)<myRank));
  const canKick=!!occ&&occ.userId!==me.id&&myRank>=2&&(me.role==='owner'||roomRankOfId(occ.userId)<myRank);
+ /* v152 Koni: khaali mic menu mein All Mic Lock + All Mic Unlock bhi
+    (sirf Owner/Admin ko dikhe); locked mic par normal member nahi
+    baith sakta, Owner/Admin baith sakta hai. */
+ const emptySeats=room.seats.filter(x=>!x.userId);
+ const allEmptyLocked=emptySeats.length>0&&emptySeats.every(x=>x.locked);
+ const anyLocked=room.seats.some(x=>x.locked)||!!room.allMicLocked;
  const items=occ?[
   ['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`],
   ...(canModerate?[[s.mic?'🔇':'🔊',s.mic?'Mute':'Unmute',"seatMenuDo('mute')"],
                    ['⬇️','Down mic',"seatMenuDo('down')"]]:[]),
   ...(canKick?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[])]
- :[['🔄','Change Mic',"seatMenuDo('up')"],['💌','Invite to mic','seatInviteOpen()']];
+ :[['🔄','Change Mic',"seatMenuDo('up')"],['💌','Invite to mic','seatInviteOpen()'],
+   ...(myRank>=1?[['🔒','All Mic Lock',"seatMenuDo('lockall-lock')",allEmptyLocked&&!!room.allMicLocked],
+                   ['🔓','All Mic Unlock',"seatMenuDo('lockall-unlock')",!anyLocked]]:[])];
  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
   <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName):s.locked?' • Locked':' • Empty'}</div>
-  ${items.map(([ic,label,fn])=>`<button class="seat-menu-item" onclick="${fn}"><span class="mic-menu-ic">${ic}</span><span>${label}</span></button>`).join('')}
+  ${items.map(([ic,label,fn,dis])=>`<button class="seat-menu-item" ${dis?'disabled':''} onclick="${fn}"><span class="mic-menu-ic">${ic}</span><span>${label}</span></button>`).join('')}
   <button class="seat-menu-item mic-close" onclick="closeSeatMenu()">✕ Close</button>
  </div></div>`;}
 window.closeSeatMenu=()=>{window._seatMenu=null;window._seatInvite=false;refreshSeatMenu();};
@@ -1445,8 +1453,10 @@ window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find
  let target=n,payload=null,msg='';
  if(kind==='lock'){if(!isHost)return toast('Mic lock sirf Admin/Super Admin/Owner kar sakta hai');
   payload={action:'lock',locked:!s.locked};msg=payload.locked?'Mic '+n+' locked 🔒':'Mic '+n+' unlocked 🔓';}
- else if(kind==='lockall'){if(!isHost)return toast('Saare mic lock sirf Admin/Super Admin/Owner kar sakta hai');
-  payload={action:'lockall',locked:!allLocked};msg=payload.locked?'All mics locked 🔐':'All mics unlocked 🔓';}
+ else if(kind==='lockall'||kind==='lockall-lock'||kind==='lockall-unlock'){
+  if(!isHost)return toast('All Mic Lock sirf Owner/Admin kar sakta hai');
+  const locked=kind==='lockall-lock'?true:kind==='lockall-unlock'?false:!allLocked;
+  payload={action:'lockall',locked};msg=locked?'All mics locked 🔒':'All mics unlocked 🔓';}
  else if(kind==='up'){
   if(s.userId===me.id)return toast('Aap pehle se Mic '+n+' par hain 🎤');
   if(s.userId)return toast('Mic '+n+' par '+esc(s.name||'member')+' hai — khaali mic chunein');
@@ -1464,7 +1474,7 @@ window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find
   else payload={action:'mute',mic:!s.mic};
   msg=payload.mic?'Mic unmuted 🔊':'Mic muted 🔇';}
  try{await seatPost(target,payload);
-  if((kind==='mute'||kind==='lock'||kind==='lockall'||kind==='down')&&micStream){
+  if((kind==='mute'||kind==='lock'||kind.startsWith('lockall')||kind==='down')&&micStream){
    const mineNow=room.seats.find(x=>x.userId===me.id);
    micStream.getAudioTracks().forEach(tr=>tr.enabled=!!(mineNow&&mineNow.mic));}
   if(kind==='up'&&micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=true);
@@ -2416,7 +2426,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=151" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=152" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':'coins / 3 days'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
