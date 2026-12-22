@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=152; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=153; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -661,6 +661,38 @@ function punishModeration(u,room,hit,text){if(deviceExempt(u))return 0;
   if(changed)try{broadcast(r.id,'room',roomView(r));}catch(_){}}
  db.audit=db.audit||[];db.audit.unshift({action:'moderation-ban ID '+u.displayId+' '+u.name+' '+hit.reason+' ('+hit.hit+') '+(permanent?'PERMANENT':mins+'min')+' strike '+u.modStrikes+' room '+(room?room.name:''),at:now(),kind:'moderation',to:u.displayId,reason:hit.reason,hit:hit.hit,mins,permanent,text:String(text||'').slice(0,200)});
  saveNow();return permanent?-1:mins;}
+
+/* v153 REPORT ANTI-CHEAT escalation (Koni): Owner report Accept kare to
+   1st = sirf WARNING (ban nahi), 2nd = ID 30 minute band, 3rd = ID
+   PERMANENT block (sirf Owner unban karega). Report strikes alag hain
+   room-chat moderation strikes se. Warning/ban ka PM anti-cheat (Owner)
+   ki taraf se user ke chat mein jata hai. Reject fake = koi strike nahi. */
+function punishReport(u,report){
+ if(deviceExempt(u))return{action:'exempt',mins:0,strikes:0,permanent:false};
+ u.reportStrikes=(u.reportStrikes||0)+1;
+ const strikes=u.reportStrikes;
+ let action,mins=0,permanent=false;
+ if(strikes===1){action='warning';}
+ else if(strikes===2){action='ban30';mins=30;
+  u.roomMuteUntil=Math.max(now(),u.roomMuteUntil||0)+30*60000;}
+ else{action='permanent';permanent=true;u.roomBanPermanent=true;u.roomMuteUntil=0;}
+ if(action!=='warning'){ /* ban par room/seat se bahar */
+  for(const r of db.rooms||[]){let changed=false;
+   if((r.members||[]).some(m=>m.userId===u.id)){r.members=r.members.filter(m=>m.userId!==u.id);changed=true;}
+   (r.seats||[]).forEach(x=>{if(x.userId===u.id){x.userId=null;x.name=null;x.mic=false;changed=true;}});
+   if(changed)try{broadcast(r.id,'room',roomView(r));}catch(_){}}}
+ const owner=db.users.find(x=>x.role==='owner');
+ const msgText=action==='warning'
+  ?'⚠️ Anti-Cheat Warning — aapki ID par report proof ke saath sahi payi gayi. Ye pehli warning hai, ban nahi laga. Dobara report sahi hui to ID 30 minute band hogi, teesri baar permanent block.'
+  :action==='ban30'
+  ?'🚫 Anti-Cheat — doosri report sahi payi gayi, aapki ID 30 minute ke liye band hai. Agli baar permanent block hoga.'
+  :'🚫 Anti-Cheat — teesri report sahi payi gayi, aapki ID PERMANENT block ho gayi hai. Sirf Owner unban kar sakta hai.';
+ u.antiCheatNotice={action,strikes,at:now(),text:msgText};
+ if(owner&&owner.id!==u.id){db.privateMessages=db.privateMessages||[];
+  db.privateMessages.push({id:id(),cid:null,fromId:owner.id,toId:u.id,type:'text',text:msgText,at:now(),readAt:null,antiCheat:true});
+  if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);}
+ db.audit=db.audit||[];db.audit.unshift({action:'report-punish ID '+u.displayId+' '+u.name+' '+action+' report-strike '+strikes,at:now(),kind:'report-punish',to:u.displayId,reportId:report?report.id:''});
+ return{action,mins,strikes,permanent};}
 function moderationBlock(res,u,room,text){const hit=moderateText(text);if(!hit.bad||deviceExempt(u))return false;
  const mins=punishModeration(u,room,hit,text);
  send(res,403,{error:mins<0?'⚠️ Warning! Message blocked — teesri violation par PERMANENT ID ban lag gaya hai. Sirf Owner unban kar sakta hai.':'⚠️ Warning! Message blocked — gaali, doosri app ka naam, link ya number promo mana hai. Aap rooms se '+mins+' minute ke liye ban hain.'+(u.modStrikes===2?' Agli violation par permanent ban hoga.':''),code:'moderation',mins,permanent:mins<0,reason:hit.reason});
@@ -1869,7 +1901,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     roomId:clean(b.roomId,40),photos,video,voice};
    db.reports.push(rep);db.audit=db.audit||[];
    db.audit.unshift({action:'report-proof '+(target?'ID '+target.displayId+' '+target.name:'issue')+' by ID '+u.displayId+' photos '+photos.length+(video?' video '+video.duration+'s':'')+(voice?' voice':''),at:now(),kind:'report',to:target?target.displayId:''});
-   saveNow();return send(res,200,{ok:true,reportId:rep.id,message:'Report proof ke saath Owner ko gaya — Owner check karke faisla karega'});}
+   saveNow();return send(res,200,{ok:true,reportId:rep.id,message:'Report proof ke saath Anti-Cheat (Owner) ko gaya — check karke faisla hoga'});}
   // owner
   if(p==='/api/owner/claim'&&req.method==='POST'){if(!u||u.guest)return send(res,403,{error:'Create an email account first'});
    if(db.users.some(x=>x.role==='owner'))return send(res,409,{error:'Owner already claimed'});
@@ -1893,8 +1925,8 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const allRecharges=[...db.recharges].reverse().map(rechargeView);
     const sortedRecharges=[...allRecharges.filter(r=>r.status==='pending'),...allRecharges.filter(r=>r.status!=='pending')].slice(0,100);
     return send(res,200,{settings:maskedSettings(),gameStats,recharges:sortedRecharges,pendingRecharges:db.recharges.filter(r=>r.status==='pending').length,
-    reports:db.reports.slice(-50).reverse(),users:db.users.map(pub),rooms:db.rooms.map(r=>roomCardView(r,null)),
-    gameHistory:db.gameHistory.slice(0,30),moderation:db.users.filter(x=>x.roomBanPermanent||(x.roomMuteUntil||0)>now()||(x.modStrikes||0)>0).map(x=>({id:x.id,displayId:x.displayId,name:x.name,roomMuteUntil:x.roomMuteUntil||0,roomBanPermanent:!!x.roomBanPermanent,modStrikes:x.modStrikes||0})),devices:(db.devices||[]).map(deviceView).sort((a,b)=>(b.banned-a.banned)||(b.lastAt-a.lastAt)),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
+    reports:db.reports.slice(-50).reverse().map(r=>{const tg=r.targetId?db.users.find(x=>x.id===r.targetId):null;return{...r,targetReportStrikes:tg?(tg.reportStrikes||0):0};}),users:db.users.map(pub),rooms:db.rooms.map(r=>roomCardView(r,null)),
+    gameHistory:db.gameHistory.slice(0,30),moderation:db.users.filter(x=>x.roomBanPermanent||(x.roomMuteUntil||0)>now()||(x.modStrikes||0)>0||(x.reportStrikes||0)>0).map(x=>({id:x.id,displayId:x.displayId,name:x.name,roomMuteUntil:x.roomMuteUntil||0,roomBanPermanent:!!x.roomBanPermanent,modStrikes:x.modStrikes||0,reportStrikes:x.reportStrikes||0})),devices:(db.devices||[]).map(deviceView).sort((a,b)=>(b.banned-a.banned)||(b.lastAt-a.lastAt)),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
    const b=req.method==='POST'?await readBody(req):{};
    if(p==='/api/owner/settings'){const inc=b.settings||{};const prevSecrets={...(db.settings.loginSecrets||{})},prevKeys={...(db.settings.loginKeys||{})};
     db.settings=Object.assign(db.settings,inc);
@@ -1972,7 +2004,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(b.action==='unban'){t.roomMuteUntil=0;t.roomBanPermanent=false;db.audit.unshift({action:'moderation-unban ID '+t.displayId+' by Owner',at:now(),kind:'moderation-unban',to:t.displayId});}
     else if(b.action==='ban'){if(deviceExempt(t))return send(res,400,{error:'Owner/Muskan exempt hain'});
      const mins=punishModeration(t,null,{reason:'owner-review',hit:'report'},'');db.audit.unshift({action:'moderation-ban ID '+t.displayId+' owner-review '+mins+'min',at:now(),kind:'moderation',to:t.displayId});}
-    else if(b.action==='reset-strikes'){t.modStrikes=0;t.roomMuteUntil=0;t.roomBanPermanent=false;}
+    else if(b.action==='reset-strikes'){t.modStrikes=0;t.reportStrikes=0;t.roomMuteUntil=0;t.roomBanPermanent=false;}
     saveNow();return send(res,200,{ok:true,target:pub(t)});}
    if(p==='/api/owner/device'){ /* v101 unban by device key or account ID */
     let targets=[];
@@ -1996,10 +2028,10 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(b.decision==='accept'){const t=r.targetId?db.users.find(x=>x.id===r.targetId):null;
      if(!t)return send(res,400,{error:'Is report mein target ID nahi — Resolve karein'});
      if(deviceExempt(t))return send(res,400,{error:'Owner/Muskan exempt hain — ban nahi lagega'});
-     const mins=punishModeration(t,null,{reason:'report-proof',hit:r.reason||'report'},r.text||'');
-     r.status='accepted';r.decidedAt=now();r.banMins=mins;
-     db.audit.unshift({action:'report-accepted ID '+t.displayId+' '+t.name+' '+(mins<0?'PERMANENT':mins+'min')+' strike '+t.modStrikes,at:now(),kind:'report-accept',to:t.displayId});
-     saveNow();return send(res,200,{ok:true,status:r.status,mins,permanent:mins<0,strikes:t.modStrikes});}
+     const out=punishReport(t,r);
+     r.status='accepted';r.decidedAt=now();r.banMins=out.mins;r.action=out.action;r.reportStrikes=out.strikes;
+     db.audit.unshift({action:'report-accepted ID '+t.displayId+' '+t.name+' '+out.action+' report-strike '+out.strikes,at:now(),kind:'report-accept',to:t.displayId});
+     saveNow();return send(res,200,{ok:true,status:r.status,action:out.action,mins:out.mins,permanent:out.permanent,strikes:out.strikes});}
     if(b.decision==='reject'){const reporter=db.users.find(x=>x.id===r.userId);
      if(reporter)reporter.fakeReports=(reporter.fakeReports||0)+1;
      r.status='rejected-fake';r.decidedAt=now();
