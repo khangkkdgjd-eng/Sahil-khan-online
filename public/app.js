@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=125;
+const BUILD_VERSION=126;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1224,7 +1224,6 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
 window._seatMenu=null;window._seatInvite=false;
 function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
  const s=room.seats.find(x=>x.n===n);if(!s)return '';
- const allLocked=room.seats.every(x=>x.locked);
  const occ=s.userId?room.members.find(m=>m.userId===s.userId):null;
  const occName=occ?displayUser(occ).name:(s.name||'');
  if(window._seatInvite){
@@ -1232,24 +1231,23 @@ function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
   const list=room.members.filter(m=>!seated.has(m.userId));
   return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
    <div class="seat-menu-title">🎤 Invite — Mic ${n}</div>
-   ${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)} ${lvBadge(m)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}
+   <div class="mic-invite-list">${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)}${m.userId===me.id?' (Me)':''} ${lvBadge(m)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}</div>
    <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">‹ Back</button></div></div>`;}
- const items=[
-  ...(occ?[['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`],
-           ['🐱','Send Sticker',`closeSeatMenu();toggleMicEmojiPanel(event,'${occ.userId}')`],
-           ...(occ.userId!==me.id?[['🚩','Report ID',`closeSeatMenu();reportUser('${occ.userId}','${esc(occName).replace(/'/g,"\\'")}','${occ.displayId||''}')`]]:[])]:[]),
-  ...(occ&&occ.userId!==me.id&&myRoomRank()>=2&&roomRankOfId(occ.userId)<myRoomRank()?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[]),
-  ...(occ&&occ.userId!==me.id&&(room.ownerId===me.id||me.role==='owner')&&roomRoleOfId(occ.userId)!=='owner'?[
-    roomRoleOfId(occ.userId)==='admin'?['🛡️','Remove Admin',`closeSeatMenu();setRoomRole('${occ.userId}','none')`]:['🛡️','Make Admin',`closeSeatMenu();setRoomRole('${occ.userId}','admin')`],
-    roomRoleOfId(occ.userId)==='super'?['⭐','Remove Super Admin',`closeSeatMenu();setRoomRole('${occ.userId}','none')`]:['⭐','Make Super Admin',`closeSeatMenu();setRoomRole('${occ.userId}','super')`]]:[]),
-  [s.locked?'🔓':'🔒',s.locked?'Unlock mic':'Lock mic',"seatMenuDo('lock')"],
-  [allLocked?'🔓':'🔐',allLocked?'Unlock all':'Lock all',"seatMenuDo('lockall')"],
-  ['⬆️','Up mic',"seatMenuDo('up')"],
-  ['⬇️','Down mic',"seatMenuDo('down')"],
-  [s.userId&&!s.mic?'🔊':'🔇',s.userId&&!s.mic?'Unmute':'Mute',"seatMenuDo('mute')"],
-  ['💌','Invite to mic','seatInviteOpen()']];
+ /* v126 Koni: seat menu chhota — sirf kaam ke 2-4 option.
+    Sticker/Report/Admin/Lock/Up yahan se hate (Admin = Admins pill/Options,
+    sticker = toolbar, lock = Settings). Khaali seat par aam member tap kare
+    to seedha mic par baithta hai (seatTap), menu sirf Admin+ ko Invite ke liye. */
+ const myRank=myRoomRank();
+ const canModerate=!!occ&&(occ.userId===me.id||me.role==='owner'||(myRank>=1&&roomRankOfId(occ.userId)<myRank));
+ const canKick=!!occ&&occ.userId!==me.id&&myRank>=2&&(me.role==='owner'||roomRankOfId(occ.userId)<myRank);
+ const items=occ?[
+  ['👤','View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`],
+  ...(canModerate?[[s.mic?'🔇':'🔊',s.mic?'Mute':'Unmute',"seatMenuDo('mute')"],
+                   ['⬇️','Down mic',"seatMenuDo('down')"]]:[]),
+  ...(canKick?[['🚪','Kick from room',`kickMember('${occ.userId}')`]]:[])]
+ :[['💌','Invite to mic','seatInviteOpen()']];
  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu" onclick="event.stopPropagation()">
-  <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName)+' • Lv'+(occ.level||0)+(roomRoleOfId(occ.userId)==='super'?' • ⭐ Super Admin':roomRoleOfId(occ.userId)==='admin'?' • 🛡️ Admin':roomRoleOfId(occ.userId)==='owner'?' • 👑 Owner':''):s.locked?' • Locked':' • Empty'}</div>
+  <div class="seat-menu-title">🎤 Mic ${n}${occName?' • '+esc(occName):s.locked?' • Locked':' • Empty'}</div>
   ${items.map(([ic,label,fn])=>`<button class="seat-menu-item" onclick="${fn}"><span class="mic-menu-ic">${ic}</span><span>${label}</span></button>`).join('')}
   <button class="seat-menu-item mic-close" onclick="closeSeatMenu()">✕ Close</button>
  </div></div>`;}
@@ -1765,7 +1763,11 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  catch(e){mine.mic=!on;if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=!on);patchRoomDom();toast(e.message)}};
 window.leaveRoom=async()=>{stopSong();stopRtc(true);window._lastRoomId=null;if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
-window.seatTap=(n)=>{window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
+window.seatTap=(n)=>{const s=room&&room.seats.find(x=>x.n===n);
+ /* v126: khaali seat = aam member seedha mic par baithe (Up menu se hata hai);
+    Admin/Super/Owner ko chhota Invite menu milega, list mein Me bhi hai. */
+ if(s&&!s.userId&&myRoomRank()<1){window._seatMenu=n;window._seatInvite=false;seatMenuDo('up');return;}
+ window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();};
 window._pendingChats={};
 /* v80: mic seat par BIG shining emoji — pop, float, sparkles, sender pill.
    Poora room SSE chat event se dekhta hai; purani history par nahi chalta. */

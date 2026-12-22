@@ -3576,3 +3576,11 @@ button:active{transform:scale(.97);}
 .room-opts .opt-logo{width:34px;height:34px;border-width:1.5px;box-shadow:0 3px 9px rgba(0,0,0,.4),0 0 8px color-mix(in srgb,var(--oc) 55%,transparent)}
 .room-opts .opt-logo .ic{width:18px;height:18px}
 @media(max-width:380px){.room-opts .opt-grid{gap:5px}.room-opts .opt-tile{padding:7px 1px 6px;font-size:10.5px}.room-opts .opt-logo{width:31px;height:31px}.room-opts .opt-logo .ic{width:16px;height:16px}}
+
+
+/* v126 seat menu compact — chhota menu, sirf 2-4 kaam ke option */
+.room-stage .seat-menu.mic-menu{width:min(176px,64vw);border-radius:16px;padding:5px}
+.room-stage .mic-menu .seat-menu-title{padding:6px 6px 5px;font-size:12.5px}
+.room-stage .mic-menu .seat-menu-item{gap:8px;padding:8px 9px;font-size:13.5px;border-radius:10px}
+.room-stage .mic-menu .mic-menu-ic{width:25px;height:25px;font-size:12.5px}
+.mic-invite-list{max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
