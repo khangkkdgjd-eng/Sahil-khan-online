@@ -25,7 +25,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=115;
+const BUILD_VERSION=116;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2307,12 +2307,13 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
   <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button>
   <small class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">نمبر کاپی کر کے ایزی پیسہ / جاز کیش / یو پیسہ ایپ سے پیسے بھیجیں</small></div>
  <input type="hidden" id="pay-method" value="${payMethod}">
- <h3 class="recharge-h"><span class="recharge-h-ic">🪙</span> Recharge Amounts</h3>
- <div class="pack-grid">${s.coinPacks.map(p=>`
-  <button class="pack ${selPackId===p.id?'sel':''}" data-id="${p.id}" onclick="selPack('${p.id}',this)">
-   ${p.bonus?`<span class="pack-bonus">+${p.bonus.toLocaleString()} bonus</span>`:''}
-   <span class="pack-amount"><i class="gold-star-coin">★</i><b>${p.coins.toLocaleString()}</b></span>
-   ${p.bonus?`<small class="pack-total">Total ${(p.coins+p.bonus).toLocaleString()} coins</small>`:''}
+ <div class="sk-packs-head"><span>🪙</span><b>Coins Packages</b><span>🪙</span></div>
+ <p class="sk-packs-rate">1,000 Coins = Rs 100</p>
+ <div class="pack-grid sk-pack-grid">${s.coinPacks.map(p=>`
+  <button class="pack sk-pack ${selPackId===p.id?'sel':''}" data-id="${p.id}" onclick="selPack('${p.id}',this)" aria-label="${p.coins.toLocaleString()} coins Rs ${p.price.toLocaleString()}">
+   ${p.bonus?`<span class="pack-bonus">+${p.bonus.toLocaleString()} Bonus</span>`:'<span class="pack-bonus-spacer"></span>'}
+   <span class="pack-main">${coinPackArt(p.coins)}<span class="pack-coins-num"><b>${p.coins.toLocaleString()}</b><small>Coins</small></span></span>
+   ${p.bonus?`<small class="pack-total">Total: ${(p.coins+p.bonus).toLocaleString()}</small>`:`<small class="pack-total">Total: ${p.coins.toLocaleString()}</small>`}
    <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
  <div class="rc-step"><span class="rc-step-n">3</span><b>Screenshot ya Transaction ID bhejein</b></div>
  <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">تیسرا قدم: پیسے بھیجنے کے بعد ادائیگی کا اسکرین شاٹ یہاں لگائیں۔ اسکرین شاٹ نہ ہو تو ٹرانزیکشن آئی ڈی لکھیں۔</p>
