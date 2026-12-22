@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=179;
+const BUILD_VERSION=180;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -476,7 +476,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=179" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=180" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -543,7 +543,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=179';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=180';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -552,7 +552,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=179" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=180" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -794,7 +794,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=179',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=180',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -866,7 +866,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=179" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=180" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -879,7 +879,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=179&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=180&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -1035,41 +1035,135 @@ window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;window._modeB
 window.openRoomGame=(g)=>{closeSheet();window._roomKept=true;game=g||'greedy';view='games';render();
  toast('Greedy — room Keep hai, upar se wapas room mein jayein');};
 
-/* ===== Room Audio Player — gallery/downloaded songs, separate from mic ===== */
+/* ===== Room Audio Player — gallery/downloaded songs, separate from mic =====
+   v180 PERMANENT gaane (Koni): ek baar select kiye gaane IndexedDB mein
+   phone par save rehte hain — room chhodo, app band karo, dobara aao,
+   playlist wahi milegi, gayab nahi hogi. Pehle sirf memory (object URL)
+   tha, is liye reload/dobara aane par gaane ud jate the.
+   Mute rule: apna mic mute = gaana phir bhi chalega (koi tension nahi);
+   Owner/Admin ka DOUBLE mute (ownerMuted) = gaana band, unmute par wahi
+   gaana khud phir chalega. Speaker OFF sirf apne kaan ke liye hai. */
 let songAudio=null,songList=[],songIdx=-1,songWasPlaying=false;
-function songEl(){if(!songAudio){songAudio=new Audio();songAudio.preload='auto';songAudio.muted=roomSpeakerOff;
- songAudio.addEventListener('ended',()=>songNext(1,true));
- songAudio.addEventListener('timeupdate',songProgress);
- songAudio.addEventListener('loadedmetadata',songProgress);}return songAudio;}
+let _songLoaded=false,_songLoadPromise=null,_songMetaSaveAt=0,_songRestorePos=0;
+function songMeta(){try{return JSON.parse(localStorage.getItem('sk_song_meta')||'{}')||{};}catch(_){return{};}}
+function songSaveMeta(force){
+ const now=Date.now();if(!force&&now-_songMetaSaveAt<4000)return;_songMetaSaveAt=now;
+ try{localStorage.setItem('sk_song_meta',JSON.stringify({
+  id:songIdx>=0&&songList[songIdx]?songList[songIdx].id:null,
+  volume:songAudio?songAudio.volume:.8,
+  pos:songAudio&&isFinite(songAudio.currentTime)?songAudio.currentTime:0}));}catch(_){}}
+function songDb(){return new Promise((resolve,reject)=>{
+ if(!window.indexedDB)return reject(new Error('no-idb'));
+ const req=indexedDB.open('sahil-khan-songs',1);
+ req.onupgradeneeded=()=>{try{req.result.createObjectStore('songs',{keyPath:'id'});}catch(_){}};
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function songDbTx(mode,fn){return songDb().then(db=>new Promise((resolve,reject)=>{
+ const tx=db.transaction('songs',mode),store=tx.objectStore('songs');
+ let out;try{out=fn(store);}catch(e){reject(e);return;}
+ tx.oncomplete=()=>{try{db.close();}catch(_){}resolve(out&&out._v);};
+ tx.onerror=()=>{try{db.close();}catch(_){}reject(tx.error);};
+ tx.onabort=()=>{try{db.close();}catch(_){}reject(tx.error||new Error('abort'));};}));}
+function songDbAll(){return songDbTx('readonly',store=>{const box={};
+ const req=store.getAll();req.onsuccess=()=>{box._v=req.result||[];};return box;});}
+function songDbPut(rec){return songDbTx('readwrite',store=>{store.put(rec);return{};});}
+function songDbDel(id){return songDbTx('readwrite',store=>{store.delete(id);return{};});}
+function songIdOf(f){return 's'+[f.name,f.size,f.lastModified||0].join('|').split('').reduce((a,c)=>((a*33)^c.charCodeAt(0))>>>0,5381).toString(36)+'-'+f.size;}
+function songRestore(){
+ if(_songLoaded)return Promise.resolve(songList);
+ if(_songLoadPromise)return _songLoadPromise;
+ _songLoadPromise=(async()=>{
+  try{
+   const rows=await songDbAll();
+   rows.sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
+   const have=new Set(songList.map(x=>x.id));
+   for(const r of rows){if(!r||!r.blob||have.has(r.id))continue;
+    songList.push({id:r.id,name:r.name||'Gaana',url:URL.createObjectURL(r.blob)});}
+   if(songIdx<0&&songList.length){
+    const meta=songMeta(),i=songList.findIndex(x=>x.id===meta.id);
+    songIdx=i>=0?i:0;_songRestorePos=(i>=0&&meta.pos>2)?meta.pos:0;}
+  }catch(_){/* IndexedDB na mile to is session ki playlist chalegi */}
+  _songLoaded=true;_songLoadPromise=null;return songList;})();
+ return _songLoadPromise;}
+function songEl(){if(!songAudio){songAudio=new Audio();songAudio.preload='auto';
+ songAudio.muted=roomSpeakerOff;
+ const v=songMeta().volume;songAudio.volume=(typeof v==='number'&&v>=0&&v<=1)?v:.8;
+ songAudio.addEventListener('ended',()=>{songSaveMeta(true);songNext(1,true);});
+ songAudio.addEventListener('timeupdate',()=>{songProgress();songSaveMeta(false);});
+ songAudio.addEventListener('loadedmetadata',()=>{songProgress();
+  if(_songRestorePos>2&&songAudio.duration&&_songRestorePos<songAudio.duration-2){
+   try{songAudio.currentTime=_songRestorePos;}catch(_){}}
+  _songRestorePos=0;});
+ songAudio.addEventListener('pause',()=>{songSaveMeta(true);songUi();});
+ songAudio.addEventListener('play',()=>songUi());}return songAudio;}
+function songEnsureSrc(){const el=songEl();
+ if(songIdx>=0&&songList[songIdx]&&el.dataset.songId!==songList[songIdx].id){
+  el.src=songList[songIdx].url;el.dataset.songId=songList[songIdx].id;}
+ return el;}
 function ownerMutedMe(){const mine=room&&me&&room.seats.find(s=>s.userId===me.id);return !!(mine&&mine.ownerMuted);}
+/* DOUBLE mute (owner/admin mute) = gaana band; unmute = wahi gaana wapas.
+   Apna mic mute is se alag hai — us par gaana rukta hi nahi. */
 function syncSongOwnerMute(){if(!songAudio)return;
- if(ownerMutedMe()){if(!songAudio.paused){songWasPlaying=true;songAudio.pause();toast('Owner ne mute kiya — song band 🔇');}songUi();}
- else if(songWasPlaying&&songIdx>=0){songWasPlaying=false;songAudio.play().catch(()=>{});toast('Owner ne unmute kiya — song phir chala 🎵');songUi();}}
-window.openAudioPlayer=()=>{sheet(`<div class="opt-head"><span class="opt-head-logo">🎵</span><div><h2>Music / Radio Player</h2><p>Gallery ke downloaded gaane room mein bajao</p></div></div>
+ if(ownerMutedMe()){if(!songAudio.paused){songWasPlaying=true;songAudio.pause();toast('Double mute — song band 🔇');}songUi();}
+ else if(songWasPlaying&&songIdx>=0){songWasPlaying=false;songEnsureSrc().play().catch(()=>{});toast('Unmute — song phir chala 🎵');songUi();}}
+function songListHtml(){
+ if(!songList.length)return _songLoaded?'<p class="hint">Abhi playlist khaali hai — gallery se gaane chunein, phir hamesha yahin rahenge</p>':'<p class="hint">Save gaane load ho rahe hain…</p>';
+ return songList.map((s,i)=>`<div class="song-row"><button class="song-name ${i===songIdx?'on':''}" onclick="songPlay(${i})">🎵 ${esc(s.name)}</button><button class="song-del" title="Playlist se hataein" onclick="songRemove(${i})">✕</button></div>`).join('');}
+window.openAudioPlayer=()=>{sheet(`<div class="opt-head"><span class="opt-head-logo">🎵</span><div><h2>Music / Radio Player</h2><p>Gallery ke gaane — ek baar select, hamesha save</p></div></div>
  <label class="song-pick">📁 Gallery se gaane chunein<input id="song-files" type="file" accept="audio/*" multiple class="file-overlay" onchange="songPick(this)"></label>
- <p class="hint">Mic mute karne se gaana nahi rukega. Lekin room owner mute kare to gaana band ho jayega.</p>
- <div id="song-now" class="song-now">${songIdx>=0?esc(songList[songIdx].name):'Koi gaana select nahi'}</div>
+ <p class="hint">Gaane phone mein permanent save rahenge — dobara aane par gayab nahi honge. Mic mute karne se gaana nahi rukega; double mute (owner mute) par band ho jayega.</p>
+ <div id="song-now" class="song-now">${songIdx>=0&&songList[songIdx]?esc(songList[songIdx].name):'Koi gaana select nahi'}</div>
  <input id="song-seek" type="range" min="0" max="100" value="0" oninput="songSeek(this.value)">
- <div class="song-controls"><button onclick="songNext(-1)">⏮</button><button id="song-play" class="song-main" onclick="songToggle()">${songAudio&&!songAudio.paused?'⏸':'▶'}</button><button onclick="songNext(1)">⏭</button><button onclick="stopSong();openAudioPlayer()">⏹</button></div>
- <div class="song-vol"><span>🔊</span><input type="range" min="0" max="100" value="${Math.round((songAudio?songAudio.volume:.8)*100)}" oninput="songVolume(this.value)"></div>
- <div id="song-list" class="song-list">${songList.map((s,i)=>`<button class="${i===songIdx?'on':''}" onclick="songPlay(${i})">🎵 ${esc(s.name)}</button>`).join('')||'<p class="hint">Abhi playlist khaali hai</p>'}</div>`);};
-window.songPick=input=>{const files=[...input.files];if(!files.length)return;
- songList.forEach(s=>URL.revokeObjectURL(s.url));
- songList=files.map(f=>({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));
- toast(songList.length+' gaane add ho gaye 🎵');songPlay(0);};
-window.songPlay=i=>{if(!songList[i])return;if(ownerMutedMe())return toast('Owner ne mute kiya hai — song nahi chalega');
- songIdx=i;const el=songEl();el.src=songList[i].url;el.play().catch(()=>toast('Play dabayein'));openAudioPlayer();};
-window.songToggle=()=>{if(songIdx<0)return toast('Pehle gallery se gaana chunein');
- if(ownerMutedMe())return toast('Owner ne mute kiya hai — song band hai');
- const el=songEl();if(el.paused)el.play().catch(()=>{});else el.pause();setTimeout(songUi,60);};
+ <div class="song-controls"><button onclick="songNext(-1)">⏮</button><button id="song-play" class="song-main" onclick="songToggle()">${songAudio&&!songAudio.paused?'⏸':'▶'}</button><button onclick="songNext(1)">⏭</button><button onclick="stopSong()">⏹</button></div>
+ <div class="song-vol"><span>🔊</span><input type="range" min="0" max="100" value="${Math.round((songAudio?songAudio.volume:(typeof songMeta().volume==='number'?songMeta().volume:.8))*100)}" oninput="songVolume(this.value)"></div>
+ <div id="song-list" class="song-list">${songListHtml()}</div>`);
+ songRestore().then(()=>{const el=$('song-list');
+  if(el){el.innerHTML=songListHtml();songUi();}});};
+window.songPick=async input=>{const files=[...input.files];input.value='';if(!files.length)return;
+ await songRestore();
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(_){}
+ let added=0,saved=0,firstNew=-1;
+ for(const f of files){
+  const id=songIdOf(f),name=f.name.replace(/\.[^.]+$/,'');
+  let i=songList.findIndex(x=>x.id===id);const existed=i>=0;
+  if(!existed){songList.push({id,name,url:URL.createObjectURL(f)});i=songList.length-1;added++;}
+  if(firstNew<0)firstNew=i;
+  if(existed)saved++; /* pehle se save hai — dobara select par duplicate/order kharab nahi */
+  else try{await songDbPut({id,name,size:f.size,type:f.type,lastModified:f.lastModified||0,addedAt:Date.now()+added,blob:f});saved++;}catch(_){}}
+ toast(saved?songList.length+' gaane permanent save ho gaye 🎵 dobara aane par bhi rahenge'
+  :added+' gaane add ho gaye (phone storage full — sirf is baar ke liye)');
+ if(firstNew>=0)songPlay(firstNew);else openAudioPlayer();};
+window.songPlay=i=>{if(!songList[i])return;
+ if(ownerMutedMe())return toast('Double mute hai — song nahi chalega 🔇');
+ songIdx=i;_songRestorePos=0;const el=songEnsureSrc();
+ el.play().catch(()=>toast('Play dabayein'));songSaveMeta(true);openAudioPlayer();};
+window.songToggle=async()=>{await songRestore();
+ if(songIdx<0&&songList.length)songIdx=0;
+ if(songIdx<0||!songList[songIdx])return toast('Pehle gallery se gaana chunein');
+ if(ownerMutedMe())return toast('Double mute hai — song band hai 🔇');
+ const el=songEnsureSrc(); /* room se ja kar wapas aaye to wahi gaana, wahi jagah */
+ if(el.paused)el.play().catch(()=>toast('Play dabayein'));else el.pause();
+ setTimeout(songUi,60);};
 window.songNext=(d,auto)=>{if(!songList.length)return;let n=songIdx+d;
- if(n<0)n=songList.length-1;if(n>=songList.length){if(auto)return stopSong();n=0;}songPlay(n);};
-window.songSeek=v=>{const el=songEl();if(el.duration)el.currentTime=el.duration*v/100;};
-window.songVolume=v=>{songEl().volume=v/100;};
-window.stopSong=()=>{if(songAudio){songAudio.pause();songAudio.removeAttribute('src');}songWasPlaying=false;songUi();};
+ if(n<0)n=songList.length-1;
+ if(n>=songList.length){if(auto){stopSong();return;}n=0;}songPlay(n);};
+window.songRemove=async i=>{const s=songList[i];if(!s)return;
+ const wasCurrent=i===songIdx,wasPlaying=songAudio&&!songAudio.paused;
+ songList.splice(i,1);try{URL.revokeObjectURL(s.url);}catch(_){}
+ try{await songDbDel(s.id);}catch(_){}
+ if(wasCurrent){if(songAudio){songAudio.pause();songAudio.removeAttribute('src');delete songAudio.dataset.songId;}
+  songIdx=songList.length?Math.min(i,songList.length-1):-1;songWasPlaying=false;
+  if(wasPlaying&&songIdx>=0&&!ownerMutedMe())songEnsureSrc().play().catch(()=>{});}
+ else if(i<songIdx)songIdx--;
+ songSaveMeta(true);toast('Gaana playlist se hata diya');openAudioPlayer();};
+window.songSeek=v=>{const el=songEnsureSrc();if(el.duration)el.currentTime=el.duration*v/100;songSaveMeta(true);};
+window.songVolume=v=>{songEl().volume=v/100;songSaveMeta(true);};
+window.stopSong=()=>{if(songAudio){songAudio.pause();try{songAudio.currentTime=0;}catch(_){}}
+ songWasPlaying=false;_songRestorePos=0;songSaveMeta(true);songUi();};
 function songProgress(){const el=songAudio,seek=$('song-seek');if(el&&seek&&el.duration)seek.value=el.currentTime/el.duration*100;}
 function songUi(){const b=$('song-play');if(b)b.textContent=songAudio&&!songAudio.paused?'⏸':'▶';
- const n=$('song-now');if(n&&songIdx>=0)n.textContent=songList[songIdx].name+(ownerMutedMe()?' — owner muted 🔇':'');}
+ const n=$('song-now');
+ if(n)n.textContent=songIdx>=0&&songList[songIdx]?songList[songIdx].name+(ownerMutedMe()?' — double mute 🔇':''):'Koi gaana select nahi';
+ const list=$('song-list');if(list&&_songLoaded)list.innerHTML=songListHtml();}
 
 window.partyTool=async(tool)=>{let text='';
  if(tool==='Vote'){text=await askSheet({title:'Vote',icon:'spark',label:'Vote question?',placeholder:'Write your question',okText:'Start Vote'})||'';if(!text)return;}
@@ -2303,9 +2397,9 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  mine.mic=on;patchRoomDom();
  if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=on);
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();syncRtc();
-  toast(on?'Mic on — voice live hai 🎤':'Mic muted — song phir bhi chalega 🎵');}
+  toast(on?'Mic on — voice live hai 🎤':'Mic mute — gaana phir bhi chalega 🎵 double mute par band hoga');}
  catch(e){mine.mic=!on;if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=!on);patchRoomDom();toast(e.message)}};
-window.leaveRoom=async()=>{stopSong();stopRtc(true);window._lastRoomId=null;if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
+window.leaveRoom=async()=>{if(songAudio&&!songAudio.paused)songAudio.pause();songWasPlaying=false;songSaveMeta(true); /* v180 gaana+playlist save, wapas aane par wahi milega */stopRtc(true);window._lastRoomId=null;if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
  if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
 window.seatTap=(n)=>{const s=room&&room.seats.find(x=>x.n===n);
  /* v133 Koni: khaali mic tap = chhota menu (Change Mic + Invite + Close);
@@ -2590,7 +2684,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
 const ANIM_STICKERS=new Set(('boy-dance boy-laugh boy-kiss boy-clap boy-wave boy-sing boy-like boy-heart boy-surprise boy-angry boy-shy boy-celebrate boy-cool boy-laughcry boy-hug boy-sleep girl-dance girl-laugh girl-kiss girl-clap girl-wave girl-sing girl-like girl-heart girl-surprise girl-angry girl-shy girl-celebrate girl-cool girl-laughcry girl-hug girl-sleep welcome goodbye laugh laughcry dance disco clap celebrate heart hug sing-songs shy cool run like cheering').split(' '));
 function catStickerSvg(name,anim){
  const slug=stickerSlug(name);
- if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=179" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
+ if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=180" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  return `<img class="cat-img" src="/assets/stickers/${slug}.webp?v=89" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
@@ -4497,7 +4591,7 @@ window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',ic
  if(!ok)return;try{await post(`/api/rooms/${id}/delete`,{});toast('Room deleted');renderHome();}catch(e){toast(e.message)}};
 /* v132 boot: catalog + me parallel (pehle ek ke baad ek — slow net par
    blank loading), aur fail ho to Retry screen, hamesha atki loading nahi. */
-window.bootApp=async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
+window.bootApp=async()=>{try{songRestore();}catch(_){} /* v180 saved gaane pehle se tayyar */ document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
  try{const[catD,meD]=await Promise.all([api('/api/catalog'),api('/api/me').catch(()=>({user:null}))]);
   cat=catD;me=meD.user;cpIncoming=(meD.cpState&&meD.cpState.incoming)||[];
   if(me){startPresence();refreshDmSummary();}

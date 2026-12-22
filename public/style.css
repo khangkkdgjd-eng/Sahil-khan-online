@@ -4466,3 +4466,6 @@ body.fx-open .voice-status{display:none!important}
 /* animated WebP sticker khud move karta hai — CSS jhoolna band */
 .sme-cat.anim-live{animation:none}
 @media(prefers-reduced-motion:reduce){.vfr-full{animation:none}}
+
+/* v180 permanent playlist rows */
+.song-row{display:flex;gap:8px}.song-row .song-name{flex:1;min-width:0}.song-row .song-del{flex:0 0 42px;text-align:center;color:#fda4af}
