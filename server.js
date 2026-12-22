@@ -284,7 +284,7 @@ function giftView(g){const from=db.users.find(x=>x.id===g.fromId),to=db.users.fi
   toEquipped:to?to.equipped||{}:{},toCustomDp:!!(to&&to.customDp),toLevel:to?(levels(to),to.level):0,
   fromCp:from?cpLite(from.id):null,toCp:to?cpLite(to.id):null};}
 const subs=new Map();
-function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of s){try{r.write(p)}catch(_){}}}
+function broadcast(roomId,ev,data){const s=subs.get(roomId);if(!s)return;const p=`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;for(const r of[...s]){if(r.writableEnded||r.destroyed){s.delete(r);continue;}try{r.write(p)}catch(_){s.delete(r);}}}
 /* Room members ki safai — count hamesha sach (Koni glitch: 2 bande, count 3).
    Duplicate entry (ek hi userId dobara), unknown user, explicit offline
    (Exit/Logout) aur grace (5 minute) se purana ghost — sab hat jata hai,
@@ -1012,13 +1012,18 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(rm){const room=db.rooms.find(r=>r.id===rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
-   if(action==='events'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache',Connection:'keep-alive'});
+   if(action==='events'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform',Connection:'keep-alive','X-Accel-Buffering':'no'});
+    try{req.socket.setKeepAlive(true,10000);req.socket.setNoDelay(true);req.socket.setTimeout(0);}catch(_){}
+    if(typeof res.flushHeaders==='function')res.flushHeaders();
+    res.write('retry: 1000\n\n');
     res.write(`event: room\ndata: ${JSON.stringify(roomView(room))}\n\n`);
     const eu=currentUser(req);
     if(eu)for(const sig of(rtcSignals.get(room.id)||[]))
      if(sig.to===eu.id&&sig.at>now()-30000)res.write(`event: rtc\ndata: ${JSON.stringify(sig)}\n\n`);
     if(!subs.has(room.id))subs.set(room.id,new Set());subs.get(room.id).add(res);
-    const ping=setInterval(()=>{try{res.write(': ping\n\n')}catch(_){}},25000);
+    const eu0=currentUser(req);if(eu0)touchPresence(eu0,false);
+    const ping=setInterval(()=>{if(res.writableEnded||res.destroyed){clearInterval(ping);subs.get(room.id)?.delete(res);return;}
+     try{res.write(`event: ping\ndata: ${JSON.stringify({at:now()})}\n\n`)}catch(_){clearInterval(ping);subs.get(room.id)?.delete(res);}},10000);
     req.on('close',()=>{clearInterval(ping);subs.get(room.id)?.delete(res);});return;}
    if(action==='generous')return send(res,200,{generous:generousFor(room.id)});
    if(action==='messages'){const since=parseInt(url.searchParams.get('since')||'0',10);
@@ -1657,4 +1662,5 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
 repairCpVisibility(); /* direct CP Lv10 seed + proposal PM backfill — startup par */
+server.requestTimeout=0;server.headersTimeout=60000;server.keepAliveTimeout=75000;server.timeout=0;
 server.listen(PORT,()=>console.log(`Sahil Khan Online listening on :${PORT}`));
