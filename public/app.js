@@ -4,11 +4,15 @@
    saaf retry screen. Boot ho jane ke baad (__skBooted) ye haath nahi
    lagata, chalti app error par overwrite nahi hogi. */
 window.__skBootFail=function(msg){if(window.__skBooted)return;window.__skBooted=true;
+ /* v170: JS error par bhi khud cache-bust reload (max 2), phir retry screen */
+ try{const _r=parseInt(sessionStorage.getItem('sk_boot_retries')||'0',10)||0;
+  if(_r<2){sessionStorage.setItem('sk_boot_retries',String(_r+1));
+   setTimeout(()=>{try{location.replace(location.pathname+'?skr='+Date.now());}catch(_){location.reload();}},5000);}}catch(_){}
  var a=document.getElementById('app');if(!a)return;
  a.innerHTML='<div style="max-width:520px;margin:12vh auto;padding:24px;text-align:center;color:#fff;font-family:system-ui,sans-serif">'
  +'<div style="font-size:52px">📶</div><h2>Sahil Khan load nahi hua</h2>'
  +'<p style="color:#e9d5ff">Internet slow hai ya app update ho rahi hai. Dobara try karein.</p>'
- +'<button onclick="location.reload()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px">↻ Dobara try karein</button></div>';};
+ +'<button onclick="try{location.replace(location.pathname+\'?skr=\'+Date.now())}catch(e){location.reload()}" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px">↻ Dobara try karein</button></div>';};
 window.addEventListener('error',function(e){if(!window.__skBooted)window.__skBootFail(e&&e.message);});
 window.addEventListener('unhandledrejection',function(e){if(!window.__skBooted)window.__skBootFail(e&&e.reason&&e.reason.message);});
 /* v129 iOS Safari/private mode: localStorage/sessionStorage access par
@@ -47,7 +51,7 @@ function toast(x){const e=$('toast');e.textContent=x;e.hidden=false;setTimeout((
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=169;
+const BUILD_VERSION=170;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -698,7 +702,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=169',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=170',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -761,7 +765,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:12} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=169" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=170" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${entryMotifs}${opts&&opts.cp?`<div class="fx-hearts">${Array.from({length:12},(_,i)=>`<span style="left:${(Math.random()*96).toFixed(1)}%;animation-duration:${(2.4+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s;font-size:${16+Math.random()*26}px">${i%3?'💞':'❤️'}</span>`).join('')}</div>${opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}`:''}
   <button class="fx-close" aria-label="Close effect">✕</button>
   <div class="fx-banner"><small>✨ ${isEntry?'GRAND ENTRY':'SAHIL KHAN GIFT'} ✨</small>
@@ -776,7 +780,7 @@ function showFx(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='off
  e.querySelector('.fx-close').onclick=ev=>{ev.stopPropagation();close();};
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=169';v.load();tryPlay();}};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/couple.mp4?v=170';v.load();tryPlay();}};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -4387,11 +4391,16 @@ window.bootApp=async()=>{document.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
  try{const[catD,meD]=await Promise.all([api('/api/catalog'),api('/api/me').catch(()=>({user:null}))]);
   cat=catD;me=meD.user;cpIncoming=(meD.cpState&&meD.cpState.incoming)||[];
   if(me){startPresence();refreshDmSummary();}
-  await render();window.__skBooted=true; /* v157: render fail bhi catch mein retry screen, black nahi */
+  await render();
+  if(!$('app')||$('app').innerHTML.trim().length<50)throw new Error('Screen khaali reh gayi'); /* v170: khaali/black render = fail, retry screen */
+  window.__skBooted=true;try{sessionStorage.removeItem('sk_boot_retries');}catch(_){} /* v157/v170 */
   /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
   let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
   if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}
- }catch(e){window.__skBooted=true;const a=$('app');if(a)a.innerHTML=`<div class="wrap">
+ }catch(e){window.__skBooted=true;
+  try{const _r=parseInt(sessionStorage.getItem('sk_boot_retries')||'0',10)||0;
+   if(_r<2){sessionStorage.setItem('sk_boot_retries',String(_r+1));setTimeout(()=>bootApp(),4000);}}catch(_){}
+  const a=$('app');if(a)a.innerHTML=`<div class="wrap">
   <section class="card center"><div style="font-size:44px">📶</div><h2>Sahil Khan load nahi hua</h2>
   <p class="hint">${esc(e.message||'Network slow hai')} — internet check karke dobara try karein.</p>
   <button class="gold" style="width:100%" onclick="bootApp()">↻ Dobara try karein</button></section></div>`;}};
