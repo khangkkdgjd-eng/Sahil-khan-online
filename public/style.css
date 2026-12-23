@@ -6810,3 +6810,17 @@ body.kb-open .yt-room .yt-notice-row{display:none}
    chalte waqt peeche room ki animations pause (fx apni chalti rahe) */
 .chat-msg{content-visibility:auto;contain-intrinsic-size:auto 34px}
 body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:paused!important}
+
+/* v254 PREMIUM VIP — mic theme sections + gift/entry luxury polish.
+   Halka: sirf transform/opacity, lag wala kaam nahi. */
+.mic-theme-sec{margin:14px 2px 2px;font-size:14px;color:#fde68a;letter-spacing:.02em}
+.mic-theme-sec.vip{color:#f5c542;text-shadow:0 0 14px rgba(245,197,66,.55)}
+.fx-premium .fx-banner{background:linear-gradient(160deg,rgba(46,32,4,.82),rgba(12,8,26,.86) 55%,rgba(40,16,64,.82));border:1.5px solid rgba(245,197,66,.65);box-shadow:0 0 0 1px rgba(255,243,196,.25) inset,0 10px 34px rgba(0,0,0,.55),0 0 26px rgba(245,197,66,.28);backdrop-filter:blur(6px)}
+.fx-premium .fx-banner>b{background:linear-gradient(92deg,#fff3c4,#f5c542 45%,#fff8e1 70%,#d99a1f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.fx-premium .fx-names{border:1px solid rgba(245,197,66,.55);background:linear-gradient(92deg,rgba(58,40,6,.78),rgba(24,12,48,.78));box-shadow:0 0 16px rgba(245,197,66,.25)}
+.fx-premium .fx-sparkles span{background:radial-gradient(circle,#fff 0%,#fde68a 45%,transparent 72%);box-shadow:0 0 8px rgba(253,230,138,.9)}
+.fx-vip-entry .fx-entry-card{border:1.5px solid rgba(245,197,66,.8);background:linear-gradient(100deg,rgba(66,46,6,.88),rgba(20,10,44,.88) 60%,rgba(52,20,84,.88));box-shadow:0 0 22px rgba(245,197,66,.45),0 8px 26px rgba(0,0,0,.5);overflow:hidden;position:relative}
+.fx-vip-entry .fx-entry-card::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,243,196,.38) 50%,transparent 65%);transform:translateX(-120%);animation:fxGoldSweep 2.2s ease .25s 1 forwards;pointer-events:none}
+@keyframes fxGoldSweep{to{transform:translateX(120%)}}
+.fx-premium .fx-static-img{filter:drop-shadow(0 18px 44px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(245,197,66,.30))}
+@media(prefers-reduced-motion:reduce){.fx-vip-entry .fx-entry-card::after{animation:none}}
