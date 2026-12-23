@@ -6669,3 +6669,76 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 @keyframes v236VipGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(255,215,0,.45)) brightness(1.03)}50%{filter:drop-shadow(0 0 10px rgba(255,215,0,.85)) brightness(1.14)}}
 @media (prefers-reduced-motion:reduce){.seat-av .vip-frame-real,.user-profile-av .vip-frame-real{animation:none}}
 .gift-tabs .chipbtn{white-space:nowrap}
+
+/* ===== v238 SAB FRAME CENTRE EK HI SYSTEM (Koni 16:14 PKT) =====
+   Sirf Lava nahi, sab frame side ghise hue thay. Ek hi tareeqa har jagah:
+   DP gol centre, frame wrap left/top 50% + translate(-50%,-50%) static,
+   canvas/thumb/img inset:0 centre contain, grid mein cover crop band.
+   Preview/detail/sheet: DP chhoti gol bilkul centre, frame bada overlay
+   usi centre par — aag wala SVGA effect jaisa hai waisa chalega. */
+/* --- Mall detail preview: bara box, DP chhoti centre, frame bada --- */
+.mall-detail-art{overflow:visible!important}
+.frame-preview{position:relative!important;display:block!important;
+ width:min(82vw,320px)!important;height:min(82vw,320px)!important;aspect-ratio:1;
+ margin:10px auto!important;padding:0!important;overflow:visible!important;
+ background:linear-gradient(145deg,#eef6ff,#fdf2f8);border-radius:20px}
+.frame-preview>.frame-preview-av{position:absolute!important;left:50%!important;top:50%!important;
+ width:52%!important;height:52%!important;aspect-ratio:1;margin:0!important;
+ transform:translate(-50%,-50%)!important}
+.frame-preview-av>.vip-frame-real{width:168%!important;height:168%!important}
+/* --- Frame sheet preview: wahi system chhota box --- */
+.frame-sheet-preview{position:relative!important;display:block!important;
+ width:min(66vw,250px)!important;height:min(66vw,250px)!important;aspect-ratio:1;
+ margin:8px auto!important;padding:0!important;overflow:visible!important}
+.frame-sheet-preview>.frame-sheet-av{position:absolute!important;left:50%!important;top:50%!important;
+ width:52%!important;height:52%!important;aspect-ratio:1;margin:0!important;
+ transform:translate(-50%,-50%)!important}
+.frame-sheet-av>.vip-frame-real{width:168%!important;height:168%!important}
+/* --- Har jagah ek hi centre: wrap static translate centre, sway band --- */
+.dp-frame{position:relative!important;overflow:visible!important;aspect-ratio:1;flex:none!important}
+.dp-frame>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ margin:0!important;border-radius:50%!important;object-fit:cover!important;
+ object-position:center!important;display:block!important}
+.dp-frame>.vip-frame-real,.vip-frame-real,.vip-frame-real.vfr-working,
+.vip-frame-real.vfr-full,.vip-frame-real.premium-frame{
+ position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ margin:0!important;aspect-ratio:1;transform:translate(-50%,-50%)!important;
+ -webkit-transform:translate(-50%,-50%)!important;animation:none!important;
+ pointer-events:none!important}
+/* size har context mein explicit — koi purani rule side/size nahi bigaadegi */
+.room-stage .seat.taken .seat-av>.vip-frame-real,.seat-av>.vip-frame-real,
+.user-profile-av>.vip-frame-real,.royal-dp>.vip-frame-real,
+.profile-wrap .royal-dp>.vip-frame-real{width:156%!important;height:156%!important}
+.pro-host-av>.vip-frame-real,.yt-room .pro-host-av>.vip-frame-real{width:154%!important;height:154%!important}
+.vip-card-dp>.vip-frame-real{width:156%!important;height:156%!important}
+.chat-av>.vip-frame-real,.mini-av>.vip-frame-real,.chat-head .vip-frame-real,
+.dm-row .vip-frame-real,.stack-av>.vip-frame-real,.ranked-img>.vip-frame-real,
+.vip-frame-mini>.vip-frame-real{width:142%!important;height:142%!important}
+@media(max-width:380px){.room-stage .seat.taken .seat-av>.vip-frame-real,.seat-av>.vip-frame-real{width:150%!important;height:150%!important}}
+/* canvas/thumb/static img: wrap ko poora bhare, centre contain, transform none */
+.svga-frame-host{position:absolute!important;inset:0!important;left:0!important;top:0!important;
+ width:100%!important;height:100%!important;margin:0!important;overflow:visible!important;pointer-events:none!important}
+.svga-frame-host canvas,.svga-frame-host canvas.svga-frame-canvas,
+.svga-frame-wrap .svga-frame-thumb,.vip-frame-real>img{
+ position:absolute!important;inset:0!important;left:0!important;top:0!important;
+ width:100%!important;height:100%!important;margin:0!important;display:block!important;
+ object-fit:contain!important;object-position:center!important;
+ transform:none!important;-webkit-transform:none!important;animation:none!important}
+/* shining glow sirf filter — position kabhi nahi badalta, aag effect waisa hi */
+.seat-av .vfr-working>img,.user-profile-av .vfr-working>img,.pro-host-av .vfr-working>img,
+.frame-preview-av .vfr-working>img,.frame-sheet-av .vfr-working>img,
+.seat-av .vfr-working .svga-frame-thumb,.user-profile-av .vfr-working .svga-frame-thumb,
+.frame-preview-av .vfr-working .svga-frame-thumb,.frame-sheet-av .vfr-working .svga-frame-thumb{
+ animation:vfrGlowPulse 2.4s ease-in-out infinite alternate!important}
+/* --- Mall grid / owned grid: cover crop band, thumb centre contain --- */
+.mall-art{overflow:hidden!important}
+.mall-art .art{width:100%!important;height:100%!important;margin:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important}
+.mall-art .art-img img,.mall-art .art-frame img,.mall-art .art-frame-hd img,
+.mall-art .art-svga img,.frame-owned-card .mall-art img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ object-position:center!important;display:block!important;margin:0!important}
+.mall-detail-art .art-img img,.mall-detail-art .art-frame img{
+ object-fit:contain!important;object-position:center!important}
+@media(prefers-reduced-motion:reduce){
+ .vip-frame-real>img,.svga-frame-thumb{animation:none!important}}
