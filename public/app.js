@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=268;
+const BUILD_VERSION=269;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1472,30 +1472,50 @@ const MIC_THEMES_UI=[
  ['diamond','Diamond','Crystal diamond frame, sparkling reflections',20000,'#bfe3ff'],
  ['royal-fire','Royal Fire','Golden dragon royal fire frame',25000,'#fb923c'],
  ['emperor-crown','Emperor Crown','VIP exclusive royal crown frame',30000,'#f59e0b'],
- ['diamond-royal','Diamond Royal','VIP exclusive royal crown frame',28000,'#60a5fa']]; /* v254: 20 FREE + 5 VIP exclusive */
-function micThemeList(){return (cat&&cat.micThemes&&cat.micThemes.length)?cat.micThemes.map(t=>[t.key,t.name,'',t.price,t.color]):MIC_THEMES_UI;}
+ ['diamond-royal','Diamond Royal','VIP exclusive royal crown frame',28000,'#60a5fa'],
+ ['royal-golden-crown','Royal Golden Crown','Owner special royal crown — sirf Owner ke liye',0,'#f5c542',1],
+ ['diamond-crystal','Diamond Crystal','Premium shining mic seat — glow + sparkles',35000,'#7dd3fc'],
+ ['silver-royal','Silver Royal','Premium shining mic seat — glow + sparkles',18000,'#dbeafe'],
+ ['purple-royal','Purple Royal','Premium shining mic seat — glow + sparkles',22000,'#c084fc'],
+ ['blue-crystal','Blue Crystal','Premium shining mic seat — glow + sparkles',22000,'#38bdf8'],
+ ['black-diamond','Black Diamond','Premium shining mic seat — glow + sparkles',30000,'#a5b4fc'],
+ ['fire-dragon','Fire Dragon','Premium shining mic seat — glow + sparkles',40000,'#fb923c'],
+ ['angel-wings','Angel Wings','Premium shining mic seat — glow + sparkles',32000,'#e0f2fe'],
+ ['luxury-neon','Luxury Neon','Premium shining mic seat — glow + sparkles',26000,'#e879f9'],
+ ['royal-king-mic','Royal King Mic','Premium shining mic seat — glow + sparkles',45000,'#f59e0b'],
+ ['crimson-royal','Crimson Royal','Premium shining mic seat — glow + sparkles',20000,'#fb7185'],
+ ['emerald-crown','Emerald Crown','Premium shining mic seat — glow + sparkles',20000,'#34d399'],
+ ['rose-crystal','Rose Crystal','Premium shining mic seat — glow + sparkles',20000,'#f9a8d4']]; /* v269: 20 Normal FREE + 17 Premium + Owner special */
+function micThemeList(){return (cat&&cat.micThemes&&cat.micThemes.length)?cat.micThemes.map(t=>[t.key,t.name,'',t.price,t.color,t.ownerOnly?1:0]):MIC_THEMES_UI;}
+function micThemeOwnerOnly(k){const f=micThemeList().find(x=>x[0]===k);return !!(f&&f[5]);}
+function micThemeColor(k){const f=micThemeList().find(x=>x[0]===k);return (f&&f[4])||'#f5c542';}
 function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrices)||(me&&me.micThemePrices)||{};
  if(o[k]!=null)return +o[k]||0;const f=MIC_THEMES_UI.find(x=>x[0]===k);return f?f[3]:0;}
-function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
+function micThemeOwned(k){if(micThemeOwnerOnly(k))return !!(me&&me.role==='owner');
+ if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=254';}
+const MIC_THEME_V269=['royal-golden-crown','diamond-crystal','silver-royal','purple-royal','blue-crystal','black-diamond','fire-dragon','angel-wings','luxury-neon','royal-king-mic','crimson-royal','emerald-crown','rose-crystal'];
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v='+(MIC_THEME_V269.includes(k)?269:254);}
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
-  ${price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}
-  <span class="mic-theme-preview">${avatarHtml(me,'avatar mic-theme-av')}<img class="mic-theme-frame" src="${micThemeImg(k)}" alt="" loading="lazy" decoding="async"></span>
+  ${micThemeOwnerOnly(k)?'<span class="premium-badge owner-badge">👑 OWNER</span>':price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}
+  <span class="mic-theme-preview" style="--mtc:${micThemeColor(k)}">${avatarHtml(me,'avatar mic-theme-av')}<span class="mic-orbit" aria-hidden="true"></span><img class="mic-theme-frame" src="${micThemeImg(k)}" alt="" loading="lazy" decoding="async"><span class="mic-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
   <b>${label}</b><small>${sub||''}</small>${cur===k?'<em>✓ Laga hua hai</em>':own?'<em class="tap">Tap karke lagao</em>':`<em class="locked">🔒 🪙 ${price.toLocaleString()} coins — Unlock karo</em>`}</button>`;};
- const _free=micThemeList().filter(([k])=>!micThemePrice(k)),_vip=micThemeList().filter(([k])=>micThemePrice(k));
- sheet(`<div class="opt-head"><span class="opt-head-logo">🎤</span><div><h2>Mic Theme</h2><p>Premium mic seat themes — DP centre mein saaf, frame gird, bolne par sound-wave</p></div></div>
- <h3 class="mic-theme-sec">✨ FREE Professional Themes (${_free.length})</h3>
- <div class="mic-theme-grid">${_free.map(_mtCard).join('')}</div>
- <h3 class="mic-theme-sec vip">👑 VIP Exclusive Themes</h3>
+ const _owner=micThemeList().filter(([k])=>micThemeOwnerOnly(k)),_free=micThemeList().filter(([k])=>!micThemePrice(k)&&!micThemeOwnerOnly(k)),_vip=micThemeList().filter(([k])=>micThemePrice(k));
+ sheet(`<div class="opt-head"><span class="opt-head-logo">🎤</span><div><h2>Premium Mic Seat Themes</h2><p>${micThemeList().length} themes — DP centre saaf, glow, sparkles, ghoomti roshni, bolne par sound-wave</p></div></div>
+ <h3 class="mic-theme-sec vip">👑 Owner Special</h3>
+ <div class="mic-theme-grid">${_owner.map(_mtCard).join('')}</div>
+ <h3 class="mic-theme-sec vip">💎 Premium Themes — coins se unlock (${_vip.length})</h3>
  <div class="mic-theme-grid">${_vip.map(_mtCard).join('')}</div>
+ <h3 class="mic-theme-sec">✨ Normal FREE Themes (${_free.length})</h3>
+ <div class="mic-theme-grid">${_free.map(_mtCard).join('')}</div>
  ${cur?`<button class="small" style="width:100%" onclick="setMicTheme('none')">Mic theme hatao</button>`:''}
  <p class="hint">Mic theme sirf aapki mic seat par lagega, har room mein. Room ka background alag hai — Room Options &gt; Room Theme se badalta hai.${me.role==='owner'?' Owner ke liye sab mic themes bilkul FREE hain 👑':''}</p>`);};
 window.setMicTheme=async(k)=>{if(window._micThemeBusy)return;
  const label0=k==='none'?'Mic theme':((MIC_THEMES_UI.find(x=>x[0]===k)||[])[1]||k);
+ if(k!=='none'&&micThemeOwnerOnly(k)&&me.role!=='owner'){toast('👑 Royal Golden Crown sirf Owner ke liye hai');return;}
  if(k!=='none'&&!micThemeOwned(k)){const price=micThemePrice(k);
   const ok=await askSheet({title:'🔒 '+label0,icon:'crown',noField:true,okText:'🪙 '+price.toLocaleString()+' coins — Unlock',
    hint:'Ye premium mic theme locked hai. Unlock karne par '+price.toLocaleString()+' coins katega, phir ye theme hamesha aapka ho jayega. Aapke coins: '+(me.coins==='∞'?'∞':Number(me.coins||0).toLocaleString())});
@@ -2203,7 +2223,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  const _ss=seatStyleKey(m0?m0.seatStyle:(room.ownerSeatStyle||'royal'));
  const _mt=s.userId?micThemeKey(m0?m0.micTheme:(room.ownerMicTheme||'')):'';
- const _mtHtml=_mt?`<img class="mic-theme-frame seat-mic-frame" src="${micThemeImg(_mt)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`:'';
+ const _mtHtml=_mt?`<span class="mic-orbit seat-mic-orbit" style="--mtc:${micThemeColor(_mt)}" aria-hidden="true"></span><img class="mic-theme-frame seat-mic-frame" src="${micThemeImg(_mt)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="mic-sparkles seat-mic-sparkles" style="--mtc:${micThemeColor(_mt)}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`:'';
  /* v217 Koni: lock/unlock NAZAR aana chahiye. Pehle har khaali
     seat par lock icon tha — locked/unlocked ek jaisay lagtay thay.
     Ab khaali UNLOCKED = mic icon + hara Open, khaali LOCKED =
@@ -5196,7 +5216,7 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  <p class="hint">Royal Red free hai. Premium seat ek dafa unlock hoti hai, phir hamesha usi bande ki rehti hai.</p>
  <h3 class="shine">🎤 Premium mic theme prices — coins (Owner ke liye free)</h3>
  ${micThemeList().filter(([k])=>micThemePrice(k)>0||['golden-vip','diamond','royal-fire','emperor-crown','diamond-royal'].includes(k)).map(([k,label])=>`<div class="row"><span style="flex:1">👑 ${label}</span><input id="o-mic-${k}" type="number" value="${(s.micThemePrices||{})[k]!=null?(s.micThemePrices||{})[k]:micThemePrice(k)}" title="${label} coins"></div>`).join('')}
- <p class="hint">20 professional mic themes sab ke liye FREE hain. VIP exclusive ek dafa unlock hota hai, phir hamesha usi bande ka rehta hai.</p>
+ <p class="hint">20 Normal mic themes sab ke liye FREE hain. Premium ek dafa coins se unlock hota hai, phir hamesha usi bande ka rehta hai. Royal Golden Crown sirf Owner ke liye hai.</p>
  <h3 class="shine">Payment accounts — your numbers</h3>
  <input id="o-ep-n" placeholder="Easypaisa number" value="${esc(s.payments.easypaisa.number)}">
  <input id="o-ep-t" placeholder="Easypaisa account name" value="${esc(s.payments.easypaisa.title)}">

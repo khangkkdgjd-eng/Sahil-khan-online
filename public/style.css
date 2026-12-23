@@ -7059,3 +7059,28 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
 .seat-style-stage .face,.seat-style-stand .face{background:radial-gradient(circle at 35% 25%,rgba(255,248,220,.95),rgba(215,190,130,.5) 48%,rgba(70,52,20,.8));box-shadow:0 0 0 2px rgba(255,230,170,.95),0 0 18px rgba(245,197,66,.85)}
 .seat-style-stage.taken .face,.seat-style-stand.taken .face{background:none}
 @media(prefers-reduced-motion:reduce){.seat-mic-img{animation:none}}
+
+/* ===== v269 Premium Mic Seat Themes effects (Koni): glow, diamond shine,
+   golden sparkles, ghoomti roshni (orbit), premium entry animation.
+   Sirf transform/opacity — halka, lag nahi. Frame centre waisa hi. ===== */
+.premium-badge.owner-badge{background:linear-gradient(90deg,#92400e,#fbbf24,#fff7cc,#f59e0b);color:#451a03}
+.mic-orbit{position:absolute;left:50%;top:50%;width:158%;height:158%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;
+ background:conic-gradient(from 0deg,transparent 0 68%,var(--mtc,#f5c542) 82%,#fff 90%,transparent 100%);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+ opacity:.85;animation:micOrbit 3.6s linear infinite}
+.seat-mic-orbit{width:176%;height:176%}
+@keyframes micOrbit{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.mic-sparkles{position:absolute;inset:-38%;pointer-events:none;z-index:4}
+.mic-sparkles i{position:absolute;width:7px;height:7px;background:var(--mtc,#f5c542);
+ clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);
+ filter:drop-shadow(0 0 5px var(--mtc,#f5c542));opacity:0;animation:micSparkle 2.2s ease-in-out infinite}
+.mic-sparkles i:nth-child(1){left:12%;top:8%}
+.mic-sparkles i:nth-child(2){right:10%;top:22%;animation-delay:.55s}
+.mic-sparkles i:nth-child(3){left:6%;bottom:18%;animation-delay:1.1s}
+.mic-sparkles i:nth-child(4){right:14%;bottom:8%;animation-delay:1.65s}
+@keyframes micSparkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.seat-mic-frame{animation:micThemeIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes micThemeIn{from{opacity:0;transform:translate(-50%,-50%) scale(.72)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.seat[class*="mic-theme-"] .face{filter:drop-shadow(0 0 11px rgba(245,197,66,.45))}
+@media(prefers-reduced-motion:reduce){.mic-orbit,.mic-sparkles i,.seat-mic-frame{animation:none}.mic-sparkles i{opacity:.7}}
