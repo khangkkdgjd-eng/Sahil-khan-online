@@ -7046,8 +7046,16 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
    bas chatbar toolbar se upar saaf rahe */
 .yt-room .room-toolbar{flex-wrap:nowrap}
 
-/* v267 Koni pretty shining mic seats — cartoon nahi */
-.seat-mic-img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(190,220,255,.85)) drop-shadow(0 3px 5px rgba(0,0,0,.45));pointer-events:none}
-.seat-style-crystal .face{background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.95),rgba(170,220,255,.55) 45%,rgba(40,90,160,.75));box-shadow:0 0 0 2px rgba(220,245,255,.9),0 0 16px rgba(140,210,255,.8)}
-.seat-style-glass .face{background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.9),rgba(200,230,255,.4) 50%,rgba(70,110,180,.65));box-shadow:0 0 0 2px rgba(200,235,255,.85),0 0 14px rgba(160,220,255,.75)}
-.seat-style-frosted .face{background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.9),rgba(190,160,255,.55) 50%,rgba(90,60,200,.75));box-shadow:0 0 0 2px rgba(225,210,255,.9),0 0 16px rgba(180,140,255,.8)}
+/* v268 Koni: v267 crystal/glass/frosted mic seats HATA di — pura REAL
+   stage mic + stand mic, shining, cartoon bilkul nahi. Khaali seat par
+   pura mic face se bada dikhta hai; baithi ID par DP centre, ring shining. */
+.seat-mic-img{object-fit:contain;pointer-events:none;flex:none;
+ filter:drop-shadow(0 0 7px rgba(255,225,150,.9)) drop-shadow(0 3px 5px rgba(0,0,0,.5));
+ animation:seatMicShine 2.6s ease-in-out infinite}
+.seat-mic-stage{width:152%;height:auto;max-width:none}
+.seat-mic-stand{height:178%;width:auto;max-height:none}
+@keyframes seatMicShine{0%,100%{filter:drop-shadow(0 0 5px rgba(255,225,150,.65)) drop-shadow(0 3px 5px rgba(0,0,0,.5)) brightness(1)}
+ 50%{filter:drop-shadow(0 0 12px rgba(255,230,170,1)) drop-shadow(0 3px 5px rgba(0,0,0,.5)) brightness(1.14)}}
+.seat-style-stage .face,.seat-style-stand .face{background:radial-gradient(circle at 35% 25%,rgba(255,248,220,.95),rgba(215,190,130,.5) 48%,rgba(70,52,20,.8));box-shadow:0 0 0 2px rgba(255,230,170,.95),0 0 18px rgba(245,197,66,.85)}
+.seat-style-stage.taken .face,.seat-style-stand.taken .face{background:none}
+@media(prefers-reduced-motion:reduce){.seat-mic-img{animation:none}}
