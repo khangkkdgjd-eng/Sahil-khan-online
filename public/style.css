@@ -6477,3 +6477,54 @@ body.kb-open .yt-room .yt-notice-row{display:none}
    pill button asal mein dabega, unmute+play hoga. */
 #fx-overlay:has(.fx-video-stage){pointer-events:auto!important}
 .fx-video-stage .fx-sound-btn{pointer-events:auto!important;cursor:pointer;font:inherit}
+
+
+/* ===== v229 FRAME WORKING ANIMATION (Koni) =====
+   Worn premium/VIP frame seat + profile par gentle sway (hile jule),
+   shining glow pulse, Golden Dragon ke munh se chhoti fire flame.
+   Centre pakka: sway transform mein translate(-50%,-50%) shamil hai,
+   frame DP ke centre se nahi hatta. Chhoti jagah (chat/list) static. */
+.seat-av .vfr-working,.user-profile-av .vfr-working,.frame-preview-av .vfr-working,
+.frame-sheet-av .vfr-working,.pro-host-av .vfr-working,.royal-dp .vfr-working{
+ animation:vfrSway 3.8s ease-in-out infinite;transform-origin:50% 50%;will-change:transform}
+@keyframes vfrSway{
+ 0%,100%{transform:translate(-50%,-50%) rotate(-1.5deg) scale(1)}
+ 50%{transform:translate(-50%,-50.6%) rotate(1.5deg) scale(1.028)}}
+/* shining glow pulse — bari jagah par zyada chamak */
+.seat-av .vfr-working>img,.user-profile-av .vfr-working>img,
+.frame-preview-av .vfr-working>img,.frame-sheet-av .vfr-working>img,
+.pro-host-av .vfr-working>img,.royal-dp .vfr-working>img,
+.seat-av .vfr-working .svga-frame-thumb,.user-profile-av .vfr-working .svga-frame-thumb{
+ animation:vfrGlowPulse 2.4s ease-in-out infinite alternate}
+@keyframes vfrGlowPulse{
+ from{filter:brightness(1) saturate(1.05) drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(255,200,0,.5))}
+ to{filter:brightness(1.14) saturate(1.22) drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,205,0,1))}}
+/* dragon munh ki aag: munh x~61% y~14%, flame left ki taraf, DP centre saaf */
+.vfr-fire{position:absolute;left:43%;top:5.5%;width:20%;height:15%;z-index:6;
+ pointer-events:none;transform-origin:100% 50%;animation:vfrFireFlicker .55s ease-in-out infinite alternate;
+ filter:drop-shadow(0 0 7px rgba(249,115,22,.95)) drop-shadow(0 0 3px rgba(251,191,36,.9))}
+.vfr-fire svg{width:100%;height:100%;display:block;overflow:visible}
+.vfr-flame{transform-origin:100% 50%}
+.vfr-flame.f-mid{animation:vfrFlameMid .42s ease-in-out infinite alternate}
+.vfr-flame.f-core{animation:vfrFlameCore .34s ease-in-out infinite alternate}
+@keyframes vfrFireFlicker{
+ from{transform:scaleX(.82) scaleY(.9) rotate(2deg);opacity:.82}
+ to{transform:scaleX(1.14) scaleY(1.1) rotate(-2.5deg);opacity:1}}
+@keyframes vfrFlameMid{from{transform:scaleX(.9)}to{transform:scaleX(1.1) translateX(-2px)}}
+@keyframes vfrFlameCore{from{transform:scaleX(.92);opacity:.85}to{transform:scaleX(1.12);opacity:1}}
+.vfr-ember{position:absolute;right:6%;top:46%;width:5%;aspect-ratio:1;border-radius:50%;
+ background:#fde68a;box-shadow:0 0 6px 2px rgba(251,146,60,.9);opacity:0}
+.vfr-ember.e1{animation:vfrEmber 1.15s linear infinite}
+.vfr-ember.e2{animation:vfrEmber 1.45s linear infinite .4s}
+.vfr-ember.e3{animation:vfrEmber 1.3s linear infinite .8s}
+@keyframes vfrEmber{
+ 0%{transform:translate(0,0) scale(1);opacity:0}
+ 18%{opacity:1}
+ 100%{transform:translate(-260%,-170%) scale(.35);opacity:0}}
+/* chhoti jagah par aag/sway nahi — sirf seat/profile/preview */
+.chat-av .vfr-fire,.mini-av .vfr-fire,.stack-av .vfr-fire,.ranked-img .vfr-fire{display:none}
+@media(prefers-reduced-motion:reduce){
+ .seat-av .vfr-working,.user-profile-av .vfr-working,.frame-preview-av .vfr-working,
+ .frame-sheet-av .vfr-working,.pro-host-av .vfr-working,.royal-dp .vfr-working,
+ .vfr-fire,.vfr-flame,.vfr-ember{animation:none!important}
+ .vfr-ember{display:none}}
