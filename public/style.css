@@ -7011,3 +7011,6 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
  .yt-room .seat .face,.yt-room .seat-av{width:29px!important;height:29px!important}
  .yt-room .chat{min-height:96px}
 }
+
+/* v264 LiveKit test room */
+.lk-box{padding:4px 2px}.lk-status{background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:10px}.lk-people{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.lk-person{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 10px;font-size:13px}.lk-btns{display:flex;gap:8px;flex-wrap:wrap}.lk-btn{flex:1;min-width:96px;border:0;border-radius:12px;padding:11px 8px;font-weight:700;font-size:13px;background:rgba(255,255,255,.1);color:inherit;cursor:pointer}.lk-join{background:linear-gradient(135deg,#06b6d4,#2563eb);color:#fff}.lk-leave{background:rgba(239,68,68,.18)}

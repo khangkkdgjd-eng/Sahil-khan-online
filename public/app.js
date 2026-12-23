@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=263;
+const BUILD_VERSION=264;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1505,6 +1505,56 @@ window.setMicTheme=async(k)=>{if(window._micThemeBusy)return;
   toast(k==='none'?'Mic theme hat gaya ✓':d.unlocked?(me.role==='owner'?label0+' unlock ho gaya 🔓 Owner ke liye FREE 👑 — mic par lag gaya ✓':label0+' unlock ho gaya 🔓 🪙 '+Number(d.price||0).toLocaleString()+' coins kate — mic par lag gaya ✓'):label0+' mic par lag gaya ✓');openMicThemes();
  }catch(e){toast(e.message)}finally{window._micThemeBusy=false;}};
 
+/* v264 LiveKit FREE test room (Koni): Agora se alag, sirf test ke liye.
+   SDK lazy-load hota hai (sirf yahan tap par), app halki rehti hai.
+   Key server par na ho to saaf message, Agora voice par koi asar nahi. */
+let _lkRoom=null,_lkMicOn=false;
+const lkStatus=t=>{const el=document.getElementById('lk-status');if(el)el.textContent=t;};
+const lkPeople=()=>{const el=document.getElementById('lk-people');if(!el||!_lkRoom)return;
+ const names=[(_lkRoom.localParticipant?.name||me.name)+' (You)'+(_lkMicOn?' 🎤':' 🔇')];
+ _lkRoom.remoteParticipants?.forEach(p=>names.push((p.name||p.identity)+' 🎧'));
+ el.innerHTML=names.map(n=>`<div class="lk-person">${esc(n)}</div>`).join('')||'<div class="lk-person">Abhi koi nahi</div>';};
+window.openLiveKitTest=()=>{
+ sheet(`<div class="opt-head"><span class="opt-head-logo">🎙️</span><div><h2>LiveKit Test Room</h2><p>Free voice test — Agora rooms waise hi chal rahe hain, ye alag test hai</p></div></div>
+ <div class="lk-box"><div id="lk-status" class="lk-status">Ready — Join dabao, mic allow karo, dusre phone se bhi yahin join karke voice test karo.</div>
+ <div id="lk-people" class="lk-people"></div>
+ <div class="lk-btns">
+ <button class="lk-btn lk-join" onclick="lkJoin()">Join Test Room</button>
+ <button class="lk-btn" id="lk-mic-btn" onclick="lkToggleMic()">🎤 Mic ON/OFF</button>
+ <button class="lk-btn lk-leave" onclick="lkLeave()">Leave</button>
+ </div>
+ <p class="hint">Android par mic + reconnection test: join karke net band/chalu karo — room khud dobara judna chahiye, status yahan dikhega.</p></div>`);};
+const lkLoadSdk=()=>new Promise((ok,no)=>{if(window.LivekitClient)return ok();
+ const s=document.createElement('script');s.src='/assets/vendor/livekit-client.umd.min.js';
+ s.onload=()=>window.LivekitClient?ok():no(new Error('LiveKit load nahi hua'));
+ s.onerror=()=>no(new Error('LiveKit load nahi hua — net check karo'));document.head.appendChild(s);});
+window.lkJoin=async()=>{try{
+ lkStatus('⏳ Server se token le rahe hain…');
+ const d=await api('/api/livekit/token',{method:'POST',body:JSON.stringify({})});
+ if(!d.enabled){lkStatus('ℹ️ '+d.message);return;}
+ lkStatus('⏳ LiveKit load ho raha hai…');await lkLoadSdk();
+ if(_lkRoom){try{await _lkRoom.disconnect()}catch(_){}_lkRoom=null;}
+ const LK=window.LivekitClient;
+ _lkRoom=new LK.Room({adaptiveStream:true,dynacast:true});
+ _lkRoom.on(LK.RoomEvent.ParticipantConnected,lkPeople)
+  .on(LK.RoomEvent.ParticipantDisconnected,lkPeople)
+  .on(LK.RoomEvent.TrackSubscribed,t=>{if(t.kind==='audio'){const el=t.attach();el.autoplay=true;document.body.appendChild(el);}})
+  .on(LK.RoomEvent.TrackUnsubscribed,t=>t.detach().forEach(e=>e.remove()))
+  .on(LK.RoomEvent.Reconnecting,()=>lkStatus('🔄 Net gaya — dobara jud rahe hain…'))
+  .on(LK.RoomEvent.Reconnected,()=>{lkStatus('✅ Dobara jud gaya — voice chalni chahiye');lkPeople();})
+  .on(LK.RoomEvent.Disconnected,()=>{lkStatus('Leave ho gaya. Dobara test ke liye Join dabao.');_lkMicOn=false;});
+ lkStatus('⏳ Test room se jud rahe hain…');
+ await _lkRoom.connect(d.url,d.token);
+ await _lkRoom.localParticipant.setMicrophoneEnabled(true);_lkMicOn=true;
+ lkStatus('✅ Jud gaye! Mic ON hai — bolo, dusre phone par sunai dena chahiye.');lkPeople();
+}catch(e){lkStatus('⚠️ '+(e.message||'Join nahi hua — mic permission / net check karo'));}};
+window.lkToggleMic=async()=>{if(!_lkRoom)return toast('Pehle Join dabao');
+ try{_lkMicOn=!_lkMicOn;await _lkRoom.localParticipant.setMicrophoneEnabled(_lkMicOn);
+ lkStatus(_lkMicOn?'🎤 Mic ON':'🔇 Mic OFF');lkPeople();}catch(e){toast(e.message)}};
+window.lkLeave=async()=>{if(_lkRoom){try{await _lkRoom.disconnect()}catch(_){}_lkRoom=null;}
+ _lkMicOn=false;lkStatus('Leave ho gaya. Dobara test ke liye Join dabao.');
+ const el=document.getElementById('lk-people');if(el)el.innerHTML='';};
+
 window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id);
  const tile=(ic,label,fn,col)=>`<button class="opt-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><span>${label}</span></button>`;
  sheet(`<div class="room-opts"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
@@ -1527,6 +1577,7 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  ${tile('trophy','Events','openEvents()','#ef4444')}
  ${tile('users','Share','shareRoom()','#06b6d4')}
  ${tile('mic',mine&&mine.mic?'Mute':'Unmute','closeSheet();toggleMic()','#10b981')}
+ ${tile('mic','LiveKit Test','openLiveKitTest()','#06b6d4')}
  ${tile('lock','Leave Seat','closeSheet();leaveSeat()','#94a3b8')}
  </div></div>`);};
 
