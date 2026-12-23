@@ -6334,3 +6334,34 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .pl-vol button{border:0;background:none;font-size:16px;padding:4px;cursor:pointer}
 .pl-vol input{width:58px;height:16px;accent-color:#e11d48}
 @media (prefers-reduced-motion:reduce){.pl-disc.spin,.pl-eq i{animation:none}}
+
+/* ===== v217 Koni: mic lock/unlock NAZAR aaye + mic change =====
+   Khaali OPEN mic = rang-daar circle mein mic icon + hara Open.
+   Khaali LOCKED mic = gehra laal-kinara circle, lock icon + laal
+   Locked. Baithi ID locked ho to DP kone par laal lock badge.
+   Chhota saaf, bara dabba nahi, background clear waisa hi. */
+.room-stage .seats .seat.empty-seat.open-seat .face{
+ border-color:#6ee7b7!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 0 2px rgba(110,231,183,.55),
+  0 0 14px rgba(16,185,129,.55),inset 0 3px 7px rgba(255,255,255,.55),
+  inset 0 -7px 12px rgba(0,0,0,.35)!important}
+.room-stage .seats .seat.empty-seat.locked-seat .face{
+ border-color:#fca5a5!important;filter:saturate(.72) brightness(.82);
+ box-shadow:0 5px 14px rgba(0,0,0,.55),0 0 0 2px rgba(220,38,38,.75),
+  0 0 14px rgba(220,38,38,.6),inset 0 3px 7px rgba(255,255,255,.35),
+  inset 0 -7px 12px rgba(0,0,0,.5)!important}
+.room-stage .seat .seat-state{font-size:9.5px;font-weight:900;
+ padding:1px 6px;border-radius:999px;vertical-align:1px;letter-spacing:.2px}
+.room-stage .seat .seat-state.is-open{color:#052e16;
+ background:linear-gradient(180deg,#a7f3d0,#34d399);
+ box-shadow:0 2px 7px rgba(16,185,129,.55)}
+.room-stage .seat .seat-state.is-locked{color:#fff;
+ background:linear-gradient(180deg,#f87171,#b91c1c);
+ box-shadow:0 2px 7px rgba(220,38,38,.6)}
+.room-stage .seat .seat-lock-badge{position:absolute;top:-5px;right:-5px;z-index:3;
+ width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+ color:#fff;background:radial-gradient(circle at 35% 28%,#fca5a5,#dc2626 72%);
+ border:2px solid #fee2e2;box-shadow:0 2px 8px rgba(220,38,38,.7)}
+.room-stage .seat .seat-lock-badge .ic{width:11px;height:11px}
+.room-stage .seats.seats-d3 .seat .seat-state{font-size:8.5px;padding:0 4px}
+.room-stage .seats.seats-d3 .seat .seat-lock-badge{width:16px;height:16px;top:-4px;right:-4px}
