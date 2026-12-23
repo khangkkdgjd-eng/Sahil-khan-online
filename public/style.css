@@ -6392,3 +6392,15 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .avatar-pick small{display:block;margin-top:4px;font-size:11px;font-weight:700}
 .avatar-pick.on{border-color:#ffd700;box-shadow:0 0 14px rgba(255,215,0,.55)}
 @media(prefers-reduced-motion:reduce){.fx-static-img{animation:none}}
+
+/* ===== v220 Animated Emoji mic effect ===== */
+.seat-anim-emoji{width:118px;top:-34px;z-index:12}
+.sme-lottie{position:relative;display:block;width:104px;height:104px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(250,204,21,.65))}
+.sme-lottie svg{width:100%!important;height:100%!important;display:block}
+.sme-lottie .sme-emoji{display:flex;align-items:center;justify-content:center;height:100%}
+.anim-emoji-grid{grid-template-columns:repeat(4,1fr)}
+.anim-emoji-tile{gap:2px}
+.anim-emoji-glyph{font-size:40px;line-height:1.15;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.anim-emoji-tile:active{transform:scale(.92)}
+@media(max-width:380px){.seat-anim-emoji{width:102px;top:-28px}.sme-lottie{width:90px;height:90px}.anim-emoji-glyph{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.seat-anim-emoji{animation:none}}

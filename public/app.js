@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=219;
+const BUILD_VERSION=220;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -495,8 +495,8 @@ function loadSvgaLib(){if(window.SVGA)return Promise.resolve(window.SVGA);
  const one=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;
   s.onload=()=>res();s.onerror=()=>rej(new Error('svga lib load fail'));document.head.appendChild(s);});
  /* Howler pehle — SVGA embedded audio (aane wali VoltKit files) isi se chalega */
- _svgaLibP=one('/assets/vendor/howler.core.min.js?v=219').catch(()=>{})
-  .then(()=>one('/assets/vendor/svga.min.js?v=219'))
+ _svgaLibP=one('/assets/vendor/howler.core.min.js?v=220').catch(()=>{})
+  .then(()=>one('/assets/vendor/svga.min.js?v=220'))
   .then(()=>{if(!window.SVGA)throw new Error('SVGA global missing');return window.SVGA;})
   .catch(e=>{_svgaLibP=null;throw e;});
  return _svgaLibP;}
@@ -504,7 +504,7 @@ const _svgaItemCache={};
 function loadSvgaItem(url){if(_svgaItemCache[url])return _svgaItemCache[url];
  _svgaItemCache[url]=loadSvgaLib().then(SVGA=>new Promise((res,rej)=>{
   const parser=new SVGA.Parser();
-  parser.load('/'+url.replace(/^\//,'')+'?v=219',vi=>res(vi),err=>rej(err||new Error('svga parse fail')));}))
+  parser.load('/'+url.replace(/^\//,'')+'?v=220',vi=>res(vi),err=>rej(err||new Error('svga parse fail')));}))
   .catch(e=>{delete _svgaItemCache[url];throw e;});
  return _svgaItemCache[url];}
 const _svgaFramePlayers=new Set();
@@ -539,18 +539,18 @@ function scanSvgaFrames(){const hosts=document.querySelectorAll('.svga-frame-hos
  /* re-render par purane disconnected players saaf */
  _svgaFramePlayers.forEach(h=>{if(!h.isConnected)_svgaDestroyFrame(h);});}
 function svgaFrameHtml(fr,big){
- const thumb=`<img class="svga-frame-thumb" src="/${esc(fr.thumb)}?v=219" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">`;
+ const thumb=`<img class="svga-frame-thumb" src="/${esc(fr.thumb)}?v=220" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">`;
  const host=big?`<div class="svga-frame-host" data-svga="${esc(fr.svga)}"></div>`:'';
  if(big)setTimeout(scanSvgaFrames,30);
  return `<span class="vip-frame-real premium-frame pf-12 svga-frame-wrap" aria-hidden="true">${thumb}${host}<i class="vfr-shine"></i></span>`;}
 
 const SEAT_ICON={'Golden Ring':'🟡','Fire Ring':'🔥','Ice Ring':'❄️','Rainbow Ring':'🌈','Dragon Ring':'🐲','Flower Ring':'🌸'};
 function seatRingArt(name,color){return `<span class="seat-ring-art" style="--bc:${color||'#f59e0b'}"><i class="seat-ring-spin"></i><b>${SEAT_ICON[name]||'🎤'}</b></span>`;}
-function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="/${esc(_sv.thumb)}?v=219" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
+function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="/${esc(_sv.thumb)}?v=220" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=219" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=219r'+Date.now()}"></span>`;}
+ if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=220" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=220r'+Date.now()}"></span>`;}
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -633,7 +633,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
 function vipFrameArt(kind,lv,color){return svgaFrameHtml(vipBadgeFrame(lv),true);}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.svga?svgaFrameHtml(fr,/seat-av|user-profile-av|frame-preview-av|frame-sheet-av|pro-host-av/.test(cls)):fr.img?`<span class="vip-frame-real premium-frame" aria-hidden="true"><img src="/${esc(fr.img)}?v=219" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i></span>`:fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=219" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.svga?svgaFrameHtml(fr,/seat-av|user-profile-av|frame-preview-av|frame-sheet-av|pro-host-av/.test(cls)):fr.img?`<span class="vip-frame-real premium-frame" aria-hidden="true"><img src="/${esc(fr.img)}?v=220" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i></span>`:fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=220" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -766,7 +766,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
  if(!src||!th)src=room&&room.type==='sweet'?'assets/themes/dream-castle.webp':room&&room.type==='family'?'assets/themes/obsidian-portal.webp':DEFAULT_ROOM_BG;
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=219';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=220';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -869,7 +869,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=219',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=220',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -946,7 +946,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const _svgaFx=svgaOf((opts&&(opts.itemId||opts.giftId))||'',title);
  if(_svgaFx&&_svgaFx.svga){
   e.innerHTML=`<div class="fx-stage fx-svga-stage${isEntry?' fx-entry':''}">
-   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="/${esc(_svgaFx.thumb)}?v=219" alt="">`:''}
+   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="/${esc(_svgaFx.thumb)}?v=220" alt="">`:''}
    <div class="svga-fx-host"></div>
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner">
@@ -988,7 +988,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const _staticGift=(()=>{const gid=opts&&opts.giftId;const g=gid&&cat&&cat.gifts?cat.gifts.find(x=>x.id===gid):null;
   return g&&g.static&&g.img?g:null;})();
  if(_staticGift){
-  e.innerHTML=`<div class="fx-stage fx-static-stage"><img class="fx-static-img" src="/${esc(_staticGift.img)}?v=219" alt="">
+  e.innerHTML=`<div class="fx-stage fx-static-stage"><img class="fx-static-img" src="/${esc(_staticGift.img)}?v=220" alt="">
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner"><b>${esc(title)}</b>${fxNames||`<span class="fx-sub">${esc(sub)}</span>`}
    <span class="fx-progress"><i style="animation-duration:2600ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
@@ -1001,7 +1001,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=219" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=220" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -1014,7 +1014,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=219&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=220&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted&&snd){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}}; /* v211 entry par tap se bhi awaaz nahi */
   const bar=e.querySelector('.fx-progress i');
@@ -2697,9 +2697,48 @@ window.seatTap=(n)=>{const s=room&&room.seats.find(x=>x.n===n);
     Change Mic = seated seat badle / audience baithe. Locked = toast. */
  window._seatMenu=n;window._seatInvite=false;refreshSeatMenu();}; /* v217 locked mic par tap = chhota menu, Locked status + wajah saaf dikhe */
 window._pendingChats={};
+/* ===== v220 ANIMATED EMOJI mic effect (Koni 2026-12-23) =====
+   Google Noto Animated Emoji, CC BY 4.0 — credit Profile Options > Credits.
+   Member doosre member ke mic par emoji bheje, animation usi mic ke upar
+   badi chalti hai, ~2.8s baad fade ho kar gayab. Lottie player + JSON
+   sirf pehli zaroorat par lazy-load, JSON cache. */
+const ANIM_EMOJIS=[['joy','😂','Joy'],['rofl','🤣','Rofl'],['heart-face','🥰','Love'],['heart-eyes','😍','Heart Eyes'],
+ ['kissing-heart','😘','Kiss'],['partying-face','🥳','Party'],['angry','😠','Angry'],['cry','😢','Cry'],
+ ['loudly-crying','😭','Sob'],['beating-heart','💓','Heart'],['fire','🔥','Fire'],['clap','👏','Clap'],
+ ['wave','👋','Wave'],['thumbs-up','👍','Like'],['dancer-woman','💃','Dance'],['heart-hands','🫶','Heart Hands']];
+function animEmojiOf(s){if(!s||!String(s).startsWith('anim:'))return null;
+ return ANIM_EMOJIS.find(x=>x[0]===String(s).slice(5))||null;}
+let _lottieLibP=null;const _lottieJsonCache={};
+function loadLottieLib(){if(window.lottie)return Promise.resolve(window.lottie);
+ if(_lottieLibP)return _lottieLibP;
+ _lottieLibP=new Promise((res,rej)=>{const s=document.createElement('script');
+  s.src='/assets/vendor/lottie_light.min.js?v=220';s.async=true;
+  s.onload=()=>window.lottie?res(window.lottie):rej(new Error('lottie missing'));
+  s.onerror=()=>rej(new Error('lottie load fail'));document.head.appendChild(s);})
+  .catch(e=>{_lottieLibP=null;throw e;});
+ return _lottieLibP;}
+function showAnimEmoji(seat,m,ae){
+ seat.querySelectorAll('.seat-mic-emoji').forEach(x=>x.remove());
+ const b=document.createElement('div');b.className='seat-mic-emoji seat-anim-emoji';
+ b.innerHTML=`<span class="sme-glow"></span><span class="sme-lottie" aria-hidden="true"><span class="sme-emoji">${ae[1]}</span></span><span class="sme-from">${esc(m.name||'')}</span>`;
+ seat.appendChild(b);
+ const host=b.querySelector('.sme-lottie');let anim=null;
+ const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced){
+  const url='/assets/emoji/'+ae[0]+'.json?v=220';
+  if(!_lottieJsonCache[url])_lottieJsonCache[url]=fetch(url).then(r=>{if(!r.ok)throw new Error('emoji json');return r.json();})
+   .catch(e=>{delete _lottieJsonCache[url];throw e;});
+  Promise.all([loadLottieLib(),_lottieJsonCache[url]]).then(([lottie,data])=>{
+   if(!b.isConnected)return;
+   host.innerHTML='';
+   anim=lottie.loadAnimation({container:host,renderer:'svg',loop:true,autoplay:true,animationData:data});
+  }).catch(()=>{/* glyph fallback waisa hi dikhta rahega */});}
+ setTimeout(()=>{b.classList.add('out');
+  setTimeout(()=>{try{if(anim)anim.destroy();}catch(_){}b.remove();},450);},2800);}
 /* v80: mic seat par BIG shining emoji — pop, float, sparkles, sender pill.
    Poora room SSE chat event se dekhta hai; purani history par nahi chalta. */
 function showSeatEmoji(m){const seat=document.querySelector(`[data-seat="${m.seat}"]`);if(!seat)return;
+ const _ae=animEmojiOf(m.sticker);if(_ae)return showAnimEmoji(seat,m,_ae);
  seat.querySelectorAll('.seat-mic-emoji').forEach(x=>x.remove());
  const b=document.createElement('div');b.className='seat-mic-emoji';
  const _bg=bgSticker(m.sticker);const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker)&&!CAT_STICKERS.includes(m.sticker)&&!_bg;
@@ -2765,7 +2804,7 @@ function addChat(m){if(m.type!=='welcome'&&chatFilter==='My'&&me&&m.name!==me.na
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
  const _micE=m.micEmoji&&m.sticker;
  if(m.type==='welcome'){d.innerHTML=`<span class="chat-welcome-ic">👋</span>${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')}<span class="chat-welcome-txt"><b>Welcome ${esc((m.welcome&&m.welcome.guest)||m.name)}${m.welcome&&m.welcome.own?' to your room':' to '+esc((m.welcome&&m.welcome.host)||'')+"'s room"}!</b><small>Please respect the room and everyone here — no misbehave, no abuse. Stay together like a family ❤️</small></span>`;}
- else d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
+ else d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?(()=>{const _ae=animEmojiOf(m.sticker);return _ae?`<span class="mic-emoji-chat">${_ae[1]} ${esc(_ae[2])} → <b>${esc(m.toName||'')}</b></span>`:`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`;})():m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
  const _near=window._chatStick||chatNearBottom(c,240),_own=m.pending||(me&&m.userId===me.id);
  c.appendChild(d);while(c.children.length>60)c.firstChild.remove(); /* v168 lag: chat DOM 80->60 */
@@ -3001,7 +3040,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=219';
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=220';
  const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
@@ -3019,17 +3058,19 @@ function observeStickerTiles(panel){
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
  return room.seats.filter(x=>x.userId).map(x=>({seat:x.n,member:room.members.find(m=>m.userId===x.userId)})).filter(x=>x.member);}
-window._stickerTab='boy';
+window._stickerTab='emoji';
 window.setStickerTab=t=>{window._stickerTab=t;const p=$('room-emoji-panel');if(p){p.innerHTML=micEmojiPanelHtml();observeStickerTiles(p);}};
 function micEmojiPanelHtml(){const targets=micEmojiTargets();
  const mySeated=targets.some(t=>t.member.userId===me.id);
  if(!window._micEmojiTarget||(window._micEmojiTarget!==me.id&&!targets.some(t=>t.member.userId===window._micEmojiTarget)))
   window._micEmojiTarget=mySeated?me.id:(targets[0]?targets[0].member.userId:me.id);
  const chip=(id,label,av,seatN)=>`<button type="button" class="mic-emoji-target ${window._micEmojiTarget===id?'on':''}" onclick="pickMicEmojiTarget('${id}')">${av}<span>${esc(label)}${seatN?' • Mic '+seatN:''}</span></button>`;
- const tab=window._stickerTab||'boy';
+ const tab=window._stickerTab||'emoji';
  const bgGrid=kind=>`<div class="cat-sticker-grid bg-grid">${BG_ACTS.map(([label],i)=>{const s=(kind==='boy'?'Boy ':'Girl ')+label;return `<button type="button" class="cat-sticker-tile bg-tile" style="animation-delay:${(i%8)*0.12}s" onclick="sendMicEmoji('${s}')" title="${s}" aria-label="Send ${s} sticker"><span class="cat-sticker-art">${catStickerSvg(s,false,true)}</span><span class="cat-sticker-name">${label}</span></button>`;}).join('')}</div>`;
  const catGrid=`<div class="cat-sticker-grid">${CAT_STICKERS.map((s,i)=>`<button type="button" class="cat-sticker-tile" style="animation-delay:${(i%10)*0.14}s" onclick="sendMicEmoji('${esc(s).replace(/'/g,"\\'")}')" title="${esc(s)}" aria-label="Send ${esc(s)} sticker"><span class="cat-sticker-art">${catStickerSvg(s,false,true)}</span><span class="cat-sticker-name">${esc(s)}</span></button>`).join('')}</div>`;
+ const animGrid=`<div class="cat-sticker-grid anim-emoji-grid">${ANIM_EMOJIS.map(([id,glyph,label])=>`<button type="button" class="cat-sticker-tile anim-emoji-tile" onclick="sendMicEmoji('anim:${id}')" title="${label}" aria-label="Send ${label} animated emoji"><span class="anim-emoji-glyph">${glyph}</span><span class="cat-sticker-name">${label}</span></button>`).join('')}</div>`;
  return `<div class="sticker-tabs">
+  <button type="button" class="sticker-tab ${tab==='emoji'?'on':''}" onclick="setStickerTab('emoji')">😊 Emoji</button>
   <button type="button" class="sticker-tab ${tab==='boy'?'on':''}" onclick="setStickerTab('boy')">👦 Boy</button>
   <button type="button" class="sticker-tab ${tab==='girl'?'on':''}" onclick="setStickerTab('girl')">👧 Girl</button>
   <button type="button" class="sticker-tab ${tab==='cat'?'on':''}" onclick="setStickerTab('cat')">🐱 Cat</button>
@@ -3038,8 +3079,8 @@ function micEmojiPanelHtml(){const targets=micEmojiTargets();
   ${targets.filter(t=>t.member.userId!==me.id).map(t=>chip(t.member.userId,displayUser(t.member).name,avatarHtml(t.member,'avatar mic-emoji-av'),t.seat)).join('')}</div>
  ${!targets.length?'<p class="hint center">Pehle kisi ko mic seat par baithao — phir sticker uski seat par move karega 🎤</p>':''}
  ${!mySeated&&window._micEmojiTarget===me.id?'<p class="hint center">Aap mic seat par nahi hain — seat par baitho, ya upar se seat wala member chuno 🎤</p>':''}
- <div class="all-stickers">${tab==='boy'?'👦 Boy Stickers':tab==='girl'?'👧 Girl Stickers':'🐱 Cat Stickers'} — tap karo, mic ke beech move karega</div>
- ${tab==='cat'?catGrid:bgGrid(tab)}`;}
+ <div class="all-stickers">${tab==='emoji'?'😊 Animated Emoji':tab==='boy'?'👦 Boy Stickers':tab==='girl'?'👧 Girl Stickers':'🐱 Cat Stickers'} — tap karo, mic ke upar animation chalegi</div>
+ ${tab==='emoji'?animGrid:tab==='cat'?catGrid:bgGrid(tab)}`;}
 window.pickMicEmojiTarget=id=>{window._micEmojiTarget=id;
  const p=$('room-emoji-panel');if(p)p.innerHTML=micEmojiPanelHtml();};
 window.toggleMicEmojiPanel=(ev,presetTarget)=>{if(ev)ev.stopPropagation();
@@ -3080,7 +3121,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=219" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=220" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':th.id==='theme37'?'coins / 3 days':'coins'):'FREE'}</span>
  ${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
@@ -3121,7 +3162,7 @@ window.openMall=(tab)=>{if(tab)mallTab=tab==='Entrance'?'Car':tab;const cats=['F
    <span class="mall-name">${esc(x.name)}</span><span class="mall-price"><i>★</i> ${x.price}</span>
    <span class="mall-state">${worn?'Wearing ✓':owned?'Equip':'Buy & wear'}</span></button>`}).join('')||'<p class="mall-empty">Bag empty here</p>'}</div></div>`);};
 window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
- sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?'/'+x.img+'?v=219':'/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
+ sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?'/'+x.img+'?v=220':'/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
  <p class="price big">${coinIc()} ${x.price}${x.days?' / '+x.days+' days':''}${x.vipReq?' • VIP'+x.vipReq:x.levelReq?' • ★'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?(x.premium?'👑 Premium frame — shining ke saath profile, mic seat aur chat par DP ke gird lagega. Ek dafa kharido, hamesha tumhara.':'This frame shines around your DP on profile, mic seat and chat.'):x.cat==='Car'||x.cat==='Entrance'?'Your own name + DP with this shining effect when you join a room.':x.cat==='Chat Bubbles'?'Room chat mein aapka message aapke apne naam wale shining bubble mein dikhega.':x.cat==='Profile Effects'?'Ye effect aapki profile ke peeche lagega — sab ko dikhega.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
@@ -3985,6 +4026,12 @@ window.sendCpGift=(id,name)=>{giftTab='Recommend'; /* v169 CP gift = Pyara Song 
   <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
   <div class="grid">${list.map(g=>`<button class="item cp-gift-item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${coinIc()} ${g.price.toLocaleString()}</span></button>`).join('')}</div>`);};
 
+window.openCredits=()=>{sheet(`<h2>📜 Credits &amp; Licences</h2>
+ <p class="hint">Animated emoji by Google (Noto Emoji), CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/</p>
+ <p class="hint">Lottie player: lottie-web (Bodymovin), MIT Licence.</p>
+ <p class="hint">SVGA player: SVGAPlayer-Web, Apache Licence 2.0. Howler.js, MIT Licence.</p>
+ <p class="hint">Room entries, gifts aur frames licensed free packs se hain, sirf is app ke andar istemal ke liye.</p>
+ <p class="hint">Sahil Khan Online Club — apni awaaz, apna room 🎤</p>`);};
 window.openProfileOptions=()=>{
  const fr=frameInfo(displayUser(me));
  const row=(label,sub,fn)=>`<button class="profile-opt-row" onclick="${fn}"><span><b>${label}</b><small>${sub}</small></span><span class="vip-chev">›</span></button>`;
@@ -4010,6 +4057,7 @@ window.openProfileOptions=()=>{
  ${row('🎉 Events','Sahil Khan Celebration','openEvents()')}
  ${row('🌟 Celebrity Gift','2000 coins','makeCelebrity()')}
  ${row('🚩 Report Issue','Owner ko bhejein','reportIssue()')}
+ ${row('📜 Credits','Licences / attribution','openCredits()')}
  ${me.role==='owner'?row('👑 Owner Page','Sirf Sahil Khan ke liye','openOwner()'):''}
  ${row('🚪 Logout','Account se bahar niklein','logout()')}`);};
 async function renderProfile(){
@@ -4046,12 +4094,12 @@ async function renderProfile(){
   .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'⛺':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
- <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?'/'+_pfx.img+'?v=219':'/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
+ <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?'/'+_pfx.img+'?v=220':'/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
   ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
   <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
-   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="vip-frame-real premium-frame" aria-hidden="true"><img src="/${esc(_fr.img)}?v=219" alt="" loading="lazy" decoding="async"></span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
+   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="vip-frame-real premium-frame" aria-hidden="true"><img src="/${esc(_fr.img)}?v=220" alt="" loading="lazy" decoding="async"></span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
@@ -4140,7 +4188,7 @@ window.openCustomDp=(focus)=>{const owned=me.ownedBgs||['royal'];
   <input type="file" accept="image/*" class="file-overlay" onchange="uploadDp(this)"></label>
  ${me.customDp?`<button class="dp-remove-btn" onclick="removeDp()">Remove custom DP</button>`:''}
  <h3 class="shine">✨ Free Avatar DP — tap karke lagao</h3>
- <div class="avatar-pick-grid">${DEFAULT_AVATARS.map(a=>`<button class="avatar-pick ${me.picture===a[0]?'on':''}" onclick="setAvatarDp('${a[0]}')"><img src="${a[0]}?v=219" alt="${a[1]}" loading="lazy" decoding="async"><small>${a[1]}</small></button>`).join('')}</div>
+ <div class="avatar-pick-grid">${DEFAULT_AVATARS.map(a=>`<button class="avatar-pick ${me.picture===a[0]?'on':''}" onclick="setAvatarDp('${a[0]}')"><img src="${a[0]}?v=220" alt="${a[1]}" loading="lazy" decoding="async"><small>${a[1]}</small></button>`).join('')}</div>
  <h3 class="shine" ${focus==='bg'?'id="dp-bg-head"':''}>✨ Shining Background — purchase & wear</h3>
  <p class="hint">${coinIc()} ${coins()} coins • tap a background to buy / wear it on your profile.</p>
  <div class="dp-bg-grid">${PROFILE_BGS.map(b=>{const has=owned.includes(b[0])||b[2]===0,on=(me.profileBg||'royal')===b[0];
