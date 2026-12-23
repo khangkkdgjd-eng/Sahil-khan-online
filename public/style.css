@@ -6742,3 +6742,17 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  object-fit:contain!important;object-position:center!important}
 @media(prefers-reduced-motion:reduce){
  .vip-frame-real>img,.svga-frame-thumb{animation:none!important}}
+
+/* ===== v239 FRAME CANVAS PX-FIT CENTRE (Koni 16:21 PKT) =====
+   Player har frame inline matrix transform likhta hai; purani
+   width/height:100% + object-fit:contain canvas par WebView mein
+   centre bigaadti thi (non-square frame square box mein phansa).
+   Ab canvas box JS px-fit se bilkul centre set hota hai; CSS sirf
+   itna pakka kare: transform none, object-fit fill (box == art
+   rect, letterbox ka sawal hi nahi), koi inset zabardasti nahi. */
+.svga-frame-host canvas,.svga-frame-host canvas.svga-frame-canvas{
+ position:absolute!important;right:auto!important;bottom:auto!important;
+ margin:0!important;display:block!important;
+ object-fit:fill!important;object-position:center!important;
+ transform:none!important;-webkit-transform:none!important;
+ transform-origin:50% 50%!important;animation:none!important}
