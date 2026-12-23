@@ -6371,20 +6371,20 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .svga-frame-wrap{overflow:visible}
 .svga-frame-wrap .svga-frame-thumb{width:100%;height:100%;display:block;object-fit:contain;transition:opacity .35s}
 .svga-frame-host{position:absolute;inset:0;display:block;pointer-events:none}
-.svga-frame-host canvas{width:100%!important;height:100%!important;display:block}
+.svga-frame-host canvas{display:block} /* v222 player transform khud scale/centre karta hai, CSS size zabardasti nahi */
 .vip-frame-real.premium-frame.pf-12{width:152%;height:152%}
 .room-stage .seat.taken .seat-av .vip-frame-real.premium-frame.pf-12{width:158%;height:158%}
 .chat-av .vip-frame-real.premium-frame.pf-12,.mini-av .vip-frame-real.premium-frame.pf-12{width:148%;height:148%}
 .royal-dp .vip-frame-real.premium-frame.pf-12{width:calc((100% - 16px)*1.52);height:calc((100% - 16px)*1.52)}
 .fx-svga-stage{background:radial-gradient(circle at 50% 42%,#2a0a4a,#0b0218 75%)}
-.fx-svga-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}
-.svga-fx-host{position:absolute;inset:0}
-.svga-fx-host canvas{width:100%!important;height:100%!important;display:block}
+.fx-svga-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:opacity .35s} /* v222 full screen */
+.svga-fx-host{position:absolute;inset:0;overflow:hidden}
+.svga-fx-host canvas{display:block} /* v222 canvas CSS size force = kati hui animation thi, ab player AspectFill centre full screen */
 @media(prefers-reduced-motion:reduce){.fx-svga-thumb,.svga-frame-wrap .svga-frame-thumb{transition:none}}
 
 /* ===== v219 VoltKit real SVGA/static items ===== */
 .fx-static-stage{background:radial-gradient(circle at 50% 42%,#2a0a4a,#0b0218 75%)}
-.fx-static-img{position:absolute;left:50%;top:42%;width:min(72vw,340px);height:min(72vw,340px);object-fit:contain;transform:translate(-50%,-50%);animation:fxStaticPop 2.6s ease both;filter:drop-shadow(0 10px 28px rgba(0,0,0,.55))}
+.fx-static-img{position:absolute;left:50%;top:44%;width:min(96vw,520px);height:min(78dvh,640px);object-fit:contain;transform:translate(-50%,-50%);animation:fxStaticPop 2.6s ease both;filter:drop-shadow(0 10px 28px rgba(0,0,0,.55))}
 @keyframes fxStaticPop{0%{transform:translate(-50%,-50%) scale(.55);opacity:0}18%{transform:translate(-50%,-50%) scale(1.06);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-54%) scale(1.02);opacity:0}}
 .avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 14px}
 .avatar-pick{border:1.5px solid rgba(255,215,0,.35);background:rgba(255,255,255,.06);border-radius:16px;padding:7px 4px;color:inherit;cursor:pointer}
