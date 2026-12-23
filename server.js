@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=219; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=220; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -553,6 +553,10 @@ const BG_ACTS=['Dance','Laugh','Kiss','Clap','Wave','Sing','Like','Heart','Surpr
 const BG_STICKERS=[...BG_ACTS.map(x=>'Boy '+x),...BG_ACTS.map(x=>'Girl '+x)];
 const STICKERS=[...BG_STICKERS,'Welcome','Half for you','Too hot','Panic','Break the phone','Hammer','Goodbye','Celebrate','No','Victory','Red Card','Come on','Laugh','Startle','Funny Face','Shy','Masked Man','Press light','Shaking','Cheering','Good night','I don\'t know','BiuBiu','Disco','Sing songs','Guitar','Bass','Fitness','Oud','Tambourine','Hug','Burger','Sway','Drink','Run','Ouch!','Be touched','Like','High-five','Cool','Got you','Clap','Angry','Dance','Shisha','RightKiss','LeftKiss','LaughCry','Trick','Speechless','Heart','Ignore','Dizzy'];
 const STICKER_ALIAS={'Half for You':'Half for you','Too Hot':'Too hot','Break':'Break the phone','Come On':'Come on','Ouch':'Ouch!','Be Touched':'Be touched','Got You':'Got you','Right Kiss':'RightKiss','Left Kiss':'LeftKiss','Laugh Cry':'LaughCry','Let Down':'Ignore','Yeah':'Victory','Sob':'LaughCry','Whimper':'Shy'};
+/* v220 Animated Emoji mic effect — Google Noto Animated Emoji (CC BY 4.0),
+   Lottie JSON public/assets/emoji/<id>.json, credit app Credits screen mein.
+   Client 'anim:<id>' bhejta hai, target mic ke upar animation chalti hai. */
+const ANIM_EMOJIS=['joy','rofl','heart-face','heart-eyes','kissing-heart','partying-face','angry','cry','loudly-crying','beating-heart','fire','clap','wave','thumbs-up','dancer-woman','heart-hands'];
 const ROOM_TYPES={room:10,chat:8,youtube:8,meeting:4,couple:2,family:8,sweet:10,party:15,singing:10,poetry:10,video:8,game:10,big:20};
 /* One simple room: mode is changed later inside Room Settings, not at creation. */
 const ROOM_MODES={room:10,family:8,sweet:10,couple:2,youtube:8,chat:8,meeting:4};
@@ -1801,11 +1805,15 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     let target=null,targetSeat=null;
     if(isSticker){
      if(!stickerVal)return send(res,400,{error:'Empty'});
+     const animEmoji=stickerVal.startsWith('anim:')?stickerVal.slice(5):null;
+     if(animEmoji&&!ANIM_EMOJIS.includes(animEmoji))return send(res,400,{error:'Unknown emoji'});
+     if(animEmoji&&!micEmoji)return send(res,400,{error:'Emoji mic seat par bhejein 🎤'});
      const isEmoji=/^\p{Extended_Pictographic}/u.test(stickerVal);
-     if(!isEmoji&&!STICKERS.includes(stickerVal))return send(res,400,{error:'Unknown sticker'});
+     if(!animEmoji&&!isEmoji&&!STICKERS.includes(stickerVal))return send(res,400,{error:'Unknown sticker'});
      if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Join the room first'});
      const last=lastMicEmojiAt.get(u.id)||0;
-     if(now()-last<900)return send(res,429,{error:'Ek pal rukein — sticker ja raha hai 🐱'});
+     /* v220 spam guard: animated emoji ek waqt ek, 2.5s cooldown; sticker 0.9s */
+     if(now()-last<(animEmoji?2500:900))return send(res,429,{error:'Ek pal rukein — emoji ja raha hai 😊'});
      const toId=clean(b.toUserId,40)||u.id;
      target=db.users.find(x=>x.id===toId);
      if(!target||!room.members.some(m=>m.userId===target.id))
