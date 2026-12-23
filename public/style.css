@@ -5632,3 +5632,113 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  .room-stage .chat-room .seats[data-seat-count="8"] .seat .seat-av,
  .room-stage .family-room .seats[data-seat-count="8"] .seat .seat-av{
   width:37px;height:37px}}
+
+/* ===== v204 Koni: mic seat colours purane ache nahi lage — 5 seats
+   chamakdar CONTRAST colours (zyada chamak nahi, saaf contrast taake
+   ache lagein), pyari si halki movement. Purane dull colours hata
+   diye — ye block unhein override karta hai, room seat + preview
+   dono par. DP/naam saaf: naam ke peeche halki dark pill.
+   Sirf transform/filter — lag nahi. ===== */
+/* Royal Red: chamakdar laal upar, gehra maroon neeche, golden kinara */
+.room-stage .seats .seat,.room-stage .seats .seat.locked-seat,
+.room-stage .seats .seat.taken,.seat-preview{
+ background:
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 46%,transparent 62%),
+  radial-gradient(ellipse 74% 46% at 50% 26%,rgba(255,214,190,.55),transparent 68%),
+  linear-gradient(180deg,#ff4d5e 0%,#e0112b 38%,#9e0b26 72%,#5c0618 100%)!important;
+ border:1.5px solid rgba(255,205,90,.85)!important;
+ box-shadow:inset 0 3px 6px rgba(255,255,255,.55),inset 0 -14px 17px rgba(60,0,12,.55),
+  inset 9px 0 12px rgba(60,0,12,.32),inset -9px 0 12px rgba(60,0,12,.32),
+  0 8px 16px rgba(0,0,0,.45),0 0 15px rgba(255,45,75,.38)!important}
+.room-stage .seat:before,.room-stage .seat:after,
+.seat-preview:before,.seat-preview:after{
+ background:linear-gradient(180deg,#ff7a6b,#c40f2e 55%,#5c0618)!important;
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 4px 8px rgba(0,0,0,.45)}
+/* Golden Throne: chamakdar sunehra + gehra brown contrast */
+.room-stage .seats .seat.seat-style-golden,.seat-preview.seat-style-golden{
+ background:
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.4) 46%,transparent 62%),
+  radial-gradient(ellipse 74% 46% at 50% 26%,rgba(255,248,205,.7),transparent 68%),
+  linear-gradient(180deg,#ffd94d 0%,#f5a623 38%,#b96a00 72%,#6b3a00 100%)!important;
+ border-color:rgba(255,240,170,.95)!important;
+ box-shadow:inset 0 3px 6px rgba(255,255,255,.65),inset 0 -14px 17px rgba(90,45,0,.55),
+  inset 9px 0 12px rgba(90,45,0,.32),inset -9px 0 12px rgba(90,45,0,.32),
+  0 8px 16px rgba(0,0,0,.45),0 0 16px rgba(255,180,30,.45)!important}
+.room-stage .seat.seat-style-golden:before,.room-stage .seat.seat-style-golden:after,
+.seat-preview.seat-style-golden:before,.seat-preview.seat-style-golden:after{
+ background:linear-gradient(180deg,#ffe27a,#d98a06 55%,#6b3a00)!important}
+/* Emerald Velvet: chamakdar sabz + gehra green contrast */
+.room-stage .seats .seat.seat-style-emerald,.seat-preview.seat-style-emerald{
+ background:
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 46%,transparent 62%),
+  radial-gradient(ellipse 74% 46% at 50% 26%,rgba(200,255,225,.55),transparent 68%),
+  linear-gradient(180deg,#22d98a 0%,#07a866 38%,#046c46 72%,#023d28 100%)!important;
+ border-color:rgba(140,255,205,.85)!important;
+ box-shadow:inset 0 3px 6px rgba(255,255,255,.5),inset 0 -14px 17px rgba(0,45,28,.55),
+  inset 9px 0 12px rgba(0,45,28,.32),inset -9px 0 12px rgba(0,45,28,.32),
+  0 8px 16px rgba(0,0,0,.45),0 0 15px rgba(20,220,150,.4)!important}
+.room-stage .seat.seat-style-emerald:before,.room-stage .seat.seat-style-emerald:after,
+.seat-preview.seat-style-emerald:before,.seat-preview.seat-style-emerald:after{
+ background:linear-gradient(180deg,#4fe8a8,#078a56 55%,#023d28)!important}
+/* Sapphire Crystal: chamakdar neela + gehra navy contrast, cyan kinara */
+.room-stage .seats .seat.seat-style-sapphire,.seat-preview.seat-style-sapphire{
+ background:
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 46%,transparent 62%),
+  radial-gradient(ellipse 74% 46% at 50% 26%,rgba(205,235,255,.6),transparent 68%),
+  linear-gradient(180deg,#3db2ff 0%,#1473e6 38%,#0a47a8 72%,#05245e 100%)!important;
+ border-color:rgba(130,225,255,.9)!important;
+ box-shadow:inset 0 3px 6px rgba(255,255,255,.55),inset 0 -14px 17px rgba(2,25,70,.55),
+  inset 9px 0 12px rgba(2,25,70,.32),inset -9px 0 12px rgba(2,25,70,.32),
+  0 8px 16px rgba(0,0,0,.45),0 0 16px rgba(50,160,255,.45)!important}
+.room-stage .seat.seat-style-sapphire:before,.room-stage .seat.seat-style-sapphire:after,
+.seat-preview.seat-style-sapphire:before,.seat-preview.seat-style-sapphire:after{
+ background:linear-gradient(180deg,#6fd0ff,#1268d8 55%,#05245e)!important}
+/* Rose Pearl: chamakdar gulabi/magenta + gehra plum contrast */
+.room-stage .seats .seat.seat-style-rose,.seat-preview.seat-style-rose{
+ background:
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.38) 46%,transparent 62%),
+  radial-gradient(ellipse 74% 46% at 50% 26%,rgba(255,232,246,.65),transparent 68%),
+  linear-gradient(180deg,#ff7ac0 0%,#f22d92 38%,#b80f68 72%,#66063c 100%)!important;
+ border-color:rgba(255,190,230,.9)!important;
+ box-shadow:inset 0 3px 6px rgba(255,255,255,.6),inset 0 -14px 17px rgba(80,2,45,.5),
+  inset 9px 0 12px rgba(80,2,45,.3),inset -9px 0 12px rgba(80,2,45,.3),
+  0 8px 16px rgba(0,0,0,.45),0 0 16px rgba(255,60,160,.42)!important}
+.room-stage .seat.seat-style-rose:before,.room-stage .seat.seat-style-rose:after,
+.seat-preview.seat-style-rose:before,.seat-preview.seat-style-rose:after{
+ background:linear-gradient(180deg,#ffa3d6,#e81b88 55%,#66063c)!important}
+/* Naam chamakdar seat par bhi saaf: halki dark pill + safed bold */
+.room-stage .seat .seat-name,.seat-preview .seat-name{
+ color:#fff!important;padding:1px 7px;border-radius:999px;
+ background:rgba(0,0,0,.38);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.room-stage .seat .seat-ic{color:#fff;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+/* Pyari movement: halka float + chamak saans, staggered (ek saath nahi) */
+@keyframes seatPyari{0%,100%{transform:translateY(0);filter:brightness(1) saturate(1.08)}
+ 50%{transform:translateY(-2.5px);filter:brightness(1.07) saturate(1.14)}}
+@keyframes seatGolden{0%,100%{transform:translateY(0);filter:brightness(1) saturate(1.1)}
+ 50%{transform:translateY(-2px);filter:brightness(1.1) saturate(1.16)}}
+@keyframes seatEmerald{0%,100%{transform:rotate(-.7deg);filter:brightness(1) saturate(1.1)}
+ 50%{transform:rotate(.7deg) translateY(-1.5px);filter:brightness(1.08) saturate(1.16)}}
+@keyframes seatSapphire{0%,100%{transform:translateY(0) scale(1);filter:brightness(1) saturate(1.1)}
+ 50%{transform:translateY(-2.5px) scale(1.015);filter:brightness(1.1) saturate(1.16)}}
+@keyframes seatRose{0%,100%{transform:translateY(0) rotate(0);filter:brightness(1) saturate(1.1)}
+ 30%{transform:translateY(-2px) rotate(-.6deg);filter:brightness(1.08) saturate(1.16)}
+ 65%{transform:translateY(-1px) rotate(.6deg);filter:brightness(1.05) saturate(1.13)}}
+@media(prefers-reduced-motion:reduce){
+ .room-stage .seats .seat,.seat-preview{animation:none!important;filter:none!important}}
+
+/* ===== v204 Welcome notification card (server chat ke andar):
+   room enter par poora welcome — respect room, misbehave nahi,
+   family ki tarah raho. Golden shining, saaf parha jaye. ===== */
+.chat-msg.chat-welcome{display:flex;align-items:center;gap:8px;
+ margin:6px 2px;padding:9px 11px;border-radius:15px;
+ background:linear-gradient(120deg,rgba(255,205,80,.28),rgba(255,90,120,.22) 55%,rgba(120,70,255,.24));
+ border:1px solid rgba(255,215,110,.65);
+ box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 1px 4px rgba(255,255,255,.35)}
+.chat-welcome-ic{font-size:21px;flex:none;animation:seatPyari 2.6s ease-in-out infinite}
+.chat-welcome .chat-av{flex:none}
+.chat-welcome-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.chat-welcome-txt b{color:#ffe9a8;font-size:13.5px;line-height:1.25;
+ text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.chat-welcome-txt small{color:#fff;font-size:12px;line-height:1.35;
+ text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@media(prefers-reduced-motion:reduce){.chat-welcome-ic{animation:none!important}}

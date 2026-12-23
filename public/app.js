@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=203;
+const BUILD_VERSION=204;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -478,7 +478,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=203" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=204" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -545,7 +545,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=203';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=204';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -554,7 +554,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=203" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=204" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -804,7 +804,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=203',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=204',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -876,7 +876,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=203" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=204" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -889,7 +889,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=203&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=204&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -983,11 +983,11 @@ window.kickMember=async(userId)=>{if(myRoomRank()<2)return toast('Kick sirf Owne
    ki pasand wali taake room ek jaisa pyara lage. Royal free hai, premium 4 seats LOCKED hain — coins se unlock,
    Owner ke liye bilkul free (Koni 2026-12-23). */
 const SEAT_STYLES_UI=[
- ['royal','❤️ Royal Red','YouTube wali laal cinema kursi — FREE',0],
- ['golden','👑 Golden Throne','Sunehri kursi, dheere shine',10000],
- ['emerald','💚 Emerald Velvet','Sabz makhmal, naram jhoolna',6000],
- ['sapphire','💙 Sapphire Crystal','Neeli crystal, halki chamak',8000],
- ['rose','🌸 Rose Pearl','Gulabi moti, pyari si harkat',6000]];
+ ['royal','❤️ Royal Red','Chamakdar laal + golden kinara — FREE',0],
+ ['golden','👑 Golden Throne','Chamakdar sunehra contrast shine',10000],
+ ['emerald','💚 Emerald Velvet','Chamakdar sabz contrast, naram jhoolna',6000],
+ ['sapphire','💙 Sapphire Crystal','Chamakdar neela crystal contrast',8000],
+ ['rose','🌸 Rose Pearl','Chamakdar gulabi contrast, pyari harkat',6000]];
 /* v203 Koni correction: paanch pyari seats nahi — YouTube wali
    Royal Red seat sab rooms mein default FREE, uske ilawa 4 premium
    look/movement seats LOCKED — coins se unlock, Owner ke liye
@@ -999,7 +999,7 @@ function seatStyleOwned(k){if(k==='royal'||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('seat-'+k)||(me.seatStylesOwned||[]).includes(k);}
 function seatStyleKey(k){return SEAT_STYLES_UI.some(x=>x[0]===k)?k:'royal';}
 window.openSeatStyles=()=>{if(!me)return;const cur=seatStyleKey(me.seatStyle);
- sheet(`<div class="opt-head"><span class="opt-head-logo">🪑</span><div><h2>Seat Style</h2><p>YouTube wali Royal Red seat FREE + 4 premium look seats 🔒 coins se unlock</p></div></div>
+ sheet(`<div class="opt-head"><span class="opt-head-logo">🪑</span><div><h2>Seat Style</h2><p>5 chamakdar contrast seats — Royal Red FREE + 4 premium 🔒 coins se unlock</p></div></div>
  <div class="seat-style-grid">${SEAT_STYLES_UI.map(([k,label,sub])=>{const own=seatStyleOwned(k),price=seatStylePrice(k);
   return `<button class="seat-style-card ${cur===k?'on':''} ${own?'':'locked'}" onclick="setSeatStyle('${k}')" aria-label="${label}">
   <span class="seat seat-style-${k} seat-preview">${own?'':'<span class="seat-lock-badge">🔒</span>'}<span class="face">${avatarHtml(me,'avatar seat-av')}</span><span class="seat-name">${esc(displayUser(me).name)}</span></span>
@@ -1537,6 +1537,7 @@ function connectRoomEvents(id){
   _ev.addEventListener('voice',e=>{_touch();try{queueRelayVoice(JSON.parse(e.data));}catch(_){}});
  _ev.addEventListener('room',e=>{_touch();const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  _ev.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
+ _ev.addEventListener('welcome',e=>{_touch();try{const d=JSON.parse(e.data);if(me&&d.userId!==me.id&&view==='room')toast('👋 Welcome '+(d.welcome&&d.welcome.guest||d.name)+' to '+((d.welcome&&d.welcome.host)||'the room')+"'s room — respect the room, family ki tarah raho ❤️");}catch(_){}}); /* v204 welcome notification online sab ko */
  _ev.addEventListener('clearchat',e=>{_touch();const c=$('chat');if(c)c.innerHTML='';window._lastChatAt=Date.now();}); /* v183 brush clear sab ki screen se */
  _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
@@ -1687,7 +1688,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
     <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
-  ${room.type==='youtube'?`<div class="yt-welcome">Welcome to Sahil Khan: please respect each other, no vulgar words, no politics, no religion, no violence and no sexual topic.</div><div class="yt-notice-row"><button class="yt-notice" onclick="editNotice()" title="Room notice">Notice: <span>${esc(room.notice||'Welcome')}</span></button><button class="yt-mode-btn" onclick="openRoomModes()" title="Room Mode — YouTube band karke Chat / Family room lao" aria-label="Room Mode">🔄 Room Mode</button></div>`:''}
+  ${room.type==='youtube'?`<div class="yt-welcome">Welcome to Sahil Khan: please respect the room and each other — no misbehave, no vulgar words. Stay together like a family ❤️</div><div class="yt-notice-row"><button class="yt-notice" onclick="editNotice()" title="Room notice">Notice: <span>${esc(room.notice||'Welcome')}</span></button><button class="yt-mode-btn" onclick="openRoomModes()" title="Room Mode — YouTube band karke Chat / Family room lao" aria-label="Room Mode">🔄 Room Mode</button></div>`:''}
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}</button>`).join('')}</div>
   <div id="chat" class="chat" onscroll="_chatOnScroll(this)">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
   <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><button class="chat-brush" onclick="clearRoomChat()" title="Chat clear" aria-label="Chat clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5l6 6-7.2 7.2a2.1 2.1 0 0 1-3 0l-3-3a2.1 2.1 0 0 1 0-3z"/><path d="M7.3 13.7L3 21l7.3-4.3"/></svg></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="chatFocusScroll()" oninput="chatTypingScroll()" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
@@ -2565,17 +2566,18 @@ function dmPillPaint(){const b=$('dm-new-pill');if(!b)return;
  b.hidden=!window._dmPillN;
  b.textContent='⬇ '+(window._dmPillN>1?window._dmPillN+' new messages':'New message');}
 window.dmPillTap=()=>{window._dmPillN=0;dmPillPaint();chatScrollBottom($('dm-messages'),true);};
-function addChat(m){if(chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
+function addChat(m){if(m.type!=='welcome'&&chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
  if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
  const key=m.cid||m.id;
  if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();
   if((me&&m.userId===me.id)||window._chatStick){window._chatStick=true;window._chatPillN=0;chatPillPaint();chatScrollBottom(c,false);}
   return;}}
- const d=document.createElement('div');d.className='chat-msg'+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;if(m.id)d.dataset.cid=m.id;
+ const d=document.createElement('div');d.className='chat-msg'+(m.type==='welcome'?' chat-welcome':'')+(m.pending?' chat-pending':'');if(key)d.dataset.cid=key;if(m.id)d.dataset.cid=m.id;
  const txt=String(m.text||'').replace(/^🐱\s*/,'');
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
  const _micE=m.micEmoji&&m.sticker;
- d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
+ if(m.type==='welcome'){d.innerHTML=`<span class="chat-welcome-ic">👋</span>${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')}<span class="chat-welcome-txt"><b>Welcome ${esc((m.welcome&&m.welcome.guest)||m.name)}${m.welcome&&m.welcome.own?' to your room':' to '+esc((m.welcome&&m.welcome.host)||'')+"'s room"}!</b><small>Please respect the room and everyone here — no misbehave, no abuse. Stay together like a family ❤️</small></span>`;}
+ else d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`:m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
  const _near=window._chatStick||chatNearBottom(c,240),_own=m.pending||(me&&m.userId===me.id);
  c.appendChild(d);while(c.children.length>60)c.firstChild.remove(); /* v168 lag: chat DOM 80->60 */
@@ -2811,7 +2813,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=203';
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=204';
  const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
