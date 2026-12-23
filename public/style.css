@@ -6094,3 +6094,61 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .seat.taken .seat-mic-ic.owner-muted{background:radial-gradient(circle at 35% 28%,#f87171,#7f1d1d 78%)!important;border-color:#fecaca!important}
 .tb-mic.muted{background:radial-gradient(circle at 35% 28%,#fca5a5,#dc2626 72%)!important;border-color:#fee2e2!important;color:#fff!important}
 .tb-mic.owner-muted{background:radial-gradient(circle at 35% 28%,#f87171,#7f1d1d 78%)!important}
+
+/* ===== v213 Koni: ek hi room mein TEENO games + Fruit Greedy
+   lag khatam, smooth + real look =====
+   Sheet ke andar chhote premium tabs: Room back + Greedy /
+   Supercar / Football — ek-ek karke wahi room mein khelo,
+   seat/voice nahi chhutega. */
+.room-game-tabs{display:flex;gap:4px;width:100%;align-items:stretch}
+.room-game-tabs button{border:1.5px solid rgba(253,230,138,.75);cursor:pointer;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ font-weight:1000;line-height:1.1;white-space:nowrap;border-radius:999px;
+ padding:6px 2px;font-size:10.5px;color:#fde68a;
+ background:linear-gradient(180deg,rgba(88,28,135,.92),rgba(46,16,101,.95));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 8px rgba(0,0,0,.4)}
+.room-game-tabs .rgt-back{flex:0 0 58px;color:#4a1d00;
+ background:linear-gradient(180deg,#fff3c4,#facc15 55%,#d97706)}
+.room-game-tabs .rgt{flex:1 1 0;min-width:0}
+.room-game-tabs .rgt.on{color:#4a1d00;border-color:#fff7ed;
+ background:linear-gradient(180deg,#fffbe6,#facc15 48%,#d97706);
+ box-shadow:0 0 14px rgba(250,204,21,.75),inset 0 1px 0 #fff}
+.room-game-tabs button:active{transform:scale(.96)}
+@media(max-width:340px){.room-game-tabs button{font-size:9.5px;padding:6px 1px}
+ .room-game-tabs .rgt-back{flex-basis:52px}}
+
+/* Fruit Greedy REAL look + smooth: pehle har tile par shine
+   animation, fruit float animation aur drop-shadow filter
+   chal raha tha — 16 tile ek saath repaint = lag/jhatka.
+   Ab sab static glossy hai: jewel rang, upar ki roshni,
+   fruit ke neeche naram saaya (gradient, filter nahi).
+   Light sirf transform + ring opacity se chalti hai. */
+.greedy-grid{background:radial-gradient(circle at 50% 40%,#4c1d95,#2e1065 58%,#1b0640 100%);
+ box-shadow:inset 0 0 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(245,197,66,.35)}
+.greedy-grid .tile{transition:transform .12s ease-out;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -8px 12px rgba(0,0,0,.45)}
+.greedy-grid .tile:before{animation:none;transform:none;opacity:1;
+ background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 42%,transparent 62%)}
+.greedy-grid .tile:after{content:"";position:absolute;inset:0;border-radius:inherit;
+ pointer-events:none;opacity:0;transition:opacity .12s ease-out;z-index:2;
+ box-shadow:inset 0 0 0 2.5px #fff7ed,inset 0 0 16px rgba(255,215,0,.9),0 0 16px 3px rgba(255,215,0,.75)}
+.greedy-grid .tile-apple{background:radial-gradient(circle at 50% 24%,#fda4af,#be123c 58%,#4c0519 108%)}
+.greedy-grid .tile-lemon{background:radial-gradient(circle at 50% 24%,#fef08a,#d97706 60%,#451a03 108%)}
+.greedy-grid .tile-banana{background:radial-gradient(circle at 50% 24%,#fde68a,#a16207 58%,#365314 110%)}
+.greedy-grid .tile-watermelon{background:radial-gradient(circle at 50% 24%,#fda4af,#15803d 72%,#052e16 110%)}
+.greedy-grid .tile-bar{background:radial-gradient(circle at 50% 20%,#fbbf24,#92400e 55%,#1c0a00 108%)}
+.greedy-grid .tile-lucky{background:radial-gradient(circle at 50% 24%,#fff7cc,#f59e0b 58%,#7c2d12 108%)}
+.greedy-grid .tile .fruit3d{width:100%;height:100%;animation:none!important;filter:none!important}
+.greedy-grid .tile .fruit3d:before{content:"";position:absolute;left:14%;right:14%;bottom:5%;
+ height:14%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%)}
+.greedy-grid .tile .fruit3d img{filter:none!important;transform:scale(1.05)}
+.greedy-grid .tile.lit{transform:scale(1.045);z-index:3;
+ background:radial-gradient(circle at 50% 28%,#fffbe6,#facc15 58%,#b45309 112%)}
+.greedy-grid .tile.lit:after{opacity:1}
+.greedy-grid .tile.lit .fruit3d{animation:none!important;filter:none!important}
+.greedy-center{animation:none!important;
+ box-shadow:inset 0 0 30px rgba(255,215,0,.3),0 0 14px rgba(255,190,0,.35)}
+@media(prefers-reduced-motion:reduce){
+ .greedy-grid .tile,.greedy-grid .tile:after{transition:none}}
