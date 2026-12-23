@@ -5742,3 +5742,104 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .chat-welcome-txt small{color:#fff;font-size:12px;line-height:1.35;
  text-shadow:0 1px 3px rgba(0,0,0,.6)}
 @media(prefers-reduced-motion:reduce){.chat-welcome-ic{animation:none!important}}
+
+/* ===== v205 Koni: seat size BAHUT bada kar diya tha, is type ki
+   seats nahi chahiye — seat CHHOTI karo, ROMANTIC type seat:
+   shining kare, ID baithe to complete flower is side us side
+   (dono taraf phool), pyari si movement. Cinema kursi/armrest
+   look hata — ab gulab-pankhudi (petal) arch seat, dono kinaron
+   par chamakta phool jo halka jhoolta hai, beech mein ID/DP. ===== */
+.room-stage .seats .seat,.room-stage .seats .seat.locked-seat,
+.room-stage .seats .seat.taken,.seat-preview{
+ min-height:60px!important;padding:5px 7px 3px!important;
+ border-radius:50% 50% 16px 16px/34% 34% 16px 16px!important}
+.room-stage .seats .seat .face,.room-stage .seats .seat.taken .face,
+.room-stage .seats .seat .seat-av,.room-stage .seats .seat.taken .seat-av{
+ width:38px!important;height:38px!important}
+.room-stage .seat .seat-ic{width:21px;height:21px}
+.room-stage .seat .seat-name,.seat-preview .seat-name{font-size:10.5px;padding:0 6px}
+.room-stage .seats.seats-d1 .seat,.room-stage .seats.seats-d2 .seat{min-height:54px!important}
+.room-stage .seats.seats-d3 .seat{min-height:47px!important}
+.room-stage .seats.seats-d2 .seat .face,.room-stage .seats.seats-d2 .seat-av{width:33px!important;height:33px!important}
+.room-stage .seats.seats-d3 .seat .face,.room-stage .seats.seats-d3 .seat-av{width:29px!important;height:29px!important}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat,
+.room-stage .family-room .seats[data-seat-count="8"] .seat{min-height:56px!important}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat .face,
+.room-stage .family-room .seats[data-seat-count="8"] .seat .face,
+.room-stage .chat-room .seats[data-seat-count="8"] .seat .seat-av,
+.room-stage .family-room .seats[data-seat-count="8"] .seat .seat-av{width:36px!important;height:36px!important}
+.seat-preview{width:72px!important}
+.seat-preview .face,.seat-preview .seat-av{width:36px!important;height:36px!important}
+/* Dono side complete PHOOL: 5 pankhudi + sunehra beech, chamak ke
+   saath halka jhoolna — armrest ki jagah ab phool hai */
+.room-stage .seat:before,.room-stage .seat:after,
+.seat-preview:before,.seat-preview:after{
+ content:"";position:absolute;bottom:13px;width:21px;height:21px;z-index:2;
+ border-radius:50%;pointer-events:none;
+ background:
+  radial-gradient(circle at 50% 50%,#ffe98a 0 22%,#ffb703 30%,transparent 34%),
+  radial-gradient(circle at 50% 12%,#fff0f6 0 26%,#ff8fb8 42%,transparent 52%),
+  radial-gradient(circle at 88% 38%,#fff0f6 0 26%,#ff6fa5 42%,transparent 52%),
+  radial-gradient(circle at 76% 84%,#fff0f6 0 26%,#ff8fb8 42%,transparent 52%),
+  radial-gradient(circle at 24% 84%,#fff0f6 0 26%,#ff6fa5 42%,transparent 52%),
+  radial-gradient(circle at 12% 38%,#fff0f6 0 26%,#ff8fb8 42%,transparent 52%)!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 9px rgba(255,140,190,.65)!important;
+ animation:seatFlower 3.2s ease-in-out infinite}
+.room-stage .seat:before,.seat-preview:before{left:-5px}
+.room-stage .seat:after,.seat-preview:after{right:-5px;animation-delay:1.6s}
+@keyframes seatFlower{0%,100%{transform:rotate(-9deg) scale(1);filter:brightness(1)}
+ 50%{transform:rotate(9deg) scale(1.13);filter:brightness(1.16)}}
+/* Har style ka phool usi rang ka — romantic shining complete */
+.room-stage .seat.seat-style-golden:before,.room-stage .seat.seat-style-golden:after,
+.seat-preview.seat-style-golden:before,.seat-preview.seat-style-golden:after{
+ background:
+  radial-gradient(circle at 50% 50%,#fff6c9 0 22%,#ffcf3d 30%,transparent 34%),
+  radial-gradient(circle at 50% 12%,#fffbe8 0 26%,#ffd94d 42%,transparent 52%),
+  radial-gradient(circle at 88% 38%,#fffbe8 0 26%,#ffb703 42%,transparent 52%),
+  radial-gradient(circle at 76% 84%,#fffbe8 0 26%,#ffd94d 42%,transparent 52%),
+  radial-gradient(circle at 24% 84%,#fffbe8 0 26%,#ffb703 42%,transparent 52%),
+  radial-gradient(circle at 12% 38%,#fffbe8 0 26%,#ffd94d 42%,transparent 52%)!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 10px rgba(255,200,60,.75)!important}
+.room-stage .seat.seat-style-emerald:before,.room-stage .seat.seat-style-emerald:after,
+.seat-preview.seat-style-emerald:before,.seat-preview.seat-style-emerald:after{
+ background:
+  radial-gradient(circle at 50% 50%,#fff6c9 0 22%,#ffd166 30%,transparent 34%),
+  radial-gradient(circle at 50% 12%,#eafff3 0 26%,#5eead4 42%,transparent 52%),
+  radial-gradient(circle at 88% 38%,#eafff3 0 26%,#2dd4a8 42%,transparent 52%),
+  radial-gradient(circle at 76% 84%,#eafff3 0 26%,#5eead4 42%,transparent 52%),
+  radial-gradient(circle at 24% 84%,#eafff3 0 26%,#2dd4a8 42%,transparent 52%),
+  radial-gradient(circle at 12% 38%,#eafff3 0 26%,#5eead4 42%,transparent 52%)!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 10px rgba(60,230,180,.7)!important}
+.room-stage .seat.seat-style-sapphire:before,.room-stage .seat.seat-style-sapphire:after,
+.seat-preview.seat-style-sapphire:before,.seat-preview.seat-style-sapphire:after{
+ background:
+  radial-gradient(circle at 50% 50%,#fff6c9 0 22%,#ffd166 30%,transparent 34%),
+  radial-gradient(circle at 50% 12%,#eef7ff 0 26%,#93c5fd 42%,transparent 52%),
+  radial-gradient(circle at 88% 38%,#eef7ff 0 26%,#60a5fa 42%,transparent 52%),
+  radial-gradient(circle at 76% 84%,#eef7ff 0 26%,#93c5fd 42%,transparent 52%),
+  radial-gradient(circle at 24% 84%,#eef7ff 0 26%,#60a5fa 42%,transparent 52%),
+  radial-gradient(circle at 12% 38%,#eef7ff 0 26%,#93c5fd 42%,transparent 52%)!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 10px rgba(110,180,255,.75)!important}
+.room-stage .seat.seat-style-rose:before,.room-stage .seat.seat-style-rose:after,
+.seat-preview.seat-style-rose:before,.seat-preview.seat-style-rose:after{
+ background:
+  radial-gradient(circle at 50% 50%,#ffe98a 0 22%,#ffb703 30%,transparent 34%),
+  radial-gradient(circle at 50% 12%,#fff5fa 0 26%,#f9a8d4 42%,transparent 52%),
+  radial-gradient(circle at 88% 38%,#fff5fa 0 26%,#f472b6 42%,transparent 52%),
+  radial-gradient(circle at 76% 84%,#fff5fa 0 26%,#f9a8d4 42%,transparent 52%),
+  radial-gradient(circle at 24% 84%,#fff5fa 0 26%,#f472b6 42%,transparent 52%),
+  radial-gradient(circle at 12% 38%,#fff5fa 0 26%,#f9a8d4 42%,transparent 52%)!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 11px rgba(255,120,195,.8)!important}
+/* Pyari movement: seat halki si saans/float, phool alag jhoolta hai */
+@keyframes seatPyari{0%,100%{transform:translateY(0) scale(1);filter:brightness(1) saturate(1.1)}
+ 50%{transform:translateY(-2px) scale(1.012);filter:brightness(1.08) saturate(1.16)}}
+@media(max-height:760px){
+ .room-stage .seats .seat{min-height:55px!important}
+ .room-stage .seats .seat .face,.room-stage .seats .seat .seat-av{width:35px!important;height:35px!important}}
+@media(max-width:380px){
+ .room-stage .seats .seat{min-height:57px!important;padding-left:5px!important;padding-right:5px!important}
+ .room-stage .seat:before,.seat-preview:before{left:-4px}
+ .room-stage .seat:after,.seat-preview:after{right:-4px}}
+@media(prefers-reduced-motion:reduce){
+ .room-stage .seat:before,.room-stage .seat:after,
+ .seat-preview:before,.seat-preview:after{animation:none!important}}
