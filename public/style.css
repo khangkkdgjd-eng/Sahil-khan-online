@@ -6152,3 +6152,107 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  box-shadow:inset 0 0 30px rgba(255,215,0,.3),0 0 14px rgba(255,190,0,.35)}
 @media(prefers-reduced-motion:reduce){
  .greedy-grid .tile,.greedy-grid .tile:after{transition:none}}
+
+/* ===== v214 Koni complete Greedy video: same design/working =====
+   Upar Balance » Betting sunehri strip, board ke neeche 5 sunehre
+   bet pad (x30 BAR, x12 Watermelon, x8 Lemon, x6 Banana, x3 Apple)
+   amount ke saath, chips 1k/500/100/50/10 + chauda Bet button,
+   neeche icon strip (? Ranking latest record trophy sound),
+   centre Lucky Fruits + stage + laal LED countdown bulb border.
+   Ranking/Participation cream-gold crown popup. Apna design,
+   video ka koi asset copy nahi. Sheet size wahi chhoti (v186). */
+.greedy-video{background:linear-gradient(180deg,#7f1d1d,#450a0a 30%,#2a0606);
+ border:2.5px solid #d4a017;border-radius:16px;padding:5px;
+ box-shadow:inset 0 0 0 1.5px rgba(255,215,0,.45),0 10px 26px rgba(0,0,0,.55)}
+.gv-top{display:flex;align-items:center;gap:6px;padding:3px 8px;margin-bottom:5px;
+ border-radius:8px;color:#3a2400;font-size:11px;font-weight:800;
+ background:linear-gradient(180deg,#fff3c4,#f5c542 55%,#c98a12);
+ box-shadow:inset 0 1px 0 #fffbe6,0 2px 6px rgba(0,0,0,.45)}
+.gv-top b{font-size:12.5px;font-weight:1000}
+.gv-bal{flex:1;white-space:nowrap;overflow:hidden}
+.gv-chev{font-weight:1000;opacity:.75}
+.gv-betting{flex:1;text-align:right;white-space:nowrap;overflow:hidden}
+.greedy-video .greedy-grid{border:2px solid #d4a017;border-radius:12px;padding:4px;gap:3px;
+ background:radial-gradient(circle at 50% 42%,#5b21b6,#2e1065 72%)}
+.greedy-video .tile{border-radius:8px;border:1.5px solid rgba(245,197,66,.65)}
+.greedy-video .tile .x2-badge{top:auto;bottom:2px;right:2px;font-size:9px;padding:0 4px}
+.greedy-video .greedy-center{border:1.5px solid rgba(245,197,66,.7);border-radius:12px;
+ background:radial-gradient(circle at 50% 0%,#6d28d9,#2e1065 80%)}
+.greedy-video .lf-title{font-style:italic;color:#fde047;
+ text-shadow:0 2px 0 #92400e,0 0 14px rgba(245,158,11,.8)}
+.greedy-video .lf-stage{display:flex;align-items:center;gap:6px;color:#fff;
+ font-size:11px;font-weight:800;margin:1px 0 4px}
+.greedy-video .lf-stage i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#f5c542,transparent)}
+.greedy-video .lf-clock{font-family:'Courier New',monospace;font-weight:1000;letter-spacing:3px;
+ color:#ffd60a;background:linear-gradient(180deg,#200505,#000);border-radius:8px;
+ padding:0 12px;line-height:1.15;
+ border:2.5px dotted #ff7847;box-shadow:0 0 12px rgba(255,90,40,.75),inset 0 0 14px rgba(255,60,0,.35);
+ text-shadow:0 0 10px rgba(255,190,0,.95)}
+.greedy-video .lf-clock.clock-final{color:#ff4747}
+.gv-pads{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px}
+.gv-pad{border:none;background:none;padding:0;cursor:pointer;color:#fff;
+ display:flex;flex-direction:column;align-items:center;gap:1px;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.gv-pad-mult{font-size:10px;font-weight:1000;color:#fde047;text-shadow:0 1px 3px #000;line-height:1}
+.gv-pad-gold{display:flex;align-items:center;justify-content:center;width:100%;height:30px;
+ border-radius:8px;border:1.5px solid #fff3c4;
+ background:linear-gradient(180deg,#ffe27a,#f5c542 55%,#b97e0e);
+ box-shadow:inset 0 1.5px 0 #fffbe6,inset 0 -4px 7px rgba(120,60,0,.5),0 3px 7px rgba(0,0,0,.5)}
+.gv-pad:active .gv-pad-gold{transform:scale(.94)}
+.gv-pad.selected .gv-pad-gold{outline:2px solid #fff;box-shadow:0 0 12px rgba(250,204,21,.95)}
+.gv-pad-fruit{width:26px;height:26px;display:flex}
+.gv-pad-fruit img{width:100%;height:100%;object-fit:contain}
+.gv-pad-amt{font-size:10.5px;font-weight:900;color:#e7e5e4;line-height:1.15;min-height:12px}
+.gv-pad-amt.has{color:#fde047}
+.greedy-video .chiprow{display:grid;grid-template-columns:repeat(5,30px) 1fr;gap:5px;
+ align-items:center;margin-top:4px}
+.greedy-video .chip{width:30px;height:30px;max-width:30px;border-radius:50%;font-size:10px;
+ font-weight:1000;color:#fff;border:2px dashed rgba(255,255,255,.85);
+ background:radial-gradient(circle at 35% 30%,#a8a29e,#57534e 75%);padding:0;cursor:pointer}
+.greedy-video .chip.on{background:radial-gradient(circle at 35% 30%,#e9d5ff,#9333ea 72%);
+ border-color:#f5d0fe;box-shadow:0 0 10px rgba(192,38,211,.8)}
+.greedy-video .betbtn{height:30px;border-radius:9px;font-size:14px;font-weight:1000;
+ color:#57534e;background:linear-gradient(180deg,#fef9e7,#e7dcc0);border:1.5px solid #c9b98a;
+ box-shadow:inset 0 1px 0 #fff,0 3px 7px rgba(0,0,0,.45);cursor:pointer}
+.greedy-video .betbtn:active{transform:scale(.97)}
+.gv-bottombar{display:flex;align-items:center;gap:4px;margin-top:5px;padding:3px 4px;
+ border-radius:9px;background:linear-gradient(180deg,#3f2a10,#241503);
+ border:1px solid rgba(245,197,66,.55)}
+.gv-bottombar .gb-btn{flex:none;width:26px;height:26px;border-radius:7px;font-size:13px;
+ border:1px solid rgba(245,197,66,.6);color:#fde68a;cursor:pointer;
+ background:linear-gradient(180deg,#5b3d14,#33200a)}
+.gv-bottombar .gb-btn.gb-off{opacity:.45}
+.gv-bottombar .history-strip{flex:1;min-width:0;margin:0;padding:2px;min-height:26px;
+ background:none;border:none}
+.gv-bottombar .hist-tile{width:22px;height:22px;border-radius:6px}
+/* Ranking / Participation popup — cream, gold crown, video jaisa */
+.rk-pop{position:relative;background:linear-gradient(180deg,#fffbe6,#fef3c7);
+ border:2.5px solid #d4a017;border-radius:18px;padding:20px 12px 12px;color:#451a03;
+ box-shadow:inset 0 0 0 1.5px #fff7ed,0 14px 34px rgba(0,0,0,.5)}
+.rk-crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:30px;
+ filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.rk-title{margin:-6px auto 8px;width:fit-content;padding:4px 34px;border-radius:999px;
+ font-weight:1000;font-size:15px;color:#7c2d12;
+ background:linear-gradient(180deg,#ffe27a,#f59e0b);border:1.5px solid #fff3c4;
+ box-shadow:0 3px 8px rgba(146,64,14,.45)}
+.rk-tabs{display:flex;gap:0;background:#e9d5ff;border-radius:999px;padding:3px;margin-bottom:6px}
+.rk-tabs button{flex:1;border:none;background:none;padding:6px;border-radius:999px;
+ font-weight:900;font-size:13px;color:#6b21a8;cursor:pointer}
+.rk-tabs button.on{background:linear-gradient(180deg,#c084fc,#9333ea);color:#fff;
+ box-shadow:0 2px 7px rgba(147,51,234,.5)}
+.rk-sub{text-align:center;font-size:11px;color:#92400e;margin:2px 0 8px;font-weight:700}
+.rk-list{max-height:46dvh;overflow-y:auto}
+.rk-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:12px;
+ border-bottom:1px solid rgba(217,164,65,.35)}
+.rk-rank{flex:none;width:26px;text-align:center;font-size:16px;font-weight:1000;color:#92400e}
+.rk-av{width:38px!important;height:38px!important;flex:none}
+.rk-who{flex:1;min-width:0;display:flex;flex-direction:column}
+.rk-who b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-who small{font-size:11px;color:#a16207}
+.rk-coins{flex:none;font-weight:1000;color:#b45309;font-size:13.5px;text-align:right;
+ display:flex;flex-direction:column}
+.rk-coins small{font-size:10.5px;color:#a16207;font-weight:800}
+.rk-own{background:linear-gradient(180deg,#fde047,#facc15);border:1.5px solid #fff3c4;
+ margin-top:8px;box-shadow:0 4px 12px rgba(202,138,4,.5)}
+.rk-empty{text-align:center;color:#a16207;font-weight:800;padding:26px 0}
+.part-win{color:#15803d}.part-loss{color:#b91c1c}

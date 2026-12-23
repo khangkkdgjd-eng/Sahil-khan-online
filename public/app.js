@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=213;
+const BUILD_VERSION=214;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -478,7 +478,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=213" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=213r'+Date.now()}"></span>`;}
+ if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=214" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=214r'+Date.now()}"></span>`;}
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -549,7 +549,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=213';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=214';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -558,7 +558,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=213" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=214" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -795,7 +795,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=213',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=214',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -867,7 +867,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=213" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=214" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -880,7 +880,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=213&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=214&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted&&snd){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}}; /* v211 entry par tap se bhi awaaz nahi */
   const bar=e.querySelector('.fx-progress i');
@@ -2808,7 +2808,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=213';
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=214';
  const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
@@ -3215,7 +3215,7 @@ const BET_ORDER=['bar','watermelon','lemon','banana','apple'];
 const barHtml=cls=>fruitHtml('bar',cls||'');
 let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:'apple',myBets:{},phase:'select',betting:false,betQueue:[],lastBet:null,luckLabel:''};
 function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
-function chipRow(g){return `<div class="chiprow">${(g==='greedy'?[5000,3000,1000,500,100]:[100,500,1000,3000,5000]).map(c=>
+function chipRow(g){return `<div class="chiprow">${(g==='greedy'?[1000,500,100,50,10]:[100,500,1000,3000,5000]).map(c=>
  `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})">${c>=1000?c/1000+'k':c}</button>`).join('')}
  <button class="betbtn" onclick="betGame('${g}')">Bet</button></div>`;}
 window.setChip=c=>{gState.chip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===(c>=1000?c/1000+'k':''+c)));};
@@ -3235,35 +3235,84 @@ window.wheelTap=ev=>{if(game!=='supercar')return;
  stageBet('x'+WHEEL_MULT[idx]);};
 function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);
   e.textContent=v.toLocaleString();e.classList.toggle('has',v>0);});
- document.querySelectorAll('.tile[data-key],.wheel-label[data-key],.wheel-opt').forEach(e=>e.classList.toggle('selected',e.dataset.key===gState.selected));
+ document.querySelectorAll('.tile[data-key],.gv-pad[data-key],.wheel-label[data-key],.wheel-opt').forEach(e=>e.classList.toggle('selected',e.dataset.key===gState.selected));
  const b=$('g-betting');if(b)b.textContent=(gState.confirmed+stagedTotal()).toLocaleString();}
 const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
 function gameTopBar(){return `<div class="greedy-top">
  <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${coins()}</span></b></div>
  <div class="g-top-box g-betbox"><small>🎯 Bet Coins</small><b class="g-pill g-big" id="g-betting">0</b></div></div>`;}
-function greedyBoard(){return `<div class="greedy-frame">${gameTopBar()}<button class="g-side-lb" onclick="openLeaderboard()" aria-label="Leaderboard" title="Leaderboard">🏆<small>Rank</small></button>
- <div class="greedy-grid">${TILES.map((t,i)=>{const mult={bar:30,watermelon:12,lemon:8,banana:6,apple:3}[t[0]];
-  return `<div class="tile tile-${t[0]} ${t[0]==='lucky'?'lucky':'tile-bet'}" id="tile-${i}" data-fruit="${t[0]}" data-key="${t[0]}"
+function greedyBoard(){const mults={bar:30,watermelon:12,lemon:8,banana:6,apple:3};
+ return `<div class="greedy-frame greedy-video">
+ <div class="gv-top"><span class="gv-bal">Balance ${coinIc()} <b id="g-balance">${coins()}</b></span><span class="gv-chev">»</span>
+ <span class="gv-betting">Betting ${coinIc()} <b id="g-betting">0</b></span></div>
+ <div class="greedy-grid">${TILES.map((t,i)=>
+  `<div class="tile tile-${t[0]} ${t[0]==='lucky'?'lucky':'tile-bet'}" id="tile-${i}" data-fruit="${t[0]}" data-key="${t[0]}"
    role="button" aria-label="${t[0]==='lucky'?'Lucky result tile':'Bet on '+t[0]}"
    onclick="${t[0]==='lucky'?'luckyTileTap()':`stageBet('${t[0]}')`}"
-   style="grid-row:${t[2]};grid-column:${t[3]}">${fruitHtml(t[0],'',true)}${t[0]==='lucky'?`<small class="lucky-kind">${i===6?'Big':'Small'}</small>`:''}${t[1]?'<small class="x2-badge">x2</small>':''}${mult?`<small class="tile-mult">x${mult}</small><small class="tile-amt" data-amt="${t[0]}">0</small>`:''}</div>`;}).join('')}
+   style="grid-row:${t[2]};grid-column:${t[3]}">${fruitHtml(t[0],'',true)}${t[1]?'<small class="x2-badge">x2</small>':''}</div>`).join('')}
  <div class="greedy-center"><div class="lf-title">Lucky Fruits</div>
- <div class="lf-stage" id="g-stage">Select stage</div>
+ <div class="lf-stage"><i></i><span id="g-stage">Select stage</span><i></i></div>
  <div class="lf-clock" id="g-clock">35</div><div id="g-result"></div></div>
  <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div></div>
+ <div class="gv-pads">${BET_ORDER.map(k=>`<button class="gv-pad" data-key="${k}" onclick="stageBet('${k}')" aria-label="Bet on ${k} x${mults[k]}">
+  <small class="gv-pad-mult">x${mults[k]}</small><span class="gv-pad-gold">${fruitHtml(k,'gv-pad-fruit',true)}</span>
+  <small class="gv-pad-amt" data-amt="${k}">0</small></button>`).join('')}</div>
  <div id="g-live-dps" class="live-dps" hidden></div>
  <div id="g-chips"></div>
- <div class="greedy-bottombar">
+ <div class="greedy-bottombar gv-bottombar">
   <button class="gb-btn" onclick="greedyHelp()" aria-label="Help" title="Help">?</button>
-  <button class="gb-btn" onclick="openLeaderboard()" aria-label="Rank" title="Rank">🏅</button>
+  <button class="gb-btn" onclick="openRanking()" aria-label="Ranking" title="Ranking">🏅</button>
   <div class="history-strip" id="g-history"></div>
-  <button class="gb-btn" onclick="greedyList()" aria-label="My bets list" title="My bets">☰</button>
-  <button class="gb-btn" onclick="openLeaderboard()" aria-label="Winners trophy" title="Winners">🏆</button>
+  <button class="gb-btn" onclick="openParticipation()" aria-label="Participation record" title="Participation record">☰</button>
+  <button class="gb-btn" onclick="openRanking()" aria-label="Ranking trophy" title="Ranking">🏆</button>
+  <button class="gb-btn" onclick="greedySoundToggle(this)" aria-label="Sound on/off" title="Sound">⚙️</button>
  </div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div>
  </div>`;}
+window.greedySoundToggle=btn=>{const off=localStorage.getItem('sk_sound')==='off';
+ localStorage.setItem('sk_sound',off?'on':'off');if(btn)btn.classList.toggle('gb-off',!off);
+ toast(off?'🔊 Game sound ON':'🔇 Game sound OFF');};
+/* v214 Koni video: Ranking popup — This week / Last week, medal
+   1/2/3, DP + naam + ID + coins, neeche apni row sunehri.
+   Data server se real-time (har 2s poll par sheet bhi refresh). */
+let _rankTab='thisWeek';
+function rankingHtml(){const d=window._gData,rk=d&&d.ranking;
+ const list=rk?(rk[_rankTab]||{top:[],me:null}):{top:[],me:null};
+ const row=(x,own)=>`<div class="rk-row ${own?'rk-own':''}">
+  <span class="rk-rank">${x.rank===1?'🥇':x.rank===2?'🥈':x.rank===3?'🥉':x.rank||'50+'}</span>
+  ${avatarHtml(x,'avatar rk-av')}
+  <span class="rk-who"><b>${esc(x.name)}</b><small>ID: ${esc(x.displayId||'—')}</small></span>
+  <span class="rk-coins">🪙 ${esc(x.coinsShort!=null?x.coinsShort:Number(x.coins||0).toLocaleString())}</span></div>`;
+ return `<div class="rk-pop" id="rk-pop"><div class="rk-crown">👑</div>
+ <div class="rk-title">Ranking</div>
+ <div class="rk-tabs"><button class="${_rankTab==='thisWeek'?'on':''}" onclick="rankTab('thisWeek')">This week</button>
+ <button class="${_rankTab==='lastWeek'?'on':''}" onclick="rankTab('lastWeek')">Last week</button></div>
+ <p class="rk-sub">* Real-time ranking • Anti-Cheat verified results 🛡</p>
+ <div class="rk-list">${list.top.length?list.top.map(x=>row(x,me&&x.userId===me.id)).join(''):'<p class="rk-empty">No data</p>'}</div>
+ ${list.me?row(list.me,true):''}</div>`;}
+window.rankTab=t=>{_rankTab=t;const el=$('rk-pop');if(el)el.outerHTML=rankingHtml();};
+window.openRanking=()=>{sheet(rankingHtml());
+ clearInterval(window._rkTimer);window._rkTimer=setInterval(()=>{
+  const el=$('rk-pop');if(!el){clearInterval(window._rkTimer);return;}
+  el.outerHTML=rankingHtml();},2000);};
+/* v214: Participation record — last 1 hour, video jaisa cream/gold
+   popup; har record anti-cheat commit + verified ke saath. */
+function participationHtml(){const d=window._gData,rows=(d&&d.participation)||[];
+ return `<div class="rk-pop" id="part-pop"><div class="rk-crown">👑</div>
+ <div class="rk-title">Participation record</div>
+ <p class="rk-sub">Display the last 1 hour record</p>
+ <div class="rk-list">${rows.length?rows.map(r=>`<div class="rk-row part-row">
+  <span class="rk-who"><b>${esc(r.resultLabel)} x${r.mult}${r.x2?' (x2 tile)':''}${r.lucky?' (Lucky)':''}</b>
+  <small>Round ${String(r.roundNo||'—').padStart(4,'0')} • Bet ${esc(r.choice)} • ${pkTime(r.at)} PKT</small>
+  <small>🛡 #${esc(r.commit)} ${r.verified?'Verified ✓':''}</small></span>
+  <span class="rk-coins ${r.net>=0?'part-win':'part-loss'}">${r.net>=0?'+':''}${Number(r.net).toLocaleString()}<small>Bet ${Number(r.bet).toLocaleString()}</small></span>
+ </div>`).join(''):'<p class="rk-empty">No data</p>'}</div></div>`;}
+window.openParticipation=()=>{sheet(participationHtml());
+ clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
+  const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
+  el.outerHTML=participationHtml();},2000);};
 window.greedyHelp=()=>sheet(`<h2>🍎 Greedy — Lucky Fruits</h2>
- <p class="hint">Chip chunein (5k, 3k, 1k, 500 ya 100 — default 100), phir board ke <b>fruit tile par seedha tap = bet lag gayi</b> (x30 BAR, x12 Watermelon, x8 Lemon, x6 Banana, x3 Apple — x2 tile par bhi wahi fruit). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
+ <p class="hint">Chip chunein (1k, 500, 100, 50 ya 10 — default 100), phir board ke <b>fruit tile ya neeche sunehre pad (x30 BAR, x12 Watermelon, x8 Lemon, x6 Banana, x3 Apple) par tap = bet lag gayi</b> (x30 BAR, x12 Watermelon, x8 Lemon, x6 Banana, x3 Apple — x2 tile par bhi wahi fruit). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
  Light jis tile par ruke wahi result hai. Payout bilkul tile wala multiplier hai — 100 coins Apple (x3) par = <b>300</b>, Lemon (x8) par = <b>800</b>. <b>x2 tile</b> par uska double (Apple x6, Lemon x16).
  <b>Lucky</b> tile par light ruk kar phir ghoomti hai — <b>Small Lucky 2 baar, Big Lucky 3 baar</b> — phir jeet wale fruit par rukti hai. Result server par pehle se locked hota hai — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
@@ -3539,7 +3588,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(data){const msLeft=Math.max(0,data.endsAt-Date.now());
    const left=Math.max(0,Math.ceil(msLeft/1000));
    const remain=data.nextAt?Math.max(0,Math.ceil((data.nextAt-Date.now())/1000)):left;
-   const c=$('g-clock');if(c){const _ct=String((g==='greedy'||g==='supercar')?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
+   const c=$('g-clock');if(c){const _ct=g==='greedy'?(gState.phase==='luck'?'00':String(gState.phase==='result'?remain:left).padStart(2,'0')):String(g==='supercar'?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
     c.classList.toggle('clock-final',!data.result&&left<=5);
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
    if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;gameSnd('count',left);}
