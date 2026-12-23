@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=269; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=270; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -459,17 +459,19 @@ function followIndex(){let total=0;for(const x of db.users||[])total+=(x.followi
    counts.set(f,(counts.get(f)||0)+1);}}
  _followIdx={key,followers,following,counts};return _followIdx;}
 function followerCounts(){return followIndex().counts;}
-const SEAT_STYLES=['royal','golden','emerald','sapphire','rose','stage','stand']; /* v268 Koni: v267 crystal/glass/frosted mic seats HATA di (bilkul bekaar), ab pura REAL stage mic + stand mic, shining, cartoon nahi. Purani style wale khud royal par aa jayenge (seatStyleOf). */
+const SEAT_PREMIUM_STYLES=['royal-golden-crown','diamond-crystal','silver-royal','golden-vip','purple-royal','blue-crystal','rose-gold','black-diamond','fire-dragon','angel-wings','luxury-neon','royal-king-mic']; /* v270 Koni: photo jaisi premium mic seat themes Seat Style mein bhi — khaali seat par pura mic + ring/crown/wings shining, cartoon nahi */
+const SEAT_STYLES=['royal','golden','emerald','sapphire','rose','stage','stand',...SEAT_PREMIUM_STYLES]; /* v268 Koni: v267 crystal/glass/frosted mic seats HATA di (bilkul bekaar), ab pura REAL stage mic + stand mic, shining, cartoon nahi. Purani style wale khud royal par aa jayenge (seatStyleOf). */
 /* v203 Koni correction: YouTube wali Royal Red seat default FREE
    hai, uske ilawa 4 premium seats LOCKED — coins se unlock hongi. Owner (1111) ke liye sab FREE, baaki sab ke
    liye coins katega, ek dafa unlock = hamesha ki. Prices Owner
    Panel se badal sakta hai (settings.seatStylePrices). */
-const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,stage:12000,stand:10000};
+const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,stage:12000,stand:10000,'royal-golden-crown':0,'diamond-crystal':35000,'silver-royal':18000,'golden-vip':15000,'purple-royal':22000,'blue-crystal':22000,'rose-gold':18000,'black-diamond':30000,'fire-dragon':40000,'angel-wings':32000,'luxury-neon':26000,'royal-king-mic':45000}; /* v270 starting prices, Owner Panel editable */
 function seatStylePrice(k){const o=(db.settings&&db.settings.seatStylePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):SEAT_STYLE_PRICES[k];
  return Number.isFinite(v)&&v>=0?v:(SEAT_STYLE_PRICES[k]||0);}
 function seatStylePrices(){const o={};for(const k of SEAT_STYLES)o[k]=seatStylePrice(k);return o;}
-function seatStyleOwned(u,k){if(!u)return k==='royal';
+function seatStyleOwned(u,k){if(k==='royal-golden-crown')return !!(u&&u.role==='owner'); /* v270 Royal Golden Crown seat sirf Owner */
+ if(!u)return k==='royal';
  return k==='royal'||freeAll(u)||(u.inventory||[]).includes('seat-'+k);}
 function seatStylesOwned(u){return SEAT_STYLES.filter(k=>seatStyleOwned(u,k));}
 function seatStyleOf(u){return u&&SEAT_STYLES.includes(u.seatStyle)&&seatStyleOwned(u,u.seatStyle)?u.seatStyle:'royal';}
@@ -1616,6 +1618,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    return send(res,200,{user:pub(u)});}
   if(p==='/api/profile/seat-style'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    if(!SEAT_STYLES.includes(b.style))return send(res,400,{error:'Unknown seat style'});
+   if(b.style==='royal-golden-crown'&&u.role!=='owner')return send(res,403,{error:'👑 Royal Golden Crown seat sirf Owner ke liye hai'});
    /* v202 premium lock: Royal free; baaki 4 locked — Owner ke liye
       bilkul FREE, baaki sab ke coins katega (ek dafa, hamesha ke
       liye unlock). Coins kam hon to kuch nahi katega, seat bhi
