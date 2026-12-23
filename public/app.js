@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=277;
+const BUILD_VERSION=278;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1410,27 +1410,7 @@ const SEAT_STYLES_UI=[
  ['golden','🟡 Golden Lock','Simple sunehri gol lock seat',10000],
  ['emerald','🟢 Green Lock','Simple sabz gol lock seat',6000],
  ['sapphire','🔵 Blue Lock','Simple neeli gol lock seat',8000],
- ['rose','🩷 Pink Lock','Simple gulabi gol lock seat',6000],
- ['royal-golden-crown','Royal Golden Crown','Premium seat design — DP centre mein, khaali seat par mic',50000,'#f5c542',1],
- ['diamond-mic','Diamond Mic','Premium seat design — DP centre mein, khaali seat par mic',35000,'#bfe3ff',1],
- ['golden-wings','Golden Wings','Premium seat design — DP centre mein, khaali seat par mic',30000,'#f5c542',1],
- ['platinum-star','Platinum Star','Premium seat design — DP centre mein, khaali seat par mic',28000,'#d1d5db',1],
- ['fire-dragon','Fire Dragon','Premium seat design — DP centre mein, khaali seat par mic',40000,'#fb923c',1],
- ['galaxy','Galaxy','Premium seat design — DP centre mein, khaali seat par mic',0,'#a855f7',1],
- ['rose-love','Rose Love','Premium seat design — DP centre mein, khaali seat par mic',0,'#e11d48',1],
- ['butterfly','Butterfly','Premium seat design — DP centre mein, khaali seat par mic',0,'#c084fc',1],
- ['lion-king','Lion King','Premium seat design — DP centre mein, khaali seat par mic',38000,'#f59e0b',1],
- ['angel-wings','Angel Wings','Premium seat design — DP centre mein, khaali seat par mic',32000,'#e2e8f0',1],
- ['vip-elite','VIP Elite','Premium seat design — DP centre mein, khaali seat par mic',45000,'#f5c542',1],
- ['neon-music','Neon Music','Premium seat design — DP centre mein, khaali seat par mic',0,'#e879f9',1],
- ['islamic-theme','Islamic Theme','Premium seat design — DP centre mein, khaali seat par mic',20000,'#10b981',1],
- ['knight-shield','Knight Shield','Premium seat design — DP centre mein, khaali seat par mic',26000,'#d1d5db',1],
- ['ice-crystal','Ice Crystal','Premium seat design — DP centre mein, khaali seat par mic',24000,'#7dd3fc',1],
- ['heart-glow','Heart Glow','Premium seat design — DP centre mein, khaali seat par mic',0,'#ec4899',1],
- ['thunder','Thunder','Premium seat design — DP centre mein, khaali seat par mic',22000,'#3b82f6',1],
- ['sakura','Sakura','Premium seat design — DP centre mein, khaali seat par mic',0,'#f9a8d4',1],
- ['ocean-pearl','Ocean Pearl','Premium seat design — DP centre mein, khaali seat par mic',24000,'#38bdf8',1],
- ['phoenix','Phoenix','Premium seat design — DP centre mein, khaali seat par mic',42000,'#fb923c',1]]; /* v276 Koni: 20 premium designs BAITHNE wali seat ke liye — Seat Style mein, Mic Theme mein nahi */
+ ['rose','🩷 Pink Lock','Simple gulabi gol lock seat',6000],]; /* v278 Koni: 20 seat designs hata diye — sirf 5 simple lock seats */
 /* v203 Koni correction: paanch pyari seats nahi — YouTube wali
    Royal Red seat sab rooms mein default FREE, uske ilawa 4 premium
    look/movement seats LOCKED — coins se unlock, Owner ke liye
@@ -1439,19 +1419,15 @@ const SEAT_STYLES_UI=[
 function seatStylePrice(k){const o=(cat&&cat.settings&&cat.settings.seatStylePrices)||(me&&me.seatStylePrices)||{};
  if(o[k]!=null)return +o[k]||0;const f=SEAT_STYLES_UI.find(x=>x[0]===k);return f?f[3]:0;}
 function seatStyleOwned(k){if(k==='royal'||!seatStylePrice(k)||!me)return true;
- return me.role==='owner'||(me.inventory||[]).includes('seat-'+k)||(me.inventory||[]).includes('mic-'+k)||(me.seatStylesOwned||[]).includes(k);} /* v276 FREE pack sab ka, purana mic unlock = seat unlock */
+ return me.role==='owner'||(me.inventory||[]).includes('seat-'+k)||(me.seatStylesOwned||[]).includes(k);}
 function seatStyleKey(k){return SEAT_STYLES_UI.some(x=>x[0]===k)?k:'royal';}
 window.openSeatStyles=()=>{if(!me)return;const cur=seatStyleKey(me.seatStyle);
- const _ssCard=([k,label,sub,p0,c,pack])=>{const own=seatStyleOwned(k),price=seatStylePrice(k);
+ const _ssCard=([k,label,sub])=>{const own=seatStyleOwned(k),price=seatStylePrice(k);
   return `<button class="seat-style-card ${cur===k?'on':''} ${own?'':'locked'}" onclick="setSeatStyle('${k}')" aria-label="${label}">
-  ${pack?`<span class="mic-theme-preview seat-pack-preview">${avatarHtml(me,'avatar mic-theme-av')}<img class="mic-theme-frame" src="${micThemeImg(k)}" alt="" loading="lazy" decoding="async">${price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}</span>`
-        :`<span class="seat seat-style-${k} seat-preview">${own?'':'<span class="seat-lock-badge">🔒</span>'}<span class="face">${icon('lock','seat-ic')}</span><span class="seat-name">${label.split(' ').slice(1).join(' ')}</span></span>`}
+  <span class="seat seat-style-${k} seat-preview">${own?'':'<span class="seat-lock-badge">🔒</span>'}<span class="face">${icon('lock','seat-ic')}</span><span class="seat-name">${label.split(' ').slice(1).join(' ')}</span></span>
   <b>${label}</b><small>${sub}</small>${cur===k?'<em>✓ Lagi hui hai</em>':own?'<em class="tap">Tap karke lagao</em>':`<em class="locked">🔒 🪙 ${price.toLocaleString()} coins — Unlock karo</em>`}</button>`;};
- sheet(`<div class="opt-head"><span class="opt-head-logo">🪑</span><div><h2>Seat Style</h2><p>Baithne wali mic seat ke designs — DP centre mein, khaali seat par mic</p></div></div>
- <h3 class="mic-theme-sec vip">👑 Premium Seat Designs (20)</h3>
- <div class="seat-style-grid">${SEAT_STYLES_UI.filter(x=>x[5]).map(_ssCard).join('')}</div>
- <h3 class="mic-theme-sec">🔒 Simple Lock Seats (5)</h3>
- <div class="seat-style-grid">${SEAT_STYLES_UI.filter(x=>!x[5]).map(_ssCard).join('')}</div>
+ sheet(`<div class="opt-head"><span class="opt-head-logo">🪑</span><div><h2>Seat Style</h2><p>Simple gol lock seats — Red FREE, baaki coins se unlock</p></div></div>
+ <div class="seat-style-grid">${SEAT_STYLES_UI.map(_ssCard).join('')}</div>
  <p class="hint">Ye seat har room mein aapki mic par waisi hi lagegi. Premium seat ek dafa coins se unlock hogi, phir hamesha aapki hai${me.role==='owner'?' — Owner ke liye sab seats bilkul FREE hain 👑':''}.</p>`);};
 window.setSeatStyle=async(k)=>{if(window._seatStyleBusy)return;
  const label0=(SEAT_STYLES_UI.find(x=>x[0]===k)||[])[1]||k;
@@ -1496,13 +1472,13 @@ const MIC_THEMES_UI=[
  ['royal-fire','Royal Fire','Golden dragon royal fire frame',25000,'#fb923c'],
  ['emperor-crown','Emperor Crown','VIP exclusive royal crown frame',30000,'#f59e0b'],
  ['diamond-royal','Diamond Royal','VIP exclusive royal crown frame',28000,'#60a5fa']]; /* v254: 20 FREE + 5 VIP exclusive */
-function micThemeList(){return (cat&&cat.micThemes&&cat.micThemes.length)?cat.micThemes.map(t=>[t.key,t.name,'',t.price,t.color,0]):MIC_THEMES_UI;} /* v276: 20 premium designs yahan nahi, Seat Style mein hain */
+function micThemeList(){return (cat&&cat.micThemes&&cat.micThemes.length)?cat.micThemes.map(t=>[t.key,t.name,'',t.price,t.color,0]):MIC_THEMES_UI;} /* v278: 20 designs kahin nahi — Seat Style sirf 5 simple lock, Mic Theme purane 25 */
 function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrices)||(me&&me.micThemePrices)||{};
  if(o[k]!=null)return +o[k]||0;const f=MIC_THEMES_UI.find(x=>x[0]===k);return f?f[3]:0;}
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=277';}
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=278';}
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
@@ -2226,15 +2202,14 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  const _ss=seatStyleKey(m0?m0.seatStyle:(room.ownerSeatStyle||'royal'));
  const _mt=s.userId?micThemeKey(m0?m0.micTheme:(room.ownerMicTheme||'')):'';
- const _pack=(SEAT_STYLES_UI.find(x=>x[0]===_ss)||[])[5]?_ss:''; /* v276 premium seat design: baithi ID ki DP centre, khaali seat (owner style) par mic centre */
- const _fx=_pack||_mt;
+ const _fx=_mt; /* v278: seat design frame nahi, sirf mic theme frame (agar lagaya ho) */
  const _mtHtml=_fx?`<span class="mic-orbit" aria-hidden="true"></span><img class="mic-theme-frame seat-mic-frame" src="${micThemeImg(_fx)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="mic-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${s.userId?'<span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''}`:'';
  /* v217 Koni: lock/unlock NAZAR aana chahiye. Pehle har khaali
     seat par lock icon tha — locked/unlocked ek jaisay lagtay thay.
     Ab khaali UNLOCKED = mic icon + hara Open, khaali LOCKED =
     lock icon + laal Locked, baithi ID locked ho to laal lock badge. */
  const _lockBadge=s.locked?`<span class="seat-lock-badge" title="Mic ${s.n} LOCKED" aria-label="Mic ${s.n} locked">${icon('lock','ic sm')}</span>`:'';
- return `<div class="seat seat-style-${_ss} ${_pack?'seat-pack':''} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
+ return `<div class="seat seat-style-${_ss} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${_mtHtml}${s.userId?avatarHtml(m,'avatar seat-av'):s.locked?'<span class="seat-crown-lock">'+icon('crown','seat-crown-ic')+icon('lock','seat-ic')+'</span>':icon('mic','seat-ic')}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':'muted'}${s.ownerMuted?' owner-muted':''}" title="${s.mic?'Mic ON — unmute':'Mic MUTE'}" aria-label="${s.mic?'Mic on':'Mic muted'}">${icon('mic','ic sm')}<i class="seat-mic-slash" aria-hidden="true"></i></span>`:''}${_lockBadge}</div>
  <div class="seat-name">${m?esc(m.name)+(s.userId===room.ownerId?' <span class="seat-host-tag">Host</span>':'')+((m.coOwner||m.displayId==='1003')?' <span class="seat-coowner-tag">💎 Co-Owner</span>':'')+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n+' <span class="seat-state '+(s.locked?'is-locked':'is-open')+'">'+(s.locked?'Locked':'Open')+'</span>'}</div>
  </div>`;}

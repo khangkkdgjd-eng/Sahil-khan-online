@@ -7061,9 +7061,7 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
 @keyframes micThemeIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.mic-orbit,.mic-sparkles i,.seat-mic-frame{animation:none}}
 
-/* v276 premium seat designs: design DP/mic ke gird, centre saaf, sway nahi */
-.seat.seat-pack .face{background:none!important;border-color:transparent!important;box-shadow:none!important}
-.seat.seat-pack.empty-seat .face{color:#fde68a}
-.seat-pack-preview{width:96px;height:96px}
 
 /* v277 Koni: recent fake gifts/stage entries hata diye, 20 seat designs barqarar */
+
+/* v278 Koni: 20 seat designs hata diye, Seat Style sirf 5 simple lock seats */
