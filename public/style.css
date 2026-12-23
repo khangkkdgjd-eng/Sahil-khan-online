@@ -7014,3 +7014,34 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
 
 /* v264 LiveKit test room */
 .lk-box{padding:4px 2px}.lk-status{background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:10px}.lk-people{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.lk-person{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 10px;font-size:13px}.lk-btns{display:flex;gap:8px;flex-wrap:wrap}.lk-btn{flex:1;min-width:96px;border:0;border-radius:12px;padding:11px 8px;font-weight:700;font-size:13px;background:rgba(255,255,255,.1);color:inherit;cursor:pointer}.lk-join{background:linear-gradient(135deg,#06b6d4,#2563eb);color:#fff}.lk-leave{background:rgba(239,68,68,.18)}
+
+/* ===== v265 Koni screenshot 1000082966: neeche message typing jagah
+   par toolbar ka kachra chadh gaya tha. Wajah: v257 fixed toolbar+
+   chatbar HAR room mein lag gaya; normal room mein 9 button fit na
+   hokar gift doosri line mein wrap ho gaya aur fixed toolbar chatbar
+   (Clear / Type a message) ko dhak raha tha.
+   Koni ka order: ye kachra sirf YouTube room mein rakho, baaki sab
+   rooms se hatao, typing jagah khali rakho.
+   Fix: fixed toolbar/chatbar sirf .yt-room mein; normal rooms mein
+   chatbar+toolbar wapas flex flow mein (chat ke neeche, ek ke baad
+   ek, overlap mumkin hi nahi), toolbar ek hi line nowrap aur button
+   screen ke hisaab se shrink taaki gift wrap na ho. ===== */
+.room-stage:not(.yt-room) .room-toolbar{position:static;left:auto;right:auto;bottom:auto;
+ z-index:auto;max-width:none;margin:4px 0 0;flex-wrap:nowrap;overflow:visible;
+ padding:2px 0 calc(2px + env(safe-area-inset-bottom));
+ background:none;border-top:0;gap:3px}
+.room-stage:not(.yt-room) .room-chatbar{position:static;left:auto;right:auto;bottom:auto;
+ z-index:auto;max-width:none;margin:4px 0 0;width:auto}
+.room-stage:not(.yt-room) .room-content{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+/* ek line pakki: button jagah ke hisaab se chhote, gift thoda bada */
+.room-stage:not(.yt-room) .room-toolbar .tb-btn{flex:1 1 0;min-width:0;max-width:46px;
+ width:auto;height:clamp(38px,11vw,46px)}
+.room-stage:not(.yt-room) .room-toolbar .tb-gift{flex:1.25 1 0;max-width:54px;
+ height:clamp(42px,12.5vw,52px)}
+.room-stage:not(.yt-room) .room-toolbar .treasure-dock{flex:1 1 0;min-width:0;max-width:42px;width:auto}
+/* keyboard khula ho to typing bar keyboard ke upar (ye zaroori hai) */
+body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;right:8px;
+ bottom:calc(var(--kb-lift,0px) + 6px);z-index:56;max-width:884px;margin:0 auto}
+/* YouTube room mein v257 fixed waisa hi (buttons wahan dikhte rahen),
+   bas chatbar toolbar se upar saaf rahe */
+.yt-room .room-toolbar{flex-wrap:nowrap}
