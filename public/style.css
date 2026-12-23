@@ -6074,3 +6074,11 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  .room-stage .seat-menu.mic-menu.written-menu.yt-mic-four{width:min(100px,32vw)!important}
  .room-stage .seat-menu.mic-menu.written-menu.yt-mic-invite,
  .room-stage .seat-menu.mic-menu.written-menu:has(.mic-invite-list){width:min(146px,52vw)!important}}
+
+/* ===== v210 Koni: Mall frame preview SAAF dikhe — kaala dabba
+   nahi, frame bada chamakdar, badge chhota taake frame na chhupe ===== */
+.mall-art:has(.art-frame-hd){background:radial-gradient(circle at 50% 42%,#ffffff,#fff3d6 58%,#ffe3a3)!important;box-shadow:inset 0 0 0 1px rgba(212,175,55,.45),0 4px 14px rgba(180,120,0,.18)!important}
+.mall-art .art.art-frame-hd{width:100%!important;height:100%!important;background:transparent!important;overflow:visible!important;padding:0!important}
+.mall-art .art-frame-hd img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;opacity:1!important;visibility:visible!important}
+.mall-detail-art .art.art-frame-hd{background:radial-gradient(circle at 50% 42%,#ffffff,#fff3d6 60%,#ffe3a3)!important}
+.mall-badge.premium-badge{top:4px!important;left:50%!important;transform:translateX(-50%)!important;font-size:9px!important;padding:2px 7px!important;white-space:nowrap!important;z-index:4!important}
