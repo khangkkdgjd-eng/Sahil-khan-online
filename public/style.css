@@ -7068,3 +7068,7 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
 @keyframes fxLionTitle{0%,35%{opacity:0;transform:translateX(-50%) translateY(14px)}60%,100%{opacity:1;transform:translateX(-50%) translateY(0)}}
 .fx-lion-ring{position:absolute;left:50%;top:44%;width:min(88vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:2;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 68%,rgba(255,220,120,.55) 78%,transparent 88%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:micOrbit 7s linear infinite}
 @media(prefers-reduced-motion:reduce){.fx-slow-royal .fx-slow-img,.fx-lion-title,.fx-lion-ring{animation:none}}
+
+/* v274 Koni: gold car / diamond crown gifts — slow clear movement, blue diamond ring/title, cartoon nahi */
+.fx-blue-royal .fx-lion-title{color:#dbeafe;text-shadow:0 2px 18px rgba(96,165,250,.95),0 0 44px rgba(59,130,246,.7)}
+.fx-blue-royal .fx-lion-ring{background:conic-gradient(from 0deg,transparent 0 68%,rgba(147,197,253,.6) 78%,transparent 88%)}

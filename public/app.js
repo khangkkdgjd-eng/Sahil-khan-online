@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=273;
+const BUILD_VERSION=274;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1267,8 +1267,8 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   const iid=opts&&opts.itemId;const m=iid&&cat&&cat.mall?cat.mall.find(x=>x.id===iid):null;
   return m&&m.static&&m.img&&!m.svga?m:null;})(); /* v243 static entry (carriage/car) wahi stage */
  if(_staticGift){
-  const _slowRoyal=!!_staticGift.slowRoyal;const _lionFx=_staticGift.id==='gift-royal-golden-lion';
-  e.innerHTML=`<div class="fx-stage fx-premium fx-static-stage${isEntry?' fx-vip-entry':''}${_slowRoyal?' fx-slow-royal':''}"><img class="fx-static-img${_slowRoyal?' fx-slow-img':''}" src="/${esc(_staticGift.img)}?v=273" alt="">${_lionFx?'<div class="fx-lion-title">ROYAL LION GIFT</div><div class="fx-lion-ring"></div>':''}
+  const _slowRoyal=!!_staticGift.slowRoyal;const _fxT=_staticGift.id==='gift-royal-golden-lion'?'ROYAL LION GIFT':(_staticGift.fxTitle||'');
+  e.innerHTML=`<div class="fx-stage fx-premium fx-static-stage${isEntry?' fx-vip-entry':''}${_slowRoyal?' fx-slow-royal':''}${_staticGift.fxBlue?' fx-blue-royal':''}"><img class="fx-static-img${_slowRoyal?' fx-slow-img':''}" src="/${esc(_staticGift.img)}?v=274" alt="">${_fxT?`<div class="fx-lion-title">${esc(_fxT)}</div><div class="fx-lion-ring"></div>`:''}
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner">${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
    <span class="fx-progress"><i style="animation-duration:${isEntry?6000:8000}ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
@@ -1498,7 +1498,7 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=273';}
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=274';}
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
@@ -5220,7 +5220,7 @@ window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
  ${micThemeList().filter(([k])=>micThemePrice(k)>0||['golden-vip','diamond','royal-fire','emperor-crown','diamond-royal'].includes(k)).map(([k,label])=>`<div class="row"><span style="flex:1">👑 ${label}</span><input id="o-mic-${k}" type="number" value="${(s.micThemePrices||{})[k]!=null?(s.micThemePrices||{})[k]:micThemePrice(k)}" title="${label} coins"></div>`).join('')}
  <p class="hint">20 professional mic themes sab ke liye FREE hain. VIP exclusive ek dafa unlock hota hai, phir hamesha usi bande ka rehta hai.</p>
  <h3 class="shine">🦁 Royal gift / entry prices — coins (Owner Panel)</h3>
- ${[['gift-royal-golden-lion','🦁 Royal Golden Lion Gift',50000],['gift-royal-golden-box','🎁 Royal Golden Gift Box',25000]].map(([k,label,def])=>`<div class="row"><span style="flex:1">${label}</span><input id="o-gift-${k}" type="number" value="${(s.giftPrices||{})[k]!=null?(s.giftPrices||{})[k]:def}" title="${label} coins"></div>`).join('')}
+ ${[['gift-royal-golden-lion','🦁 Royal Golden Lion Gift',50000],['gift-royal-golden-box','🎁 Royal Golden Gift Box',25000],['gift-gold-luxury-car','🚗 Gold Luxury Car Gift',40000],['gift-diamond-royal-crown','💎 Diamond Royal Crown Gift',45000],['gift-diamond-crown-shine','👑 Diamond Crown Shine Gift',35000]].map(([k,label,def])=>`<div class="row"><span style="flex:1">${label}</span><input id="o-gift-${k}" type="number" value="${(s.giftPrices||{})[k]!=null?(s.giftPrices||{})[k]:def}" title="${label} coins"></div>`).join('')}
  <div class="row"><span style="flex:1">👑 Golden Royal Stage Entry</span><input id="o-mall-entry-golden-stage" type="number" value="${(s.mallPrices||{})['entry-golden-stage']!=null?(s.mallPrices||{})['entry-golden-stage']:25000}" title="Golden Royal Stage Entry coins"></div>
  <h3 class="shine">Payment accounts — your numbers</h3>
  <input id="o-ep-n" placeholder="Easypaisa number" value="${esc(s.payments.easypaisa.number)}">
@@ -5329,7 +5329,7 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.targets={...(s.targets||{}),dailyGift:+$('o-t-daily').value,host:+$('o-t-host').value};
  s.seatStylePrices={golden:+$('o-seat-golden').value||0,emerald:+$('o-seat-emerald').value||0,sapphire:+$('o-seat-sapphire').value||0,rose:+$('o-seat-rose').value||0};
  s.micThemePrices={...(s.micThemePrices||{})};micThemeList().forEach(([k])=>{const el=$('o-mic-'+k);if(el)s.micThemePrices[k]=+el.value||0;});
- s.giftPrices={...(s.giftPrices||{})};['gift-royal-golden-lion','gift-royal-golden-box'].forEach(k=>{const el=$('o-gift-'+k);if(el)s.giftPrices[k]=+el.value||0;});
+ s.giftPrices={...(s.giftPrices||{})};['gift-royal-golden-lion','gift-royal-golden-box','gift-gold-luxury-car','gift-diamond-royal-crown','gift-diamond-crown-shine'].forEach(k=>{const el=$('o-gift-'+k);if(el)s.giftPrices[k]=+el.value||0;});
  s.mallPrices={...(s.mallPrices||{})};{const el=$('o-mall-entry-golden-stage');if(el)s.mallPrices['entry-golden-stage']=+el.value||0;}
  s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value.trim(),google:$('o-go').value.trim()||(s.loginKeys||{}).google||'',x:$('o-x').value.trim()||(s.loginKeys||{}).x||''};
  s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||'',agora:$('o-agora-cert').value.trim()||(s.loginSecrets||{}).agora||''};
