@@ -6021,3 +6021,56 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .pf-11>img,.premium-art.pf-11 img{animation:pfLionKing 2.4s ease-in-out infinite alternate}
 @keyframes pfLionKing{from{transform:rotate(-1.4deg) translateY(.8%) scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px rgba(245,164,0,.65)) brightness(1)}to{transform:rotate(1.4deg) translateY(-1.4%) scale(1.03);filter:drop-shadow(0 5px 9px rgba(0,0,0,.5)) drop-shadow(0 0 19px rgba(255,176,32,1)) brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.pf-11>img,.premium-art.pf-11 img{animation:none!important}}
+
+
+/* ===== v209 Koni: mic menu BILKUL CHHOTA premium — bara notepad
+   nahi. Sab rooms (khaali mic, baithi ID, invite list) ek jaisa
+   chhota safed-sunehra menu; YouTube chaar option waisa hi chhota. ===== */
+.room-stage .seat-menu-backdrop{padding:10px!important;background:rgba(0,0,0,.16)!important}
+.room-stage .seat-menu.mic-menu.written-menu{
+ width:min(132px,42vw)!important;padding:3px!important;border-radius:12px!important;
+ background:linear-gradient(180deg,#fffef9,#fff6df)!important;
+ border:1px solid rgba(212,175,55,.75)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 14px rgba(255,200,0,.35),
+  inset 0 1px 0 #fff!important;overflow:hidden!important}
+.room-stage .written-menu .seat-menu-title{
+ padding:4px 6px 3px!important;font-size:11px!important;font-weight:800!important;
+ line-height:1.15!important;color:#8a5a08!important;
+ border-bottom:1px solid rgba(212,175,55,.35)!important;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-stage .written-menu .seat-menu-item{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:29px!important;padding:5px 6px!important;
+ font-size:12.5px!important;font-weight:600!important;line-height:1.12!important;
+ letter-spacing:0!important;color:#4a3410!important;background:transparent!important;
+ border:0!important;border-radius:8px!important;white-space:nowrap!important;
+ box-shadow:none!important;cursor:pointer}
+.room-stage .written-menu .seat-menu-item+.seat-menu-item{
+ border-top:1px solid rgba(212,175,55,.22)!important}
+.room-stage .written-menu .seat-menu-item:active:not(:disabled){
+ background:linear-gradient(90deg,#ffe9a8,#ffd24d)!important;color:#3a2400!important}
+.room-stage .written-menu .seat-menu-item:disabled{opacity:.45!important;cursor:default}
+/* YouTube chaar option: waisa hi sab se chhota */
+.room-stage .seat-menu.mic-menu.written-menu.yt-mic-four{width:min(104px,32vw)!important}
+.room-stage .written-menu.yt-mic-four .seat-menu-item{min-height:29px!important}
+/* Invite list: naam dikhe, phir bhi chhota premium */
+.room-stage .seat-menu.mic-menu.written-menu.yt-mic-invite,
+.room-stage .seat-menu.mic-menu.written-menu:has(.mic-invite-list){
+ width:min(152px,52vw)!important}
+.room-stage .written-menu .mic-invite-list{max-height:150px!important;overflow:auto!important}
+.room-stage .written-menu .mic-invite-list .seat-menu-item{
+ justify-content:flex-start!important;gap:7px!important;min-height:30px!important;
+ padding:4px 7px!important;font-size:12.5px!important;text-align:left!important}
+.room-stage .written-menu .mic-invite-list .seat-menu-item span{
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-stage .written-menu .mic-menu-av{width:22px!important;height:22px!important;flex:none!important}
+.room-stage .written-menu .seat-menu-empty{
+ padding:7px 4px!important;font-size:11.5px!important;line-height:1.25!important;
+ color:#8a7a55!important;text-align:center!important;white-space:normal!important}
+.room-stage .written-menu .mic-back{justify-content:center!important;color:#8a5a08!important}
+@media(max-width:380px){
+ .room-stage .seat-menu.mic-menu.written-menu{width:min(126px,42vw)!important}
+ .room-stage .written-menu .seat-menu-item{font-size:12px!important;min-height:28px!important}
+ .room-stage .seat-menu.mic-menu.written-menu.yt-mic-four{width:min(100px,32vw)!important}
+ .room-stage .seat-menu.mic-menu.written-menu.yt-mic-invite,
+ .room-stage .seat-menu.mic-menu.written-menu:has(.mic-invite-list){width:min(146px,52vw)!important}}
