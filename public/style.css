@@ -5410,3 +5410,25 @@ body.kb-open .yt-room .demo-chat-tabs{display:none}
  .yt-room .pro-host-dp{width:88px}
  .yt-room .pro-host-av{width:64px;height:64px}
  .yt-room .pro-host-id{font-size:15.5px}}
+
+/* ===== v200 Koni: YouTube room mein Room Mode ka option saamne.
+   Notice wali hi line mein chhota sa shining "Room Mode" button —
+   dabate hi mode sheet (Normal/Family/Sweet/Couple/YouTube/Chat/
+   Meeting), Chat/Family dabate hi YouTube band aur wahi room us
+   mode mein. Extra height nahi li: notice sikud kar ellipsis ho
+   jata hai, button apni jagah pakki rakhta hai. Seats/screen/
+   search/chat/toolbar bilkul waisay hi. ===== */
+.yt-room .yt-notice-row{order:7;flex:none;display:flex;align-items:center;
+ gap:6px;margin:0 0 3px;min-width:0}
+.yt-room .yt-notice-row .yt-notice{order:unset;flex:1 1 auto;min-width:0;
+ max-width:none;margin:0;justify-content:flex-start}
+.yt-room .yt-notice-row .yt-notice span{min-width:0}
+.yt-room .yt-mode-btn{flex:none;height:26px;padding:0 12px;border-radius:999px;
+ border:1px solid rgba(255,215,0,.65);cursor:pointer;white-space:nowrap;
+ background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#ffe27a;
+ font-size:12px;font-weight:800;letter-spacing:.2px;
+ box-shadow:0 4px 12px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+.yt-room .yt-mode-btn:active{transform:scale(.96)}
+body.kb-open .yt-room .yt-notice-row{display:none}
+@media(max-width:380px){
+ .yt-room .yt-mode-btn{height:25px;padding:0 10px;font-size:11.5px}}
