@@ -6805,3 +6805,8 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .room-stage .room-toolbar .treasure-dock .treasure-chest{width:34px;height:28px;margin:10px auto 0}
 .room-stage .room-toolbar .treasure-dock .treasure-pct{font-size:9.5px;padding:0 6px;margin-top:-7px}
 .yt-room .room-toolbar .treasure-dock{width:40px;height:44px}
+
+/* v252 lag khatam: chat rows screen se bahar render nahi; gift/entry fx
+   chalte waqt peeche room ki animations pause (fx apni chalti rahe) */
+.chat-msg{content-visibility:auto;contain-intrinsic-size:auto 34px}
+body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:paused!important}
