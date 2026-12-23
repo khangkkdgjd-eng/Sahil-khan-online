@@ -6011,3 +6011,13 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 @keyframes pfWave{from{transform:translateY(.8%) rotate(-1.4deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(34,211,238,.5))}to{transform:translateY(-1.4%) rotate(1.4deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(34,211,238,.95))}}
 @keyframes pfRainbow{from{transform:rotate(-1.8deg) scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px rgba(168,85,247,.6)) hue-rotate(0deg)}to{transform:rotate(1.8deg) scale(1.025);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 17px rgba(236,72,153,.95)) hue-rotate(28deg)}}
 @media(prefers-reduced-motion:reduce){.premium-frame>img,.premium-art img,.premium-frame .vfr-shine{animation:none!important}}
+
+/* ===== v208: Golden Lion King premium frame (seat-6 style: flame crown,
+   sweeping gold wings, lion medallion neeche) — bada + pyari movement ===== */
+.vip-frame-real.premium-frame.pf-11{width:164%;height:164%}
+.room-stage .seat.taken .seat-av .vip-frame-real.premium-frame.pf-11{width:170%;height:170%}
+.chat-av .vip-frame-real.premium-frame.pf-11,.mini-av .vip-frame-real.premium-frame.pf-11{width:158%;height:158%}
+.art-frame-hd.premium-art.pf-11{background:radial-gradient(circle at 50% 42%,#5a2d00,#170b00 78%)}
+.pf-11>img,.premium-art.pf-11 img{animation:pfLionKing 2.4s ease-in-out infinite alternate}
+@keyframes pfLionKing{from{transform:rotate(-1.4deg) translateY(.8%) scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px rgba(245,164,0,.65)) brightness(1)}to{transform:rotate(1.4deg) translateY(-1.4%) scale(1.03);filter:drop-shadow(0 5px 9px rgba(0,0,0,.5)) drop-shadow(0 0 19px rgba(255,176,32,1)) brightness(1.12)}}
+@media(prefers-reduced-motion:reduce){.pf-11>img,.premium-art.pf-11 img{animation:none!important}}
