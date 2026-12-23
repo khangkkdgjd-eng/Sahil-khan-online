@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=190;
+const BUILD_VERSION=191;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -476,7 +476,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=190" alt="${esc(name)}"></span>`;
+ if(cat==='Frame')return `<span class="art art-frame-hd"><img loading="lazy" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=191" alt="${esc(name)}"></span>`;
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -543,7 +543,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=190';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=191';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -552,7 +552,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=190" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=191" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -798,7 +798,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=190',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=191',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -870,7 +870,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=190" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=191" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -883,7 +883,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=190&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=191&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}};
   const bar=e.querySelector('.fx-progress i');
@@ -2433,7 +2433,7 @@ function showSeatEmoji(m){const seat=document.querySelector(`[data-seat="${m.sea
  const _bg=bgSticker(m.sticker);const _isEmoji=/^\p{Extended_Pictographic}/u.test(m.sticker)&&!CAT_STICKERS.includes(m.sticker)&&!_bg;
  b.innerHTML=`<span class="sme-glow"></span><span class="sme-spark s1">✦</span><span class="sme-spark s2">✦</span><span class="sme-spark s3">✦</span>`
   +(_isEmoji?`<span class="sme-emoji">${esc(m.sticker)}</span>`
-   :`<span class="sme-cat ${_bg?'sme-bg':''} ${ANIM_STICKERS.has(stickerSlug(m.sticker))?'anim-live':'anim-'+stickerAnim(m.sticker)}">${catStickerSvg(m.sticker,true)}</span><span class="sme-name">${esc(m.sticker)}</span>`)
+   :`<span class="sme-cat ${_bg?'sme-bg':''} anim-live">${catStickerSvg(m.sticker,true)}</span><span class="sme-name">${esc(m.sticker)}</span>`)
   +`<span class="sme-from">${esc(m.name||'')}</span>`;
  seat.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450);},4200);}
 /* v106 chat auto-scroll: naya message khud upar aaye — near-bottom ya apna
@@ -2661,7 +2661,7 @@ function emojiPanelHtml(inputId){const rec=recentEmojis();
  ${rec.length?`<div class="emoji-cat">🕐 Recent</div><div class="emoji-grid emoji-recent">${emojiBtns(rec,inputId)}</div>`:''}
  ${EMOJI_CATS.map(([label,list])=>`<div class="emoji-cat">${label}</div><div class="emoji-grid">${emojiBtns(list.split(' '),inputId)}</div>`).join('')}`;}
 window._emojiPanelOpen=false;
-function closeEmojiPanel(){const p=$('room-emoji-panel');if(p)p.remove();window._emojiPanelOpen=false;
+function closeEmojiPanel(){const p=$('room-emoji-panel');if(p)p.remove();if(_stickerIO){_stickerIO.disconnect();_stickerIO=null;}window._emojiPanelOpen=false;
  const b=document.querySelector('.dock-emoji');if(b)b.classList.remove('on');}
 window.closeEmojiPanel=closeEmojiPanel;
 /* ===== v80 MIC EMOJI (Koni): typing emoji KHATAM. 😊 button wahi jagah,
@@ -2700,27 +2700,45 @@ function stickerAnim(n){const bg=bgSticker(n);if(bg)return bg.anim;return (CAT_C
 function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 /* v89 REAL glossy cat sticker images (original generated sheets, sliced
    transparent) — fake SVG cat KHATAM, Koni ne reject kar diya tha. */
-/* v179 ANIMATED stickers (animated WebP, haath/sir/body alag move —
-   Koni: cartoon jhoolna nahi, insaan jaisi movement). Seat par animated,
-   panel/chat par static halka (lag nahi). Generator sticker-src/gen_anim_stickers.py */
-const ANIM_STICKERS=new Set(('boy-dance boy-laugh boy-kiss boy-clap boy-wave boy-sing boy-like boy-heart boy-surprise boy-angry boy-shy boy-celebrate boy-cool boy-laughcry boy-hug boy-sleep girl-dance girl-laugh girl-kiss girl-clap girl-wave girl-sing girl-like girl-heart girl-surprise girl-angry girl-shy girl-celebrate girl-cool girl-laughcry girl-hug girl-sleep welcome goodbye laugh laughcry dance disco clap celebrate heart hug sing-songs shy cool run like cheering').split(' '));
-function catStickerSvg(name,anim){
+/* v191 ANIMATED stickers — Koni: v179 bhi cartoon laga, static tasveer
+   halki warp hoti thi, chehra/haath kaam nahi karte thay. Ab har ek
+   sticker (Boy 16 + Girl 16 + Cat 53 = 85) acted performance hai:
+   16-frame animated WebP, sir/baazu/hips/taangein alag, munh khulna,
+   aankhein sikudna, squash-stretch, anticipation/hold/overshoot, aur
+   action ke effects (aansoo, notes, dil, confetti, bhaap, Zzz).
+   Generator sticker-src/gen_anim_stickers_v191.py. Seat par hamesha
+   animated; panel mein sirf screen par dikhne wale tiles animate
+   hote hain (IntersectionObserver) taake lag/data na badhe. */
+function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- if(anim&&ANIM_STICKERS.has(slug))return `<img class="cat-img" src="/assets/stickers/${slug}-anim.webp?v=190" onerror="this.onerror=null;this.src='/assets/stickers/${slug}.webp?v=89'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
- return `<img class="cat-img" src="/assets/stickers/${slug}.webp?v=89" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=191';
+ const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
+ if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
+ if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
+ return `<img class="cat-img" src="${stillSrc}" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
+let _stickerIO=null;
+function observeStickerTiles(panel){
+ if(_stickerIO){_stickerIO.disconnect();_stickerIO=null;}
+ if(!panel||!window.IntersectionObserver||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ _stickerIO=new IntersectionObserver(es=>{for(const e of es){
+   const img=e.target;
+   const want=e.isIntersecting?img.dataset.anim:img.dataset.still;
+   if(want&&img.getAttribute('src')!==want)img.src=want;
+ }},{root:panel,rootMargin:'40px 0px',threshold:0.2});
+ panel.querySelectorAll('.sticker-tile-img').forEach(img=>_stickerIO.observe(img));}
 window._micEmojiTarget=null;
 function micEmojiTargets(){if(!room)return[];
  return room.seats.filter(x=>x.userId).map(x=>({seat:x.n,member:room.members.find(m=>m.userId===x.userId)})).filter(x=>x.member);}
 window._stickerTab='boy';
-window.setStickerTab=t=>{window._stickerTab=t;const p=$('room-emoji-panel');if(p)p.innerHTML=micEmojiPanelHtml();};
+window.setStickerTab=t=>{window._stickerTab=t;const p=$('room-emoji-panel');if(p){p.innerHTML=micEmojiPanelHtml();observeStickerTiles(p);}};
 function micEmojiPanelHtml(){const targets=micEmojiTargets();
  const mySeated=targets.some(t=>t.member.userId===me.id);
  if(!window._micEmojiTarget||(window._micEmojiTarget!==me.id&&!targets.some(t=>t.member.userId===window._micEmojiTarget)))
   window._micEmojiTarget=mySeated?me.id:(targets[0]?targets[0].member.userId:me.id);
  const chip=(id,label,av,seatN)=>`<button type="button" class="mic-emoji-target ${window._micEmojiTarget===id?'on':''}" onclick="pickMicEmojiTarget('${id}')">${av}<span>${esc(label)}${seatN?' • Mic '+seatN:''}</span></button>`;
  const tab=window._stickerTab||'boy';
- const bgGrid=kind=>`<div class="cat-sticker-grid bg-grid">${BG_ACTS.map(([label],i)=>{const s=(kind==='boy'?'Boy ':'Girl ')+label;return `<button type="button" class="cat-sticker-tile bg-tile" style="animation-delay:${(i%8)*0.12}s" onclick="sendMicEmoji('${s}')" title="${s}" aria-label="Send ${s} sticker"><span class="cat-sticker-art anim-${BG_ANIM[label]}">${catStickerSvg(s)}</span><span class="cat-sticker-name">${label}</span></button>`;}).join('')}</div>`;
- const catGrid=`<div class="cat-sticker-grid">${CAT_STICKERS.map((s,i)=>`<button type="button" class="cat-sticker-tile" style="animation-delay:${(i%10)*0.14}s" onclick="sendMicEmoji('${esc(s).replace(/'/g,"\\'")}')" title="${esc(s)}" aria-label="Send ${esc(s)} sticker"><span class="cat-sticker-art anim-${stickerAnim(s)}">${catStickerSvg(s)}</span><span class="cat-sticker-name">${esc(s)}</span></button>`).join('')}</div>`;
+ const bgGrid=kind=>`<div class="cat-sticker-grid bg-grid">${BG_ACTS.map(([label],i)=>{const s=(kind==='boy'?'Boy ':'Girl ')+label;return `<button type="button" class="cat-sticker-tile bg-tile" style="animation-delay:${(i%8)*0.12}s" onclick="sendMicEmoji('${s}')" title="${s}" aria-label="Send ${s} sticker"><span class="cat-sticker-art">${catStickerSvg(s,false,true)}</span><span class="cat-sticker-name">${label}</span></button>`;}).join('')}</div>`;
+ const catGrid=`<div class="cat-sticker-grid">${CAT_STICKERS.map((s,i)=>`<button type="button" class="cat-sticker-tile" style="animation-delay:${(i%10)*0.14}s" onclick="sendMicEmoji('${esc(s).replace(/'/g,"\\'")}')" title="${esc(s)}" aria-label="Send ${esc(s)} sticker"><span class="cat-sticker-art">${catStickerSvg(s,false,true)}</span><span class="cat-sticker-name">${esc(s)}</span></button>`).join('')}</div>`;
  return `<div class="sticker-tabs">
   <button type="button" class="sticker-tab ${tab==='boy'?'on':''}" onclick="setStickerTab('boy')">👦 Boy</button>
   <button type="button" class="sticker-tab ${tab==='girl'?'on':''}" onclick="setStickerTab('girl')">👧 Girl</button>
@@ -2741,7 +2759,7 @@ window.toggleMicEmojiPanel=(ev,presetTarget)=>{if(ev)ev.stopPropagation();
  if(presetTarget)window._micEmojiTarget=presetTarget;
  const p=document.createElement('div');p.id='room-emoji-panel';p.className='emoji-panel room-emoji-panel mic-emoji-panel';
  p.innerHTML=micEmojiPanelHtml();p.addEventListener('click',e=>e.stopPropagation());
- document.body.appendChild(p);window._emojiPanelOpen=true;window._emojiOpenedAt=Date.now();
+ document.body.appendChild(p);observeStickerTiles(p);window._emojiPanelOpen=true;window._emojiOpenedAt=Date.now();
  const b=document.querySelector('.dock-emoji');if(b)b.classList.add('on');};
 window.sendMicEmoji=async(s)=>{if(!room)return;
  const to=window._micEmojiTarget||me.id;

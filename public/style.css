@@ -4857,3 +4857,17 @@ body.fx-open .voice-status{display:none!important}
  border:2px solid #f5c542;box-shadow:0 4px 12px rgba(0,0,0,.55)}
 .greedy-compact .wheel-centre-result{width:min(98%,238px)}
 .greedy-compact .gcr-wheel-img{width:38px;height:38px;border-radius:10px}
+
+/* ===== v191: sticker sach mein WORK kare (Koni) =====
+   Animated WebP khud acted performance hai — purana CSS poori
+   tasveer jhoolna panel/seat dono par band. Seat par sticker thoda
+   bada taake munh/haath saaf dikhein; panel tiles bhi bade, sirf
+   screen par dikhne wale animate hote hain (JS observer). */
+.cat-sticker-art,.sme-cat{animation:none!important}
+.cat-sticker-art{width:62px;height:62px}
+.bg-tile .cat-sticker-art{width:68px;height:68px}
+.sme-cat{width:116px;height:116px}
+.sme-bg{width:126px;height:126px}
+@media(max-width:380px){.cat-sticker-art{width:56px;height:56px}
+ .bg-tile .cat-sticker-art{width:62px;height:62px}
+ .sme-cat{width:104px;height:104px}.sme-bg{width:114px;height:114px}}
