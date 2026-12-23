@@ -6583,3 +6583,52 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  .seat-av .vfr-working,.user-profile-av .vfr-working,.frame-preview-av .vfr-working,
  .frame-sheet-av .vfr-working,.pro-host-av .vfr-working,.royal-dp .vfr-working{
   animation:none!important;transform:translate(-50%,-50%)!important}}
+
+/* ===== v233 FRAME SWAY BAND, CENTRE PAKKA (Koni 15:40 PKT) =====
+   Frame pehle centre tha, jaise hila side bhag gaya — masla sway hai.
+   Ab seat/profile/preview/chat sab jagah frame hilna BILKUL band:
+   wrap static centre (inset:0 + margin:auto, transform NONE),
+   canvas transform none, sirf shining glow pulse (filter) chalega
+   jo position nahi badalta. SVGA apni andar wali animation chalegi.
+   Dragon fire flicker sirf opacity se, position fixed, embers band. */
+/* wrap: koi transform nahi, centre auto-margin se pakka */
+.dp-frame>.vip-frame-real,.vip-frame-real,.vip-frame-real.vfr-working,
+.vip-frame-real.vfr-full,.vip-frame-real.premium-frame{
+ position:absolute!important;inset:0!important;left:0!important;right:0!important;
+ top:0!important;bottom:0!important;margin:auto!important;aspect-ratio:1;
+ transform:none!important;-webkit-transform:none!important;
+ animation:none!important;will-change:auto!important}
+/* purani saari frame hilne wali animations band (sway/wing/crest/pf/float) */
+.vfr-working,.vfr-full,.vfr-crest-wrap,.vfr-crest,.frame-svg,
+.seat-av .vfr-working,.user-profile-av .vfr-working,
+.frame-preview-av .vfr-working,.frame-sheet-av .vfr-working,
+.pro-host-av .vfr-working,.royal-dp .vfr-working,
+.premium-frame>img,.premium-art img,.vip-frame-real>img{
+ animation:none!important;transform:none!important;-webkit-transform:none!important}
+/* sirf shining glow pulse — filter hai, position kabhi nahi badalta */
+.seat-av .vfr-working>img,.user-profile-av .vfr-working>img,
+.frame-preview-av .vfr-working>img,.frame-sheet-av .vfr-working>img,
+.pro-host-av .vfr-working>img,.royal-dp .vfr-working>img,
+.seat-av .vfr-working .svga-frame-thumb,.user-profile-av .vfr-working .svga-frame-thumb,
+.frame-preview-av .vfr-working .svga-frame-thumb,.frame-sheet-av .vfr-working .svga-frame-thumb,
+.pro-host-av .vfr-working .svga-frame-thumb,.royal-dp .vfr-working .svga-frame-thumb{
+ animation:vfrGlowPulse 2.4s ease-in-out infinite alternate!important;
+ transform:none!important;-webkit-transform:none!important}
+/* SVGA canvas/host/thumb: transform bilkul none, inset:0 centre */
+.svga-frame-host,.svga-frame-host canvas,.svga-frame-host canvas.svga-frame-canvas,
+.svga-frame-wrap .svga-frame-thumb{
+ transform:none!important;-webkit-transform:none!important;animation:none!important}
+/* dragon fire: position fixed, flicker sirf opacity/filter se */
+.vfr-fire{animation:vfrFireFlickerFixed .55s ease-in-out infinite alternate!important;
+ transform:none!important;-webkit-transform:none!important}
+.vfr-flame,.vfr-flame.f-mid,.vfr-flame.f-core{
+ animation:vfrFlameFixed .42s ease-in-out infinite alternate!important;
+ transform:none!important;-webkit-transform:none!important}
+@keyframes vfrFireFlickerFixed{from{opacity:.82}to{opacity:1}}
+@keyframes vfrFlameFixed{from{opacity:.85}to{opacity:1}}
+.vfr-ember{display:none!important;animation:none!important}
+.vfr-shine,.vfr-spark,.frame-orbit,.frame-shine-ring,.frame-spark-path{
+ animation:none!important;transform:none!important;-webkit-transform:none!important}
+@media(prefers-reduced-motion:reduce){
+ .vip-frame-real,.vip-frame-real>img,.svga-frame-thumb,.vfr-fire,.vfr-flame{
+  animation:none!important;transform:none!important}}
