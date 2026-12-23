@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=234; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=235; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -2350,15 +2350,18 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
   return send(res,404,{error:'Not found'});
  }catch(e){console.error(e);return send(res,500,{error:'Server error'});}
 });
-/* v231 MUSKAN PYARA FRAME (Koni): Muskan 1003 ko sab se pyara zabardast
-   working frame — Animated Floral (pink phool + titli, SVGA animated),
-   free permanent equip. Sirf EK dafa (flag), baad mein woh khud badle to
-   restart par zabardasti wapas nahi aayega. */
+/* v235 MUSKAN STATIC PYARA FRAME (Koni 15:51 PKT): Sahil ka static dragon
+   centre ho gaya, Muskan ka SVGA Animated Floral centre nahi hua — is liye
+   Muskan 1003 ko static Cherry Blossom Premium Frame (gulabi phool, img
+   frame, centre pakka, bada working shine client CSS se), free permanent
+   equip. Naya flag v235 taake purani v231 migration ke baad bhi equip ho.
+   Sirf EK dafa, baad mein woh khud badle to restart par wapas nahi aayega.
+   Animated Floral inventory mein rehta hai. */
 (function ensureMuskanFrame(){try{const u=db.users.find(x=>x.displayId===CO_OWNER_ID);
- if(!u||u.muskanFrameV231)return;u.muskanFrameV231=true;
- u.inventory=u.inventory||[];if(!u.inventory.includes('frame-animated-floral'))u.inventory.push('frame-animated-floral');
- u.equipped=u.equipped||{};u.equipped.Frame='frame-animated-floral';delete u.equipped.frameOff;
- saveNow();console.log('v231 Muskan frame: Animated Floral equip');}catch(e){console.error('muskan frame',e.message);}})();
+ if(!u||u.muskanFrameV235)return;u.muskanFrameV235=true;
+ u.inventory=u.inventory||[];for(const id of ['frame-pretty-cherry-blossom','frame-animated-floral'])if(!u.inventory.includes(id))u.inventory.push(id);
+ u.equipped=u.equipped||{};u.equipped.Frame='frame-pretty-cherry-blossom';delete u.equipped.frameOff;
+ saveNow();console.log('v235 Muskan frame: Cherry Blossom static equip');}catch(e){console.error('muskan frame',e.message);}})();
 repairCpVisibility(true); /* direct CP Lv10 seed + proposal PM backfill — startup par */
 server.requestTimeout=0;server.headersTimeout=60000;server.keepAliveTimeout=75000;server.timeout=0;
 server.listen(PORT,()=>console.log(`Sahil Khan Online listening on :${PORT}`));
