@@ -6776,3 +6776,11 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  width:100%!important;height:100%!important;margin:0!important;display:block!important;
  object-fit:contain!important;object-position:center!important;
  transform:none!important;-webkit-transform:none!important}
+
+/* ===== v244 Boy/Girl/Cat sticker = animated emoji effect (Koni) ===== */
+.seat-sticker-fx{width:132px;top:-38px;z-index:12;pointer-events:none}
+.seat-sticker-fx .sme-cat{width:118px;height:118px;margin:0 auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(250,204,21,.55))}
+.seat-sticker-fx .sme-bg{width:126px;height:126px}
+.seat-sticker-fx .sme-glow{top:58px;width:112px;height:112px}
+@media(max-width:380px){.seat-sticker-fx{width:114px;top:-30px}.seat-sticker-fx .sme-cat{width:100px;height:100px}.seat-sticker-fx .sme-bg{width:108px;height:108px}}
+@media(prefers-reduced-motion:reduce){.seat-sticker-fx{animation:none}}
