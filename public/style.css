@@ -6767,3 +6767,12 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .svga-frame-host canvas,.svga-frame-host canvas.svga-frame-canvas{
  transform:none!important;-webkit-transform:none!important;
  object-fit:fill!important;animation:none!important}
+
+/* ===== v241 FRAME = ANIMATED WEBP IMG, PLAYER KHATAM =====
+   Movement tasveer ke andar hai; img static centre, koi canvas,
+   koi transform, frame side bhaag hi nahi sakta. */
+.svga-frame-wrap .anim-frame-img,.vip-frame-real>img.anim-frame-img{
+ position:absolute!important;inset:0!important;left:0!important;top:0!important;
+ width:100%!important;height:100%!important;margin:0!important;display:block!important;
+ object-fit:contain!important;object-position:center!important;
+ transform:none!important;-webkit-transform:none!important}
