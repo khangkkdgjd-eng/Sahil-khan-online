@@ -6381,3 +6381,14 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .svga-fx-host{position:absolute;inset:0}
 .svga-fx-host canvas{width:100%!important;height:100%!important;display:block}
 @media(prefers-reduced-motion:reduce){.fx-svga-thumb,.svga-frame-wrap .svga-frame-thumb{transition:none}}
+
+/* ===== v219 VoltKit real SVGA/static items ===== */
+.fx-static-stage{background:radial-gradient(circle at 50% 42%,#2a0a4a,#0b0218 75%)}
+.fx-static-img{position:absolute;left:50%;top:42%;width:min(72vw,340px);height:min(72vw,340px);object-fit:contain;transform:translate(-50%,-50%);animation:fxStaticPop 2.6s ease both;filter:drop-shadow(0 10px 28px rgba(0,0,0,.55))}
+@keyframes fxStaticPop{0%{transform:translate(-50%,-50%) scale(.55);opacity:0}18%{transform:translate(-50%,-50%) scale(1.06);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-54%) scale(1.02);opacity:0}}
+.avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 14px}
+.avatar-pick{border:1.5px solid rgba(255,215,0,.35);background:rgba(255,255,255,.06);border-radius:16px;padding:7px 4px;color:inherit;cursor:pointer}
+.avatar-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.avatar-pick small{display:block;margin-top:4px;font-size:11px;font-weight:700}
+.avatar-pick.on{border-color:#ffd700;box-shadow:0 0 14px rgba(255,215,0,.55)}
+@media(prefers-reduced-motion:reduce){.fx-static-img{animation:none}}
