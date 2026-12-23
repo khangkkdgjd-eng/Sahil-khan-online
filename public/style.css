@@ -7084,3 +7084,19 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
 @keyframes micThemeIn{from{opacity:0;transform:translate(-50%,-50%) scale(.72)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .seat[class*="mic-theme-"] .face{filter:drop-shadow(0 0 11px rgba(245,197,66,.45))}
 @media(prefers-reduced-motion:reduce){.mic-orbit,.mic-sparkles i,.seat-mic-frame{animation:none}.mic-sparkles i{opacity:.7}}
+
+/* ===== v270 Premium Mic Seats in Seat Style (Koni photo): khaali seat
+   par pura stand mic centre, gird ring/crown/wings, orbit + sparkles;
+   baithi ID par DP centre, wahi ring. Centre hamesha 50/50, sway nahi. */
+.seat-premium-seat .face{background:radial-gradient(circle at 50% 42%,rgba(30,20,60,.92),rgba(8,6,24,.96) 72%)!important;border-color:rgba(255,225,160,.35)!important;box-shadow:0 0 16px rgba(245,197,66,.35),inset 0 0 14px rgba(0,0,0,.65)!important;overflow:visible}
+.seat-premium-seat.taken .face{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.seat-premium-mic{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+.seat-premium-frame{position:absolute;left:50%;top:50%;width:168%;height:168%;max-width:none;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:3;filter:drop-shadow(0 0 10px var(--mtc,#f5c542)) drop-shadow(0 3px 5px rgba(0,0,0,.5));animation:micThemeIn .55s cubic-bezier(.2,1.4,.4,1)}
+.seat-premium-center-mic{position:absolute;left:50%;top:50%;width:98%;height:auto;max-height:none;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:2;filter:drop-shadow(0 0 8px rgba(255,230,170,.9)) drop-shadow(0 3px 5px rgba(0,0,0,.55));animation:seatMicShine 2.6s ease-in-out infinite}
+.seat-premium-orbit{width:178%;height:178%;z-index:1}
+.seat-premium-sparkles{inset:-42%;z-index:4}
+.seat-premium-seat .seat-av{position:relative;z-index:2}
+.seat-preview.seat-premium-seat{min-height:96px!important;background:radial-gradient(ellipse 80% 62% at 50% 38%,rgba(70,50,140,.55),transparent 72%),linear-gradient(180deg,#171233,#0a0720 70%,#05030f)!important;border-color:rgba(255,225,160,.4)!important}
+.seat-preview.seat-premium-seat:before,.seat-preview.seat-premium-seat:after{display:none}
+.seat-preview.seat-premium-seat .face{width:52px;height:52px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.seat-premium-frame,.seat-premium-center-mic{animation:none}}
