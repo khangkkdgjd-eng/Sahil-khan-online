@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=279;
+const BUILD_VERSION=280;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1502,8 +1502,8 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=279';}
-function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=279';} /* v279 preview photo wale designs */
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=280';}
+function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=280';} /* v279 preview photo wale designs */
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
@@ -3824,7 +3824,7 @@ function isEmojiOnly(t){const x=String(t||'').trim();if(!x||x.length>24)return f
 window.openStickers=()=>{closeSheet();toggleMicEmojiPanel(null);};
 window.sendSticker=async(s)=>{try{await post(`/api/rooms/${room.id}/sticker`,{sticker:s,toUserId:window._micEmojiTarget||me.id,micEmoji:true});closeSheet();closeEmojiPanel();}catch(e){toast(e.message)}};
 let themeTab='Free';window.setThemeTab=c=>{themeTab=c;openThemes();};
-window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya Super Admin badal sakta hai');sheet(`<h2>${icon('palette')} Room Themes</h2><p class="hint">Room background yahan se badalta hai. Mic seat theme alag hai — Room Options &gt; Mic Theme.</p>
+window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya Super Admin badal sakta hai');sheet(`<h2>${icon('palette')} Room Themes</h2><p class="hint">25 naye HD backgrounds (15 Animal + 10 Princess/Photo) Free aur Pay mein sabse upar hain. Room background yahan se badalta hai. Mic seat theme alag hai — Room Options &gt; Mic Theme.</p>
  <div class="tabs">${['Free','Pay','Custom'].map(c=>`<button class="${themeTab===c?'on':''}" onclick="setThemeTab('${c}')">${c}</button>`).join('')}</div>
  ${themeTab==='Custom'?`<p class="hint">Apni DP / photo gallery se chunein, phir Purchase dabayein — photo poore room ke background par lagegi (2,800 coins / 3 days).${me.role==='owner'?' Owner ke liye free hai.':''}</p>
  <label class="gallery-btn">📷 Gallery se apni DP / Photo chunein<input type="file" accept="image/*" class="file-overlay" onchange="customThemePhoto(this)"></label>
