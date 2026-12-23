@@ -6632,3 +6632,33 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 @media(prefers-reduced-motion:reduce){
  .vip-frame-real,.vip-frame-real>img,.svga-frame-thumb,.vfr-fire,.vfr-flame{
   animation:none!important;transform:none!important}}
+
+
+/* ===== v234 FRAME DONO SET (Koni 15:45 PKT doosra phone) =====
+   Asal wajah: v233 inset:0+margin:auto, width container se BARA (188%)
+   ho to kuch WebView auto-margin negative nahi karte, margin 0 ho jata,
+   frame left se chipak kar DP se RIGHT side bhag jata tha — dono ka.
+   Hal: left/top 50% + translate(-50%,-50%) !important (animation band,
+   transform koi nahi badlega), size seat 156% jo seat mein fit centre
+   rahe bada bhi lage. DP img absolute centre gol pakka. */
+.dp-frame{position:relative!important;overflow:visible!important;aspect-ratio:1;flex:none!important}
+.dp-frame>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ margin:0!important;border-radius:50%!important;object-fit:cover!important;display:block!important}
+.dp-frame>.vip-frame-real,.vip-frame-real,.vip-frame-real.vfr-working,
+.vip-frame-real.vfr-full,.vip-frame-real.premium-frame{
+ position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ margin:0!important;aspect-ratio:1;transform:translate(-50%,-50%)!important;
+ -webkit-transform:translate(-50%,-50%)!important;animation:none!important}
+.room-stage .seat.taken .seat-av .vip-frame-real,.seat-av .vip-frame-real{width:156%!important;height:156%!important}
+@media(max-width:380px){.room-stage .seat.taken .seat-av .vip-frame-real,.seat-av .vip-frame-real{width:150%!important;height:150%!important}}
+.user-profile-av .vip-frame-real,.royal-dp .vip-frame-real{width:160%!important;height:160%!important}
+.pro-host-av .vip-frame-real{width:154%!important;height:154%!important}
+.vip-card-dp .vip-frame-real{width:156%!important;height:156%!important}
+.chat-av .vip-frame-real,.mini-av .vip-frame-real{width:140%!important;height:140%!important}
+.svga-frame-host{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important}
+.svga-frame-host canvas,.svga-frame-wrap .svga-frame-thumb,.vip-frame-real>img{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;
+ object-fit:contain!important;object-position:center!important;transform:none!important;animation:none!important}
+.seat-av .vfr-working>img,.user-profile-av .vfr-working>img,.pro-host-av .vfr-working>img,
+.seat-av .vfr-working .svga-frame-thumb,.user-profile-av .vfr-working .svga-frame-thumb{
+ animation:vfrGlowPulse 2.4s ease-in-out infinite alternate!important}
