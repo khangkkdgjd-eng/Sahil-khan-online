@@ -7065,3 +7065,12 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
 /* v277 Koni: recent fake gifts/stage entries hata diye, 20 seat designs barqarar */
 
 /* v278 Koni: 20 seat designs hata diye, Seat Style sirf 5 simple lock seats */
+
+/* v279 premium seat designs (preview photo jaisi color/depth): design DP ke gird, DP centre hole mein, sway/hilna nahi */
+.seat.seat-pack .face{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.seat.seat-pack .seat-pack-frame{width:205%;height:205%;z-index:3;filter:drop-shadow(0 0 9px rgba(255,210,90,.45))}
+.seat.seat-pack.taken .seat-av{width:72%!important;height:72%!important;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+.seat.seat-pack.empty-seat .face{color:#fde68a}
+.seat-pack-preview{width:104px;height:104px}
+.seat-pack-preview .seat-pack-frame{width:205%;height:205%}
+.seat-pack-preview .seat-pack-av{width:46%!important;height:46%!important}
