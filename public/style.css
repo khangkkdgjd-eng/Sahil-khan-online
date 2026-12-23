@@ -6982,3 +6982,32 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
 .yt-room .pro-host-card{min-height:62px!important;padding:4px 8px 5px 6px!important}
 @media(max-width:380px){.pro-clapper{width:36px;height:36px}.pro-host-name{font-size:15px!important}}
 @media(prefers-reduced-motion:reduce){.pro-host-card{animation:none}}
+
+/* v261 Koni: seats thodi choti, neeche jagah bache taaki chat
+   screenshot mein bhi saaf dikhe. Sirf YouTube seats + chat height. */
+.yt-room .seats{gap:5px 8px;margin:3px 0 0}
+.yt-room .seat{padding-top:3px}
+.yt-room .seat:before{top:20px;bottom:12px}
+.yt-room .seat .face,.yt-room .seat-av{width:40px;height:40px}
+.yt-room .seat-crown-ic{width:15px;height:15px}
+.yt-room .seat-crown-lock .seat-ic{width:22px;height:22px}
+.yt-room .seat-name{margin-top:4px;font-size:11px}
+.yt-room .chat{flex:1 1 auto;min-height:84px}
+@media(max-height:700px){
+ .yt-room .seat .face,.yt-room .seat-av{width:36px;height:36px}
+ .yt-room .chat{min-height:64px}
+}
+
+/* v262 Koni: seats thodi nahi, thodi zyada choti — chat zyada dikhe */
+.yt-room .seats{gap:3px 6px;margin:2px 0 0}
+.yt-room .seat{padding-top:2px}
+.yt-room .seat:before{top:15px;bottom:9px}
+.yt-room .seat .face,.yt-room .seat-av{width:32px!important;height:32px!important}
+.yt-room .seat-crown-ic{width:12px;height:12px}
+.yt-room .seat-crown-lock .seat-ic{width:17px;height:17px}
+.yt-room .seat-name{margin-top:2px;font-size:10.5px}
+.yt-room .chat{flex:1 1 auto;min-height:124px}
+@media(max-height:700px){
+ .yt-room .seat .face,.yt-room .seat-av{width:29px!important;height:29px!important}
+ .yt-room .chat{min-height:96px}
+}
