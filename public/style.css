@@ -6871,3 +6871,33 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
 .yt-room .room-toolbar{flex-wrap:nowrap;overflow-x:auto;gap:6px;justify-content:space-between}
 @media(max-width:520px){.yt-room iframe.yt{max-height:38vh}.yt-room .seat .face,.yt-room .seat-av{width:56px;height:56px}.yt-room .yt-giftbox{bottom:112px;width:50px}}
 @media(prefers-reduced-motion:reduce){.yt-room .yt-giftbox{animation:none}}
+
+/* ===== v256 Koni screenshot: YouTube room bottom buttons screen se
+   bahar kat rahe the (message/games/seat/mic/emoji nazar nahi).
+   One-screen fix: room bilkul 100dvh, content flex column, chat
+   bachi hui jagah mein shrink, chatbar+toolbar hamesha neeche dikhe. */
+.room-wrap:has(.yt-room){padding-bottom:0}
+.yt-room{height:100dvh;min-height:0;overflow:hidden}
+.yt-room .room-content{display:flex;flex-direction:column;height:100dvh;box-sizing:border-box;padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:4px}
+.yt-room .pro-room-top,.yt-room .pro-room-sub,.yt-room .yt-box,.yt-room .seats-wrap,.yt-room .demo-chat-tabs,.yt-room .yt-notice-card,.yt-room .room-chatbar,.yt-room .room-toolbar{flex:none}
+.yt-room .pro-host-card{padding:4px 10px 4px 6px}
+.yt-room .pro-host-av{width:44px;height:44px}
+.yt-room .yt-miss-pill{padding:3px 14px 3px 6px;font-size:14px}
+.yt-room .yt-screen iframe.yt,.yt-room .yt-empty{aspect-ratio:16/9;max-height:24dvh}
+.yt-room .yt-under{margin-top:4px}
+.yt-room .seats{gap:8px 8px;margin:6px 0 2px}
+.yt-room .seat{padding-top:6px}
+.yt-room .seat .face,.yt-room .seat-av{width:48px;height:48px}
+.yt-room .seat-name{margin-top:6px;font-size:11.5px}
+.yt-room .yt-notice-card .yt-notice{padding:6px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-room .chat{flex:1 1 auto;min-height:34px;max-height:none;height:auto;margin:2px 0}
+.yt-room .chat.chat-expanded{max-height:none}
+.yt-room .room-chatbar{margin:0}
+.yt-room .room-toolbar{margin:0;padding:2px 0 0}
+.yt-room .yt-giftbox{bottom:118px}
+@media(max-height:700px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-empty{max-height:19dvh}
+ .yt-room .seat .face,.yt-room .seat-av{width:42px;height:42px}
+ .yt-room .pro-host-av{width:38px;height:38px}
+ .yt-room .yt-miss-pill{font-size:13px}
+}
