@@ -5843,3 +5843,140 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 @media(prefers-reduced-motion:reduce){
  .room-stage .seat:before,.room-stage .seat:after,
  .seat-preview:before,.seat-preview:after{animation:none!important}}
+
+/* ===== v206 Koni: ye sab bilkul bekaar — romantic phool/arch,
+   cinema kursi/armrest, bare dabbe SAB HATA diye. Pehle wali
+   SIMPLE lock seat wapas: chhota sa gol rang-daar circle, beech
+   mein lock, neeche number/naam, bas. 5 colour lock seats
+   (Red FREE + Golden/Green/Blue/Pink premium coins-unlock,
+   Owner free — system waisa hi). Peeche background bilkul
+   CLEAR saaf chamakdar — koi shade/panel/blur seats ke upar
+   nahi, seats seedha background ke upar. Koi movement nahi,
+   simple saaf. ===== */
+/* Background clear + chamakdar */
+.room-stage .room-bg{filter:saturate(1.18) contrast(1.07) brightness(1.06)!important;
+ opacity:1!important;transform:none!important}
+.room-bg-shade{display:none!important;background:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.yt-room .room-content{background:none!important;border-radius:0!important}
+.room-content>.seats-wrap,.room-stage .seats-wrap,
+.sweet-seats-wrap,.family-seats-wrap,.couple-seats-wrap,.chat-seats-wrap,
+.meeting-seats-wrap,.youtube-seats-wrap,.normal-seats-wrap{
+ background:none!important;box-shadow:none!important;border:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Seat dabba khatam: sirf gol lock circle + naam, background par */
+.room-stage .seats{justify-items:center!important;align-items:start!important}
+.room-stage .seats .seat,.room-stage .seats .seat.locked-seat,
+.room-stage .seats .seat.taken,.seat-preview{
+ width:auto!important;min-width:0!important;min-height:0!important;
+ padding:2px 2px 0!important;border:none!important;border-radius:0!important;
+ background:none!important;box-shadow:none!important;animation:none!important;
+ filter:none!important;overflow:visible!important;
+ display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
+.room-stage .seat:before,.room-stage .seat:after,
+.seat-preview:before,.seat-preview:after{
+ content:none!important;display:none!important;animation:none!important}
+/* Simple gol lock: rang-daar circle, sunehra kinara, beech lock */
+.room-stage .seats .seat .face,.room-stage .seats .seat.taken .face,
+.seat-preview .face{
+ width:52px!important;height:52px!important;flex:none;position:relative;z-index:1;
+ border-radius:50%!important;display:flex;align-items:center;justify-content:center;
+ border:3px solid #fbbf24!important;
+ background:radial-gradient(circle at 35% 28%,#ff8a8a,#dc2626 52%,#7f1d1d 88%)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 12px rgba(220,38,38,.45),
+  inset 0 3px 7px rgba(255,255,255,.55),inset 0 -7px 12px rgba(0,0,0,.35)!important}
+.room-stage .seats .seat .seat-av,.room-stage .seats .seat.taken .seat-av,
+.seat-preview .seat-av{width:100%!important;height:100%!important;border-radius:50%!important}
+.room-stage .seat .seat-ic,.seat-preview .seat-ic{
+ width:23px;height:23px;color:#fff7d6!important;
+ filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+/* Baithe bande ki DP waisi hi gol, kinara seat ke rang ka */
+.room-stage .seats .seat.taken .face{background:none!important}
+/* 5 colour lock — sirf circle ka rang badalta hai, design simple ek jaisa */
+.room-stage .seats .seat.seat-style-golden .face,.seat-preview.seat-style-golden .face{
+ border-color:#fde68a!important;
+ background:radial-gradient(circle at 35% 28%,#fff3c4,#f59e0b 52%,#92400e 88%)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 12px rgba(245,158,11,.5),
+  inset 0 3px 7px rgba(255,255,255,.6),inset 0 -7px 12px rgba(0,0,0,.32)!important}
+.room-stage .seats .seat.seat-style-emerald .face,.seat-preview.seat-style-emerald .face{
+ border-color:#a7f3d0!important;
+ background:radial-gradient(circle at 35% 28%,#6ee7b7,#059669 52%,#064e3b 88%)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 12px rgba(5,150,105,.5),
+  inset 0 3px 7px rgba(255,255,255,.55),inset 0 -7px 12px rgba(0,0,0,.35)!important}
+.room-stage .seats .seat.seat-style-sapphire .face,.seat-preview.seat-style-sapphire .face{
+ border-color:#bfdbfe!important;
+ background:radial-gradient(circle at 35% 28%,#93c5fd,#2563eb 52%,#1e3a8a 88%)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 12px rgba(37,99,235,.5),
+  inset 0 3px 7px rgba(255,255,255,.55),inset 0 -7px 12px rgba(0,0,0,.35)!important}
+.room-stage .seats .seat.seat-style-rose .face,.seat-preview.seat-style-rose .face{
+ border-color:#fbcfe8!important;
+ background:radial-gradient(circle at 35% 28%,#fbcfe8,#ec4899 52%,#831843 88%)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 12px rgba(236,72,153,.5),
+  inset 0 3px 7px rgba(255,255,255,.6),inset 0 -7px 12px rgba(0,0,0,.32)!important}
+.room-stage .seats .seat.taken.seat-style-golden .face,
+.room-stage .seats .seat.taken.seat-style-emerald .face,
+.room-stage .seats .seat.taken.seat-style-sapphire .face,
+.room-stage .seats .seat.taken.seat-style-rose .face{background:none!important}
+/* Host seat: sunehra kinara thoda zyada chamke, bas */
+.room-stage .seat.host-seat .face{border-color:#ffd700!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.5),0 0 0 2px rgba(255,215,0,.55),
+  0 0 16px rgba(255,190,40,.6),inset 0 3px 7px rgba(255,255,255,.55)!important}
+.room-stage .seat.away-seat .face{filter:saturate(.55) brightness(.85)}
+/* Naam/number: simple safed, koi pill/dabba nahi, background saaf dikhe */
+.room-stage .seat .seat-name,.seat-preview .seat-name{
+ margin-top:3px!important;padding:0!important;background:none!important;
+ font-size:11.5px!important;line-height:1.15;font-weight:800;color:#fff!important;
+ text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.75);
+ max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Zyada seats / YouTube / 8-mic: wahi simple gol lock, proportion chhota */
+.room-stage .seats.seats-d2 .seat .face{width:44px!important;height:44px!important}
+.room-stage .seats.seats-d3 .seat .face{width:38px!important;height:38px!important}
+.room-stage .seats.seats-d3 .seat .seat-ic{width:18px;height:18px}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat,
+.room-stage .family-room .seats[data-seat-count="8"] .seat{min-height:0!important}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat .face,
+.room-stage .family-room .seats[data-seat-count="8"] .seat .face{
+ width:50px!important;height:50px!important}
+.room-stage.yt-room .seats .seat .face{width:46px!important;height:46px!important}
+.seat-preview{width:auto!important}
+.seat-style-card.locked .seat-preview{filter:none!important}
+@media(max-height:700px){
+ .room-stage .seats .seat .face{width:44px!important;height:44px!important}
+ .room-stage.yt-room .seats .seat .face{width:40px!important;height:40px!important}
+ .room-stage .chat-room .seats[data-seat-count="8"] .seat .face,
+ .room-stage .family-room .seats[data-seat-count="8"] .seat .face{
+  width:42px!important;height:42px!important}}
+@media(prefers-reduced-motion:reduce){
+ .room-stage .seats .seat,.seat-preview{animation:none!important}}
+
+/* ===== v206 Koni (mic ID): mic par baithi ID ka size/frame
+   thoda BADA aur pyara — DP saaf dikhe. Sirf taken seat;
+   khaali simple lock seat waisi hi chhoti/simple. Frame DP ke
+   saath proportion mein bada (146% / full lion-dragon 160%),
+   centre DP clear. ===== */
+.room-stage .seats .seat.taken .face{width:62px!important;height:62px!important}
+.room-stage .seats.seats-d2 .seat.taken .face{width:52px!important;height:52px!important}
+.room-stage .seats.seats-d3 .seat.taken .face{width:44px!important;height:44px!important}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat.taken .face,
+.room-stage .family-room .seats[data-seat-count="8"] .seat.taken .face{
+ width:60px!important;height:60px!important}
+.room-stage.yt-room .seats .seat.taken .face{width:54px!important;height:54px!important}
+.room-stage.yt-room .seats.seats-d2 .seat.taken .face{width:48px!important;height:48px!important}
+.room-stage.yt-room .seats.seats-d3 .seat.taken .face{width:42px!important;height:42px!important}
+.room-stage .seat.taken .seat-av .vip-frame-real{width:146%;height:146%}
+.room-stage .seat.taken .seat-av .vip-frame-real.vfr-full{width:160%;height:160%}
+.room-stage .seat.taken .seat-name{font-size:12.5px!important;max-width:84px}
+@media(max-height:700px){
+ .room-stage .seats .seat.taken .face{width:54px!important;height:54px!important}
+ .room-stage .seats.seats-d2 .seat.taken .face{width:46px!important;height:46px!important}
+ .room-stage .seats.seats-d3 .seat.taken .face{width:40px!important;height:40px!important}
+ .room-stage .chat-room .seats[data-seat-count="8"] .seat.taken .face,
+ .room-stage .family-room .seats[data-seat-count="8"] .seat.taken .face{
+  width:52px!important;height:52px!important}
+ .room-stage.yt-room .seats .seat.taken .face{width:47px!important;height:47px!important}}
+@media(max-width:380px){
+ .room-stage .seats .seat.taken .face{width:58px!important;height:58px!important}
+ .room-stage .chat-room .seats[data-seat-count="8"] .seat.taken .face,
+ .room-stage .family-room .seats[data-seat-count="8"] .seat.taken .face{
+  width:56px!important;height:56px!important}
+ .room-stage.yt-room .seats .seat.taken .face{width:50px!important;height:50px!important}}
