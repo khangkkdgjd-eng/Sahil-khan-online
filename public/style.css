@@ -6434,3 +6434,46 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 @keyframes micWave{from{height:4px}to{height:14px}}
 @media(max-width:380px){.mic-theme-preview{width:84px;height:84px}.mic-theme-av{width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){.seat.speaking-live .mic-wave i{animation:none;height:9px}}
+
+/* ===== v223 frame centre pakka (Koni screenshot: frame upar-left, DP neeche-right) =====
+   Asal masla: SVGA canvas apni intrinsic size par top-left chipak jata tha.
+   Ab frame wrap DP ke bilkul centre, canvas/thumb wrap ko poora bhare centre mein. */
+.dp-frame{position:relative}
+.vip-frame-real{left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;aspect-ratio:1}
+.svga-frame-wrap{overflow:visible}
+.svga-frame-wrap .svga-frame-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.svga-frame-host{position:absolute;inset:0;overflow:visible}
+.svga-frame-host canvas{position:absolute!important;left:50%!important;top:50%!important;
+ width:100%!important;height:100%!important;transform:translate(-50%,-50%)!important;display:block}
+/* static pretty frame img bhi centre full */
+.vip-frame-real>img{width:100%;height:100%;object-fit:contain;object-position:center}
+/* size: frame hole DP ke barabar baithe, zyada bara/chhota nahi */
+.vip-frame-real.premium-frame{width:142%;height:142%}
+.room-stage .seat.taken .seat-av .vip-frame-real.premium-frame{width:146%;height:146%}
+.chat-av .vip-frame-real.premium-frame,.mini-av .vip-frame-real.premium-frame{width:138%;height:138%}
+.vip-frame-real.premium-frame.pf-12{width:142%;height:142%}
+.room-stage .seat.taken .seat-av .vip-frame-real.premium-frame.pf-12{width:146%;height:146%}
+.chat-av .vip-frame-real.premium-frame.pf-12,.mini-av .vip-frame-real.premium-frame.pf-12{width:138%;height:138%}
+.royal-dp .vip-frame-real.premium-frame.pf-12{width:calc((100% - 16px)*1.42);height:calc((100% - 16px)*1.42)}
+/* Mall preview/detail + frame sheet: DP bilkul centre, frame usi ke gird */
+.frame-preview{display:grid;place-items:center;overflow:visible;padding:34px 0}
+.frame-preview-av{width:min(44vw,150px)!important;height:min(44vw,150px)!important;aspect-ratio:1;margin:auto}
+.frame-sheet-preview{display:grid;place-items:center;overflow:visible;padding:30px 0}
+.frame-sheet-av{width:min(40vw,140px)!important;height:min(40vw,140px)!important;aspect-ratio:1;margin:auto}
+.mall-detail-art{overflow:visible}
+
+/* ===== v224 gift/entry asal full screen + voice (Koni screenshot aadhi screen) =====
+   Host JS se exact cover size (video aspect) centre mein; canvas host ko
+   poora bhare, player transform band — double scale se kata nahi hoga. */
+#fx-overlay:has(.fx-svga-stage){pointer-events:auto!important}
+.fx-svga-stage .svga-fx-host{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
+.fx-svga-stage .svga-fx-host canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;-webkit-transform:none!important;display:block}
+.fx-sound-btn{pointer-events:auto!important;cursor:pointer;font:inherit}
+.fx-banner .fx-sound-btn{padding:9px 20px;font-size:15px}
+
+/* ===== v225 Pyara Song video gift voice (Koni: video gift voice nahi) =====
+   Overlay pointer-events none tha — video stage par tap pohonchta hi
+   nahi tha, Tap-for-sound pill dead tha. Ab video stage par tap auto,
+   pill button asal mein dabega, unmute+play hoga. */
+#fx-overlay:has(.fx-video-stage){pointer-events:auto!important}
+.fx-video-stage .fx-sound-btn{pointer-events:auto!important;cursor:pointer;font:inherit}
