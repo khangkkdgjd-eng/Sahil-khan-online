@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=265; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=266; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -50,24 +50,25 @@ const AGORA_APP_ID_DEFAULT='c3f800baf0394c39b2cfb403c6ff93c7';
 if(!/^[0-9a-fA-F]{32}$/.test(String(db.settings.agoraAppId||'')))db.settings.agoraAppId=AGORA_APP_ID_DEFAULT;
 const agoraAppId=()=>/^[0-9a-fA-F]{32}$/.test(String(db.settings.agoraAppId||''))?db.settings.agoraAppId:AGORA_APP_ID_DEFAULT;
 const agoraCertificate=()=>String(process.env.AGORA_APP_CERTIFICATE||(db.settings.loginSecrets||{}).agora||'').trim();
-/* v264 LiveKit FREE alternative (Koni): Agora rooms bilkul waise hi chalte
-   rahenge, ye sirf alag TEST room hai. Account/API key abhi nahi hai —
-   code ready hai: Render env mein LIVEKIT_URL (wss://...livekit.cloud),
-   LIVEKIT_API_KEY, LIVEKIT_API_SECRET dalte hi test room ON ho jayega.
-   Secret sirf server par, client/catalog ko kabhi nahi jata. Koi paid plan
-   nahi — free tier hi use hoga, Koni ki permission bina purchase nahi. */
+/* v266 LiveKit PRIMARY voice sab rooms mein (Koni: "sab mein yahi laga
+   do") — har room ka apna LiveKit room sk-<roomId>, identity=displayId.
+   LiveKit gir jaye / key na ho to Agora backup, phir purani WebRTC+relay.
+   Free tier hi hai, Koni ki permission bina koi paid plan nahi. Secret
+   sirf server par (Render env LIVEKIT_URL/API_KEY/API_SECRET), client
+   ya catalog ko kabhi nahi jata. v264 test room waisa hi rehta hai. */
 const livekitCfg=()=>({url:String(process.env.LIVEKIT_URL||'').trim(),key:String(process.env.LIVEKIT_API_KEY||'').trim(),secret:String(process.env.LIVEKIT_API_SECRET||'').trim()});
 const livekitReady=()=>{const c=livekitCfg();return /^wss:\/\//.test(c.url)&&!!c.key&&!!c.secret;};
 const LIVEKIT_TEST_ROOM='sahil-khan-livekit-test';
 /* LiveKit access token = HS256 JWT (zero-dependency): iss=API key,
-   sub=identity, video grant roomJoin + publish/subscribe sirf test room. */
-function livekitToken(u){
+   sub=identity (displayId), video grant roomJoin + publish/subscribe
+   sirf usi ek room ke liye jiska token manga gaya. */
+function livekitToken(u,roomName){
  const c=livekitCfg();if(!livekitReady())return '';
  const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
  const nowS=Math.floor(now()/1000);
  const head=b64({alg:'HS256',typ:'JWT'});
  const body=b64({iss:c.key,sub:String(u.displayId||u.id),name:String(u.name||'Member').slice(0,60),nbf:nowS-10,exp:nowS+3600,
-  video:{room:LIVEKIT_TEST_ROOM,roomJoin:true,canPublish:true,canSubscribe:true,canPublishData:true}});
+  video:{room:roomName||LIVEKIT_TEST_ROOM,roomJoin:true,canPublish:true,canSubscribe:true,canPublishData:true}});
  const sig=crypto.createHmac('sha256',c.secret).update(head+'.'+body).digest('base64url');
  return head+'.'+body+'.'+sig;}
 /* Agora AccessToken2 (007) — zero-dependency implementation (agora-token
@@ -1209,7 +1210,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
   if(p==='/api/livekit/token'&&req.method==='POST'){ /* v264 LiveKit test room token — login zaroori, room fixed test wala */
    const u=currentUser(req);if(!u)return send(res,401,{error:'Login karein pehle'});
    if(!livekitReady())return send(res,200,{enabled:false,room:LIVEKIT_TEST_ROOM,message:'LiveKit abhi setup nahi hua — free account ki API key server par lagte hi ye test room ON ho jayega. Agora voice waise hi chal rahi hai.'});
-   return send(res,200,{enabled:true,url:livekitCfg().url,room:LIVEKIT_TEST_ROOM,identity:String(u.displayId||u.id),token:livekitToken(u),expiresAt:now()+3600000});}
+   return send(res,200,{enabled:true,url:livekitCfg().url,room:LIVEKIT_TEST_ROOM,identity:String(u.displayId||u.id),token:livekitToken(u,LIVEKIT_TEST_ROOM),expiresAt:now()+3600000});}
   if(p==='/auth/google/callback'&&req.method==='GET'){
    const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
    if(url.searchParams.get('error'))return fail('google-denied');
@@ -1333,7 +1334,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       hota. ETag se 304 (body hi nahi jata), 30s browser cache.
       Key = data version (save par badhta hai) + Agora cert hai ya nahi. */
    const _st=db.settings;
-   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.micThemePrices,_st.loginKeys,loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate())])).digest('hex');
+   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.micThemePrices,_st.loginKeys,loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitReady()])).digest('hex');
    if(!global._catRaw||global._catK!==_ck){
    const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
@@ -1346,7 +1347,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),micThemePrices:micThemePrices(),games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitVoice:livekitReady()},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),micThemePrices:micThemePrices(),games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitVoice:livekitReady(),livekitPrimary:livekitReady()},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
    global._catRaw=Buffer.from(JSON.stringify(_catBody));
    global._catGz=zlib.gzipSync(global._catRaw,{level:6});
    global._catBr=null; /* v170 BLACK SCREEN FIX: brotli band — kuch Android WebView/proxy br decode par atke, gzip har jagah safe */
@@ -1644,7 +1645,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     seats:Array.from({length:seatCount},(_,i)=>({n:i+1,userId:null,name:null,mic:false,locked:false})),
     members:[],giftTotal:0,createdAt:now()};
    db.rooms.push(room);saveNow();return send(res,200,{room:roomView(room)});}
-  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|clearchat|kick|party|notice|delete|rtc|voice|agora|mode|role|generous|report|unban|settings|share|music))?$/.exec(p);
+  const rm=/^\/api\/rooms\/([a-z0-9]+)(\/(join|leave|seat|chat|gift|events|messages|theme|youtube|sticker|clearchat|kick|party|notice|delete|rtc|voice|agora|livekit|mode|role|generous|report|unban|settings|share|music))?$/.exec(p);
   if(rm){const room=roomById(rm[1]);if(!room)return send(res,404,{error:'Room not found'});
    const action=rm[3];
    if(!action)return send(res,200,{room:roomView(room)});
@@ -1733,6 +1734,14 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const expireSec=3600,token=agoraRtcToken(channel,uid,expireSec);
     if(!token)return send(res,200,{enabled:false,appId:agoraAppId()});
     return send(res,200,{enabled:true,appId:agoraAppId(),channel,uid,token,expiresAt:now()+expireSec*1000});}
+   if(action==='livekit'){ /* v266 LiveKit PRIMARY: sirf room member ko
+      token, LiveKit room = sk-<roomId>, identity = displayId. Key na ho
+      to enabled:false — client Agora backup par chala jayega. */
+    if(!room.members.some(m=>m.userId===u.id))return send(res,403,{error:'Room join karein pehle'});
+    if(!livekitReady())return send(res,200,{enabled:false});
+    const lkRoom='sk-'+room.id;
+    return send(res,200,{enabled:true,url:livekitCfg().url,room:lkRoom,
+     identity:String(u.displayId||u.id),token:livekitToken(u,lkRoom),expiresAt:now()+3600000});}
    if(action==='rtc'){ /* WebRTC signaling: offer/answer/ice/bye to one member, via SSE */
     const kind=clean(b.kind,10),to=clean(b.to,40);
     if(!['offer','answer','ice','bye','hello','heard'].includes(kind))return send(res,400,{error:'Unknown rtc kind'});
