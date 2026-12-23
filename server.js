@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=267; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=269; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -459,12 +459,12 @@ function followIndex(){let total=0;for(const x of db.users||[])total+=(x.followi
    counts.set(f,(counts.get(f)||0)+1);}}
  _followIdx={key,followers,following,counts};return _followIdx;}
 function followerCounts(){return followIndex().counts;}
-const SEAT_STYLES=['royal','golden','emerald','sapphire','rose','crystal','glass','frosted']; /* v267 Koni pretty shining mic seats, cartoon nahi */
+const SEAT_STYLES=['royal','golden','emerald','sapphire','rose','stage','stand']; /* v268 Koni: v267 crystal/glass/frosted mic seats HATA di (bilkul bekaar), ab pura REAL stage mic + stand mic, shining, cartoon nahi. Purani style wale khud royal par aa jayenge (seatStyleOf). */
 /* v203 Koni correction: YouTube wali Royal Red seat default FREE
    hai, uske ilawa 4 premium seats LOCKED — coins se unlock hongi. Owner (1111) ke liye sab FREE, baaki sab ke
    liye coins katega, ek dafa unlock = hamesha ki. Prices Owner
    Panel se badal sakta hai (settings.seatStylePrices). */
-const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,crystal:12000,glass:10000,frosted:8000};
+const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,stage:12000,stand:10000};
 function seatStylePrice(k){const o=(db.settings&&db.settings.seatStylePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):SEAT_STYLE_PRICES[k];
  return Number.isFinite(v)&&v>=0?v:(SEAT_STYLE_PRICES[k]||0);}
@@ -502,13 +502,27 @@ const MIC_THEMES=[
  {key:'diamond',name:'Diamond',img:'assets/mic-themes/mic-diamond.webp',price:20000,color:'#bfe3ff',premium:1},
  {key:'royal-fire',name:'Royal Fire',img:'assets/mic-themes/mic-royal-fire.webp',price:25000,color:'#fb923c',premium:1},
  {key:'emperor-crown',name:'Emperor Crown',img:'assets/mic-themes/mic-emperor-crown.webp',price:30000,color:'#f59e0b',premium:1},
- {key:'diamond-royal',name:'Diamond Royal',img:'assets/mic-themes/mic-diamond-royal.webp',price:28000,color:'#60a5fa',premium:1}]; /* v254: 20 FREE professional + 5 VIP exclusive mic themes */
+ {key:'diamond-royal',name:'Diamond Royal',img:'assets/mic-themes/mic-diamond-royal.webp',price:28000,color:'#60a5fa',premium:1},
+ {key:'royal-golden-crown',name:'Royal Golden Crown',img:'assets/mic-themes/mic-royal-golden-crown.webp',price:0,color:'#f5c542',premium:1,ownerOnly:1},
+ {key:'diamond-crystal',name:'Diamond Crystal',img:'assets/mic-themes/mic-diamond-crystal.webp',price:35000,color:'#7dd3fc',premium:1},
+ {key:'silver-royal',name:'Silver Royal',img:'assets/mic-themes/mic-silver-royal.webp',price:18000,color:'#dbeafe',premium:1},
+ {key:'purple-royal',name:'Purple Royal',img:'assets/mic-themes/mic-purple-royal.webp',price:22000,color:'#c084fc',premium:1},
+ {key:'blue-crystal',name:'Blue Crystal',img:'assets/mic-themes/mic-blue-crystal.webp',price:22000,color:'#38bdf8',premium:1},
+ {key:'black-diamond',name:'Black Diamond',img:'assets/mic-themes/mic-black-diamond.webp',price:30000,color:'#a5b4fc',premium:1},
+ {key:'fire-dragon',name:'Fire Dragon',img:'assets/mic-themes/mic-fire-dragon.webp',price:40000,color:'#fb923c',premium:1},
+ {key:'angel-wings',name:'Angel Wings',img:'assets/mic-themes/mic-angel-wings.webp',price:32000,color:'#e0f2fe',premium:1},
+ {key:'luxury-neon',name:'Luxury Neon',img:'assets/mic-themes/mic-luxury-neon.webp',price:26000,color:'#e879f9',premium:1},
+ {key:'royal-king-mic',name:'Royal King Mic',img:'assets/mic-themes/mic-royal-king-mic.webp',price:45000,color:'#f59e0b',premium:1},
+ {key:'crimson-royal',name:'Crimson Royal',img:'assets/mic-themes/mic-crimson-royal.webp',price:20000,color:'#fb7185',premium:1},
+ {key:'emerald-crown',name:'Emerald Crown',img:'assets/mic-themes/mic-emerald-crown.webp',price:20000,color:'#34d399',premium:1},
+ {key:'rose-crystal',name:'Rose Crystal',img:'assets/mic-themes/mic-rose-crystal.webp',price:20000,color:'#f9a8d4',premium:1}]; /* v269 Koni premium mic seat themes: 20 Normal FREE + 17 Premium coins + Royal Golden Crown Owner special = 38, sab colors, cartoon nahi */
 function micThemePrice(k){const t=MIC_THEMES.find(x=>x.key===k);if(!t)return 0;
  const o=(db.settings&&db.settings.micThemePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):t.price;
  return Number.isFinite(v)&&v>=0?v:t.price;}
 function micThemePrices(){const o={};for(const t of MIC_THEMES)o[t.key]=micThemePrice(t.key);return o;}
 function micThemeOwned(u,k){const t=MIC_THEMES.find(x=>x.key===k);if(!t)return false;
+ if(t.ownerOnly)return !!(u&&u.role==='owner'); /* v269 Royal Golden Crown sirf Owner */
  return !micThemePrice(k)||(u&&(freeAll(u)||(u.inventory||[]).includes('mic-'+k)));}
 function micThemesOwned(u){return MIC_THEMES.filter(t=>micThemeOwned(u,t.key)).map(t=>t.key);}
 function micThemeOf(u){return u&&MIC_THEMES.some(t=>t.key===u.micTheme)&&micThemeOwned(u,u.micTheme)?u.micTheme:'';} /* v202: 5 pyari seat types, banda khud change kare, har room mein wahi; locked premium bina unlock kabhi nahi dikhegi */
@@ -1618,6 +1632,8 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    return send(res,200,{user:pub(u),style:u.seatStyle,unlocked,price:unlocked&&!freeAll(u)?price:0});}
   if(p==='/api/profile/mic-theme'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    if(b.theme!=='none'&&!MIC_THEMES.some(t=>t.key===b.theme))return send(res,400,{error:'Unknown mic theme'});
+   const _mt=MIC_THEMES.find(t=>t.key===b.theme);
+   if(_mt&&_mt.ownerOnly&&u.role!=='owner')return send(res,403,{error:'👑 Royal Golden Crown sirf Owner ke liye hai'});
    /* v221: Neon free, premium ek dafa coins-unlock permanent, Owner free,
       coins kam hon to kuch nahi katega. 'none' = theme hatao. */
    const price=b.theme==='none'?0:micThemePrice(b.theme);let unlocked=false;
