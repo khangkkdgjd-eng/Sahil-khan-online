@@ -4871,3 +4871,90 @@ body.fx-open .voice-status{display:none!important}
 @media(max-width:380px){.cat-sticker-art{width:56px;height:56px}
  .bg-tile .cat-sticker-art{width:62px;height:62px}
  .sme-cat{width:104px;height:104px}.sme-bg{width:114px;height:114px}}
+
+/* ===== v192 Koni: room ka gift box pyara shining movement wala,
+   SABSE NEECHE (bottom toolbar ke right corner mein) — beech mein
+   pada kachra wala red dabba khatam. Asal gift-box look: dhakkan,
+   sunehri ribbon + bow, chamak sweep, halki float movement.
+   Saath wala bada Gift button bhi shining + halki movement.
+   Toolbar ke baaki button zara chhote taake sab ek line mein fit. ===== */
+.room-toolbar{gap:2px}
+.room-toolbar .tb-btn{width:clamp(28px,9.3vw,43px);height:clamp(28px,9.3vw,43px)}
+.room-toolbar .tb-btn .ic{width:clamp(18px,5.4vw,24px);height:clamp(18px,5.4vw,24px)}
+.room-toolbar .tb-gift{width:clamp(40px,12.4vw,51px);height:clamp(40px,12.4vw,51px);
+ overflow:hidden;animation:giftBtn192 2.6s ease-in-out infinite}
+.room-toolbar .tb-gift .ic{width:clamp(24px,7vw,29px);height:clamp(24px,7vw,29px);
+ position:relative;z-index:1}
+.room-toolbar .tb-gift:after{content:"";position:absolute;top:-25%;bottom:-25%;
+ left:-80%;width:48%;z-index:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
+ transform:skewX(-18deg);animation:giftShine192 2.6s ease-in-out infinite}
+@keyframes giftBtn192{0%,100%{transform:translateY(0) scale(1);
+ box-shadow:0 0 18px rgba(217,70,239,.65),0 8px 20px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.65)}
+ 50%{transform:translateY(-3px) scale(1.05);
+ box-shadow:0 0 30px rgba(240,171,252,.95),0 10px 22px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.8)}}
+@keyframes giftShine192{0%{left:-80%}55%,100%{left:135%}}
+/* gift box (treasure/events) — sabse neeche, right corner */
+.room-toolbar .treasure-box{display:block;position:relative;right:auto;bottom:auto;flex:none;
+ width:clamp(38px,12vw,50px);height:clamp(42px,13vw,54px);margin:0;padding:0;
+ border:none;background:none!important;box-shadow:none;cursor:pointer;
+ pointer-events:auto;text-align:center;overflow:visible;
+ animation:giftBox192 2.6s ease-in-out infinite}
+.room-toolbar .treasure-box:before,.room-toolbar .treasure-box:after{
+ content:"";position:absolute;width:5px;height:5px;border-radius:50%;
+ background:#fde68a;box-shadow:0 0 8px 2px rgba(253,230,138,.9);pointer-events:none;
+ animation:giftSpark192 1.8s ease-in-out infinite}
+.room-toolbar .treasure-box:before{top:0;left:2px}
+.room-toolbar .treasure-box:after{top:7px;right:0;animation-delay:.9s}
+@keyframes giftSpark192{0%,100%{opacity:.15;transform:scale(.55)}
+ 50%{opacity:1;transform:scale(1.25)}}
+@keyframes giftBox192{0%,100%{transform:translateY(0) rotate(-1.4deg)}
+ 50%{transform:translateY(-4px) rotate(1.4deg)}}
+.room-stage .room-toolbar .treasure-chest{position:relative;display:block;overflow:visible;
+ width:clamp(32px,10.4vw,44px);height:clamp(30px,8.8vw,37px);
+ margin:9px auto 0;border-radius:7px 7px 9px 9px;
+ background:linear-gradient(160deg,#fb7185 0%,#e11d48 42%,#be123c 72%,#881337 100%);
+ border:2px solid #fbbf24;color:#ffe27a;
+ box-shadow:0 0 16px rgba(251,191,36,.75),0 6px 14px rgba(0,0,0,.55),
+  inset 0 2px 2px rgba(255,255,255,.55),inset 0 -8px 12px rgba(0,0,0,.28)}
+/* dhakkan */
+.room-toolbar .treasure-chest:before{content:"";position:absolute;z-index:2;
+ left:-4px;right:-4px;top:-8px;height:11px;border-radius:6px;
+ background:linear-gradient(180deg,#fda4af,#f43f5e 55%,#be123c);
+ border:2px solid #fbbf24;
+ box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.7);
+ animation:giftLid192 2.6s ease-in-out infinite}
+@keyframes giftLid192{0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-2.5px)}}
+/* sunehri ribbon (beech wali patti, dhakkan ke upar se neeche tak) */
+.room-toolbar .treasure-chest:after{content:"";position:absolute;z-index:3;
+ left:50%;top:-8px;bottom:0;width:9px;transform:translateX(-50%);
+ background:linear-gradient(90deg,#d97706,#fde68a 48%,#f59e0b);
+ box-shadow:inset 0 0 3px rgba(120,53,15,.55)}
+/* bow ke dono phande */
+.room-toolbar .gb-bow{position:absolute;z-index:4;top:-15px;width:15px;height:10px;
+ border:2.5px solid #fbbf24;background:rgba(253,230,138,.28);
+ box-shadow:0 0 7px rgba(251,191,36,.8)}
+.room-toolbar .gb-bow-l{right:50%;margin-right:1px;border-radius:70% 30% 60% 40%;
+ transform:rotate(-24deg)}
+.room-toolbar .gb-bow-r{left:50%;margin-left:1px;border-radius:30% 70% 40% 60%;
+ transform:rotate(24deg)}
+/* chamak sweep dabbe ke andar */
+.room-toolbar .gb-shine{position:absolute;inset:0;overflow:hidden;
+ border-radius:inherit;pointer-events:none}
+.room-toolbar .gb-shine:before{content:"";position:absolute;top:-25%;bottom:-25%;
+ left:-85%;width:46%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);
+ transform:skewX(-18deg);animation:giftShine192 2.6s ease-in-out infinite}
+/* % wali sunehri pill dabbe ke neeche chipki */
+.room-stage .room-toolbar .treasure-pct{position:relative;z-index:5;display:inline-block;
+ margin-top:-8px;padding:0 7px;border-radius:999px;line-height:1.45;
+ background:linear-gradient(180deg,#fde68a,#f59e0b);color:#451a03;
+ font-size:10.5px;font-weight:1000;letter-spacing:.02em;
+ border:1px solid #fff7cc;box-shadow:0 3px 8px rgba(0,0,0,.5),0 0 10px rgba(245,158,11,.75)}
+.room-toolbar .treasure-box:active{animation:none;transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){
+ .room-toolbar .treasure-box,.room-toolbar .tb-gift,
+ .room-toolbar .treasure-chest:before,.room-toolbar .gb-shine:before,
+ .room-toolbar .tb-gift:after,.room-toolbar .treasure-box:before,
+ .room-toolbar .treasure-box:after{animation:none!important}}
