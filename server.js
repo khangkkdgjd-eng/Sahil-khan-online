@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=200; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=203; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -429,9 +429,23 @@ function followIndex(){let total=0;for(const x of db.users||[])total+=(x.followi
    counts.set(f,(counts.get(f)||0)+1);}}
  _followIdx={key,followers,following,counts};return _followIdx;}
 function followerCounts(){return followIndex().counts;}
+const SEAT_STYLES=['royal','golden','emerald','sapphire','rose'];
+/* v203 Koni correction: YouTube wali Royal Red seat default FREE
+   hai, uske ilawa 4 premium seats LOCKED — coins se unlock hongi. Owner (1111) ke liye sab FREE, baaki sab ke
+   liye coins katega, ek dafa unlock = hamesha ki. Prices Owner
+   Panel se badal sakta hai (settings.seatStylePrices). */
+const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000};
+function seatStylePrice(k){const o=(db.settings&&db.settings.seatStylePrices)||{};
+ const v=o[k]!=null?parseInt(o[k],10):SEAT_STYLE_PRICES[k];
+ return Number.isFinite(v)&&v>=0?v:(SEAT_STYLE_PRICES[k]||0);}
+function seatStylePrices(){const o={};for(const k of SEAT_STYLES)o[k]=seatStylePrice(k);return o;}
+function seatStyleOwned(u,k){if(!u)return k==='royal';
+ return k==='royal'||u.role==='owner'||(u.inventory||[]).includes('seat-'+k);}
+function seatStylesOwned(u){return SEAT_STYLES.filter(k=>seatStyleOwned(u,k));}
+function seatStyleOf(u){return u&&SEAT_STYLES.includes(u.seatStyle)&&seatStyleOwned(u,u.seatStyle)?u.seatStyle:'royal';} /* v202: 5 pyari seat types, banda khud change kare, har room mein wahi; locked premium bina unlock kabhi nahi dikhegi */
 function pub(u){if(!u)return null;levels(u);const _fc=followerCounts();return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+ picture:u.picture||'',seatStyle:seatStyleOf(u),seatStylesOwned:seatStylesOwned(u),seatStylePrices:seatStylePrices(),inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
 /* v132 lite user: inbox/leaderboard/chat-head ke liye sirf dikhne wali
    cheezein. Poora pub() profilePhotos (3x data-URL), inventory, following
    waghera bhejta tha — 80 bandon par payload MBs mein chala jata tha. */
@@ -452,7 +466,7 @@ function dpUrl(u){if(!u||!u.picture)return '';
 function pubLite(u){if(!u)return null;levels(u);
  return{id:u.id,displayId:u.displayId,name:u.name,picture:dpUrl(u),customDp:!!u.customDp,
   role:u.role,vip:u.vip||0,svip:u.svip||0,level:u.level||0,points:u.points||0,
-  equipped:u.equipped||{},online:isOnline(u),away:isAwayId(u.id),
+  equipped:u.equipped||{},seatStyle:seatStyleOf(u),online:isOnline(u),away:isAwayId(u.id),
   lastSeen:presence.get(u.id)||u.lastSeen||0,cp:cpLite(u.id)};}
 function giftView(g){const from=userById(g.fromId),to=userById(g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
@@ -475,9 +489,10 @@ function pruneRoomMembers(room){if(!room)return false;
  for(const m of room.members||[]){
   if(!m||!m.userId||seen.has(m.userId)){changed=true;continue;}
   const usr=userById(m.userId);
-  if(!usr||explicitOffline.has(m.userId)){changed=true;continue;}
+  if(!usr){changed=true;continue;}
+  if(m.userId!==room.ownerId&&explicitOffline.has(m.userId)){changed=true;continue;} /* v201 Koni: room owner offline ho tab bhi uski ek ID mic seat par rahe */
   const ts=Math.max(presence.get(m.userId)||0,m.seenAt||0,usr.lastSeen||0,SERVER_BOOT_AT-ONLINE_GRACE_MS+2*60*60*1000);
-  if(now()-ts>ONLINE_GRACE_MS){changed=true;continue;}
+  if(m.userId!==room.ownerId&&now()-ts>ONLINE_GRACE_MS){changed=true;continue;} /* v201 owner seat hamesha */
   seen.add(m.userId);kept.push(m);}
  if(kept.length!==(room.members||[]).length)changed=true;
  room.members=kept;
@@ -573,7 +588,7 @@ function generousFor(roomId){const t=Date.now(),gc=(db.gifts||[]).length;
 function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNER_EMAIL&&email===OWNER_EMAIL;
  const u={id:id(),displayId:isOwner?'1111':String(++db.seq),name:clean(name,40)||'Guest',email:email||null,
  pw:password?hashPw(password):null,guest:!!guest,coins:isOwner?999999999:1000,diamonds:0,xp:0,giftSent:0,giftReceived:0,points:isOwner?99999999:0,
- role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?100:0,inventory:[],equipped:{},following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
+ role:isOwner?'owner':'member',vip:isOwner?7:0,svip:isOwner?8:0,level:isOwner?100:0,inventory:[],equipped:{},seatStyle:'royal',following:[],country:country||'Pakistan',createdAt:now(),lastSeen:now()};
  db.users.push(u);applyFreeVipGrants();save();return u;}
 
 /* v101 ONE ACCOUNT PER DEVICE (Koni): pehla account device se bandh jata
@@ -780,11 +795,32 @@ function pairCpSeats(room,focusId,seatAudience){
    (baithe hue ki voice band nahi hoti); seat khaali hote hi dobara lock.
    Normal member locked mic par nahi baith sakta, Owner/Admin baith sakta hai. */
 function applyAllMicLock(r){if(r&&r.allMicLocked)for(const x of r.seats||[])if(!x.userId)x.locked=true;}
-function roomView(r){applyAllMicLock(r);if(pruneRoomMembers(r))save();applyAllMicLock(r);try{pairCpSeats(r,null,false);}catch(_){}
+/* v201 Koni glitch fix: ek ID = ek hi mic. Room owner hamesha upar
+   wali pehli mic (seat 1) par — online ho ya offline, dobara online
+   aaye tab bhi wahi ek seat. Duplicate seat par wahi ID kabhi nahi. */
+function ensureHostSeat(r){if(!r||!r.ownerId||!(r.seats||[]).length)return false;
+ let changed=false;const owner=userById(r.ownerId);if(!owner)return false;
+ if(!(r.members||[]).some(m=>m.userId===r.ownerId)){r.members=r.members||[];r.members.unshift({userId:r.ownerId,seenAt:owner.lastSeen||0});changed=true;}
+ const seen=new Set();
+ for(const st of r.seats){if(!st.userId)continue;
+  if(seen.has(st.userId)){st.userId=null;st.name=null;st.mic=false;changed=true;}else seen.add(st.userId);}
+ const first=r.seats[0],cur=r.seats.find(st=>st.userId===r.ownerId);
+ if(cur!==first){
+  const mic=cur?!!cur.mic:false;
+  if(first.userId&&first.userId!==r.ownerId){
+   const occ={userId:first.userId,name:first.name,mic:!!first.mic};
+   const empty=r.seats.find(st=>st!==first&&st!==cur&&!st.userId);
+   if(empty){empty.userId=occ.userId;empty.name=occ.name;empty.mic=occ.mic;empty.locked=false;}
+  }
+  if(cur){cur.userId=null;cur.name=null;cur.mic=false;}
+  first.userId=r.ownerId;first.name=owner.name;first.mic=mic;first.locked=false;changed=true;
+ }
+ return changed;}
+function roomView(r){applyAllMicLock(r);const _pr=pruneRoomMembers(r),_hs=ensureHostSeat(r);if(_pr||_hs)save();applyAllMicLock(r);try{pairCpSeats(r,null,false);}catch(_){} if(ensureHostSeat(r))save(); /* v201 CP pairing bhi owner ko pehli mic se na hataye */
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(((r.admins||{})[m.userId])||null);
-  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,giftSent:u.giftSent||0,xp:u.xp||0,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},cp:cpLite(u.id),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,giftSent:u.giftSent||0,xp:u.xp||0,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},seatStyle:seatStyleOf(u),cp:cpLite(u.id),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  /* v154 room member ranking (Koni): upar step-by-step NO.1,2,3...
     Owner/Host pehle, phir badi purchasing ID (SVIP>VIP), phir bada
@@ -800,7 +836,7 @@ function roomView(r){applyAllMicLock(r);if(pruneRoomMembers(r))save();applyAllMi
   String(a.displayId).localeCompare(String(b.displayId),undefined,{numeric:true})
  ).map((m,i)=>({userId:m.userId,name:m.name,displayId:m.displayId,role:m.role,roomRole:m.roomRole,vip:m.vip||0,svip:m.svip||0,level:m.level||0,giftSent:m.giftSent||0,picture:m.picture,customDp:!!m.customDp,equipped:m.equipped||{},online:!!m.online,away:!!m.away,seat:m.seat||null,rankNo:i+1}));
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
- memberCount:members.length,insideCount:members.length,onlineCount:onlineMembers.length,awayCount:members.filter(m=>m.away).length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),
+ memberCount:members.length,insideCount:members.length,onlineCount:onlineMembers.length,awayCount:members.filter(m=>m.away).length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),ownerSeatStyle:seatStyleOf(userById(r.ownerId)),
  seatedCount:new Set((r.seats||[]).filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:members.filter(m=>m.audience).length,micOnCount:(r.seats||[]).filter(s=>s.userId&&s.mic).length,
  seats:r.seats,seatCount:(r.seats||[]).length,locked:!!r.locked,allMicLocked:!!r.allMicLocked,members,rankedMembers,giftTotal:roomHeat(r),rank:roomRank(r),theme:r.theme||'theme0',yt:r.yt||null,createdAt:r.createdAt,notice:r.notice||'Welcome to Sahil Khan Voice Club',customTheme:r.customTheme||null,featured:db.settings.featuredRoom===r.id,topGifters:generousFor(r.id).daily.slice(0,3)};}
 /* v129 slim room card (home/leaderboard list): pehle har room ka FULL
@@ -1147,7 +1183,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       hota. ETag se 304 (body hi nahi jata), 30s browser cache.
       Key = data version (save par badhta hai) + Agora cert hai ya nahi. */
    const _st=db.settings;
-   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.loginKeys,loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate())])).digest('hex');
+   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.loginKeys,loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate())])).digest('hex');
    if(!global._catRaw||global._catK!==_ck){
    const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
@@ -1160,7 +1196,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate())},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
    global._catRaw=Buffer.from(JSON.stringify(_catBody));
    global._catGz=zlib.gzipSync(global._catRaw,{level:6});
    global._catBr=null; /* v170 BLACK SCREEN FIX: brotli band — kuch Android WebView/proxy br decode par atke, gzip har jagah safe */
@@ -1411,6 +1447,22 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
       inventory mein rehte hain, kabhi bhi free dobara laga sakte hain. */
    u.equipped=u.equipped||{};delete u.equipped.Frame;delete u.equipped['VIP Frame'];u.equipped.frameOff=true;save();
    return send(res,200,{user:pub(u)});}
+  if(p==='/api/profile/seat-style'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   if(!SEAT_STYLES.includes(b.style))return send(res,400,{error:'Unknown seat style'});
+   /* v202 premium lock: Royal free; baaki 4 locked — Owner ke liye
+      bilkul FREE, baaki sab ke coins katega (ek dafa, hamesha ke
+      liye unlock). Coins kam hon to kuch nahi katega, seat bhi
+      nahi badlegi. */
+   const price=seatStylePrice(b.style);let unlocked=false;
+   if(b.style!=='royal'&&!(u.inventory||[]).includes('seat-'+b.style)){
+    if(u.role!=='owner'&&(u.coins||0)<price)
+     return send(res,402,{error:'🔒 Ye premium seat locked hai — unlock ke liye '+price.toLocaleString()+' coins chahiye, aapke paas '+(u.coins||0).toLocaleString()+' hain. Wallet se recharge karein.'});
+    if(u.role!=='owner')u.coins-=price;
+    u.inventory=u.inventory||[];u.inventory.push('seat-'+b.style);unlocked=true;
+    db.audit=db.audit||[];db.audit.unshift({action:'seat-unlock '+b.style+' ID '+u.displayId+' '+u.name+' '+(u.role==='owner'?'FREE (Owner)':price+' coins'),at:now(),kind:'seat',to:u.displayId});}
+   u.seatStyle=b.style;save();
+   for(const r of db.rooms||[])if(r.ownerId===u.id||(r.members||[]).some(m=>m.userId===u.id)){try{broadcast(r.id,'room',roomView(r));}catch(_){}}
+   return send(res,200,{user:pub(u),style:u.seatStyle,unlocked,price:unlocked&&u.role!=='owner'?price:0});} /* v202 seat style: khud change, sab rooms mein ek jaisi, sab ko live dikhe; premium coins-unlock, Owner free */
   if(p==='/api/rooms'&&req.method==='GET')return send(res,200,{rooms:roomsByHeat().map(r=>roomCardView(r,u&&u.id))});
   if(p==='/api/rooms'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});
    if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
