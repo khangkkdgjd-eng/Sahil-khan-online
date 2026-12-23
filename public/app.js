@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=235;
+const BUILD_VERSION=236;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -495,8 +495,8 @@ function loadSvgaLib(){if(window.SVGA)return Promise.resolve(window.SVGA);
  const one=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;
   s.onload=()=>res();s.onerror=()=>rej(new Error('svga lib load fail'));document.head.appendChild(s);});
  /* Howler pehle — SVGA embedded audio (aane wali VoltKit files) isi se chalega */
- _svgaLibP=one('/assets/vendor/howler.core.min.js?v=235').catch(()=>{})
-  .then(()=>one('/assets/vendor/svga.min.js?v=235'))
+ _svgaLibP=one('/assets/vendor/howler.core.min.js?v=236').catch(()=>{})
+  .then(()=>one('/assets/vendor/svga.min.js?v=236'))
   .then(()=>{if(!window.SVGA)throw new Error('SVGA global missing');return window.SVGA;})
   .catch(e=>{_svgaLibP=null;throw e;});
  return _svgaLibP;}
@@ -521,7 +521,7 @@ const _svgaItemCache={};
 function loadSvgaItem(url){if(_svgaItemCache[url])return _svgaItemCache[url];
  _svgaItemCache[url]=loadSvgaLib().then(SVGA=>new Promise((res,rej)=>{
   const parser=new SVGA.Parser();
-  parser.load('/'+url.replace(/^\//,'')+'?v=235',vi=>res(vi),err=>rej(err||new Error('svga parse fail')));}))
+  parser.load('/'+url.replace(/^\//,'')+'?v=236',vi=>res(vi),err=>rej(err||new Error('svga parse fail')));}))
   .catch(e=>{delete _svgaItemCache[url];throw e;});
  return _svgaItemCache[url];}
 const _svgaFramePlayers=new Set();
@@ -621,18 +621,18 @@ function frameFireHtml(fr){
 function frameWrapCls(fr){return 'vip-frame-real premium-frame vfr-working'+(fr&&DRAGON_FIRE_IDS.indexOf(fr.id)>=0?' vfr-dragon':'');}
 
 function svgaFrameHtml(fr,big){
- const thumb=`<img class="svga-frame-thumb" src="/${esc(fr.thumb)}?v=235" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">`;
+ const thumb=`<img class="svga-frame-thumb" src="/${esc(fr.thumb)}?v=236" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">`;
  const host=big?`<div class="svga-frame-host" data-svga="${esc(fr.svga)}"></div>`:'';
  if(big)setTimeout(scanSvgaFrames,30);
  return `<span class="${frameWrapCls(fr)} pf-12 svga-frame-wrap" aria-hidden="true">${thumb}${host}<i class="vfr-shine"></i>${frameFireHtml(fr)}</span>`;}
 
 const SEAT_ICON={'Golden Ring':'🟡','Fire Ring':'🔥','Ice Ring':'❄️','Rainbow Ring':'🌈','Dragon Ring':'🐲','Flower Ring':'🌸'};
 function seatRingArt(name,color){return `<span class="seat-ring-art" style="--bc:${color||'#f59e0b'}"><i class="seat-ring-spin"></i><b>${SEAT_ICON[name]||'🎤'}</b></span>`;}
-function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="/${esc(_sv.thumb)}?v=235" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
+function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="/${esc(_sv.thumb)}?v=236" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=235" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=235r'+Date.now()}"></span>`;}
+ if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=236" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=236r'+Date.now()}"></span>`;}
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -715,7 +715,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
 function vipFrameArt(kind,lv,color){return svgaFrameHtml(vipBadgeFrame(lv),true);}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.svga?svgaFrameHtml(fr,/seat-av|user-profile-av|frame-preview-av|frame-sheet-av|pro-host-av/.test(cls)):fr.img?`<span class="${frameWrapCls(fr)}" aria-hidden="true"><img src="/${esc(fr.img)}?v=235" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}</span>`:fr.bought?`<span class="${frameWrapCls(fr)}${fr.premium?' pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=235" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}<i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.svga?svgaFrameHtml(fr,/seat-av|user-profile-av|frame-preview-av|frame-sheet-av|pro-host-av/.test(cls)):fr.img?`<span class="${frameWrapCls(fr)}" aria-hidden="true"><img src="/${esc(fr.img)}?v=236" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}</span>`:fr.bought?`<span class="${frameWrapCls(fr)}${fr.premium?' pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=236" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}<i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -848,7 +848,7 @@ function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.nam
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
  if(!src||!th)src=room&&room.type==='sweet'?'assets/themes/dream-castle.webp':room&&room.type==='family'?'assets/themes/obsidian-portal.webp':DEFAULT_ROOM_BG;
- if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=235';
+ if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=236';
  return src;}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
@@ -951,7 +951,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=235',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=236',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -1028,7 +1028,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const _svgaFx=svgaOf((opts&&(opts.itemId||opts.giftId))||'',title);
  if(_svgaFx&&_svgaFx.svga){
   e.innerHTML=`<div class="fx-stage fx-svga-stage${isEntry?' fx-entry':''}">
-   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="/${esc(_svgaFx.thumb)}?v=235" alt="">`:''}
+   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="/${esc(_svgaFx.thumb)}?v=236" alt="">`:''}
    <div class="svga-fx-host"></div>
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner">
@@ -1157,7 +1157,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const _staticGift=(()=>{const gid=opts&&opts.giftId;const g=gid&&cat&&cat.gifts?cat.gifts.find(x=>x.id===gid):null;
   return g&&g.static&&g.img?g:null;})();
  if(_staticGift){
-  e.innerHTML=`<div class="fx-stage fx-static-stage"><img class="fx-static-img" src="/${esc(_staticGift.img)}?v=235" alt="">
+  e.innerHTML=`<div class="fx-stage fx-static-stage"><img class="fx-static-img" src="/${esc(_staticGift.img)}?v=236" alt="">
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner"><b>${esc(title)}</b>${fxNames||`<span class="fx-sub">${esc(sub)}</span>`}
    <span class="fx-progress"><i style="animation-duration:2600ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
@@ -1170,7 +1170,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-video-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=235" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=236" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -1195,7 +1195,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=235&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=236&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -1346,7 +1346,7 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=235';}
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=236';}
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  sheet(`<div class="opt-head"><span class="opt-head-logo">🎤</span><div><h2>Mic Theme</h2><p>Premium mic seat themes — DP centre mein saaf, frame gird, bolne par sound-wave</p></div></div>
  <div class="mic-theme-grid">${micThemeList().map(([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
@@ -2967,7 +2967,7 @@ let _lottieLibP=null;const _lottieJsonCache={};
 function loadLottieLib(){if(window.lottie)return Promise.resolve(window.lottie);
  if(_lottieLibP)return _lottieLibP;
  _lottieLibP=new Promise((res,rej)=>{const s=document.createElement('script');
-  s.src='/assets/vendor/lottie_light.min.js?v=235';s.async=true;
+  s.src='/assets/vendor/lottie_light.min.js?v=236';s.async=true;
   s.onload=()=>window.lottie?res(window.lottie):rej(new Error('lottie missing'));
   s.onerror=()=>rej(new Error('lottie load fail'));document.head.appendChild(s);})
   .catch(e=>{_lottieLibP=null;throw e;});
@@ -2980,7 +2980,7 @@ function showAnimEmoji(seat,m,ae){
  const host=b.querySelector('.sme-lottie');let anim=null;
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!reduced){
-  const url='/assets/emoji/'+ae[0]+'.json?v=235';
+  const url='/assets/emoji/'+ae[0]+'.json?v=236';
   if(!_lottieJsonCache[url])_lottieJsonCache[url]=fetch(url).then(r=>{if(!r.ok)throw new Error('emoji json');return r.json();})
    .catch(e=>{delete _lottieJsonCache[url];throw e;});
   Promise.all([loadLottieLib(),_lottieJsonCache[url]]).then(([lottie,data])=>{
@@ -3171,7 +3171,7 @@ window.ytPlay=async(play)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner y
  try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:play})).room;renderRoom(true);}catch(e){toast(e.message)}};
 function sheet(html,noClose){const s=$('sheet');s.innerHTML=html+(noClose?'':`<button style="width:100%;margin-top:12px" onclick="closeSheet()">Close</button>`);s.hidden=false;syncBackBtn();}
 window.closeSheet=()=>{if(_askResolve){const r=_askResolve;_askResolve=null;r(null);}$('sheet').hidden=true;syncBackBtn();};
-let giftTab='Recommend';try{const _gt=localStorage.getItem('sk_gift_tab');if(_gt==='CP'||_gt==='SVIP')localStorage.removeItem('sk_gift_tab');}catch(_){}window.setGiftTab=c=>{giftTab=c;openGifts(true);};
+let giftTab='Recommend';try{const _gt=localStorage.getItem('sk_gift_tab');if(_gt==='SVIP'||_gt==='Relation')localStorage.removeItem('sk_gift_tab');}catch(_){}window.setGiftTab=c=>{giftTab=c;openGifts(true);};
 window.pickGiftTo=id=>{giftTo=id;
  document.querySelectorAll('.gift-id-card').forEach(el=>el.classList.toggle('on',el.dataset.uid===id));
  const m=(room.members||[]).find(x=>x.userId===id),nm=$('gift-to-name');
@@ -3196,11 +3196,11 @@ window.pickGift=(gid,price,name)=>{giftSel=gid;
   b.innerHTML='🎁 Send'+(giftQty>1?' ×'+giftQty:'')+(price?' • '+(price*giftQty).toLocaleString()+' coins':' • FREE');}
  const t=$('gift-sel-name');if(t)t.textContent=name||'';};
 window.sendSelectedGift=()=>{_skUnlockAudio();if(!giftSel)return toast('Pehle ek gift select karein');sendGift(giftSel);};
-window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','Lucky','Event','Relation','Celebrity','Fun','Bag']; /* v169 CP/SVIP video gifts khatam — khaali tabs bhi khatam */
+window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, then send gifts');const cats=['Recently Used','Recommend','💞 CP','Lucky','Event','Celebrity','Fun','Bag']; /* v169 CP/SVIP video gifts khatam — khaali tabs bhi khatam */
  if(!keep){giftQty=1;giftSel='';giftTo=presetTo||(room.ownerId!==me.id?room.ownerId:'');}
  if(giftTo&&!(room.members||[]).some(m=>m.userId===giftTo))giftTo=room.ownerId!==me.id?room.ownerId:'';
  const sel=(room.members||[]).find(m=>m.userId===giftTo);
- const list=(()=>{let l=cat.gifts.filter(g=>g.cat===giftTab);
+ const list=(()=>{let l=giftTab==='💞 CP'?cat.gifts.filter(g=>g.cat==='CP'||/^pyara-song/.test(g.id)).sort((a,b)=>((b.sound?1:0)-(a.sound?1:0))||((b.price||0)-(a.price||0))):cat.gifts.filter(g=>g.cat===giftTab);
   if(giftTab==='Recently Used'){const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]');l=r.map(id=>cat.gifts.find(g=>g.id===id)).filter(Boolean);}
   if(giftTab==='Bag')l=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));return dedupeGifts(l);})();
  const selGift=list.find(g=>g.id===giftSel);
@@ -3214,7 +3214,7 @@ window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, the
  </div>
  <div class="gift-ids">${giftIdCardsHtml()}</div>
  <div class="chips gift-tabs">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
- <div class="gift-grid-wrap"><div class="grid gift-grid">${list.map(g=>`<button class="item ${giftSel===g.id?'on':''}" data-gid="${g.id}" onclick="pickGift('${g.id}',${g.price||0},'${esc(g.name).replace(/'/g,"\\'")}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>'}</div>
+ <div class="gift-grid-wrap"><div class="grid gift-grid">${list.map(g=>`<button class="item ${giftSel===g.id?'on':''}" data-gid="${g.id}" onclick="pickGift('${g.id}',${g.price||0},'${esc(g.name).replace(/'/g,"\\'")}')">${art(g.name,g.cat,g.id)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>'}</div>
  <button class="gift-celeb" onclick="makeCelebrity()">✨ Create my Celebrity gift (2000 coins)</button></div>
  <div class="gift-sheet-foot">
   <div class="gift-qty-row"><span>Qty</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
@@ -3295,7 +3295,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=235';
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=236';
  const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
@@ -3376,7 +3376,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=235" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=236" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':th.id==='theme37'?'coins / 3 days':'coins'):'FREE'}</span>
  ${th.premium?'<span class="premium-badge">PREMIUM</span>':''}${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
@@ -3407,7 +3407,8 @@ window.setTheme=async(id)=>{
 let mallTab='Frame',mallBag=false;
 window.setMallTab=c=>{mallTab=c;openMall();};
 window.openMall=(tab)=>{if(tab)mallTab=tab==='Entrance'?'Car':tab;const cats=['Frame','Car','Chat Bubbles','Profile Effects','Relationship','Mic Seat Effects']; /* v211 Entrance tab khatam — sirf 3 entry Car mein */
- const items=cat.mall.filter(x=>x.cat===mallTab&&(!mallBag||(me.inventory||[]).includes(x.id)));
+ const items=cat.mall.filter(x=>x.cat===mallTab&&(!mallBag||(me.inventory||[]).includes(x.id)))
+  .sort((a,b)=>mallTab==='Frame'?(((b.svga?1:0)-(a.svga?1:0))||((b.price||0)-(a.price||0))):0); /* v236 VIP movement frames pehle */
  sheet(`<div class="mall-white"><div class="mall-head"><button class="mall-back" onclick="closeSheet()" aria-label="Back">‹</button><h2>Mall</h2><button class="mall-bag ${mallBag?'on':''}" onclick="mallBag=!mallBag;openMall()" aria-label="My Bag">▣</button></div>
  <div class="mall-tabs">${cats.map(c=>`<button class="mall-tab ${mallTab===c?'on':''}" onclick="setMallTab('${c}')">${c==='Entrance'?'Entry effects':c==='Profile Effects'?'Profile effect':c==='Chat Bubbles'?'Chat bubbles':c==='Mic Seat Effects'?'Mic seat effect':c}</button>`).join('')}</div>
  <p class="mall-balance">${coinIc()} ${coins()} coins ${mallBag?'• My Bag':''}</p>
@@ -3417,7 +3418,7 @@ window.openMall=(tab)=>{if(tab)mallTab=tab==='Entrance'?'Car':tab;const cats=['F
    <span class="mall-name">${esc(x.name)}</span><span class="mall-price"><i>★</i> ${x.price}</span>
    <span class="mall-state">${worn?'Wearing ✓':owned?'Equip':'Buy & wear'}</span></button>`}).join('')||'<p class="mall-empty">Bag empty here</p>'}</div></div>`);};
 window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
- sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?'/'+x.img+'?v=235':'/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
+ sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?'/'+x.img+'?v=236':'/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
  <p class="price big">${coinIc()} ${x.price}${x.days?' / '+x.days+' days':''}${x.vipReq?' • VIP'+x.vipReq:x.levelReq?' • ★'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?(x.premium?'👑 Premium frame — shining ke saath profile, mic seat aur chat par DP ke gird lagega. Ek dafa kharido, hamesha tumhara.':'This frame shines around your DP on profile, mic seat and chat.'):x.cat==='Car'||x.cat==='Entrance'?'Your own name + DP with this shining effect when you join a room.':x.cat==='Chat Bubbles'?'Room chat mein aapka message aapke apne naam wale shining bubble mein dikhega.':x.cat==='Profile Effects'?'Ye effect aapki profile ke peeche lagega — sab ko dikhega.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
@@ -4271,15 +4272,15 @@ window.breakCp=async()=>{const ok=await askSheet({title:'Break CP?',icon:'heart'
  try{const d=await post('/api/cp/break',{});if(d.user)me=d.user;toast(d.message||'CP break ho gaya');
   closeSheet();if(view==='profile')renderProfile();else if(view==='room')renderRoom(true);else render();
  }catch(e){toast(e.message)}};
-window.sendCpGift=(id,name)=>{giftTab='Recommend'; /* v169 CP gift = Pyara Song */
+window.sendCpGift=(id,name)=>{giftTab='💞 CP'; /* v169 CP gift = Pyara Song */
  if(room&&(room.members||[]).some(m=>m.userId===id)){openGifts(false,id);return;}
  directGiftTo=id;directGiftQty=1;
- const list=dedupeGifts((cat&&cat.gifts?cat.gifts:[]).filter(g=>/^pyara-song/.test(g.id))); /* v169 CP sheet mein Pyara Song */
+ const list=dedupeGifts((cat&&cat.gifts?cat.gifts:[]).filter(g=>g.cat==='CP'||/^pyara-song/.test(g.id)).sort((a,b)=>((b.sound?1:0)-(a.sound?1:0))||((b.price||0)-(a.price||0)))); /* v236 CP sheet: pyare CP gifts + Pyara, voice pehle */
  sheet(`<h2>💞 CP Gifts — ${esc(name)}</h2>
   <p class="hint">Balance ${coinIc()} ${coins()} • CP gift partner ko jayega, CP level + dil shining badhega 💞</p>
   <div class="row"><span class="hint" style="flex:1">Quantity</span>
   <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
-  <div class="grid">${list.map(g=>`<button class="item cp-gift-item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${coinIc()} ${g.price.toLocaleString()}</span></button>`).join('')}</div>`);};
+  <div class="grid">${list.map(g=>`<button class="item cp-gift-item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat,g.id)}<span class="item-name">${esc(g.name)}</span><span class="price">${coinIc()} ${g.price.toLocaleString()}</span></button>`).join('')}</div>`);};
 
 window.openCredits=()=>{sheet(`<h2>📜 Credits &amp; Licences</h2>
  <p class="hint">Animated emoji by Google (Noto Emoji), CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/</p>
@@ -4351,12 +4352,12 @@ async function renderProfile(){
   .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'⛺':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
- <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?'/'+_pfx.img+'?v=235':'/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
+ <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?'/'+_pfx.img+'?v=236':'/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
   ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
   <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
-   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="/${esc(_fr.img)}?v=235" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
+   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="/${esc(_fr.img)}?v=236" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
@@ -4445,7 +4446,7 @@ window.openCustomDp=(focus)=>{const owned=me.ownedBgs||['royal'];
   <input type="file" accept="image/*" class="file-overlay" onchange="uploadDp(this)"></label>
  ${me.customDp?`<button class="dp-remove-btn" onclick="removeDp()">Remove custom DP</button>`:''}
  <h3 class="shine">✨ Free Avatar DP — tap karke lagao</h3>
- <div class="avatar-pick-grid">${DEFAULT_AVATARS.map(a=>`<button class="avatar-pick ${me.picture===a[0]?'on':''}" onclick="setAvatarDp('${a[0]}')"><img src="${a[0]}?v=235" alt="${a[1]}" loading="lazy" decoding="async"><small>${a[1]}</small></button>`).join('')}</div>
+ <div class="avatar-pick-grid">${DEFAULT_AVATARS.map(a=>`<button class="avatar-pick ${me.picture===a[0]?'on':''}" onclick="setAvatarDp('${a[0]}')"><img src="${a[0]}?v=236" alt="${a[1]}" loading="lazy" decoding="async"><small>${a[1]}</small></button>`).join('')}</div>
  <h3 class="shine" ${focus==='bg'?'id="dp-bg-head"':''}>✨ Shining Background — purchase & wear</h3>
  <p class="hint">${coinIc()} ${coins()} coins • tap a background to buy / wear it on your profile.</p>
  <div class="dp-bg-grid">${PROFILE_BGS.map(b=>{const has=owned.includes(b[0])||b[2]===0,on=(me.profileBg||'royal')===b[0];
@@ -4613,11 +4614,11 @@ let directGiftTo='',directGiftQty=1;
 window.giftFromProfile=(id,name)=>{
  if(room&&(room.members||[]).some(m=>m.userId===id)){giftTab='Recommend';openGifts(false,id);return;}
  directGiftTo=id;directGiftQty=1;
- const list=dedupeGifts((cat&&cat.gifts?cat.gifts:[]).filter(g=>['Recommend','Relation','Lucky'].includes(g.cat))).slice(0,28);
+ const list=dedupeGifts((cat&&cat.gifts?cat.gifts:[]).filter(g=>['Recommend','CP','Lucky'].includes(g.cat))).slice(0,28);
  sheet(`<h2>${icon('gift')} Gift for ${esc(name)} — ${coinIc()} ${coins()}</h2>
  <div class="row"><span class="hint" style="flex:1">Gift chunein, seedha ${esc(name)} ko jayega 🎁</span>
  <select onchange="directGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}">×${q}</option>`).join('')}</select></div>
- <div class="grid">${list.map(g=>`<button class="item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Gifts loading…</p>'}</div>
+ <div class="grid">${list.map(g=>`<button class="item" onclick="sendDirectGift('${g.id}')">${art(g.name,g.cat,g.id)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Gifts loading…</p>'}</div>
  <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
 window.sendDirectGift=async(gid)=>{_skUnlockAudio();try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo,roomId:(room&&room.id)||window._lastRoomId||undefined});
  me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);cpToast(d);
@@ -5299,13 +5300,13 @@ window.openDmMenu=()=>{const u=displayUser(dmOther),r=dmRelation||{};
   ${r.following?`<button style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">Unfollow</button>`
    :`<button class="gold" style="width:100%" onclick="closeSheet();followUser('${u.id}','chat')">${r.follower?'Follow back':'Follow'}</button>`}
   <button style="width:100%;margin-top:8px" onclick="closeSheet();reportIssue()">Report issue</button>`);};
-window.openDmGifts=()=>{const cats=['Recommend','Relation','Lucky','Event','Fun','Celebrity']; /* v169 */
- const list=dedupeGifts((cat.gifts||[]).filter(g=>g.cat===dmGiftTab));
+window.openDmGifts=()=>{const cats=['Recommend','💞 CP','Lucky','Event','Fun','Celebrity']; /* v236 CP gifting */
+ const list=dedupeGifts((cat.gifts||[]).filter(g=>dmGiftTab==='💞 CP'?(g.cat==='CP'||/^pyara-song/.test(g.id)):g.cat===dmGiftTab));
  sheet(`<h2>${icon('gift','ic gold-ic')} Gift — ${esc(displayUser(dmOther).name)}</h2>
   <p class="hint">Balance ${coinIc()} ${coins()} • gift seedha private chat mein jayega</p>
   <div class="row"><select onchange="dmGiftQty=+this.value">${[1,5,10,50,99].map(q=>`<option value="${q}" ${dmGiftQty===q?'selected':''}>×${q}</option>`).join('')}</select></div>
   <div class="chips">${cats.map(c=>`<button class="chipbtn ${dmGiftTab===c?'on':''}" onclick="dmGiftTab='${c}';openDmGifts()">${c}</button>`).join('')}</div>
-  <div class="grid">${list.map(g=>`<button class="item" onclick="sendDmGift('${g.id}')">${art(g.name,g.cat)}
+  <div class="grid">${list.map(g=>`<button class="item" onclick="sendDmGift('${g.id}')">${art(g.name,g.cat,g.id)}
    <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
    ||'<p class="hint">Nothing here yet</p>'}</div>`);};
 window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty,roomId:(room&&room.id)||window._lastRoomId||undefined});

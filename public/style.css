@@ -6662,3 +6662,10 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .seat-av .vfr-working>img,.user-profile-av .vfr-working>img,.pro-host-av .vfr-working>img,
 .seat-av .vfr-working .svga-frame-thumb,.user-profile-av .vfr-working .svga-frame-thumb{
  animation:vfrGlowPulse 2.4s ease-in-out infinite alternate!important}
+
+/* ===== v236 VIP shine + frame centre pakka (sway band, sirf glow) ===== */
+.vip-frame-live .vip-frame-real,.worn-frame .vip-frame-real{filter:drop-shadow(0 0 6px rgba(255,215,0,.55)) brightness(1.06)}
+.seat-av .vip-frame-real,.user-profile-av .vip-frame-real{animation:v236VipGlow 2.4s ease-in-out infinite}
+@keyframes v236VipGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(255,215,0,.45)) brightness(1.03)}50%{filter:drop-shadow(0 0 10px rgba(255,215,0,.85)) brightness(1.14)}}
+@media (prefers-reduced-motion:reduce){.seat-av .vip-frame-real,.user-profile-av .vip-frame-real{animation:none}}
+.gift-tabs .chipbtn{white-space:nowrap}
