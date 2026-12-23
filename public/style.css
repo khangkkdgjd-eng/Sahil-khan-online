@@ -5319,3 +5319,34 @@ body.fx-open .voice-status{display:none!important}
   height:min(18dvh,148px);max-height:18dvh;min-height:110px}}
 @media(max-width:380px){
  .yt-room .yt-screen{margin:0 -4px;border-radius:11px}}
+
+/* ===== v198 Koni: typing karte waqt neeche wala message khud upar
+   aaye aur neeche message nazar aaye — neeche thodi space banao.
+   Asal wajah: keyboard khulne par chat ki padding-bottom
+   (kb + 56px, v105) ko v196 ka padding shorthand daba raha tha,
+   is liye aakhri message keyboard/type-bar ke peeche chhup jata
+   tha. Ab: (1) kb-open padding pakki !important, (2) chat ko
+   neeche zyada pakki jagah (58px -> 88px, jagah chhoti screen par
+   screen ki unchaai se nikli — seats/frame/search nahi chhue),
+   (3) typing ke waqt welcome/notice/tabs chhup kar chat ko upar
+   zyada jagah milti hai, keyboard band hote hi sab wapas. ===== */
+.yt-room .room-content>.chat{min-height:88px!important;
+ padding-bottom:14px;scroll-padding-bottom:14px;margin-bottom:4px}
+body.kb-open .room-content>.chat,
+body.kb-open .yt-room .room-content>.chat{
+ padding-bottom:calc(var(--kb,0px) + 68px)!important;
+ scroll-padding-bottom:calc(var(--kb,0px) + 68px)}
+body.kb-open .yt-room .yt-welcome,
+body.kb-open .yt-room .yt-notice,
+body.kb-open .yt-room .demo-chat-tabs{display:none}
+@media(max-height:820px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(21dvh,190px);max-height:21dvh;min-height:132px}}
+@media(max-height:760px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(19.5dvh,172px);max-height:19.5dvh;min-height:118px}
+ .yt-room .room-content>.chat{min-height:80px!important}}
+@media(max-height:700px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(17dvh,140px);max-height:17dvh;min-height:104px}
+ .yt-room .room-content>.chat{min-height:72px!important}}
