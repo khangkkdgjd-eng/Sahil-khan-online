@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=217;
+const BUILD_VERSION=218;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -472,13 +472,85 @@ function bubbleArt(name,color,who){return `<span class="bubble-plaque" style="--
 const ENTRY_ICON={'Golden Cat Parade':'🐱','Crystal Soda Splash':'🍹','Dino Royal Walk':'🦖','Velvet Lipstick Glow':'💄','Blue Diamond Crown':'💎','Golden Boom Blast':'💥','Planet Orbit':'🪐','Fireworks Sky Show':'🎆','Emperor Dragon Entry':'🐲','Rose Petal Rain':'🌹','Lightning Storm Entry':'⚡','Royal Crown Entry':'👑','Star Shower Entry':'🌟'};
 /* v172: entry preview par sirf purchaser ka apna naam, koi cartoon motif nahi */
 function entryBannerArt(name,color,who){return `<span class="entry-banner" style="--bc:${color||'#2563eb'}"><b><span>${esc(who||myDisplayName())}</span><small>${esc(name)}</small></b><i class="entry-banner-shine"></i></span>`;}
+
+/* ===== v218 SVGA real animated items (SVGAStore free pack, licence:
+   apni app mein use allowed, file resell/share nahi). Player library
+   local vendor hai (public/assets/vendor/, CDN nahi) aur sirf pehli
+   zaroorat par lazy-load hoti hai — app start halka rehta hai.
+   Grid/list mein static thumb, sirf badi jagah (profile DP, mic seat,
+   Mall preview) aur full-screen fx mein animated canvas. ===== */
+const SVGA_BY_ID={
+ 'heart-balloon-sky':{svga:'assets/svga/heart-balloon-sky.svga',thumb:'assets/svga/thumbs/heart-balloon-sky.webp'},
+ 'blue-crystal-rose':{svga:'assets/svga/blue-crystal-rose.svga',thumb:'assets/svga/thumbs/blue-crystal-rose.webp'},
+ 'svga-flaming-supercar':{svga:'assets/svga/flaming-supercar-arrival.svga',thumb:'assets/svga/thumbs/flaming-supercar-arrival.webp'},
+ 'svga-gold-flame-vip-ring':{svga:'assets/svga/gold-flame-vip-ring.svga',thumb:'assets/svga/thumbs/gold-flame-vip-ring.webp'}};
+const SVGA_BY_NAME={'Heart Balloon Sky':SVGA_BY_ID['heart-balloon-sky'],'Blue Crystal Rose':SVGA_BY_ID['blue-crystal-rose'],
+ 'Flaming Supercar Arrival':SVGA_BY_ID['svga-flaming-supercar'],'Gold Flame VIP Ring Premium Frame':SVGA_BY_ID['svga-gold-flame-vip-ring']};
+function svgaOf(id,name){const it=id&&cat?((cat.mall||[]).find(x=>x.id===id)||(cat.gifts||[]).find(x=>x.id===id)):null;
+ if(it&&it.svga)return{svga:it.svga,thumb:it.thumb||''};
+ return (id&&SVGA_BY_ID[id])||(name&&SVGA_BY_NAME[name])||null;}
+let _svgaLibP=null;
+function loadSvgaLib(){if(window.SVGA)return Promise.resolve(window.SVGA);
+ if(_svgaLibP)return _svgaLibP;
+ const one=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;
+  s.onload=()=>res();s.onerror=()=>rej(new Error('svga lib load fail'));document.head.appendChild(s);});
+ /* Howler pehle — SVGA embedded audio (aane wali VoltKit files) isi se chalega */
+ _svgaLibP=one('/assets/vendor/howler.core.min.js?v=218').catch(()=>{})
+  .then(()=>one('/assets/vendor/svga.min.js?v=218'))
+  .then(()=>{if(!window.SVGA)throw new Error('SVGA global missing');return window.SVGA;})
+  .catch(e=>{_svgaLibP=null;throw e;});
+ return _svgaLibP;}
+const _svgaItemCache={};
+function loadSvgaItem(url){if(_svgaItemCache[url])return _svgaItemCache[url];
+ _svgaItemCache[url]=loadSvgaLib().then(SVGA=>new Promise((res,rej)=>{
+  const parser=new SVGA.Parser();
+  parser.load('/'+url.replace(/^\//,'')+'?v=218',vi=>res(vi),err=>rej(err||new Error('svga parse fail')));}))
+  .catch(e=>{delete _svgaItemCache[url];throw e;});
+ return _svgaItemCache[url];}
+const _svgaFramePlayers=new Set();
+let _svgaFrameObs=null;
+function _svgaDestroyFrame(host){const pl=host&&host._svgaPlayer;if(!pl)return;
+ try{pl.stopAnimation(true);}catch(_){}host._svgaPlayer=null;host._svgaOn=0;_svgaFramePlayers.delete(host);}
+function _svgaMountFrame(host){
+ if(!host||host._svgaOn||!host.isConnected)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(_svgaFramePlayers.size>=12)return; /* cap: phone lag na ho */
+ host._svgaOn=1;_svgaFramePlayers.add(host);
+ const url=host.dataset.svga;
+ loadSvgaItem(url).then(vi=>{
+  if(!host.isConnected||!host._svgaOn){_svgaDestroyFrame(host);return;}
+  const player=new window.SVGA.Player(host);
+  player.loops=0;player.clearsAfterStop=false;
+  try{player.setContentMode('AspectFit');}catch(_){}
+  player.setVideoItem(vi);player.startAnimation();
+  host._svgaPlayer=player;
+  const img=host.parentNode&&host.parentNode.querySelector('.svga-frame-thumb');
+  if(img)img.style.opacity='0';
+ }).catch(()=>{host._svgaOn=0;_svgaFramePlayers.delete(host);/* thumb waisa hi dikhta rahega */});}
+function scanSvgaFrames(){const hosts=document.querySelectorAll('.svga-frame-host[data-svga]');
+ if(!hosts.length)return;
+ if(!_svgaFrameObs&&window.IntersectionObserver){
+  _svgaFrameObs=new IntersectionObserver(es=>{for(const en of es){
+   if(en.isIntersecting)_svgaMountFrame(en.target);
+   else if(en.target._svgaPlayer)_svgaDestroyFrame(en.target); /* screen se bahar = band, CPU bacha */
+  }},{rootMargin:'80px'});}
+ hosts.forEach(h=>{if(h._svgaSeen)return;h._svgaSeen=1;
+  if(_svgaFrameObs)_svgaFrameObs.observe(h);else _svgaMountFrame(h);});
+ /* re-render par purane disconnected players saaf */
+ _svgaFramePlayers.forEach(h=>{if(!h.isConnected)_svgaDestroyFrame(h);});}
+function svgaFrameHtml(fr,big){
+ const thumb=`<img class="svga-frame-thumb" src="/${esc(fr.thumb)}?v=218" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">`;
+ const host=big?`<div class="svga-frame-host" data-svga="${esc(fr.svga)}"></div>`:'';
+ if(big)setTimeout(scanSvgaFrames,30);
+ return `<span class="vip-frame-real premium-frame pf-12 svga-frame-wrap" aria-hidden="true">${thumb}${host}<i class="vfr-shine"></i></span>`;}
+
 const SEAT_ICON={'Golden Ring':'🟡','Fire Ring':'🔥','Ice Ring':'❄️','Rainbow Ring':'🌈','Dragon Ring':'🐲','Flower Ring':'🌸'};
 function seatRingArt(name,color){return `<span class="seat-ring-art" style="--bc:${color||'#f59e0b'}"><i class="seat-ring-spin"></i><b>${SEAT_ICON[name]||'🎤'}</b></span>`;}
-function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
+function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="/${esc(_sv.thumb)}?v=218" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=217" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=217r'+Date.now()}"></span>`;}
+ if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=218" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=218r'+Date.now()}"></span>`;}
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -492,7 +564,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
    catalog / Recently Used / Bag mein bhi ek DP = ek gift). Pyara Song 1-4
    alag video gifts hain aur Celebrity har bande ka apna gift hai — in par
    DP-dedupe nahi, sirf id/name dedupe. */
-function giftDpKey(g){const n=(g&&g.name)||'';
+function giftDpKey(g){const n=(g&&g.name)||'';if(g&&g.thumb)return g.thumb;if(SVGA_BY_NAME[n])return SVGA_BY_NAME[n].thumb;
  if(GIFT_THEME_IMG[n])return'themes/'+GIFT_THEME_IMG[n];
  if(GIFT_IMG[n])return'gifts/'+GIFT_IMG[n];
  return keywordImg(n);}
@@ -526,17 +598,17 @@ const DEFAULT_DP='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http
 const ownDpSrc=()=>!me?DEFAULT_DP:(displayUser(me).role==='owner'&&!(me.customDp&&me.picture)?OWNER_DP:(me.picture||DEFAULT_DP));
 const VIP_FRAME_COLS=['#d97706','#38bdf8','#f59e0b','#c084fc','#60a5fa','#22c55e','#ffd700'];
 const SVIP_FRAME_COLS=['#94a3b8','#22c55e','#cbd5e1','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
-const PREMIUM_FRAMES=['premium-violet-guardian','premium-golden-emperor','premium-sapphire-angel','premium-emerald-royal','premium-rose-queen','premium-crimson-knight','premium-silver-moon','premium-phoenix-flame','premium-aqua-ocean','premium-rainbow-diamond','premium-golden-lion-king'];
+const PREMIUM_FRAMES=['premium-violet-guardian','premium-golden-emperor','premium-sapphire-angel','premium-emerald-royal','premium-rose-queen','premium-crimson-knight','premium-silver-moon','premium-phoenix-flame','premium-aqua-ocean','premium-rainbow-diamond','premium-golden-lion-king','svga-gold-flame-vip-ring'];
 function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)return null; /* user ne frame utara hai — auto VIP/SVIP frame bhi nahi lagega */
  /* v207/v208 premium frame kharida/lagaya hai to wahi dikhega — VIP7/SVIP8 frame usay nahi dabayega */
  if(eq.Frame&&PREMIUM_FRAMES.includes(eq.Frame)){const item=cat&&cat.mall?cat.mall.find(x=>x.id===eq.Frame):null;
-  return{color:(item&&item.color)||'#a855f7',name:(item&&item.name)||'Premium Frame',id:eq.Frame,bought:true,premium:PREMIUM_FRAMES.indexOf(eq.Frame)+1};}
+  const _s=svgaOf(eq.Frame,item&&item.name);return{color:(item&&item.color)||'#a855f7',name:(item&&item.name)||'Premium Frame',id:eq.Frame,bought:true,premium:PREMIUM_FRAMES.indexOf(eq.Frame)+1,svga:_s&&_s.svga,thumb:_s&&_s.thumb};}
  /* VIP7 / SVIP8 ka real aristocrat frame sab se upar — cartoon star frame nahi. */
  if(u.svip>=8)return{color:SVIP_FRAME_COLS[7],name:'SVIP8 Frame',bought:false,kind:'SVIP',lv:8};
  if(u.vip>=7)return{color:VIP_FRAME_COLS[6],name:'VIP7 Frame',bought:false,kind:'VIP',lv:7};
  /* Purchased Mall frame wins — it must be seen everywhere. */
  if(eq.Frame){const item=cat&&cat.mall?cat.mall.find(x=>x.id===eq.Frame):null;
-  return{color:(item&&item.color)||'#ffd700',name:(item&&item.name)||'Premium Frame',id:eq.Frame,bought:true};}
+  const _s=svgaOf(eq.Frame,item&&item.name);return{color:(item&&item.color)||'#ffd700',name:(item&&item.name)||'Premium Frame',id:eq.Frame,bought:true,svga:_s&&_s.svga,thumb:_s&&_s.thumb};}
  const vf=String(eq['VIP Frame']||'');const m=/^(VIP|SVIP)([1-8])$/.exec(vf);
  if(m)return{color:m[1]==='VIP'?VIP_FRAME_COLS[+m[2]-1]:SVIP_FRAME_COLS[+m[2]-1],name:m[1]+m[2]+' Frame',bought:false,kind:m[1],lv:+m[2]};
  if(u.svip)return{color:SVIP_FRAME_COLS[Math.min(8,u.svip)-1],name:'SVIP'+u.svip+' Frame',bought:false,kind:'SVIP',lv:Math.min(8,u.svip)};
@@ -549,7 +621,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=217';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=218';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -558,7 +630,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=217" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.svga?svgaFrameHtml(fr,/seat-av|user-profile-av|frame-preview-av|frame-sheet-av|pro-host-av/.test(cls)):fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=218" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -795,7 +867,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=217',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=218',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -866,8 +938,51 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v172: udne wale cartoon motif SAARE khatam — sirf real video */
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
+ /* v218 SVGA fx: wahi queue/pill/Skip, video ki jagah canvas player.
+    Load/parse fail ya 4s timeout = static thumb + pill, saaf close,
+    queue kabhi nahi atkegi, black screen nahi. Entry silent (v211). */
+ const _svgaFx=svgaOf((opts&&(opts.itemId||opts.giftId))||'',title);
+ if(_svgaFx&&_svgaFx.svga){
+  e.innerHTML=`<div class="fx-stage fx-svga-stage${isEntry?' fx-entry':''}">
+   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="/${esc(_svgaFx.thumb)}?v=218" alt="">`:''}
+   <div class="svga-fx-host"></div>
+   <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
+   <div class="fx-banner">
+    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
+    <span class="fx-progress"><i style="animation-duration:0ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
+  e.hidden=false;e._armed=1;e._closing=0;e.classList.remove('fx-out');
+  document.body.classList.add('fx-open');
+  let _player=null,_mutedHowler=false;
+  const close=()=>{if(e._closing)return;e._closing=1;clearTimeout(e._t);
+   if(_player){try{_player.stopAnimation(true);}catch(_){}_player=null;}
+   if(_mutedHowler&&window.Howler){try{Howler.mute(false);}catch(_){}}
+   e.classList.add('fx-out');setTimeout(()=>{e.hidden=true;e.innerHTML='';e.classList.remove('fx-out');e._closing=0;document.body.classList.remove('fx-open');_fxBusy=false;try{updateVoiceStatus();}catch(_){}const _n=_fxQueue.shift();if(_n)showFx(_n[0],_n[1],_n[2],_n[3]);},420);};
+  const sk=e.querySelector('.fx-skip');if(sk)sk.onclick=ev=>{ev.stopPropagation();close();};
+  const host=e.querySelector('.svga-fx-host');
+  const thumbEl=e.querySelector('.fx-svga-thumb');
+  const bar=e.querySelector('.fx-progress i');
+  const fallback=()=>{if(e._closing)return;/* thumb + pill thodi der, phir saaf band */
+   clearTimeout(e._t);e._t=setTimeout(close,2600);};
+  e._t=setTimeout(fallback,4000); /* 4s mein load na ho to thumb fallback */
+  loadSvgaItem(_svgaFx.svga).then(vi=>{
+   if(e._closing)return;
+   clearTimeout(e._t);
+   const durMs=Math.max(1200,Math.round((vi.frames||60)/(vi.FPS||20)*1000));
+   _player=new window.SVGA.Player(host);
+   _player.loops=1;_player.clearsAfterStop=false;
+   try{_player.setContentMode('AspectFit');}catch(_){}
+   if((isEntry||!snd)&&window.Howler){try{Howler.mute(true);_mutedHowler=true;}catch(_){}}
+   _player.setVideoItem(vi);
+   _player.onFinished(()=>setTimeout(close,300));
+   _player.startAnimation();
+   if(thumbEl)thumbEl.style.opacity='0';
+   if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';bar.style.animationDuration=durMs+'ms';}
+   e._t=setTimeout(close,durMs+1800); /* onFinished na aaye to bhi safety */
+  }).catch(fallback);
+  e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
+  return;}
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=217" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=218" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -880,7 +995,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=217&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=218&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted&&snd){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}}; /* v211 entry par tap se bhi awaaz nahi */
   const bar=e.querySelector('.fx-progress i');
@@ -1592,7 +1707,7 @@ function connectRoomEvents(id){
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b&&String(g.gift).trim().toLowerCase()==='rose'){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
  _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room',0,{itemId:d.itemId,color:d.color,entryName:d.name,entryPicture:d.picture,entryCustomDp:d.customDp,entryDisplayId:d.displayId,entryRole:d.role,entryVip:d.vip,entrySvip:d.svip,entryEquipped:d.equipped});});
  _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
@@ -2867,7 +2982,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=217';
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=218';
  const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
@@ -2992,7 +3107,7 @@ window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
  <p class="hint">${x.cat==='Frame'?(x.premium?'👑 Premium winged frame — movement + shining ke saath profile, mic seat aur chat par DP ke gird lagega. Ek dafa kharido, hamesha tumhara.':'This frame shines around your DP on profile, mic seat and chat.'):x.cat==='Car'||x.cat==='Entrance'?'Your own name + DP with this shining effect when you join a room.':x.cat==='Chat Bubbles'?'Room chat mein aapka message aapke apne naam wale shining bubble mein dikhega.':x.cat==='Profile Effects'?'Ye effect aapki profile ke peeche lagega — sab ko dikhega.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
  ${x.cat==='Frame'&&(me.equipped||{}).Frame===x.id?`<button class="frame-remove-btn" onclick="removeFrame('mall')">✕ Remove this frame from my DP</button>`:''}
- ${x.cat==='Car'||x.cat==='Entrance'?`<button style="width:100%;margin-top:8px" onclick="previewEntry('${x.id}')">▶ Preview entry video</button>`:''}
+ ${x.cat==='Car'||x.cat==='Entrance'?`<button style="width:100%;margin-top:8px" onclick="previewEntry('${x.id}')">▶ Preview entry</button>`:''}
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
 window.previewEntry=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;const u=displayUser(me);
  showFx(x.name,u.name+' entered the room ✨',0,{itemId:x.id,color:x.color,entryName:u.name,entryPicture:me.picture||'',entryCustomDp:!!me.customDp,entryDisplayId:me.displayId,entryRole:me.role,entryVip:me.vip,entrySvip:me.svip,entryEquipped:me.equipped});};
@@ -3917,7 +4032,7 @@ async function renderProfile(){
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
   <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
-   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.kind?vipFrameArt(_fr.kind,_fr.lv,_fr.color):''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
+   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.kind?vipFrameArt(_fr.kind,_fr.lv,_fr.color):''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>

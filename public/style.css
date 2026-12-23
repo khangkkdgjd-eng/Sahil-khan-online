@@ -6365,3 +6365,19 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .room-stage .seat .seat-lock-badge .ic{width:11px;height:11px}
 .room-stage .seats.seats-d3 .seat .seat-state{font-size:8.5px;padding:0 4px}
 .room-stage .seats.seats-d3 .seat .seat-lock-badge{width:16px;height:16px;top:-4px;right:-4px}
+
+/* ===== v218 SVGA real animated items ===== */
+.art-svga img{object-fit:contain!important}
+.svga-frame-wrap{overflow:visible}
+.svga-frame-wrap .svga-frame-thumb{width:100%;height:100%;display:block;object-fit:contain;transition:opacity .35s}
+.svga-frame-host{position:absolute;inset:0;display:block;pointer-events:none}
+.svga-frame-host canvas{width:100%!important;height:100%!important;display:block}
+.vip-frame-real.premium-frame.pf-12{width:152%;height:152%}
+.room-stage .seat.taken .seat-av .vip-frame-real.premium-frame.pf-12{width:158%;height:158%}
+.chat-av .vip-frame-real.premium-frame.pf-12,.mini-av .vip-frame-real.premium-frame.pf-12{width:148%;height:148%}
+.royal-dp .vip-frame-real.premium-frame.pf-12{width:calc((100% - 16px)*1.52);height:calc((100% - 16px)*1.52)}
+.fx-svga-stage{background:radial-gradient(circle at 50% 42%,#2a0a4a,#0b0218 75%)}
+.fx-svga-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}
+.svga-fx-host{position:absolute;inset:0}
+.svga-fx-host canvas{width:100%!important;height:100%!important;display:block}
+@media(prefers-reduced-motion:reduce){.fx-svga-thumb,.svga-frame-wrap .svga-frame-thumb{transition:none}}
