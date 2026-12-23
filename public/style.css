@@ -5086,3 +5086,122 @@ body.fx-open .voice-status{display:none!important}
  .yt-room .seat{min-height:76px}
  .room-stage.yt-room .seats .seat .face,.room-stage.yt-room .seats .seat-av{width:47px;height:47px}
  .yt-room .yt-welcome{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+
+/* ===== v194 Koni screenshot fix: YouTube furniture seats asal mein
+   dikhein, search button overlap khatam, volume 0 par atka na rahe,
+   aur chat bar + neeche toolbar ek hi screen par nazar aayein.
+   Wajah: purana .room-stage .seat.locked-seat background:none!important
+   v193 chair background ko hara raha tha; search button par purani
+   23px fixed width reh gayi thi; kul height viewport se zyada thi. ===== */
+.yt-room .room-content{height:100%;min-height:0;overflow:hidden;padding:2px 9px 6px}
+.yt-room .pro-room-top{flex:none;min-height:62px;padding-top:2px}
+.yt-room .pro-host-card{min-height:62px}
+.yt-room .pro-host-dp{width:66px;height:54px}
+.yt-room .pro-host-av{width:50px;height:50px}
+.yt-room .pro-room-sub{flex:none;min-height:19px;padding-top:0;padding-bottom:0}
+.yt-room .yt-box{flex:none;margin-top:2px}
+.yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+ height:min(21.5dvh,190px);max-height:21.5dvh;min-height:132px;aspect-ratio:auto}
+.yt-room .yt-cam .ic{width:52px;height:52px}
+/* search pill: input aur Search button alag-alag, text kabhi overlap nahi */
+.yt-room .yt-screen .yt-searchbar{left:9px;bottom:9px;width:min(70%,270px);
+ height:30px;padding:2px 3px 2px 10px;gap:5px;box-sizing:border-box}
+.yt-room .yt-screen .yt-searchbar input{flex:1 1 auto;min-width:0;width:0;
+ text-overflow:ellipsis}
+.yt-room .yt-screen .yt-searchbar button{flex:0 0 auto;width:auto!important;
+ min-width:54px;height:24px;padding:0 10px;white-space:nowrap;overflow:hidden}
+/* controls patli ek line */
+.yt-room .yt-controls{flex:none;height:30px;margin-top:4px;gap:5px}
+.yt-room .yt-controls .yt-ctl-btn{width:28px;height:28px;flex:none}
+.yt-room .yt-controls .yt-volume{height:28px;max-width:196px;min-width:0}
+.yt-room .yt-volume b{min-width:34px;white-space:nowrap}
+/* asal cinema furniture: poori chaudi laal kursi, dono armrest,
+   beech gol DP/lock jagah, neeche number/naam. Locked seat par bhi. */
+.yt-room .seats-wrap{flex:none;margin-top:2px}
+.yt-room .seats{grid-template-columns:repeat(4,minmax(0,1fr));
+ justify-items:stretch;align-items:stretch;gap:7px 8px;margin:5px 1px 1px}
+.room-stage.yt-room .seats .seat,
+.room-stage.yt-room .seats .seat.locked-seat,
+.room-stage.yt-room .seats .seat.taken{
+ width:100%;min-width:0;min-height:76px;padding:6px 8px 4px;box-sizing:border-box;
+ border-radius:19px 19px 11px 11px;
+ background:
+  radial-gradient(ellipse 72% 48% at 50% 31%,rgba(255,205,205,.34),transparent 68%),
+  linear-gradient(180deg,#c82337 0%,#a51d2e 42%,#7f1d2d 76%,#5c101f 100%)!important;
+ border:1px solid rgba(255,170,170,.42)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.30),
+  inset 0 -13px 16px rgba(0,0,0,.42),inset 8px 0 11px rgba(0,0,0,.24),
+  inset -8px 0 11px rgba(0,0,0,.24),0 7px 14px rgba(0,0,0,.42)!important;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ overflow:visible}
+.yt-room .seat:before,.yt-room .seat:after{bottom:10px;width:10px;height:32px;z-index:0}
+.yt-room .seat:before{left:1px}.yt-room .seat:after{right:1px}
+.room-stage.yt-room .seats .seat .face,
+.room-stage.yt-room .seats .seat.taken .face,
+.room-stage.yt-room .seats .seat .seat-av,
+.room-stage.yt-room .seats .seat.taken .seat-av{width:47px;height:47px;flex:none}
+.yt-room .seat .seat-ic{width:27px;height:27px}
+.yt-room .seat .seat-name{margin-top:auto;padding-top:2px;font-size:11px;line-height:1.1}
+/* screenshot wali tartib: tabs -> welcome -> notice -> chat */
+.yt-room .demo-chat-tabs{order:5;flex:none;margin:5px 0 4px;gap:6px}
+.yt-room .demo-chat-tabs .chipbtn{padding:3px 12px;font-size:11.5px;line-height:1.25}
+.yt-room .yt-welcome{order:6;flex:none;margin:0 0 4px;padding:6px 9px;
+ max-width:92%;font-size:11.5px;line-height:1.32;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-room .yt-notice{order:7;flex:none;margin:0 0 3px;padding:3px 10px;
+ max-width:92%;font-size:11.5px;line-height:1.3}
+.yt-room .room-content>.chat{order:8;flex:1 1 0;min-height:0!important;
+ max-height:none;margin:1px 0 2px;overflow-y:auto}
+.yt-room .chat-new-pill{order:9}
+.yt-room .room-chatbar{order:10;flex:none;margin-top:2px;min-height:34px}
+.yt-room .room-chatbar input{height:27px}
+.yt-room .room-toolbar{order:11;flex:none;margin-top:4px;padding:1px 1px 0;gap:7px}
+.yt-room .room-toolbar .tb-btn{width:44px;height:44px}
+.yt-room .room-toolbar .tb-gift{width:50px;height:50px}
+.yt-room .room-toolbar .treasure-box{width:48px;height:54px}
+/* zyada seats par bhi neeche wala hissa screen par rahe */
+.yt-room .seats.seats-d1 .seat,.yt-room .seats.seats-d2 .seat{min-height:64px}
+.yt-room .seats.seats-d3 .seat{min-height:54px}
+.room-stage.yt-room .seats.seats-d2 .seat .face,
+.room-stage.yt-room .seats.seats-d2 .seat-av{width:39px;height:39px}
+.room-stage.yt-room .seats.seats-d3 .seat .face,
+.room-stage.yt-room .seats.seats-d3 .seat-av{width:34px;height:34px}
+.yt-room:has(.seats-d2) .yt-screen iframe.yt,
+.yt-room:has(.seats-d2) .yt-screen .yt-empty{height:min(17dvh,150px);max-height:17dvh;min-height:104px}
+.yt-room:has(.seats-d3) .yt-screen iframe.yt,
+.yt-room:has(.seats-d3) .yt-screen .yt-empty{height:min(13.5dvh,122px);max-height:13.5dvh;min-height:88px}
+@media(max-height:760px){
+ .yt-room .pro-room-top,.yt-room .pro-host-card{min-height:56px}
+ .yt-room .pro-host-dp{width:60px;height:49px}.yt-room .pro-host-av{width:45px;height:45px}
+ .yt-room .pro-room-sub{min-height:17px}
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(19dvh,164px);max-height:19dvh;min-height:118px}
+ .yt-room .seats{gap:5px 7px;margin-top:4px}
+ .room-stage.yt-room .seats .seat{min-height:68px;padding-top:5px}
+ .room-stage.yt-room .seats .seat .face,
+ .room-stage.yt-room .seats .seat.taken .face,
+ .room-stage.yt-room .seats .seat .seat-av,
+ .room-stage.yt-room .seats .seat.taken .seat-av{width:42px;height:42px}
+ .yt-room .yt-welcome{font-size:11px;padding:5px 8px}
+ .yt-room .room-toolbar .tb-btn{width:41px;height:41px}
+ .yt-room .room-toolbar .tb-gift{width:47px;height:47px}}
+@media(max-width:380px){
+ .yt-room .room-content{padding-left:7px;padding-right:7px}
+ .yt-room .seats{gap:6px 6px}
+ .room-stage.yt-room .seats .seat{min-height:71px;padding-left:6px;padding-right:6px}
+ .yt-room .room-toolbar{gap:5px}
+ .yt-room .room-toolbar .tb-btn{width:41px;height:41px}
+ .yt-room .room-toolbar .tb-gift{width:47px;height:47px}}
+
+/* ===== v195 Koni: YouTube mic ke chaaro option photo jaisay bilkul
+   chhotay — bara menu nahi. Sirf YouTube khaali-mic menu; baaki
+   rooms/menus waisay hi. ===== */
+.room-stage .seat-menu.mic-menu.written-menu.yt-mic-four{
+ width:min(104px,32vw)!important;padding:2px 0!important;border-radius:9px!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.48)!important}
+.room-stage .written-menu.yt-mic-four .seat-menu-item{
+ min-height:29px!important;padding:6px 4px!important;font-size:12.5px!important;
+ font-weight:500!important;line-height:1.12!important;letter-spacing:0!important}
+@media(max-width:380px){
+ .room-stage .seat-menu.mic-menu.written-menu.yt-mic-four{width:min(100px,32vw)!important}
+ .room-stage .written-menu.yt-mic-four .seat-menu-item{font-size:12px!important}}
