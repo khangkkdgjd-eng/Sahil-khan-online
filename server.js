@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=212; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=213; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -922,12 +922,16 @@ function newRound(g){const control=gameControl(g),win=pickWeighted(g);
   secretFruitTile:pick?pick.fruitTileIndex:null,salt:crypto.randomBytes(16).toString('hex'),control};
  rounds[g].commit=gameHash(rounds[g]);return rounds[g];}
 function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g].options.find(o=>o[0]===r.secretKey);
- /* v97: Greedy x2 tile pays double; base effective mult is divided by the
-    fruit's expected x2 factor so Owner win% RTP stays exact. Lucky tile =
-    the secretly drawn random fruit above. */
- const tile=g==='greedy'?GREEDY_TILES[r.secretTile]:null;
- const eff=g==='greedy'
-  ?Math.round(effectiveMult(g,win[2],r.control.winPercent)/greedyX2Factor(win[0])*(tile&&tile[1]?2:1)*100)/100
+ /* v213 Koni screenshot hisaab: Greedy payout BILKUL tile par likha
+    multiplier — Apple x3, Banana x6, Lemon x8, Watermelon x12, BAR x30
+    (100 coins Apple par = 300, Lemon par = 800). x2 badge wale tile par
+    uska double (Apple x6, Lemon x16, Banana x12, Watermelon x24).
+    Lucky ke baad final fruit tile hi hisaab deta hai. Pehle win% scaling
+    se Apple ~x1.6 / Lemon ~x4 milta tha — screenshot se match nahi tha,
+    is liye Greedy par scaling khatam (Supercar/Football waisay hi). */
+ const fruitTileIdx=g==='greedy'?(r.secretFruitTile!=null?r.secretFruitTile:r.secretTile):null;
+ const tile=g==='greedy'?GREEDY_TILES[fruitTileIdx]:null;
+ const eff=g==='greedy'?win[2]*(tile&&tile[1]?2:1)
   :effectiveMult(g,win[2],r.control.winPercent);
  /* v190 Koni: TEENO games mein same tabdeeli — result stage itna
     lamba ke SLOW smooth ghoomna (Greedy Lucky par chhota 2 baar /
@@ -970,7 +974,7 @@ function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt
  const ctl=r.control||gameControl(g);
  return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
- options:GAMES[g].options.map(o=>{const m=g==='greedy'?Math.round(effectiveMult(g,o[2],ctl.winPercent)/greedyX2Factor(o[0])*100)/100:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
+ options:GAMES[g].options.map(o=>{const m=g==='greedy'?o[2]:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
  startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
  bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,balance:gameBalance(b.userId,b.balance),at:b.at||null})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10).map(h=>({...h,payouts:(h.payouts||[]).map(withBalance),winners:(h.winners||[]).map(withBalance),allWinners:(h.allWinners||h.winners||[]).map(withBalance)})),
