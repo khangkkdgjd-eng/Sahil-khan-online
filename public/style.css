@@ -7061,14 +7061,9 @@ body.kb-open .room-stage:not(.yt-room) .room-chatbar{position:fixed;left:8px;rig
 @keyframes micThemeIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.mic-orbit,.mic-sparkles i,.seat-mic-frame{animation:none}}
 
-/* v273 Koni: golden box / royal lion / golden stage — slow movement, saaf clear, cartoon nahi */
-.fx-slow-royal .fx-slow-img{animation:fxSlowRoyal 8s ease-in-out both;width:min(98vw,620px);height:min(82dvh,720px)}
-@keyframes fxSlowRoyal{0%{opacity:0;transform:translate(-50%,-46%) scale(.9)}18%{opacity:1}55%{transform:translate(-50%,-50%) scale(1)}100%{opacity:1;transform:translate(-50%,-52%) scale(1.05)}}
-.fx-lion-title{position:absolute;left:50%;top:7%;transform:translateX(-50%);z-index:3;font-weight:900;letter-spacing:3px;font-size:clamp(22px,6vw,40px);color:#ffe9a8;text-shadow:0 2px 18px rgba(245,197,66,.9),0 0 42px rgba(245,158,11,.65);white-space:nowrap;animation:fxLionTitle 8s ease both}
-@keyframes fxLionTitle{0%,35%{opacity:0;transform:translateX(-50%) translateY(14px)}60%,100%{opacity:1;transform:translateX(-50%) translateY(0)}}
-.fx-lion-ring{position:absolute;left:50%;top:44%;width:min(88vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:2;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 68%,rgba(255,220,120,.55) 78%,transparent 88%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:micOrbit 7s linear infinite}
-@media(prefers-reduced-motion:reduce){.fx-slow-royal .fx-slow-img,.fx-lion-title,.fx-lion-ring{animation:none}}
+/* v276 premium seat designs: design DP/mic ke gird, centre saaf, sway nahi */
+.seat.seat-pack .face{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.seat.seat-pack.empty-seat .face{color:#fde68a}
+.seat-pack-preview{width:96px;height:96px}
 
-/* v274 Koni: gold car / diamond crown gifts — slow clear movement, blue diamond ring/title, cartoon nahi */
-.fx-blue-royal .fx-lion-title{color:#dbeafe;text-shadow:0 2px 18px rgba(96,165,250,.95),0 0 44px rgba(59,130,246,.7)}
-.fx-blue-royal .fx-lion-ring{background:conic-gradient(from 0deg,transparent 0 68%,rgba(147,197,253,.6) 78%,transparent 88%)}
+/* v277 Koni: recent fake gifts/stage entries hata diye, 20 seat designs barqarar */
