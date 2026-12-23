@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=203; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=204; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -157,6 +157,7 @@ function roomById(id){if(!id)return null;
 function currentUser(req){const auth=String(req.headers.authorization||'');const bearer=auth.startsWith('Bearer ')?auth.slice(7):'';const m=/(?:^|;\s*)sk_session=([^;]+)/.exec(req.headers.cookie||'');const raw=bearer||(m?decodeURIComponent(m[1]):'');if(!raw)return null;const[uid,sig]=raw.split('.');if(!uid||sig!==sign(uid))return null;return userById(uid);}
 const presence=new Map(); // userId -> last heartbeat (ms)
 const lastMicEmojiAt=new Map(); // userId -> last mic-emoji/sticker ms (spam rokne ke liye)
+const welcomeAt=new Map(); /* v204 welcome notification throttle: userId:roomId -> last ms (reconnect spam nahi) */
 /* GRACE PERIOD (Koni): zara sa idhar-udhar (WhatsApp/call/minimize) ho jaye to
    banda foran offline/room-leave nahi hota — 5 minute tak online dikhta hai,
    room mein baitha nazar aata hai, mic seat bhi usi ki rehti hai. Wapas aaye
@@ -1513,6 +1514,21 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
       room.seats.forEach(x=>{if(x.userId===u.id&&x!==_st){x.userId=null;x.name=null;x.mic=false;}});
       _st.userId=u.id;_st.name=u.name;_st.mic=b.mic!==undefined?!!b.mic:true;_st.locked=false;}}
     pairCpSeats(room,u.id,true);save();broadcast(room.id,'room',roomView(room));
+    /* v204 Koni: room enter par poora Welcome notification — server
+       chat mein bhi aaye aur online sab ko notification bhi jaye.
+       Kisi ka bhi room ho: Welcome guest, respect room, misbehave
+       nahi, family ki tarah raho. Silent rejoin (reconnect/Keep)
+       par dobara nahi, aur 60s throttle taake spam na ho. */
+    if(!b.silent){const _wk=u.id+':'+room.id;
+     if(now()-(welcomeAt.get(_wk)||0)>60000){welcomeAt.set(_wk,now());
+      const _host=userById(room.ownerId);const _hostName=_host?_host.name:(room.name||'Host');
+      const _own=room.ownerId===u.id;
+      const _wtext=_own
+       ?`👋 Welcome ${u.name} to your room! Please respect the room and everyone here — no misbehave, no abuse. Stay together like a family ❤️`
+       :`👋 Welcome ${u.name} to ${_hostName}'s room! Please respect the room and everyone here — no misbehave, no abuse. Stay together like a family ❤️`;
+      const _wmsg={id:id(),cid:null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,roomRole:roomRoleOf(room,u),picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:u.level,text:_wtext,type:'welcome',welcome:{guest:u.name,guestId:u.displayId,host:_hostName,room:room.name||'',own:_own},at:now()};
+      db.messages.push(_wmsg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
+      save();broadcast(room.id,'chat',_wmsg);broadcast(room.id,'welcome',_wmsg);}}
     const eid=(u.equipped&&(u.equipped.Entrance||u.equipped.Car));const ei=MALL.find(x=>x.id===eid);const entry=(!b.silent&&ei)?{name:u.name,item:ei.name,itemId:ei.id,cat:ei.cat,color:ei.color||'',picture:dpUrl(u),customDp:!!u.customDp,displayId:u.displayId,role:u.role,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{}}:null; /* v166 entry: purchaser ka apna naam + DP sab ko */if(entry)broadcast(room.id,'entry',entry);
     return send(res,200,{room:roomView(room),entry});}
    if(action==='share'){ /* v144 room share dost ko PM invite — seat/mic chhode baghair */
