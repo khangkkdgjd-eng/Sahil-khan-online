@@ -6784,3 +6784,14 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .seat-sticker-fx .sme-glow{top:58px;width:112px;height:112px}
 @media(max-width:380px){.seat-sticker-fx{width:114px;top:-30px}.seat-sticker-fx .sme-cat{width:100px;height:100px}.seat-sticker-fx .sme-bg{width:108px;height:108px}}
 @media(prefers-reduced-motion:reduce){.seat-sticker-fx{animation:none}}
+
+/* v247 Koni: gift box upar kone mein chipka, neeche chat/message ko jagah */
+.room-stage{position:relative}
+.room-stage .treasure-top{position:absolute;right:6px;top:118px;z-index:7;width:50px;animation:treasureBob 1.9s ease-in-out infinite}
+.yt-room .treasure-top{top:104px}
+.fx-names{display:inline-flex;align-items:center;gap:5px}
+.fx-names-dp{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid #fbbf24;flex:none;background:#1f2937}
+.fx-names-dp-fb{display:inline-flex;align-items:center;justify-content:center;color:#ffe27a;font-weight:900;font-size:13px}
+/* v247 brush saaf: jhaadu + Clear likha, dekh kar samajh aaye */
+.room-chatbar .chat-brush{width:auto;height:30px;border-radius:999px;padding:0 9px;gap:4px;background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.55);color:#ffe27a;font-size:11px;font-weight:900}
+.room-chatbar .chat-brush svg{width:16px;height:16px}
