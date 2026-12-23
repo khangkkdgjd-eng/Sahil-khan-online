@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=259;
+const BUILD_VERSION=260;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -2225,11 +2225,9 @@ function rankedRoomMembers(r){
  const src=(r&&r.rankedMembers&&r.rankedMembers.length)?r.rankedMembers:distinctMembers(r||{});
  const seen=new Set(),list=[];
  for(const m of src){if(!m||!m.userId||seen.has(m.userId))continue;seen.add(m.userId);list.push(m);}
- if(!(r&&r.rankedMembers&&r.rankedMembers.length))list.sort((a,b)=>
-  ((b.role==='owner'?1:0)-(a.role==='owner'?1:0))||
-  ((b.userId===(r&&r.ownerId)?1:0)-(a.userId===(r&&r.ownerId)?1:0))||
-  ((b.svip||0)-(a.svip||0))||((b.vip||0)-(a.vip||0))||
-  ((b.level||0)-(a.level||0))||((b.giftSent||0)-(a.giftSent||0))||
+ /* v260 Koni: har room upar members bada level first, phir chhota */
+ list.sort((a,b)=>((b.level||0)-(a.level||0))||((b.svip||0)-(a.svip||0))||
+  ((b.vip||0)-(a.vip||0))||((b.giftSent||0)-(a.giftSent||0))||
   ((b.online?1:0)-(a.online?1:0)));
  return list;}
 function rankedMembersHtml(r){
@@ -2276,6 +2274,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
       <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
       <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat" id="room-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
       <span class="sig-slot">${(sigCompute(),sigHtml())}</span>
+      ${room.type==='youtube'?'<span class="pro-clapper" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 16l3-8 34 6-2 8z" fill="#e5e7eb"/><path d="M12 9l5 7M22 11l5 7M32 13l5 7" stroke="#111827" stroke-width="4"/><rect x="6" y="22" width="36" height="20" rx="3" fill="#0284c7"/><path d="M12 29h24M12 35h16" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2"/><path d="M35 38a3 3 0 1 1 3-3" fill="none" stroke="#fff" stroke-width="2"/></svg></span>':''}
     </button>
     <button class="pro-trophy${room.type==='youtube'?' yt-top-pill':''}" onclick="openTopGifters()" aria-label="Top gifters ${(room.giftTotal||0).toLocaleString()}">${room.type==='youtube'?'<span class="yt-top-q">?</span><b>TOP</b>':icon('trophy','ic')+'<b id="room-trophy-count">'+fmtTrophy(room.giftTotal)+'</b>'}</button>
     <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>

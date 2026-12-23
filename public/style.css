@@ -6961,3 +6961,24 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
 .top-online-count svg{width:17px;height:17px}
 .yt-room .pro-room-sub{min-height:48px}
 @media(max-width:380px){.top-online-av,.top-online-img{width:31px;height:31px}.top-online{gap:4px}.top-online-count{padding:5px 8px;font-size:13.5px}}
+
+/* v260 Koni photo: host card choti DP, Lv, naam, signal, ID heat, clapper,
+   chaaron taraf ghoomti shining border */
+.pro-host-card{position:relative;border:2px solid transparent!important;border-radius:14px;
+ background:linear-gradient(100deg,#1a0505,#3b0a0a 55%,#571407) padding-box,
+ conic-gradient(from var(--host-shine-a,0deg),#f59e0b,#fff7cc,#f97316,#fde68a,#b45309,#fff,#f59e0b) border-box!important;
+ animation:hostBorderSpin 3.2s linear infinite}
+@property --host-shine-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes hostBorderSpin{to{--host-shine-a:360deg}}
+.pro-host-dp{width:52px!important;height:56px!important;flex:none}
+.pro-host-av{width:48px!important;height:42px!important;border-radius:8px!important}
+.pro-host-av img{border-radius:8px!important}
+.pro-lv{bottom:-4px;font-size:11px;padding:1px 8px}
+.pro-host-name{font-size:17px!important}
+.pro-host-id{font-size:12.5px!important}
+.sig-slot{margin-left:auto;flex:none}
+.pro-clapper{flex:none;width:44px;height:44px;margin-left:6px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.pro-clapper svg{width:100%;height:100%}
+.yt-room .pro-host-card{min-height:62px!important;padding:4px 8px 5px 6px!important}
+@media(max-width:380px){.pro-clapper{width:36px;height:36px}.pro-host-name{font-size:15px!important}}
+@media(prefers-reduced-motion:reduce){.pro-host-card{animation:none}}
