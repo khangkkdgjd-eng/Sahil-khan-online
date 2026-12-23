@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=271; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=272; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -502,7 +502,27 @@ const MIC_THEMES=[
  {key:'diamond',name:'Diamond',img:'assets/mic-themes/mic-diamond.webp',price:20000,color:'#bfe3ff',premium:1},
  {key:'royal-fire',name:'Royal Fire',img:'assets/mic-themes/mic-royal-fire.webp',price:25000,color:'#fb923c',premium:1},
  {key:'emperor-crown',name:'Emperor Crown',img:'assets/mic-themes/mic-emperor-crown.webp',price:30000,color:'#f59e0b',premium:1},
- {key:'diamond-royal',name:'Diamond Royal',img:'assets/mic-themes/mic-diamond-royal.webp',price:28000,color:'#60a5fa',premium:1}]; /* v254: 20 FREE professional + 5 VIP exclusive mic themes */
+ {key:'diamond-royal',name:'Diamond Royal',img:'assets/mic-themes/mic-diamond-royal.webp',price:28000,color:'#60a5fa',premium:1},
+ {key:'royal-golden-crown',name:'Royal Golden Crown',img:'assets/mic-themes/mic-royal-golden-crown.webp',price:50000,color:'#f5c542',premium:1,pack:1},
+ {key:'diamond-mic',name:'Diamond Mic',img:'assets/mic-themes/mic-diamond-mic.webp',price:35000,color:'#bfe3ff',premium:1,pack:1},
+ {key:'golden-wings',name:'Golden Wings',img:'assets/mic-themes/mic-golden-wings.webp',price:30000,color:'#f5c542',premium:1,pack:1},
+ {key:'platinum-star',name:'Platinum Star',img:'assets/mic-themes/mic-platinum-star.webp',price:28000,color:'#d1d5db',premium:1,pack:1},
+ {key:'fire-dragon',name:'Fire Dragon',img:'assets/mic-themes/mic-fire-dragon.webp',price:40000,color:'#fb923c',premium:1,pack:1},
+ {key:'galaxy',name:'Galaxy',img:'assets/mic-themes/mic-galaxy.webp',price:0,color:'#a855f7',premium:0,pack:1},
+ {key:'rose-love',name:'Rose Love',img:'assets/mic-themes/mic-rose-love.webp',price:0,color:'#e11d48',premium:0,pack:1},
+ {key:'butterfly',name:'Butterfly',img:'assets/mic-themes/mic-butterfly.webp',price:0,color:'#c084fc',premium:0,pack:1},
+ {key:'lion-king',name:'Lion King',img:'assets/mic-themes/mic-lion-king.webp',price:38000,color:'#f59e0b',premium:1,pack:1},
+ {key:'angel-wings',name:'Angel Wings',img:'assets/mic-themes/mic-angel-wings.webp',price:32000,color:'#e2e8f0',premium:1,pack:1},
+ {key:'vip-elite',name:'VIP Elite',img:'assets/mic-themes/mic-vip-elite.webp',price:45000,color:'#f5c542',premium:1,pack:1},
+ {key:'neon-music',name:'Neon Music',img:'assets/mic-themes/mic-neon-music.webp',price:0,color:'#e879f9',premium:0,pack:1},
+ {key:'islamic-theme',name:'Islamic Theme',img:'assets/mic-themes/mic-islamic-theme.webp',price:20000,color:'#10b981',premium:1,pack:1},
+ {key:'knight-shield',name:'Knight Shield',img:'assets/mic-themes/mic-knight-shield.webp',price:26000,color:'#d1d5db',premium:1,pack:1},
+ {key:'ice-crystal',name:'Ice Crystal',img:'assets/mic-themes/mic-ice-crystal.webp',price:24000,color:'#7dd3fc',premium:1,pack:1},
+ {key:'heart-glow',name:'Heart Glow',img:'assets/mic-themes/mic-heart-glow.webp',price:0,color:'#ec4899',premium:0,pack:1},
+ {key:'thunder',name:'Thunder',img:'assets/mic-themes/mic-thunder.webp',price:22000,color:'#3b82f6',premium:1,pack:1},
+ {key:'sakura',name:'Sakura',img:'assets/mic-themes/mic-sakura.webp',price:0,color:'#f9a8d4',premium:0,pack:1},
+ {key:'ocean-pearl',name:'Ocean Pearl',img:'assets/mic-themes/mic-ocean-pearl.webp',price:24000,color:'#38bdf8',premium:1,pack:1},
+ {key:'phoenix',name:'Phoenix',img:'assets/mic-themes/mic-phoenix.webp',price:42000,color:'#fb923c',premium:1,pack:1}]; /* v254 20 FREE + 5 VIP; v272 Koni preview pasand 20 Premium Mic Themes (6 FREE + 14 VIP coins permanent), sabko seat par dikhe */
 function micThemePrice(k){const t=MIC_THEMES.find(x=>x.key===k);if(!t)return 0;
  const o=(db.settings&&db.settings.micThemePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):t.price;
