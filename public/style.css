@@ -6756,3 +6756,14 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  object-fit:fill!important;object-position:center!important;
  transform:none!important;-webkit-transform:none!important;
  transform-origin:50% 50%!important;animation:none!important}
+
+/* ===== v240 FRAME CENTRE ENFORCE (Koni 16:27 PKT) =====
+   Player har frame canvas transform overwrite karta tha; JS
+   MutationObserver + rAF ab paint se pehle centre enforce karta hai.
+   Thumb par per-file hole offset var se wahi compensation. */
+.svga-frame-wrap .svga-frame-thumb{
+ transform:translate(var(--fx,0%),var(--fy,0%))!important;
+ -webkit-transform:translate(var(--fx,0%),var(--fy,0%))!important}
+.svga-frame-host canvas,.svga-frame-host canvas.svga-frame-canvas{
+ transform:none!important;-webkit-transform:none!important;
+ object-fit:fill!important;animation:none!important}
