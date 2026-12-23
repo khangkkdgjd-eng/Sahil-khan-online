@@ -5980,3 +5980,34 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  .room-stage .family-room .seats[data-seat-count="8"] .seat.taken .face{
   width:56px!important;height:56px!important}
  .room-stage.yt-room .seats .seat.taken .face{width:50px!important;height:50px!important}}
+
+/* ===== v207: 10 PREMIUM winged frames — har ek alag rang/design/movement =====
+   Bada frame (152%), DP beech saaf. Movement sirf transform/filter (lag nahi).
+   Mall preview par bhi wahi movement, taake kharidne se pehle dikhe. */
+.vip-frame-real.premium-frame{width:152%;height:152%}
+.room-stage .seat.taken .seat-av .vip-frame-real.premium-frame{width:158%;height:158%}
+.chat-av .vip-frame-real.premium-frame,.mini-av .vip-frame-real.premium-frame{width:148%;height:148%}
+.vip-frame-real.premium-frame .vfr-shine{display:block!important;opacity:.9;animation-duration:3s}
+.mall-badge.premium-badge{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b);color:#fff;font-weight:900;letter-spacing:.4px}
+.art-frame-hd.premium-art{background:radial-gradient(circle at 50% 42%,#3b1470,#12081f 78%)}
+.pf-1>img,.premium-art.pf-1 img{animation:pfSway 3.2s ease-in-out infinite alternate}
+.pf-2>img,.premium-art.pf-2 img{animation:pfFloat 2.8s ease-in-out infinite alternate}
+.pf-3>img,.premium-art.pf-3 img{animation:pfPulse 2.6s ease-in-out infinite alternate}
+.pf-4>img,.premium-art.pf-4 img{animation:pfRock 3.6s ease-in-out infinite alternate}
+.pf-5>img,.premium-art.pf-5 img{animation:pfBreathe 3s ease-in-out infinite alternate}
+.pf-6>img,.premium-art.pf-6 img{animation:pfTilt 2.9s ease-in-out infinite alternate}
+.pf-7>img,.premium-art.pf-7 img{animation:pfDrift 4.2s ease-in-out infinite alternate}
+.pf-8>img,.premium-art.pf-8 img{animation:pfFlame 1.6s ease-in-out infinite alternate}
+.pf-9>img,.premium-art.pf-9 img{animation:pfWave 3.4s ease-in-out infinite alternate}
+.pf-10>img,.premium-art.pf-10 img{animation:pfRainbow 3.8s ease-in-out infinite alternate}
+@keyframes pfSway{from{transform:rotate(-2.2deg) translateY(0);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(167,139,250,.55))}to{transform:rotate(2.2deg) translateY(-1.5%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(167,139,250,.95))}}
+@keyframes pfFloat{from{transform:translateY(1.2%) scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(245,179,1,.55))}to{transform:translateY(-1.8%) scale(1.02);filter:drop-shadow(0 5px 9px rgba(0,0,0,.5)) drop-shadow(0 0 17px rgba(255,205,0,.95))}}
+@keyframes pfPulse{from{transform:scale(.985);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(96,165,250,.55)) brightness(1)}to{transform:scale(1.025);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(96,165,250,.95)) brightness(1.08)}}
+@keyframes pfRock{from{transform:rotate(-1.6deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(52,211,153,.5))}to{transform:rotate(1.6deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 15px rgba(52,211,153,.9))}}
+@keyframes pfBreathe{from{transform:scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(244,114,182,.5)) saturate(1)}to{transform:scale(1.03);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(244,114,182,.95)) saturate(1.18)}}
+@keyframes pfTilt{from{transform:rotate(-2.8deg) scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(239,68,68,.55))}to{transform:rotate(1.2deg) scale(1.02);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(239,68,68,.95))}}
+@keyframes pfDrift{from{transform:translate(-1%,.8%) rotate(-1deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(203,213,225,.5))}to{transform:translate(1%,-1.2%) rotate(1deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 15px rgba(226,232,240,.95))}}
+@keyframes pfFlame{from{transform:scale(1) rotate(-.8deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px rgba(249,115,22,.6)) brightness(1)}to{transform:scale(1.035) rotate(.8deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(249,115,22,1)) brightness(1.12)}}
+@keyframes pfWave{from{transform:translateY(.8%) rotate(-1.4deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(34,211,238,.5))}to{transform:translateY(-1.4%) rotate(1.4deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(34,211,238,.95))}}
+@keyframes pfRainbow{from{transform:rotate(-1.8deg) scale(1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px rgba(168,85,247,.6)) hue-rotate(0deg)}to{transform:rotate(1.8deg) scale(1.025);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 17px rgba(236,72,153,.95)) hue-rotate(28deg)}}
+@media(prefers-reduced-motion:reduce){.premium-frame>img,.premium-art img,.premium-frame .vfr-shine{animation:none!important}}
