@@ -6082,3 +6082,15 @@ body.kb-open .yt-room .yt-notice-row{display:none}
 .mall-art .art-frame-hd img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;opacity:1!important;visibility:visible!important}
 .mall-detail-art .art.art-frame-hd{background:radial-gradient(circle at 50% 42%,#ffffff,#fff3d6 60%,#ffe3a3)!important}
 .mall-badge.premium-badge{top:4px!important;left:50%!important;transform:translateX(-50%)!important;font-size:9px!important;padding:2px 7px!important;white-space:nowrap!important;z-index:4!important}
+
+/* ===== v212 Koni: mic mute/unmute SCREEN par toast nahi — status
+   MIC par hi saaf dikhe. ON = hara mic, MUTE = laal mic + slash,
+   double mute (owner/admin) = gehra laal. Toolbar mic button bhi waisa. ===== */
+.seat-mic-ic{overflow:visible}
+.seat-mic-ic .seat-mic-slash{display:none;position:absolute;left:1px;right:1px;top:50%;height:2.5px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px rgba(153,27,27,.85);transform:translateY(-50%) rotate(-38deg);pointer-events:none}
+.seat.taken .seat-mic-ic.on{background:radial-gradient(circle at 35% 28%,#6ee7b7,#059669 70%)!important;color:#fff!important;border-color:#d1fae5!important;box-shadow:0 2px 8px rgba(5,150,105,.65)}
+.seat.taken .seat-mic-ic.muted{background:radial-gradient(circle at 35% 28%,#fca5a5,#dc2626 72%)!important;color:#fff!important;border-color:#fee2e2!important;box-shadow:0 2px 8px rgba(220,38,38,.65)}
+.seat.taken .seat-mic-ic.muted .seat-mic-slash{display:block}
+.seat.taken .seat-mic-ic.owner-muted{background:radial-gradient(circle at 35% 28%,#f87171,#7f1d1d 78%)!important;border-color:#fecaca!important}
+.tb-mic.muted{background:radial-gradient(circle at 35% 28%,#fca5a5,#dc2626 72%)!important;border-color:#fee2e2!important;color:#fff!important}
+.tb-mic.owner-muted{background:radial-gradient(circle at 35% 28%,#f87171,#7f1d1d 78%)!important}
