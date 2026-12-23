@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=266; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=267; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -459,12 +459,12 @@ function followIndex(){let total=0;for(const x of db.users||[])total+=(x.followi
    counts.set(f,(counts.get(f)||0)+1);}}
  _followIdx={key,followers,following,counts};return _followIdx;}
 function followerCounts(){return followIndex().counts;}
-const SEAT_STYLES=['royal','golden','emerald','sapphire','rose'];
+const SEAT_STYLES=['royal','golden','emerald','sapphire','rose','crystal','glass','frosted']; /* v267 Koni pretty shining mic seats, cartoon nahi */
 /* v203 Koni correction: YouTube wali Royal Red seat default FREE
    hai, uske ilawa 4 premium seats LOCKED — coins se unlock hongi. Owner (1111) ke liye sab FREE, baaki sab ke
    liye coins katega, ek dafa unlock = hamesha ki. Prices Owner
    Panel se badal sakta hai (settings.seatStylePrices). */
-const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000};
+const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,crystal:12000,glass:10000,frosted:8000};
 function seatStylePrice(k){const o=(db.settings&&db.settings.seatStylePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):SEAT_STYLE_PRICES[k];
  return Number.isFinite(v)&&v>=0?v:(SEAT_STYLE_PRICES[k]||0);}
