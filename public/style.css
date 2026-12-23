@@ -6901,3 +6901,24 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
  .yt-room .pro-host-av{width:38px;height:38px}
  .yt-room .yt-miss-pill{font-size:13px}
 }
+
+/* ===== v257 Koni: neeche buttons abhi bhi nahi dikh rahe.
+   v256 flex fix phone par kaam nahi kiya, isliye pakka tareeka:
+   toolbar position:fixed bilkul bottom, chatbar uske theek upar
+   fixed, dono z-index 55 + safe-area. Content ko neeche utni
+   padding taaki chat/notice inke peeche na chhupe. Har room mein. */
+.room-stage .room-toolbar{position:fixed;left:0;right:0;bottom:0;z-index:55;
+ max-width:820px;margin:0 auto;box-sizing:border-box;
+ padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(10,4,24,0),rgba(10,4,24,.88) 38%,rgba(10,4,24,.97));
+ border-top:1px solid rgba(250,204,21,.35)}
+.room-stage .room-chatbar{position:fixed;left:10px;right:10px;z-index:55;
+ bottom:calc(68px + env(safe-area-inset-bottom));
+ max-width:800px;margin:0 auto;box-sizing:border-box}
+.room-stage .room-content{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+.yt-room .room-content{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+.yt-room .yt-giftbox{bottom:calc(128px + env(safe-area-inset-bottom))}
+.room-stage .room-toolbar .tb-btn{flex:none}
+@media(max-width:380px){.room-stage .room-toolbar{gap:2px;padding-left:6px;padding-right:6px}
+ .room-stage .room-toolbar .tb-btn{width:42px;height:42px}
+ .room-stage .room-toolbar .tb-gift{width:50px;height:50px}}
