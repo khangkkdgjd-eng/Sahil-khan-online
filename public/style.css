@@ -5432,3 +5432,203 @@ body.kb-open .yt-room .demo-chat-tabs{display:none}
 body.kb-open .yt-room .yt-notice-row{display:none}
 @media(max-width:380px){
  .yt-room .yt-mode-btn{height:25px;padding:0 10px;font-size:11.5px}}
+
+/* ===== v201 Koni: YouTube wali pyari furniture seats SAME har room
+   mein (Chat/Family/Sweet/Couple/Meeting/Normal/YouTube) — laal
+   cinema kursi, dono armrest, beech gol DP/lock jagah, neeche
+   number/naam, halki si pyari movement + shining. Aur glitch fix:
+   do ID nahi — ek ID ek hi mic, owner upar wali pehli mic par
+   online/offline dono halat mein (chat room ka duplicate host
+   centre hata diya). ===== */
+.room-stage .seats{justify-items:stretch;align-items:stretch}
+.room-stage .seats .seat,.room-stage .seats .seat.locked-seat,
+.room-stage .seats .seat.taken{
+ width:100%;min-width:0;min-height:76px;padding:6px 8px 4px;box-sizing:border-box;
+ border-radius:19px 19px 11px 11px;position:relative;
+ background:
+  radial-gradient(ellipse 72% 48% at 50% 31%,rgba(255,205,205,.34),transparent 68%),
+  linear-gradient(180deg,#c82337 0%,#a51d2e 42%,#7f1d2d 76%,#5c101f 100%)!important;
+ border:1px solid rgba(255,170,170,.42)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.30),
+  inset 0 -13px 16px rgba(0,0,0,.42),inset 8px 0 11px rgba(0,0,0,.24),
+  inset -8px 0 11px rgba(0,0,0,.24),0 7px 14px rgba(0,0,0,.42)!important;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ overflow:visible;animation:seatPyari 3.6s ease-in-out infinite}
+.room-stage .seat:before,.room-stage .seat:after{content:"";position:absolute;
+ bottom:10px;width:10px;height:32px;z-index:0;border-radius:6px;
+ background:linear-gradient(180deg,#e0455a,#8f1d2c 60%,#5c101f);
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.4),0 4px 8px rgba(0,0,0,.4)}
+.room-stage .seat:before{left:1px}.room-stage .seat:after{right:1px}
+@keyframes seatPyari{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.room-stage .seats .seat:nth-child(2n){animation-delay:.45s}
+.room-stage .seats .seat:nth-child(3n){animation-delay:.9s}
+.room-stage .seats .seat:nth-child(4n){animation-delay:1.35s}
+.room-stage .seats .seat .face,.room-stage .seats .seat.taken .face,
+.room-stage .seats .seat .seat-av,.room-stage .seats .seat.taken .seat-av{
+ width:47px;height:47px;flex:none;position:relative;z-index:1}
+.room-stage .seat .face{border-radius:50%;
+ background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.5),rgba(255,180,180,.18) 55%,rgba(90,10,25,.35));
+ box-shadow:inset 0 2px 6px rgba(255,255,255,.45),inset 0 -6px 10px rgba(0,0,0,.35)}
+.room-stage .seat.taken .face{background:none;box-shadow:none}
+.room-stage .seat .seat-ic{width:27px;height:27px;color:rgba(255,235,235,.85)}
+.room-stage .seat.locked-seat .seat-ic{color:#fecaca}
+.room-stage .seat .seat-name{position:relative;z-index:1;margin-top:auto;
+ padding-top:2px;font-size:11px;line-height:1.15;color:#ffe9e9;font-weight:700;
+ text-shadow:0 1px 4px rgba(0,0,0,.65);max-width:100%;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.room-stage .seat.host-seat{border-color:rgba(255,215,0,.85)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.35),inset 0 -13px 16px rgba(0,0,0,.42),
+  0 0 0 1.5px rgba(255,200,40,.55),0 8px 18px rgba(0,0,0,.45),
+  0 0 18px rgba(255,190,40,.35)!important}
+.seat-host-tag{display:inline-block;padding:0 5px;border-radius:999px;
+ background:linear-gradient(180deg,#ffe27a,#f59e0b);color:#451a03;
+ font-size:8.5px;font-weight:900;vertical-align:1px}
+.room-stage .seat.away-seat .face{filter:saturate(.55) brightness(.82)}
+.room-stage .seats.seats-d1 .seat,.room-stage .seats.seats-d2 .seat{min-height:64px}
+.room-stage .seats.seats-d3 .seat{min-height:54px}
+.room-stage .seats.seats-d2 .seat .face,.room-stage .seats.seats-d2 .seat-av{width:39px;height:39px}
+.room-stage .seats.seats-d3 .seat .face,.room-stage .seats.seats-d3 .seat-av{width:34px;height:34px}
+@media(max-height:760px){
+ .room-stage .seats .seat{min-height:68px;padding-top:5px}
+ .room-stage .seats .seat .face,.room-stage .seats .seat.taken .face,
+ .room-stage .seats .seat .seat-av,.room-stage .seats .seat.taken .seat-av{width:42px;height:42px}}
+@media(max-width:380px){
+ .room-stage .seats .seat{min-height:71px;padding-left:6px;padding-right:6px}}
+@media(prefers-reduced-motion:reduce){.room-stage .seats .seat{animation:none!important}}
+
+/* ===== v202 Koni: 5 type ki pyari seats, banda khud change kare,
+   saare rooms mein equally. Light shining design, har type ki halki
+   si alag movement (float / shine / sway / chamak / pyari harkat).
+   Sirf transform/opacity/filter — lag nahi. DP/naam saaf rehta hai. */
+.room-stage .seats .seat.seat-style-golden{
+ background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(255,246,200,.55),transparent 68%),
+  linear-gradient(180deg,#f6c453 0%,#d99a26 42%,#a86f14 76%,#6e4708 100%)!important;
+ border-color:rgba(255,230,160,.75)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.5),inset 0 -13px 16px rgba(90,55,0,.45),
+  inset 8px 0 11px rgba(90,55,0,.25),inset -8px 0 11px rgba(90,55,0,.25),
+  0 7px 14px rgba(0,0,0,.42),0 0 14px rgba(245,180,40,.35)!important;
+ animation:seatGolden 3.8s ease-in-out infinite}
+.room-stage .seat.seat-style-golden:before,.room-stage .seat.seat-style-golden:after{
+ background:linear-gradient(180deg,#ffd97a,#c98a1d 60%,#6e4708)}
+.room-stage .seat.seat-style-golden .seat-name{color:#fff7dd}
+@keyframes seatGolden{0%,100%{transform:translateY(0);filter:brightness(1)}
+ 50%{transform:translateY(-2px);filter:brightness(1.09)}}
+.room-stage .seats .seat.seat-style-emerald{
+ background:radial-gradient(ellipse 72% 48% at 50% 30%,rgba(190,255,220,.4),transparent 68%),
+  linear-gradient(180deg,#159a6c 0%,#0c7a55 42%,#07573d 76%,#03382a 100%)!important;
+ border-color:rgba(150,240,200,.55)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.35),inset 0 -13px 16px rgba(0,40,25,.5),
+  inset 8px 0 11px rgba(0,40,25,.3),inset -8px 0 11px rgba(0,40,25,.3),
+  0 7px 14px rgba(0,0,0,.42),0 0 12px rgba(30,200,140,.3)!important;
+ animation:seatEmerald 4.2s ease-in-out infinite;transform-origin:50% 100%}
+.room-stage .seat.seat-style-emerald:before,.room-stage .seat.seat-style-emerald:after{
+ background:linear-gradient(180deg,#2bbd8a,#0c7a55 60%,#03382a)}
+.room-stage .seat.seat-style-emerald .seat-name{color:#e2fff1}
+@keyframes seatEmerald{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg) translateY(-1.5px)}}
+.room-stage .seats .seat.seat-style-sapphire{
+ background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(200,230,255,.5),transparent 68%),
+  linear-gradient(180deg,#2f7fe0 0%,#1d5fb8 42%,#14437f 76%,#0a2a52 100%)!important;
+ border-color:rgba(170,215,255,.65)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.45),inset 0 -13px 16px rgba(5,25,60,.5),
+  inset 8px 0 11px rgba(5,25,60,.3),inset -8px 0 11px rgba(5,25,60,.3),
+  0 7px 14px rgba(0,0,0,.42),0 0 14px rgba(70,150,255,.4)!important;
+ animation:seatSapphire 3.4s ease-in-out infinite}
+.room-stage .seat.seat-style-sapphire:before,.room-stage .seat.seat-style-sapphire:after{
+ background:linear-gradient(180deg,#5ea4ef,#1d5fb8 60%,#0a2a52)}
+.room-stage .seat.seat-style-sapphire .seat-name{color:#e6f2ff}
+@keyframes seatSapphire{0%,100%{transform:translateY(0) scale(1);filter:brightness(1)}
+ 50%{transform:translateY(-2.5px) scale(1.015);filter:brightness(1.1)}}
+.room-stage .seats .seat.seat-style-rose{
+ background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(255,240,248,.65),transparent 68%),
+  linear-gradient(180deg,#f7a8c4 0%,#ec7fa8 42%,#cf5b8c 76%,#9c3a68 100%)!important;
+ border-color:rgba(255,215,235,.8)!important;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.55),inset 0 -13px 16px rgba(110,30,70,.4),
+  inset 8px 0 11px rgba(110,30,70,.22),inset -8px 0 11px rgba(110,30,70,.22),
+  0 7px 14px rgba(0,0,0,.4),0 0 13px rgba(245,150,190,.4)!important;
+ animation:seatRose 3.6s ease-in-out infinite;transform-origin:50% 100%}
+.room-stage .seat.seat-style-rose:before,.room-stage .seat.seat-style-rose:after{
+ background:linear-gradient(180deg,#ffc2da,#ec7fa8 60%,#9c3a68)}
+.room-stage .seat.seat-style-rose .seat-name{color:#fff2f8}
+@keyframes seatRose{0%,100%{transform:translateY(0) rotate(0)}
+ 30%{transform:translateY(-2px) rotate(-.6deg)}65%{transform:translateY(-1px) rotate(.6deg)}}
+/* Seat Style sheet: asal seat jaisa chhota preview, tap karke lagao */
+.seat-style-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.seat-style-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px 10px;
+ border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff}
+.seat-style-card b{font-size:14.5px}.seat-style-card small{color:#e9d5ff;font-size:11.5px}
+.seat-style-card em{color:#4ade80;font-style:normal;font-weight:800;font-size:12px}
+.seat-style-card em.tap{color:#facc15}
+.seat-style-card.on{border-color:#facc15;box-shadow:0 0 16px rgba(250,204,21,.4)}
+.seat-style-card:active{transform:scale(.97)}
+.seat-preview{width:86px;min-height:76px;padding:6px 8px 4px;box-sizing:border-box;position:relative;
+ border-radius:19px 19px 11px 11px;display:flex;flex-direction:column;align-items:center;
+ background:radial-gradient(ellipse 72% 48% at 50% 31%,rgba(255,205,205,.34),transparent 68%),
+  linear-gradient(180deg,#c82337,#a51d2e 42%,#7f1d2d 76%,#5c101f);
+ border:1px solid rgba(255,170,170,.42);
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.3),inset 0 -13px 16px rgba(0,0,0,.42),0 7px 14px rgba(0,0,0,.4);
+ animation:seatPyari 3.6s ease-in-out infinite}
+.seat-preview:before,.seat-preview:after{content:"";position:absolute;bottom:10px;width:10px;height:32px;
+ border-radius:6px;background:linear-gradient(180deg,#e0455a,#8f1d2c 60%,#5c101f)}
+.seat-preview:before{left:1px}.seat-preview:after{right:1px}
+.seat-preview .face{width:44px;height:44px;position:relative;z-index:1}
+.seat-preview .seat-av{width:44px;height:44px}
+.seat-preview .seat-name{position:relative;z-index:1;margin-top:auto;font-size:11px;font-weight:700;
+ color:#ffe9e9;text-shadow:0 1px 4px rgba(0,0,0,.65);max-width:100%;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.seat-preview.seat-style-golden{background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(255,246,200,.55),transparent 68%),linear-gradient(180deg,#f6c453,#d99a26 42%,#a86f14 76%,#6e4708);border-color:rgba(255,230,160,.75);animation:seatGolden 3.8s ease-in-out infinite}
+.seat-preview.seat-style-golden:before,.seat-preview.seat-style-golden:after{background:linear-gradient(180deg,#ffd97a,#c98a1d 60%,#6e4708)}
+.seat-preview.seat-style-emerald{background:radial-gradient(ellipse 72% 48% at 50% 30%,rgba(190,255,220,.4),transparent 68%),linear-gradient(180deg,#159a6c,#0c7a55 42%,#07573d 76%,#03382a);border-color:rgba(150,240,200,.55);animation:seatEmerald 4.2s ease-in-out infinite}
+.seat-preview.seat-style-emerald:before,.seat-preview.seat-style-emerald:after{background:linear-gradient(180deg,#2bbd8a,#0c7a55 60%,#03382a)}
+.seat-preview.seat-style-sapphire{background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(200,230,255,.5),transparent 68%),linear-gradient(180deg,#2f7fe0,#1d5fb8 42%,#14437f 76%,#0a2a52);border-color:rgba(170,215,255,.65);animation:seatSapphire 3.4s ease-in-out infinite}
+.seat-preview.seat-style-sapphire:before,.seat-preview.seat-style-sapphire:after{background:linear-gradient(180deg,#5ea4ef,#1d5fb8 60%,#0a2a52)}
+.seat-preview.seat-style-rose{background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(255,240,248,.65),transparent 68%),linear-gradient(180deg,#f7a8c4,#ec7fa8 42%,#cf5b8c 76%,#9c3a68);border-color:rgba(255,215,235,.8);animation:seatRose 3.6s ease-in-out infinite}
+.seat-preview.seat-style-rose:before,.seat-preview.seat-style-rose:after{background:linear-gradient(180deg,#ffc2da,#ec7fa8 60%,#9c3a68)}
+@media(prefers-reduced-motion:reduce){.seat-preview{animation:none!important}}
+/* v202 preview purani .seat background:none!important se na hare */
+.seat-preview{background:radial-gradient(ellipse 72% 48% at 50% 31%,rgba(255,205,205,.34),transparent 68%),linear-gradient(180deg,#c82337,#a51d2e 42%,#7f1d2d 76%,#5c101f)!important;border:1px solid rgba(255,170,170,.42)!important;box-shadow:inset 0 3px 5px rgba(255,255,255,.3),inset 0 -13px 16px rgba(0,0,0,.42),0 7px 14px rgba(0,0,0,.4)!important;min-height:76px!important;overflow:visible!important}
+.seat-preview.seat-style-golden{background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(255,246,200,.55),transparent 68%),linear-gradient(180deg,#f6c453,#d99a26 42%,#a86f14 76%,#6e4708)!important}
+.seat-preview.seat-style-emerald{background:radial-gradient(ellipse 72% 48% at 50% 30%,rgba(190,255,220,.4),transparent 68%),linear-gradient(180deg,#159a6c,#0c7a55 42%,#07573d 76%,#03382a)!important}
+.seat-preview.seat-style-sapphire{background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(200,230,255,.5),transparent 68%),linear-gradient(180deg,#2f7fe0,#1d5fb8 42%,#14437f 76%,#0a2a52)!important}
+.seat-preview.seat-style-rose{background:radial-gradient(ellipse 72% 48% at 50% 28%,rgba(255,240,248,.65),transparent 68%),linear-gradient(180deg,#f7a8c4,#ec7fa8 42%,#cf5b8c 76%,#9c3a68)!important}
+
+/* v202 premium seat lock: locked card par tala + coins price saaf */
+.seat-style-card{position:relative}
+.seat-style-card em.locked{color:#fbbf24}
+.seat-style-card.locked .seat-preview{filter:saturate(.72) brightness(.92)}
+.seat-lock-badge{position:absolute;top:-7px;right:-7px;z-index:2;width:24px;height:24px;
+ display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:50%;
+ background:linear-gradient(180deg,#ffe27a,#f59e0b);box-shadow:0 3px 8px rgba(0,0,0,.45),0 0 10px rgba(245,180,40,.55)}
+
+/* ===== v203 Koni correction (screenshot 8 seats): Chat/Family
+   8-mic room mein upar wali ID sirf EK — seat 1 (Host) upar
+   centre mein, baaki 7 seats neeche (4 + 3 centre). Do-do ID
+   nahi: duplicate host centre pehle hi hata hai, ab wahi ek
+   seat upar centre dikhegi, online/offline dono halat mein.
+   Seats wahi YouTube wali laal cinema kursi (Royal Red) +
+   premium styles. YouTube room 4+4 waisa hi (screen ke neeche),
+   baaki modes nahi chhue. ===== */
+.room-stage .chat-room .seats[data-seat-count="8"],
+.room-stage .family-room .seats[data-seat-count="8"]{
+ grid-template-columns:repeat(8,minmax(0,1fr));gap:7px 6px}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat,
+.room-stage .family-room .seats[data-seat-count="8"] .seat{
+ grid-column:span 2;min-height:66px}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat:nth-child(1),
+.room-stage .family-room .seats[data-seat-count="8"] .seat:nth-child(1){
+ grid-column:4/span 2}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat:nth-child(6),
+.room-stage .family-room .seats[data-seat-count="8"] .seat:nth-child(6){
+ grid-column:2/span 2}
+.room-stage .chat-room .seats[data-seat-count="8"] .seat .face,
+.room-stage .family-room .seats[data-seat-count="8"] .seat .face,
+.room-stage .chat-room .seats[data-seat-count="8"] .seat .seat-av,
+.room-stage .family-room .seats[data-seat-count="8"] .seat .seat-av{
+ width:42px;height:42px}
+@media(max-height:700px){
+ .room-stage .chat-room .seats[data-seat-count="8"] .seat,
+ .room-stage .family-room .seats[data-seat-count="8"] .seat{min-height:58px}
+ .room-stage .chat-room .seats[data-seat-count="8"] .seat .face,
+ .room-stage .family-room .seats[data-seat-count="8"] .seat .face,
+ .room-stage .chat-room .seats[data-seat-count="8"] .seat .seat-av,
+ .room-stage .family-room .seats[data-seat-count="8"] .seat .seat-av{
+  width:37px;height:37px}}
