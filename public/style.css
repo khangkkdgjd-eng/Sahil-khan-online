@@ -6256,3 +6256,23 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  margin-top:8px;box-shadow:0 4px 12px rgba(202,138,4,.5)}
 .rk-empty{text-align:center;color:#a16207;font-weight:800;padding:26px 0}
 .part-win{color:#15803d}.part-loss{color:#b91c1c}
+
+/* v215 Koni: bara Player sheet khatam — chhota premium mini player */
+#sheet:has(.mini-player){max-height:54dvh;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+#sheet:has(.mini-player)>button:last-child{margin-top:8px!important;padding:8px;font-size:13px;border-radius:12px}
+.mini-player .mp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mini-player .mp-title{font-size:16px;font-weight:800;color:#fde68a}
+.mini-player .mp-add{position:relative;overflow:hidden;cursor:pointer;font-size:12.5px;font-weight:800;color:#fff;
+ background:linear-gradient(135deg,#db2777,#f59e0b);padding:7px 13px;border-radius:999px;box-shadow:0 3px 12px #db277755}
+.mini-player .song-now{margin:9px 0 2px;font-size:13.5px}
+.mini-player #song-seek{height:18px}
+.mini-player .song-controls{gap:10px;margin:4px 0 2px}
+.mini-player .song-controls button{width:38px;height:38px;font-size:15px;border-width:1.5px}
+.mini-player .song-controls .song-main{width:46px;height:46px;font-size:19px}
+.mini-player .song-vol{font-size:13px;gap:6px}
+.mini-player .song-vol input{height:18px}
+.mini-player .song-list{gap:5px;margin-top:7px;max-height:104px}
+.mini-player .song-list button{padding:7px 10px;border-radius:10px;font-size:12.5px}
+.mini-player .song-row{gap:5px}
+.mini-player .song-row .song-del{flex-basis:32px;text-align:center}
+.mini-player .mp-empty{margin:4px 0;font-size:12.5px;color:#d8b4fe;text-align:center}
