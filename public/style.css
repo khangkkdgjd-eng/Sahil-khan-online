@@ -5205,3 +5205,117 @@ body.fx-open .voice-status{display:none!important}
 @media(max-width:380px){
  .room-stage .seat-menu.mic-menu.written-menu.yt-mic-four{width:min(100px,32vw)!important}
  .room-stage .written-menu.yt-mic-four .seat-menu-item{font-size:12px!important}}
+
+/* ===== v196 Koni: YouTube search bar screen ke UPAR nahi, screen ke
+   NEECHE chhoti si pill; top Back button room mein bilkul khatam
+   (JS syncBackBtn — host profile/frame saaf dikhe); upar host ka
+   frame + photo BADA. Seats ko bilkul nahi chhua. ===== */
+/* host profile/frame/photo bada (sirf YouTube room ke top par) */
+.yt-room .pro-room-top{min-height:72px}
+.yt-room .pro-host-card{min-height:72px;padding:4px 8px 5px 14px}
+.yt-room .pro-host-dp{width:88px;height:66px}
+.yt-room .pro-host-av{width:62px;height:62px}
+.yt-room .pro-host-av .vip-frame-real{width:148%;height:148%}
+.yt-room .pro-host-av .vip-frame-real.vfr-full{width:160%;height:160%}
+.yt-room .pro-host-info{min-width:0;padding-left:8px}
+.yt-room .pro-dots{top:30px}
+.yt-room .pro-trophy{top:42px}
+/* screen zara si chhoti taake neeche wali search pill + bada frame
+   ke baad bhi chat/toolbar ek hi screen par rahein (seats same) */
+.yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+ height:min(19.5dvh,172px);max-height:19.5dvh;min-height:120px}
+.yt-room:has(.seats-d2) .yt-screen iframe.yt,
+.yt-room:has(.seats-d2) .yt-screen .yt-empty{
+ height:min(15.5dvh,138px);max-height:15.5dvh;min-height:96px}
+.yt-room:has(.seats-d3) .yt-screen iframe.yt,
+.yt-room:has(.seats-d3) .yt-screen .yt-empty{
+ height:min(12.5dvh,112px);max-height:12.5dvh;min-height:82px}
+/* search pill: screen ke neeche, chhoti, left side professional */
+.yt-room .yt-box>.yt-searchbar{position:relative;left:auto;bottom:auto;z-index:2;
+ width:min(72%,268px);height:28px;margin:5px 0 0;padding:2px 3px 2px 9px;gap:5px;
+ display:flex;align-items:center;box-sizing:border-box;border-radius:999px;
+ background:rgba(43,10,8,.78);border:1px solid rgba(255,190,120,.32);
+ box-shadow:0 4px 12px rgba(0,0,0,.42)}
+.yt-room .yt-box>.yt-searchbar .ic{width:15px;height:15px;color:#fff;flex:none}
+.yt-room .yt-box>.yt-searchbar input{flex:1 1 auto;min-width:0;width:0;height:22px;
+ padding:0;margin:0;background:none;border:0;outline:0;color:#fff;font-size:12px;
+ text-overflow:ellipsis}
+.yt-room .yt-box>.yt-searchbar input::placeholder{color:rgba(255,255,255,.88);font-size:12px}
+.yt-room .yt-box>.yt-searchbar button{flex:0 0 auto;width:auto!important;min-width:52px;
+ height:22px;padding:0 9px;border:0;border-radius:999px;white-space:nowrap;overflow:hidden;
+ background:rgba(255,255,255,.94);color:#7f1d1d;font-size:11px;font-weight:800;cursor:pointer}
+.yt-room .yt-box>.yt-searchbar button:disabled{opacity:.55}
+.yt-room .yt-controls{margin-top:4px}
+@media(max-height:760px){
+ .yt-room .pro-room-top,.yt-room .pro-host-card{min-height:64px}
+ .yt-room .pro-host-dp{width:80px;height:60px}
+ .yt-room .pro-host-av{width:56px;height:56px}
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(17.5dvh,150px);max-height:17.5dvh;min-height:108px}}
+@media(max-width:380px){
+ .yt-room .pro-host-card{padding-left:10px}
+ .yt-room .pro-host-dp{width:82px}
+ .yt-room .pro-host-av{width:58px;height:58px}
+ .yt-room .yt-box>.yt-searchbar{width:min(78%,252px)}}
+
+/* ===== v196 Koni: neeche chat nazar aaye, peeche nahi. Chat ko
+   pakki minimum jagah mili — pehle flex sikud kar chat zero ho
+   sakta tha aur message typing bar/toolbar ke peeche chhup jata
+   tha. Ab chat apni jagah par saamne hai, typing bar aur toolbar
+   us ke BAAD aate hain, overlap nahi. Seats nahi chhue. ===== */
+.yt-room .room-content>.chat{position:relative;z-index:2;flex:1 1 auto;
+ min-height:58px!important;margin:2px 0 3px;padding:6px 9px 8px;
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ background:rgba(20,4,6,.42);border:1px solid rgba(255,190,120,.20);
+ border-radius:12px}
+.yt-room .room-content>.chat::-webkit-scrollbar{display:none}
+.yt-room .room-chatbar{position:relative;z-index:3;flex:none}
+.yt-room .room-toolbar{position:relative;z-index:3;flex:none}
+/* jagah kam ho to screen/welcome sikdein, chat phir bhi dikhe */
+@media(max-height:700px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(15.5dvh,128px);max-height:15.5dvh;min-height:96px}
+ .yt-room .yt-welcome{-webkit-line-clamp:1;padding:4px 8px;margin-bottom:3px}
+ .yt-room .yt-notice{padding:2px 9px;margin-bottom:2px}
+ .yt-room .demo-chat-tabs{margin:3px 0 2px}
+ .yt-room .room-content>.chat{min-height:48px!important}
+ .yt-room .room-toolbar .tb-btn{width:40px;height:40px}
+ .yt-room .room-toolbar .tb-gift{width:46px;height:46px}
+ .yt-room .room-toolbar .treasure-box{width:44px;height:50px}}
+
+/* ===== v197 Koni: YouTube screen upar ki taraf, chauda + lamba =
+   bada lage. Screen kinaron tak chaudi, unchaai zyada, aur top
+   se chipki hui (beech ka faasla khatam). Seats, host frame/photo,
+   search pill (screen ke neeche), chat ki pakki jagah aur neeche
+   toolbar — sab waisay hi, kuch nahi chhua. Jagah welcome ki ek
+   line aur chhote faaslon se nikli taake sab ek screen par rahe. ===== */
+.yt-room .room-content{padding-top:0}
+.yt-room .pro-room-sub{min-height:16px;margin:0;padding:0}
+.yt-room .yt-box{margin-top:0}
+/* chauda: screen dono kinaron tak (room padding 9px, sirf 3px bacha) */
+.yt-room .yt-screen{margin:0 -6px;border-radius:12px;
+ box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 0 2px rgba(251,191,36,.35)}
+/* lamba/bada: unchaai 19.5dvh/172px se 23dvh/205px */
+.yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+ height:min(23dvh,205px);max-height:23dvh;min-height:140px}
+.yt-room:has(.seats-d2) .yt-screen iframe.yt,
+.yt-room:has(.seats-d2) .yt-screen .yt-empty{
+ height:min(18.5dvh,165px);max-height:18.5dvh;min-height:112px}
+.yt-room:has(.seats-d3) .yt-screen iframe.yt,
+.yt-room:has(.seats-d3) .yt-screen .yt-empty{
+ height:min(15dvh,132px);max-height:15dvh;min-height:96px}
+/* jagah ki bharpai: faaslay chhotay, welcome ek line (chat same) */
+.yt-room .yt-box>.yt-searchbar{margin-top:4px}
+.yt-room .yt-controls{height:28px;margin-top:3px}
+.yt-room .seats-wrap{margin-top:0}
+.yt-room .demo-chat-tabs{margin:3px 0 2px}
+.yt-room .yt-welcome{-webkit-line-clamp:1;padding:4px 9px;margin-bottom:3px}
+.yt-room .yt-notice{padding:2px 10px;margin-bottom:2px}
+@media(max-height:760px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(20.5dvh,178px);max-height:20.5dvh;min-height:124px}}
+@media(max-height:700px){
+ .yt-room .yt-screen iframe.yt,.yt-room .yt-screen .yt-empty{
+  height:min(18dvh,148px);max-height:18dvh;min-height:110px}}
+@media(max-width:380px){
+ .yt-room .yt-screen{margin:0 -4px;border-radius:11px}}
