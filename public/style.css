@@ -6528,3 +6528,13 @@ body.kb-open .yt-room .yt-notice-row{display:none}
  .frame-sheet-av .vfr-working,.pro-host-av .vfr-working,.royal-dp .vfr-working,
  .vfr-fire,.vfr-flame,.vfr-ember{animation:none!important}
  .vfr-ember{display:none}}
+
+/* v230 Koni: BADE working frames VIP1-8 + premium, chhote nahi */
+.room-stage .seat.taken .seat-av .vip-frame-real,.seat-av .vip-frame-real{width:188%!important;height:188%!important}
+.user-profile-av .vip-frame-real,.royal-dp .vip-frame-real{width:178%!important;height:178%!important}
+.pro-host-av .vip-frame-real{width:172%!important;height:172%!important}
+.frame-preview-av{width:min(58vw,190px)!important;height:min(58vw,190px)!important}
+.frame-sheet-preview{width:min(68vw,240px)!important;padding:44px 0!important}
+.mall-art:has(.art-frame-hd){min-height:118px}
+.vip-card-dp .vip-frame-real{width:170%!important;height:170%!important}
+@media(max-width:380px){.room-stage .seat.taken .seat-av .vip-frame-real{width:176%!important;height:176%!important}}
