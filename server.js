@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=225; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=226; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1754,7 +1754,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Down sirf Admin/Super Admin/Owner kar sakta hai'});
      if(seat.userId&&!canTouch(seat.userId))return send(res,403,{error:'Owner/Super Admin ko down nahi kar sakte'});
      seat.userId=null;seat.name=null;seat.mic=false;seat.ownerMuted=false;}
-    else if(b.action==='mic'){if(seat.userId!==u.id)return send(res,403,{error:'Not your seat'});if((seat.locked||seat.ownerMuted)&&!seat.mic&&!isHost)return send(res,403,{error:'Owner ne mute kiya hai — song bhi band rahega'});seat.mic=!seat.mic;if(seat.mic)seat.ownerMuted=false;}
+    else if(b.action==='mic'){if(seat.userId!==u.id)return send(res,403,{error:'Not your seat'});if((seat.locked||seat.ownerMuted)&&!seat.mic&&!isHost)return send(res,403,{error:'Owner ne mute kiya hai — song bhi band rahega'});seat.mic=!seat.mic;if(seat.mic){seat.ownerMuted=false;if(isHost)seat.locked=false;}} /* v226 Owner apna mic hamesha unmute kar sake */
     else if(b.action==='mute'){
      if(!seat.userId)return send(res,400,{error:'Seat is empty'});
      if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Mute sirf Admin/Super Admin/Owner kar sakta hai'});
