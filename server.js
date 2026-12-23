@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=213; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=214; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -970,7 +970,40 @@ function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30
    players:h.players||new Set((h.payouts||[]).map(x=>x.userId||x.name)).size,
    totalBet:h.totalBet!=null?h.totalBet:(h.payouts||[]).reduce((a,x)=>a+(x.amount||0),0),
    totalPay:h.totalPay!=null?h.totalPay:(h.payouts||[]).reduce((a,x)=>a+(x.pay||0),0)};});}
-function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
+
+/* v214 Koni video: Ranking (This week / Last week) + Participation
+   record (last 1 hour) — dono server gameHistory se REAL-TIME bante
+   hain (har poll par fresh), anti-cheat commit/verified har record
+   ke saath jata hai. Week Pakistan time Monday se. */
+const pktWeekStart=ts=>{const p=new Date(ts+5*3600e3);p.setUTCHours(0,0,0,0);
+ const dow=(p.getUTCDay()+6)%7;return p.getTime()-dow*86400e3-5*3600e3;};
+const fmtCoinsShort=v=>v>=1e6?(Math.round(v/1e5)/10)+'m':v>=1e3?(Math.round(v/100)/10)+'k':''+v;
+function gameRanking(g,viewer){
+ const ws=pktWeekStart(now());
+ const aggWeek=(from,to)=>{const agg={};
+  for(const h of db.gameHistory){if(h.game!==g||h.at<from||h.at>=to)continue;
+   for(const x of h.payouts||[]){const a=agg[x.userId]||(agg[x.userId]={userId:x.userId,name:x.name,displayId:x.displayId||'',picture:x.picture||'',role:x.role||'member',level:x.level||0,vip:x.vip||0,svip:x.svip||0,equipped:x.equipped||{},customDp:!!x.customDp,coins:0,bet:0,rounds:0});
+    a.coins+=x.pay||0;a.bet+=x.amount||0;}}
+  return Object.values(agg).filter(a=>a.coins>0).sort((a,b)=>b.coins-a.coins||b.bet-a.bet)
+   .map((a,i)=>({...a,rank:i+1,coinsShort:fmtCoinsShort(a.coins)}));};
+ const pack=list=>{const top=list.slice(0,20);
+  const mine=viewer?list.find(a=>a.userId===viewer.id):null;
+  return{top,me:mine||(viewer?{userId:viewer.id,name:viewer.name,displayId:viewer.displayId,picture:viewer.picture||'',role:viewer.role,level:viewer.level||0,vip:viewer.vip||0,svip:viewer.svip||0,equipped:viewer.equipped||{},customDp:!!viewer.customDp,coins:0,bet:0,rank:null,coinsShort:'0'}:null)};};
+ return{thisWeek:pack(aggWeek(ws,ws+7*86400e3)),lastWeek:pack(aggWeek(ws-7*86400e3,ws)),updatedAt:now()};}
+function participationRecord(g,viewer){
+ if(!viewer)return[];
+ const from=now()-3600e3,out=[];
+ for(const h of db.gameHistory){if(h.game!==g||h.at<from)continue;
+  const mine=(h.payouts||[]).filter(x=>x.userId===viewer.id);if(!mine.length)continue;
+  const bet=mine.reduce((a,x)=>a+(x.amount||0),0),pay=mine.reduce((a,x)=>a+(x.pay||0),0);
+  out.push({at:h.at,roundNo:h.result&&h.result.roundNo||null,
+   choice:[...new Set(mine.map(x=>x.choice))].join(', '),
+   resultLabel:h.result&&h.result.label||'',mult:h.result&&h.result.mult||0,
+   x2:!!(h.result&&h.result.x2),lucky:!!(h.result&&h.result.lucky),
+   bet,pay,net:pay-bet,commit:String(h.commit||'').slice(0,8),
+   verified:!!(h.result&&h.result.verified)});}
+ return out.slice(0,30);}
+function roundView(g,viewer){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
  const ctl=r.control||gameControl(g);
  return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
@@ -978,7 +1011,7 @@ function roundView(g){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt
  startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
  bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,balance:gameBalance(b.userId,b.balance),at:b.at||null})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10).map(h=>({...h,payouts:(h.payouts||[]).map(withBalance),winners:(h.winners||[]).map(withBalance),allWinners:(h.allWinners||h.winners||[]).map(withBalance)})),
- scoreboard:scoreboardFor(g)};}
+ scoreboard:scoreboardFor(g),ranking:gameRanking(g,viewer),participation:participationRecord(g,viewer)};}
 function ownerOk(req,u){if(!u||u.role!=='owner')return false;if(!db.ownerPin)return true;
  return req.headers['x-owner-token']===sign('owner:'+db.ownerPin);}
 // ---- private chat (mutual follow = friends) ----
@@ -1883,7 +1916,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
   const gm=/^\/api\/games\/(greedy|supercar|football)(\/bet|\/scoreboard)?$/.exec(p);
   if(gm){const g=gm[1];
    if(gm[2]==='/scoreboard')return send(res,200,{game:g,name:GAMES[g].name,scoreboard:scoreboardFor(g)});
-   if(!gm[2])return send(res,200,roundView(g));
+   if(!gm[2])return send(res,200,roundView(g,u));
    if(!u)return send(res,401,{error:'Login required'});if(u.blocked)return send(res,403,{error:'Blocked by Owner'});const b=await readBody(req);
    if(db.settings.games&&db.settings.games[g]===false)return send(res,403,{error:'Game disabled by Owner'});
    let r=rounds[g]||newRound(g);const ctl=r.control||gameControl(g);
@@ -1892,11 +1925,11 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const opt=GAMES[g].options.find(o=>o[0]===b.choice);if(!opt)return send(res,400,{error:'Choose an option'});
    const amount=Number(b.amount);const mn=(db.settings.games||{}).minBet||10,mx=(db.settings.games||{}).maxBet||1000000;
    if(!Number.isSafeInteger(amount)||amount<mn||amount>mx)return send(res,400,{error:'Bet '+mn+'–'+mx+' coins'});
-   const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g)});
+   const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g,u)});
    if(u.role!=='owner'&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
    if(u.role!=='owner')u.coins-=amount;
    levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,balance:u.role==='owner'?'∞':u.coins,at:now()});save();
-   return send(res,200,{ok:true,user:pub(u),round:roundView(g)});}
+   return send(res,200,{ok:true,user:pub(u),round:roundView(g,u)});}
   if(p==='/api/minigame'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const amount=Math.min(100000,Math.max(10,Math.floor(Number(b.amount)||100)));
    if(u.role!=='owner'&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
