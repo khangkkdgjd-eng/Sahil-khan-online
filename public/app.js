@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=257;
+const BUILD_VERSION=259;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -954,8 +954,8 @@ function patchRoomMeta(){if(!room)return;const set=(id,v)=>{const e=$(id);if(e)e
  set('room-trophy-count',fmtTrophy(room.giftTotal));
  const heat=$('room-heat');if(heat)heat.innerHTML=icon('flame','ic sm')+' '+(room.giftTotal||0).toLocaleString();
  set('room-no',room.rank?'NO.'+room.rank:'NO.30+');
- set('room-online-count',roomOnline(room).online+' online');
- set('room-inside-count','• '+roomOnline(room).total+' inside');}
+ set('room-online-num',String(roomOnline(room).online));
+ }
 let audioCtx=null;
 function playFx(kind){if(localStorage.getItem('sk_sound')==='off')return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -2241,6 +2241,14 @@ function rankedMembersHtml(r){
    <span class="ranked-no">NO.${no}</span>
    <span class="ranked-av">${avatarHtml(u,'avatar ranked-img')}<i class="presence-dot ${m.online?'online':'offline'}"></i></span>
    <span class="ranked-id">${esc(m.displayId||'')}</span></button>`;}).join('')}</span>`;}
+/* v259 Koni photo: room upar right online members — do DP crown ke saath
+   (pehla gold, dusra silver) + person icon count, jaise photo mein 2 log. */
+function onlineTopHtml(r){
+ const list=rankedRoomMembers(r).filter(m=>m.online!==false).slice(0,2);
+ const n=roomOnline(r).online;
+ return `<button class="top-online" onclick="openRoomMembers()" title="${n} online — tap to see room members" aria-label="${n} online members">
+  ${list.map((m,i)=>`<span class="top-online-av ${i===0?'crown-gold':'crown-silver'}"><i class="top-crown" aria-hidden="true">♛</i>${avatarHtml(displayUser(m),'avatar top-online-img')}<i class="presence-dot online"></i></span>`).join('')}
+  <span class="top-online-count"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg><b id="room-online-num">${n}</b></span></button>`;}
 function renderRoom(keepChat){preloadFx(); /* v120: burst render throttle — pehla foran, 120ms ke andar wale ek frame mein */
  const t=Date.now();
  if(t-_rrLast>=120&&!_rrQueued){_rrLast=t;_renderRoomNow(keepChat);return;}
@@ -2274,12 +2282,12 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   </div>
   <div class="pro-room-sub">
     ${room.type==='youtube'?'<button class="yt-miss-pill" onclick="openRoomMembers()" title="Room members"><span class="yt-miss-ic">◐</span> MISS</button>':''}
-    ${rankedMembersHtml(room)}
-    <span class="pro-audience" title="Tap to see room members" onclick="openRoomMembers()" style="cursor:pointer"><span class="online-dot-live"></span><span id="room-online-count">${roomOnline(room).online} online</span> <small id="room-inside-count">• ${roomOnline(room).total} inside</small></span>
+    ${room.type==='youtube'?'':rankedMembersHtml(room)}
+    ${onlineTopHtml(room)}
     <!-- v151: Share three-dot menu mein, Admins Settings/Options mein — upar jagah saaf -->
   </div>
   <div id="gift-banner" class="banner" hidden></div>
-  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
+  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}${room.yt&&room.yt.videoId?`<div class="yt-ctl"><div class="yt-ctl-top"><span class="yt-ctl-title" id="yt-ctl-title">${esc(room.yt.title||'YouTube Video')}</span><button class="yt-ctl-set" onclick="ytVolPanel(true)" aria-label="Volume setting" title="Volume setting">🎚</button><button class="yt-ctl-close" onclick="ytCloseVideo()">Close</button></div><div class="yt-ctl-mid"><button class="yt-seek10" onclick="ytSeekBy(-10)" aria-label="10 second peeche">↺<b>10</b></button><button class="yt-ctl-play" id="yt-ctl-play" onclick="ytPlayToggle()" aria-label="Pause / Play">❚❚</button><button class="yt-seek10" onclick="ytSeekBy(10)" aria-label="10 second aage"><b>10</b>↻</button></div><div class="yt-ctl-bot"><button class="yt-ctl-search" onclick="document.getElementById('yt-input')&&document.getElementById('yt-input').focus()" aria-label="Search">🔍</button><span id="yt-cur">00:00</span><input id="yt-seek" type="range" min="0" max="1000" value="0" onpointerdown="window._ytSeekDrag=1" oninput="ytSeekInput(this.value)" onchange="ytSeekCommit(this.value)" aria-label="Video seek"><span id="yt-dur">00:00</span></div><div class="yt-vol-panel" id="yt-vol-panel" hidden><button class="yt-vol-ok" onclick="ytVolPanel(false)">OK</button><p>Only the volume can be adjusted</p><div class="yt-vol-row"><span>🔈</span><input id="yt-vol2" type="range" min="0" max="100" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><span>🔊</span></div></div></div>`:''}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
     <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}${room.type==='youtube'&&f==='All'?' ▾':''}</button>`).join('')}${room.type==='youtube'?'<button class="chipbtn yt-tab-brush" onclick="clearRoomChat()" title="Clear chat" aria-label="Clear chat">🗑</button><span class="yt-tab-spacer"></span><button class="chipbtn yt-tab-expand" onclick="chatExpandTap()" title="Chat bada karein" aria-label="Expand chat">⌃⌃</button>':''}</div>
@@ -3307,7 +3315,7 @@ function ytBindPlayer(){const f=$('yt-frame');if(!f)return;
  if(!(window.YT&&YT.Player)){ytLoadApi();return;}
  try{_ytPlayerFrame=f;_ytPlayerReady=false;
   _ytPlayer=new YT.Player(f,{events:{onReady:()=>{_ytPlayerReady=true;ytApplyVolume();setTimeout(ytApplyVolume,600);},
-   onStateChange:e=>{if(e.data===1)ytApplyVolume();}}});
+   onStateChange:e=>{if(e.data===1)ytApplyVolume();ytCtlTick();}}});
  }catch(_){_ytPlayer=null;_ytPlayerFrame=null;}}
 function ytLoadApi(){if(_ytApiLoading||(window.YT&&YT.Player)){ytBindPlayer();return;}_ytApiLoading=true;
  const prev=window.onYouTubeIframeAPIReady;
@@ -3332,10 +3340,38 @@ function ytApplyVolume(){const v=window._ytVol==null?100:window._ytVol;
    const muted=_ytPlayer.isMuted?_ytPlayer.isMuted():false;
    if(muted||(cur!=null&&Math.abs(cur-v)>1)){_ytPlayer.unMute();_ytPlayer.setVolume(v);}
   }}catch(_){}},700);}
+
+/* v258 Koni photo: YouTube upar title+Close, pause, 10s aage/peeche,
+   seek bar time, volume setting panel (Only the volume can be adjusted). */
+function ytFmtT(s){s=Math.max(0,Math.floor(+s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+ return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+function ytCtlTick(){try{if(!_ytPlayer||!_ytPlayerReady)return;
+ const cur=_ytPlayer.getCurrentTime?_ytPlayer.getCurrentTime():0,dur=_ytPlayer.getDuration?_ytPlayer.getDuration():0;
+ const c=$('yt-cur'),d=$('yt-dur'),sk=$('yt-seek'),pl=$('yt-ctl-play'),ti=$('yt-ctl-title');
+ if(c)c.textContent=ytFmtT(cur);if(d)d.textContent=ytFmtT(dur);
+ if(sk&&dur>0&&!window._ytSeekDrag)sk.value=Math.round(cur/dur*1000);
+ const st=_ytPlayer.getPlayerState?_ytPlayer.getPlayerState():-1;
+ if(pl)pl.textContent=st===1?'❚❚':'▶';
+ if(ti&&(!room.yt||!room.yt.title)){const vd=_ytPlayer.getVideoData?_ytPlayer.getVideoData():null;
+  if(vd&&vd.title)ti.textContent=vd.title;}
+ }catch(_){}}
+setInterval(()=>{if($('yt-seek'))ytCtlTick();},700);
+window.ytPlayToggle=()=>{try{const st=_ytPlayer&&_ytPlayerReady&&_ytPlayer.getPlayerState?_ytPlayer.getPlayerState():-1;
+ if(st===1)ytCmd('pauseVideo');else ytCmd('playVideo');setTimeout(ytCtlTick,250);}catch(_){}};
+window.ytSeekBy=sec=>{try{if(_ytPlayer&&_ytPlayerReady&&_ytPlayer.getCurrentTime){
+ const dur=_ytPlayer.getDuration?_ytPlayer.getDuration():0;
+ _ytPlayer.seekTo(Math.min(dur||1e9,Math.max(0,_ytPlayer.getCurrentTime()+sec)),true);setTimeout(ytCtlTick,250);}}catch(_){}};
+window.ytSeekInput=v=>{try{const dur=_ytPlayer&&_ytPlayerReady&&_ytPlayer.getDuration?_ytPlayer.getDuration():0;
+ const c=$('yt-cur');if(c&&dur)c.textContent=ytFmtT(dur*v/1000);}catch(_){}};
+window.ytSeekCommit=v=>{window._ytSeekDrag=0;try{const dur=_ytPlayer&&_ytPlayerReady&&_ytPlayer.getDuration?_ytPlayer.getDuration():0;
+ if(dur&&_ytPlayer.seekTo)_ytPlayer.seekTo(dur*v/1000,true);setTimeout(ytCtlTick,300);}catch(_){}};
+window.ytVolPanel=open=>{const p=$('yt-vol-panel');if(!p)return;p.hidden=!open;
+ if(open){const s=$('yt-vol2');if(s)s.value=window._ytVol;}};
+window.ytCloseVideo=()=>{if(myRoomRank()>=2)ytStop();else toast('Video sirf Owner ya Super Admin band kar sakta hai');};
 window.ytVolume=(v,quiet)=>{v=Math.round(Math.min(100,Math.max(0,+v||0)));window._ytVol=v;
  if(v>0)window._ytVolLast=v;
  try{localStorage.setItem('sk_yt_vol',v);}catch(_){}
- const sl=$('yt-vol');if(sl&&+sl.value!==v)sl.value=v;const n=$('yt-vol-num');if(n)n.textContent=v+'%';
+ const sl=$('yt-vol');if(sl&&+sl.value!==v)sl.value=v;const s2=$('yt-vol2');if(s2&&+s2.value!==v)s2.value=v;const n=$('yt-vol-num');if(n)n.textContent=v+'%';
  ytApplyVolume();
  clearTimeout(_ytVolTimer);_ytVolTimer=setTimeout(ytApplyVolume,180);};
 window.ytMuteToggle=()=>{ytVolume(window._ytVol>0?0:(window._ytVolLast||100));toast(window._ytVol>0?'Volume '+window._ytVol+'%':'Muted');};
@@ -3344,12 +3380,12 @@ window.ytSearch=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya 
  const _linkId=ytIdFrom(q);if(_linkId){try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:_linkId,playing:true})).room;window._ytResults='';renderRoom(true);}catch(e){toast(e.message)}return;}
  if(box)box.innerHTML='<p class="hint">Searching YouTube…</p>';
  try{const d=await api('/api/youtube/search?q='+encodeURIComponent(q),{timeout:15000,attempts:1});
-  const cards=(d.results||[]).map(r=>`<button class="yt-result" onclick="ytPick('${r.videoId}')" title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt="" loading="lazy"><span>${esc(r.title)}</span></button>`).join('');
+  const cards=(d.results||[]).map(r=>`<button class="yt-result" onclick="ytPick('${r.videoId}',this.title)" title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt="" loading="lazy"><span>${esc(r.title)}</span></button>`).join('');
   window._ytResults=cards?`<div class="yt-results-head"><span>🎵 Tap a song to play</span><button class="yt-results-close" onclick="ytClearResults()" aria-label="Close results">✕</button></div><div class="yt-results-strip">${cards}</div>`:'<p class="hint yt-no-results">No results — paste a YouTube link and press Search.</p>';
  }catch(e){window._ytResults='<p class="hint">Search failed — paste a YouTube link and press Search.</p>';}
  const b2=$('yt-results');if(b2)b2.innerHTML=window._ytResults;};
 window.ytClearResults=()=>{window._ytResults='';const b=$('yt-results');if(b)b.innerHTML='';};
-window.ytPick=async(vid)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true})).room;window._ytResults='';renderRoom(true);}catch(e){toast(e.message)}};
+window.ytPick=async(vid,title)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:vid,playing:true,title:title||''})).room;window._ytResults='';renderRoom(true);}catch(e){toast(e.message)}};
 window.ytStop=async()=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');try{room=(await post(`/api/rooms/${room.id}/youtube`,{videoId:'',playing:false})).room;renderRoom(true);}catch(e){toast(e.message)}};
 window.ytPlay=async(play)=>{if(myRoomRank()<2)return toast('YouTube sirf Owner ya Super Admin change kar sakta hai');const v=(($('yt-input')||{}).value||'').trim();window._ytQ=v;
  let vid=ytIdFrom(v)||(room.yt&&room.yt.videoId)||'';

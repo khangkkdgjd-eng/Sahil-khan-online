@@ -6922,3 +6922,42 @@ body.fx-open .room-stage *,body.fx-open .bottom-nav *{animation-play-state:pause
 @media(max-width:380px){.room-stage .room-toolbar{gap:2px;padding-left:6px;padding-right:6px}
  .room-stage .room-toolbar .tb-btn{width:42px;height:42px}
  .room-stage .room-toolbar .tb-gift{width:50px;height:50px}}
+
+/* v258 YouTube photo controls */
+.yt-screen{position:relative}
+.yt-ctl{position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff;font-family:inherit}
+.yt-ctl button{pointer-events:auto;cursor:pointer}
+.yt-ctl-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:5px 7px;background:linear-gradient(rgba(0,0,0,.75),transparent)}
+.yt-ctl-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;font-size:13px;text-shadow:0 1px 3px #000}
+.yt-ctl-set{background:transparent;border:0;color:#fff;font-size:17px;padding:2px 4px}
+.yt-ctl-close{background:#ff2e7e;color:#fff;border:0;border-radius:999px;padding:4px 14px;font-weight:800;font-size:13px}
+.yt-ctl-mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:44px}
+.yt-seek10{background:transparent;border:0;color:#fff;font-size:26px;line-height:1;text-shadow:0 2px 6px #000;display:flex;align-items:center;gap:1px}
+.yt-seek10 b{font-size:13px}
+.yt-ctl-play{background:transparent;border:0;color:#fff;font-size:30px;text-shadow:0 2px 6px #000;padding:4px 8px}
+.yt-ctl-bot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:7px;padding:5px 9px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12.5px;font-weight:700}
+.yt-ctl-search{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.7);border-radius:50%;width:27px;height:27px;font-size:12px;flex:none}
+.yt-ctl-bot input[type=range]{flex:1;min-width:0;accent-color:#fff;height:20px;pointer-events:auto}
+.yt-vol-panel{position:absolute;inset:0;background:#000;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:14px}
+.yt-vol-panel[hidden]{display:none}
+.yt-vol-panel p{margin:0;font-size:16px;font-weight:600;text-align:center}
+.yt-vol-ok{position:absolute;top:10px;right:12px;background:transparent;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:5px 22px;font-weight:800;font-size:15px}
+.yt-vol-row{display:flex;align-items:center;gap:12px;width:min(420px,88%)}
+.yt-vol-row span{font-size:20px}
+.yt-vol-row input[type=range]{flex:1;accent-color:#fff;height:26px}
+
+/* v259 Koni photo: upar right online members DP crown + count */
+.top-online{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;background:transparent;border:0;cursor:pointer;padding:10px 2px 2px;-webkit-tap-highlight-color:transparent}
+.top-online:active{transform:scale(.96)}
+.top-online-av{position:relative;display:inline-flex;width:36px;height:36px}
+.top-online-img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#7c3aed;color:#fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.top-online-av.crown-gold .top-online-img{border:2.5px solid #ffd76a;box-shadow:0 0 10px rgba(255,183,0,.75)}
+.top-online-av.crown-silver .top-online-img{border:2.5px solid #bfe3ff;box-shadow:0 0 10px rgba(125,211,252,.7)}
+.top-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:19px;line-height:1;z-index:2;text-shadow:0 2px 4px rgba(0,0,0,.65)}
+.crown-gold .top-crown{color:#ffcf3f}
+.crown-silver .top-crown{color:#dbeafe}
+.top-online-av .presence-dot{width:10px;height:10px;border-width:2px;right:-1px;bottom:-1px;z-index:2}
+.top-online-count{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.58);color:#fff;border-radius:999px;padding:6px 10px;font-size:15px;font-weight:900;text-shadow:0 1px 3px #000}
+.top-online-count svg{width:17px;height:17px}
+.yt-room .pro-room-sub{min-height:48px}
+@media(max-width:380px){.top-online-av,.top-online-img{width:31px;height:31px}.top-online{gap:4px}.top-online-count{padding:5px 8px;font-size:13.5px}}
