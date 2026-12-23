@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=215;
+const BUILD_VERSION=216;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -478,7 +478,7 @@ function art(name,cat='',id='',color=''){const gi=GIFT_IMG[name],ei=ENTRY_IMG[na
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=215" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=215r'+Date.now()}"></span>`;}
+ if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=216" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=216r'+Date.now()}"></span>`;}
  if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
  if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
@@ -549,7 +549,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
    transparent centre). Flat SVG frame Koni ne reject kiya: fake lagta tha.
    CSS sparkles + glow pulse se movement/shine aata hai. */
 function vipFrameArt(kind,lv,color){
- const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=215';
+ const file='/assets/frames/frame-'+String(kind).toLowerCase()+lv+'.webp?v=216';
  /* v176 poora frame, DP beech saaf. v178 Koni: aag upar se NAHI —
     neeche centre banner/medallion ke munh se laal aag, zyada aur
     zyada der, saaf dikhe (upar wali aag clip/chhoti thi, nazar nahi aayi). */
@@ -558,7 +558,7 @@ function vipFrameArt(kind,lv,color){
  return `<span class="vip-frame-real${top?' vfr-live vfr-full vfr-'+top:''}" aria-hidden="true">${fire}<img src="${file}" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?(fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=215" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?(fr.bought?`<span class="vip-frame-real${fr.premium?' premium-frame pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=216" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i><i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -795,7 +795,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=slow?65535:131071;
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=215',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('/assets/fx/'+k+'.mp4?v=216',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,1500),{timeout:6000});
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -867,7 +867,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
  e.innerHTML=`<div class="fx-stage${isEntry?' fx-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=215" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
+  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=216" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture ${snd?'':'muted'}></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -880,7 +880,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  /* v144: har fx clip ke andar apni matching awaaz/music hai — upar synth bed nahi (double awaaz khatam) */ /* v134 Pyara Song: video ki apni awaaz, upar music bed nahi */
  if(v){v.volume=1;const pill=e.querySelector('.fx-sound');
   const tryPlay=()=>{const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});if(pill)pill.hidden=false;});};
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=215&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=216&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   e.onclick=()=>{if(v.muted&&snd){v.muted=false;v.volume=1;v.play().catch(()=>{});if(pill)pill.hidden=true;}}; /* v211 entry par tap se bhi awaaz nahi */
   const bar=e.querySelector('.fx-progress i');
@@ -1148,7 +1148,7 @@ function songRestore(){
    rows.sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
    const have=new Set(songList.map(x=>x.id));
    for(const r of rows){if(!r||!r.blob||have.has(r.id))continue;
-    songList.push({id:r.id,name:r.name||'Gaana',url:URL.createObjectURL(r.blob)});}
+    songList.push({id:r.id,name:r.name||'Gaana',duration:r.duration||0,url:URL.createObjectURL(r.blob)});}
    if(songIdx<0&&songList.length){
     const meta=songMeta(),i=songList.findIndex(x=>x.id===meta.id);
     songIdx=i>=0?i:0;_songRestorePos=(i>=0&&meta.pos>2)?meta.pos:0;}
@@ -1176,21 +1176,68 @@ function ownerMutedMe(){const mine=room&&me&&room.seats.find(s=>s.userId===me.id
 function syncSongOwnerMute(){if(!songAudio)return;
  if(ownerMutedMe()){if(!songAudio.paused){songWasPlaying=true;songAudio.pause();} /* v212 mute status screen par nahi — mic par dikhega */songUi();}
  else if(songWasPlaying&&songIdx>=0){songWasPlaying=false;songEnsureSrc().play().catch(()=>{});songUi();}}
+/* v216 Koni video style: white Playlist sheet — header Playlist(count),
+   + add, search, song rows, neeche now-playing bar. Apna original design,
+   video ka koi asset/branding copy nahi. Gaane permanent IndexedDB waisay hi. */
+let _songQuery='';try{_songQuery=sessionStorage.getItem('sk_song_q')||'';}catch(_){}
+function songFmt(t){if(!isFinite(t)||t<0)return'--:--';t=Math.round(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function songHue(name){let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%360;return h;}
 function songListHtml(){
- if(!songList.length)return _songLoaded?'<p class="mp-empty">No songs yet — tap ＋ Add songs</p>':'<p class="mp-empty">Loading saved songs…</p>';
- return songList.map((s,i)=>`<div class="song-row"><button class="song-name ${i===songIdx?'on':''}" onclick="songPlay(${i})">🎵 ${esc(s.name)}</button><button class="song-del" title="Playlist se hataein" onclick="songRemove(${i})">✕</button></div>`).join('');}
-/* v215 Koni: bara Player sheet KHATAM — sirf chhota premium mini player.
-   Lambi likhai/hint sab hata di; gaane permanent save wala kaam waisa hi. */
-window.openAudioPlayer=()=>{sheet(`<div class="mini-player">
- <div class="mp-head"><span class="mp-title">🎵 Music</span>
-  <label class="mp-add">＋ Add songs<input id="song-files" type="file" accept="audio/*" multiple class="file-overlay" onchange="songPick(this)"></label></div>
- <div id="song-now" class="song-now">${songIdx>=0&&songList[songIdx]?esc(songList[songIdx].name):'No song selected'}</div>
- <input id="song-seek" type="range" min="0" max="100" value="0" oninput="songSeek(this.value)">
- <div class="song-controls"><button onclick="songNext(-1)">⏮</button><button id="song-play" class="song-main" onclick="songToggle()">${songAudio&&!songAudio.paused?'⏸':'▶'}</button><button onclick="songNext(1)">⏭</button><button onclick="stopSong()">⏹</button></div>
- <div class="song-vol"><span>🔊</span><input type="range" min="0" max="100" value="${Math.round((songAudio?songAudio.volume:(typeof songMeta().volume==='number'?songMeta().volume:.8))*100)}" oninput="songVolume(this.value)"></div>
- <div id="song-list" class="song-list">${songListHtml()}</div></div>`);
- songRestore().then(()=>{const el=$('song-list');
-  if(el){el.innerHTML=songListHtml();songUi();}});};
+ if(!songList.length)return _songLoaded?'<p class="pl-empty">No songs yet — tap ＋ to add songs</p>':'<p class="pl-empty">Loading saved songs…</p>';
+ const q=_songQuery.trim().toLowerCase();
+ const rows=songList.map((s,i)=>({s,i})).filter(x=>!q||x.s.name.toLowerCase().includes(q));
+ if(!rows.length)return '<p class="pl-empty">No song found</p>';
+ return rows.map(({s,i})=>`<div class="pl-row ${i===songIdx?'on':''}" role="button" tabindex="0"
+   onclick="songRowTap(event,${i})" oncontextmenu="return songRowMenu(event,${i})"
+   onpointerdown="songPressStart(event,${i})" onpointerup="songPressEnd()" onpointerleave="songPressEnd()" onpointercancel="songPressEnd()">
+  <span class="pl-thumb" style="--h:${songHue(s.name)}"><i>${i===songIdx&&songAudio&&!songAudio.paused?'❚❚':'♪'}</i><em>${songFmt(s.duration)}</em></span>
+  <span class="pl-meta"><b>${esc(s.name)}</b><small>${i===songIdx?'Now playing':'Saved on this phone'}</small></span>
+  ${i===songIdx?'<span class="pl-eq"><i></i><i></i><i></i></span>':''}</div>`).join('');}
+let _songPressT=null,_songPressFired=false;
+window.songPressStart=(e,i)=>{_songPressFired=false;clearTimeout(_songPressT);
+ _songPressT=setTimeout(()=>{_songPressFired=true;songConfirmRemove(i);},650);};
+window.songPressEnd=()=>clearTimeout(_songPressT);
+window.songRowMenu=(e,i)=>{e.preventDefault();songConfirmRemove(i);return false;};
+window.songRowTap=(e,i)=>{if(_songPressFired){_songPressFired=false;return;}songPlay(i);};
+window.songConfirmRemove=async i=>{const s=songList[i];if(!s)return;
+ let ok=false;try{ok=await askSheet({title:'Delete song?',noField:true,hint:'“'+s.name+'” playlist se hata dein?',okText:'Delete',cancelText:'Cancel'});}catch(_){}
+ if(ok)songRemove(i);else openAudioPlayer();};
+window.songSearch=v=>{_songQuery=v||'';try{sessionStorage.setItem('sk_song_q',_songQuery);}catch(_){}
+ const el=$('song-list');if(el)el.innerHTML=songListHtml();};
+window.songHintClose=()=>{try{localStorage.setItem('sk_song_hint','1');}catch(_){}
+ const h=$('pl-hint');if(h)h.remove();};
+window.openAudioPlayer=()=>{const cur=songIdx>=0?songList[songIdx]:null;
+ const hintOff=(()=>{try{return localStorage.getItem('sk_song_hint')==='1';}catch(_){return false;}})();
+ sheet(`<div class="playlist-player">
+ <div class="pl-head">
+  <label class="pl-icon-btn" title="Add songs">⬇<input id="song-files" type="file" accept="audio/*" multiple class="file-overlay" onchange="songPick(this)"></label>
+  <b class="pl-title">Playlist(${songList.length})</b>
+  <label class="pl-icon-btn pl-plus" title="Add songs">＋<input type="file" accept="audio/*" multiple class="file-overlay" onchange="songPick(this)"></label>
+ </div>
+ ${hintOff?'':'<div id="pl-hint" class="pl-hint"><span>Long press the song to delete</span><button onclick="songHintClose()">✕</button></div>'}
+ <div class="pl-search"><input id="song-q" placeholder="Search for a song" value="${esc(_songQuery)}" oninput="songSearch(this.value)"><span>⌕</span></div>
+ <div id="song-list" class="pl-list">${songListHtml()}</div>
+ <div class="pl-now">
+  <div class="pl-now-top">
+   <span class="pl-disc ${songAudio&&!songAudio.paused?'spin':''}" style="--h:${cur?songHue(cur.name):280}">♪</span>
+   <div class="pl-now-meta"><div id="song-now" class="pl-now-name">${cur?esc(cur.name):'No song selected'}</div>
+    <div class="pl-seek-row"><span id="song-cur">00:00</span><input id="song-seek" type="range" min="0" max="100" value="0" oninput="songSeek(this.value)"><span id="song-dur">${cur?songFmt(cur.duration):'--:--'}</span></div>
+   </div>
+  </div>
+  <div class="pl-controls">
+   <button title="Playlist" onclick="document.getElementById('song-list')?.scrollTo({top:0,behavior:'smooth'})">☰</button>
+   <button title="Previous" onclick="songNext(-1)">⏮</button>
+   <button id="song-play" class="pl-main" title="Play / Pause" onclick="songToggle()">${songAudio&&!songAudio.paused?'❚❚':'▶'}</button>
+   <button title="Next" onclick="songNext(1)">⏭</button>
+   <span class="pl-vol"><button title="Volume" onclick="songMuteToggle()">🔊</button><input type="range" min="0" max="100" value="${Math.round((songAudio?songAudio.volume:(typeof songMeta().volume==='number'?songMeta().volume:.8))*100)}" oninput="songVolume(this.value)"></span>
+  </div>
+ </div></div>`,true);
+ songProgress();
+ songRestore().then(()=>{if(document.querySelector('.playlist-player'))openAudioPlayerRefresh();});};
+function openAudioPlayerRefresh(){const t=document.querySelector('.pl-title');
+ if(t)t.textContent='Playlist('+songList.length+')';
+ const el=$('song-list');if(el)el.innerHTML=songListHtml();songUi();}
+window.songMuteToggle=()=>{const el=songEl();el.muted=!el.muted||roomSpeakerOff;songUi();};
 window.songPick=async input=>{const files=[...input.files];input.value='';if(!files.length)return;
  await songRestore();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(_){}
@@ -1232,10 +1279,14 @@ window.songSeek=v=>{const el=songEnsureSrc();if(el.duration)el.currentTime=el.du
 window.songVolume=v=>{songEl().volume=v/100;songSaveMeta(true);};
 window.stopSong=()=>{if(songAudio){songAudio.pause();try{songAudio.currentTime=0;}catch(_){}}
  songWasPlaying=false;_songRestorePos=0;songSaveMeta(true);songUi();};
-function songProgress(){const el=songAudio,seek=$('song-seek');if(el&&seek&&el.duration)seek.value=el.currentTime/el.duration*100;}
-function songUi(){const b=$('song-play');if(b)b.textContent=songAudio&&!songAudio.paused?'⏸':'▶';
+function songProgress(){const el=songAudio,seek=$('song-seek');if(el&&seek&&el.duration)seek.value=el.currentTime/el.duration*100;
+ const c=$('song-cur'),d=$('song-dur');if(c)c.textContent=songFmt(el?el.currentTime:0);
+ if(d)d.textContent=songFmt(el&&el.duration?el.duration:(songIdx>=0&&songList[songIdx]?songList[songIdx].duration:0));
+ if(el&&el.duration&&songIdx>=0&&songList[songIdx]&&!songList[songIdx].duration){songList[songIdx].duration=el.duration;
+  const list=$('song-list');if(list)list.innerHTML=songListHtml();}}
+function songUi(){const b=$('song-play');if(b)b.textContent=songAudio&&!songAudio.paused?'❚❚':'▶';const disc=document.querySelector('.pl-disc');if(disc)disc.classList.toggle('spin',!!(songAudio&&!songAudio.paused));
  const n=$('song-now');
- if(n)n.textContent=songIdx>=0&&songList[songIdx]?songList[songIdx].name+(ownerMutedMe()?' — double mute 🔇':''):'No song selected';
+ if(n)n.textContent=songIdx>=0&&songList[songIdx]?songList[songIdx].name:'No song selected';
  const list=$('song-list');if(list&&_songLoaded)list.innerHTML=songListHtml();}
 
 window.partyTool=async(tool)=>{let text='';
@@ -2810,7 +2861,7 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=215';
+ const animSrc='/assets/stickers/'+slug+'-anim.webp?v=216';
  const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
