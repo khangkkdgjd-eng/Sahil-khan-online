@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=216; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=217; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -767,7 +767,7 @@ function pairCpSeats(room,focusId,seatAudience){
   const canLocked=Math.max(roomRankById(room,A),roomRankById(room,B))>=2;
   const usable=st=>st&&!st.userId&&(!st.locked||canLocked);
   let sa=seatOf(A),sb=seatOf(B);
-  if(sa&&sb&&cpAdjacent(room,sa.n,sb.n))continue;
+  if(sa&&sb)continue; /* v217: dono mic par baithe hon to CP pairing kisi ko shift nahi karegi — manual mic change waisa hi rahega */
   if(!sa&&!sb)continue;
   if(sa&&!sb&&!seatAudience)continue;
   if(!sa&&sb&&!seatAudience)continue;
@@ -805,16 +805,21 @@ function ensureHostSeat(r){if(!r||!r.ownerId||!(r.seats||[]).length)return false
  const seen=new Set();
  for(const st of r.seats){if(!st.userId)continue;
   if(seen.has(st.userId)){st.userId=null;st.name=null;st.mic=false;changed=true;}else seen.add(st.userId);}
- const first=r.seats[0],cur=r.seats.find(st=>st.userId===r.ownerId);
+ /* v217 Koni: mic change shift hona chahiye. Owner/host ki seat
+    default Mic 1 (upar, online/offline ek hi ID) hai, lekin host
+    khud jis mic par change kare wahi uski seat ban jati hai
+    (ownerSeatN) — roomView use wapas Mic 1 par nahi kheenchega. */
+ let wantN=parseInt(r.ownerSeatN,10);if(!(wantN>=1&&wantN<=r.seats.length))wantN=1;
+ const first=r.seats[wantN-1],cur=r.seats.find(st=>st.userId===r.ownerId);
  if(cur!==first){
-  const mic=cur?!!cur.mic:false;
+  const mic=cur?!!cur.mic:false,om=cur?!!cur.ownerMuted:false;
   if(first.userId&&first.userId!==r.ownerId){
    const occ={userId:first.userId,name:first.name,mic:!!first.mic};
    const empty=r.seats.find(st=>st!==first&&st!==cur&&!st.userId);
    if(empty){empty.userId=occ.userId;empty.name=occ.name;empty.mic=occ.mic;empty.locked=false;}
   }
-  if(cur){cur.userId=null;cur.name=null;cur.mic=false;}
-  first.userId=r.ownerId;first.name=owner.name;first.mic=mic;first.locked=false;changed=true;
+  if(cur){cur.userId=null;cur.name=null;cur.mic=false;cur.ownerMuted=false;}
+  first.userId=r.ownerId;first.name=owner.name;first.mic=mic;first.ownerMuted=om;first.locked=false;changed=true;
  }
  return changed;}
 function roomView(r){applyAllMicLock(r);const _pr=pruneRoomMembers(r),_hs=ensureHostSeat(r);if(_pr||_hs)save();applyAllMicLock(r);try{pairCpSeats(r,null,false);}catch(_){} if(ensureHostSeat(r))save(); /* v201 CP pairing bhi owner ko pehli mic se na hataye */
@@ -1549,7 +1554,8 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(b.seat){const _st=(room.seats||[]).find(x=>x.n===parseInt(b.seat,10));
      if(_st&&(!_st.userId||_st.userId===u.id)&&(!_st.locked||room.ownerId===u.id||u.role==='owner'||roomRankOf(room,u)>=1)){
       room.seats.forEach(x=>{if(x.userId===u.id&&x!==_st){x.userId=null;x.name=null;x.mic=false;}});
-      _st.userId=u.id;_st.name=u.name;_st.mic=b.mic!==undefined?!!b.mic:true;_st.locked=false;}}
+      _st.userId=u.id;_st.name=u.name;_st.mic=b.mic!==undefined?!!b.mic:true;_st.locked=false;
+      if(room.ownerId===u.id)room.ownerSeatN=_st.n;}}
     pairCpSeats(room,u.id,true);save();broadcast(room.id,'room',roomView(room));
     /* v204 Koni: room enter par poora Welcome notification — server
        chat mein bhi aaye aur online sab ko notification bhi jaye.
@@ -1678,7 +1684,9 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      pruneRoomMembers(room);
      if(!room.members.some(m=>m.userId===u.id)){levels(u);
       room.members.push({userId:u.id,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,picture:u.picture||'',equipped:u.equipped||{},seenAt:now()});}
-     seat.userId=u.id;seat.name=u.name;seat.mic=prevMic;seat.locked=false;seat.ownerMuted=prevMuted;}
+     seat.userId=u.id;seat.name=u.name;seat.mic=prevMic;seat.locked=false;seat.ownerMuted=prevMuted;
+     if(room.ownerId===u.id)room.ownerSeatN=seat.n; /* v217 host manual mic change yahi seat rahegi */
+     if(prevSeat)room._micChangedSeat=seat.n;}
     else if(b.action==='leave'||b.action==='down'){
      if(seat.userId!==u.id&&!isHost)return send(res,403,{error:'Down sirf Admin/Super Admin/Owner kar sakta hai'});
      if(seat.userId&&!canTouch(seat.userId))return send(res,403,{error:'Owner/Super Admin ko down nahi kar sakte'});
@@ -1706,9 +1714,10 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      if(!member)return send(res,400,{error:'Member is not in this room'});
      room.seats.forEach(s=>{if(s.userId===member.userId){s.userId=null;s.name=null;s.mic=false;}});
      seat.userId=member.userId;seat.name=member.name;seat.mic=true;seat.locked=false;seat.ownerMuted=false;
+     if(room.ownerId===member.userId)room.ownerSeatN=seat.n;
      broadcast(room.id,'party',{tool:'Invite to mic',text:member.name+' invited to mic '+seat.n,by:u.name});}
     else return send(res,400,{error:'Unknown seat action'});
-    if(b.action==='take')pairCpSeats(room,u.id,true);
+    if(b.action==='take'&&!room._micChangedSeat)pairCpSeats(room,u.id,true);delete room._micChangedSeat; /* v217 change par CP shift nahi */
     if(b.action==='invite')pairCpSeats(room,b.userId,true);
     save();broadcast(room.id,'room',roomView(room));return send(res,200,{room:roomView(room)});}
    if(action==='settings'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Room Settings sirf Owner ya Super Admin badal sakta hai'});
@@ -1729,7 +1738,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    if(action==='mode'){if(roomRankOf(room,u)<2)return send(res,403,{error:'Room mode sirf Owner ya Super Admin badal sakta hai'});
     const mode=clean(b.mode,20);if(!ROOM_MODES[mode])return send(res,400,{error:'Unknown room mode'});
     const want=ROOM_MODES[mode],seated=(room.seats||[]).filter(x=>x.userId);
-    room.type=mode;room.seats=Array.from({length:want},(_,i)=>{const old=seated[i];
+    room.type=mode;if(room.ownerSeatN>want)room.ownerSeatN=1;room.seats=Array.from({length:want},(_,i)=>{const old=seated[i];
      return{n:i+1,userId:old?old.userId:null,name:old?old.name:null,mic:old?!!old.mic:false,locked:old?false:!!room.allMicLocked,ownerMuted:old?!!old.ownerMuted:false};});
     if(mode!=='youtube')room.yt=null;
     saveNow();broadcast(room.id,'room',roomView(room));
