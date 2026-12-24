@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=304; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=306; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -268,7 +268,7 @@ function giftTotals(){const gs=db.gifts||[];const key=gs.length+'/'+(gs.length?g
    startup/data-load aur nayi registration dono par idempotent apply hota hai.
    Owner panel se remove karne par freeGrantRevoked lag jata hai taake
    restart par grant zabardasti wapas na aaye. */
-const FREE_VIP_GRANTS=[{displayId:'1003',vip:7,svip:8}];
+const FREE_VIP_GRANTS=[{displayId:'1003',vip:7,svip:8},{displayId:'1014',vip:7,svip:8,frame:'frame-golden-winged-crown'}]; /* v306 Pathan 1014 VIP7+SVIP8 permanent free + premium frame (Koni) */
 /* v231 CO-OWNER (Koni): Muskan 1003 ko har authority, sirf Owner 1111 se
    thodi kam — Super Admin se upar. Gifting/Mall/entry/frame/theme/games
    sab free unlimited (coins nahi katte), room settings/theme/mode/mic
@@ -296,7 +296,10 @@ function applyVipGrant(u,{vip=0,svip=0,permanent=true,days=0,by='owner',source='
  return changed;}
 function applyFreeVipGrants(){let changed=false;
  for(const fg of FREE_VIP_GRANTS){const u=db.users.find(x=>x.displayId===fg.displayId);
-  if(u&&!u.freeGrantRevoked&&applyVipGrant(u,{vip:fg.vip,svip:fg.svip,permanent:true,by:'1111',source:'koni-free-grant'}))changed=true;}
+  if(u&&!u.freeGrantRevoked&&applyVipGrant(u,{vip:fg.vip,svip:fg.svip,permanent:true,by:'1111',source:'koni-free-grant'}))changed=true;
+  /* v306 premium frame ek baar equip; baad mein user khud badle/utaare to zabardasti wapas nahi */
+  if(u&&fg.frame&&!u.freeFrameGrantV306){u.inventory=u.inventory||[];if(!u.inventory.includes(fg.frame))u.inventory.push(fg.frame);
+   u.equipped=u.equipped||{};u.equipped.Frame=fg.frame;delete u.equipped.frameOff;u.freeFrameGrantV306=fg.frame;changed=true;}}
  if(changed)saveNow();return changed;}
 function levels(u){const gt=giftTotals();const mine=gt[u.id]||gt[u.displayId]||{sent:0,received:0};
  u.giftSent=Math.max(0,Number(u.giftSent)||0,mine.sent);
