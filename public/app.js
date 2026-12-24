@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=287;
+const BUILD_VERSION=288;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1135,7 +1135,7 @@ function playGiftAudioFile(src,store){
 const _fxSeen=new Map();
 function showFx(title,sub,ms,opts){
  if(localStorage.getItem('sk_giftanim')==='off')return;
- const _eid=opts&&opts.eventId; /* v287 Koni: gift EK baar — local+SSE echo dedupe */
+ const _eid=(opts&&opts.eventId)||((opts&&opts.entryKey&&!opts.preview)?'entry:'+opts.entryKey:''); /* v287 gift + v288 entry EK baar — local+SSE echo dedupe */
  if(_eid){const _now=Date.now();for(const[k,t]of _fxSeen)if(_now-t>60000)_fxSeen.delete(k);
   if(_fxSeen.has(_eid))return;_fxSeen.set(_eid,_now);}
  if(String(title).trim().toLowerCase()==='rose')return showFxNow(title,sub,ms,opts);
@@ -2228,7 +2228,7 @@ function connectRoomEvents(id){
   if(b&&String(g.gift).trim().toLowerCase()==='rose'){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
   setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{eventId:g.id||'',giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,fromPicture:g.fromPicture||'',toPicture:g.toPicture||'',qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
- _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room',0,{itemId:d.itemId,color:d.color,entryName:d.name,entryPicture:d.picture,entryCustomDp:d.customDp,entryDisplayId:d.displayId,entryRole:d.role,entryVip:d.vip,entrySvip:d.svip,entryEquipped:d.equipped});});
+ _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room',0,{eventId:d.id||'',entryKey:(d.roomId||room.id)+':'+(d.userId||d.displayId||d.name),itemId:d.itemId,color:d.color,entryName:d.name,entryPicture:d.picture,entryCustomDp:d.customDp,entryDisplayId:d.displayId,entryRole:d.role,entryVip:d.vip,entrySvip:d.svip,entryEquipped:d.equipped});});
  _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
   if(_ev.readyState===2){const wait=Math.min(5000,1000*Math.pow(2,window._eventsRetry||0));window._eventsRetry=(window._eventsRetry||0)+1;
    setTimeout(()=>{if(room&&room.id===id&&events===_ev)connectRoomEvents(id);},wait);}};
@@ -2236,7 +2236,7 @@ function connectRoomEvents(id){
 window.joinRoom=async(id,pw)=>{window._roomEnteredAt=Date.now();if(window._joining)return;pushNav();window._chatPillN=0;window._chatStick=true;window._joining=true;try{let jd;try{jd=await postRetry(`/api/rooms/${id}/join`,pw?{password:pw}:{},'⏳ Room khul raha hai — thoda wait karein');}
 catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askSheet({title:'🔒 Room Locked',icon:'lock',label:'Room password likhein',placeholder:'Password',okText:'Join Room'});if(p2)return joinRoom(id,p2);return;}throw e;}room=jd.room;window._lastRoomId=room.id;window._keptRoomId=room.id;try{localStorage.setItem('sk_kept_room',room.id);}catch(_){}rememberMySeat();view='room';window._pendingEntry=jd.entry||null;
  connectRoomEvents(id);
- renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨',0,{itemId:en.itemId,color:en.color,entryName:en.name,entryPicture:en.picture,entryCustomDp:en.customDp,entryDisplayId:en.displayId,entryRole:en.role,entryVip:en.vip,entrySvip:en.svip,entryEquipped:en.equipped}),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
+ renderRoom();syncRtc();if(window._pendingEntry){const en=window._pendingEntry;window._pendingEntry=null;setTimeout(()=>showFx(en.item,en.name+' entered the room ✨',0,{eventId:en.id||'',entryKey:(en.roomId||room.id)+':'+(en.userId||en.displayId||en.name),itemId:en.itemId,color:en.color,entryName:en.name,entryPicture:en.picture,entryCustomDp:en.customDp,entryDisplayId:en.displayId,entryRole:en.role,entryVip:en.vip,entrySvip:en.svip,entryEquipped:en.equipped}),350);}const {messages}=await api(`/api/rooms/${id}/messages`);messages.forEach(addChat);
  }catch(e){toast(e.message)}finally{window._joining=false;}};
 
 function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
@@ -3897,7 +3897,7 @@ window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
  ${x.cat==='Car'||x.cat==='Entrance'?`<button style="width:100%;margin-top:8px" onclick="previewEntry('${x.id}')">▶ Preview entry</button>`:''}
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
 window.previewEntry=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;const u=displayUser(me);
- showFx(x.name,u.name+' entered the room ✨',0,{itemId:x.id,color:x.color,entryName:u.name,entryPicture:me.picture||'',entryCustomDp:!!me.customDp,entryDisplayId:me.displayId,entryRole:me.role,entryVip:me.vip,entrySvip:me.svip,entryEquipped:me.equipped});};
+ showFx(x.name,u.name+' entered the room ✨',0,{preview:true,itemId:x.id,color:x.color,entryName:u.name,entryPicture:me.picture||'',entryCustomDp:!!me.customDp,entryDisplayId:me.displayId,entryRole:me.role,entryVip:me.vip,entrySvip:me.svip,entryEquipped:me.equipped});};
 window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')previewEntry(d.item.id);if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}openMall();}
  catch(e){toast(e.message)}};
 const VIP_ROWS=[['Aristocrat frame + entrance effect','#b45309'],['Blue aristocrat frame + name card','#2563eb'],['Bronze aristocrat frame + ranking priority','#92400e'],['Purple aristocrat frame + grand entrance','#9333ea'],['Royal blue frame + shining entrance','#1d4ed8'],['Emerald aristocrat frame + royal entrance','#16a34a'],['Royal gold frame + grand entry, top badge','#b91c1c']];
