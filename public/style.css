@@ -7243,3 +7243,17 @@ img,svg,video{max-width:100%}
  .yt-room .pro-clapper{width:36px;height:36px}
  .yt-room .pro-host-name{font-size:15px!important}
 }
+
+/* ===== v291 Koni FINAL diamond seat designs =====
+   Diamond Mic + Red/Gold/Purple/Black Diamond, DP bilkul centre
+   (hole centre canvas centre par baked hai), sway/drift bilkul nahi.
+   Halki shining star sparkle sirf transform/opacity se, centre fixed. */
+.seat.seat-pack.taken .seat-av{width:68%!important;height:68%!important}
+.seat-pack-preview .seat-pack-av{width:60%!important;height:60%!important}
+.seat-diamond-sparkles{position:absolute;left:50%;top:50%;width:205%;height:205%;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
+.seat-diamond-sparkles i{position:absolute;width:9px;height:9px;background:#fff6cf;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:seatDiamondTwinkle 2.6s ease-in-out infinite;will-change:transform,opacity}
+.seat-diamond-sparkles i:nth-child(1){left:20%;top:14%}
+.seat-diamond-sparkles i:nth-child(2){right:18%;top:24%;width:7px;height:7px;animation-delay:.85s}
+.seat-diamond-sparkles i:nth-child(3){left:15%;bottom:20%;width:6px;height:6px;animation-delay:1.7s}
+@keyframes seatDiamondTwinkle{0%,100%{opacity:0;transform:scale(.35) rotate(0deg)}45%{opacity:.95;transform:scale(1) rotate(35deg)}}
+@media(prefers-reduced-motion:reduce){.seat-diamond-sparkles i{animation:none;opacity:.55}}
