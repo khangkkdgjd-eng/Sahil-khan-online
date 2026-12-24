@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=302; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=303; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1296,7 +1296,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     res.writeHead(302,{Location:'/?auth=ok-x#auth_token='+encodeURIComponent(sessionToken(xu.id)), 'Set-Cookie':cookie(xu.id)});return res.end();
    }catch(e){console.error('x oauth',e.message);return fail('x-error');}}
 
-  if(p==='/auth/facebook/callback'&&req.method==='GET'){ /* v101 Facebook OAuth + device rule; v301 robust exchange + safe error codes */
+  if(p==='/auth/facebook/callback'&&req.method==='GET'){const _fc=url.searchParams.get('code')||'';global.__fbSeen=global.__fbSeen||new Map();if(_fc&&global.__fbSeen.has(_fc)){console.warn('facebook oauth duplicate-callback ignored');res.writeHead(302,{Location:'/'});return res.end();}if(_fc){global.__fbSeen.set(_fc,Date.now());setTimeout(()=>global.__fbSeen.delete(_fc),600000);} /* v101 Facebook OAuth + device rule; v301 robust exchange + safe error codes */
    const fail=(msg,fbCode)=>{const c=/^\d{1,10}$/.test(String(fbCode||''))?String(fbCode):'';
     res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)+(c?'&fbcode='+c:'')});res.end();};
    /* FB error param (denied / app not active waghera): sirf error naam log,
@@ -1321,7 +1321,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    /* test-only graph override; production hamesha graph.facebook.com */
    const graph=(process.env.NODE_ENV==='test'&&_trim(process.env.FACEBOOK_GRAPH_BASE))?_trim(process.env.FACEBOOK_GRAPH_BASE).replace(/\/+$/,''):'https://graph.facebook.com';
    const fbLog=(stage,status,err)=>{const e=err&&typeof err==='object'?err:{};
-    console.error('facebook oauth',stage,'status',status||0,'code',e.code||'','subcode',e.error_subcode||'');};
+    console.error('facebook oauth',stage,'msg',(e.message||''),'redirect',redirectUri,'status',status||0,'code',e.code||'','subcode',e.error_subcode||'');};
    try{
     /* token exchange POST body mein (secret URL/query/log mein nahi) */
     const tr=await fetch(graph+'/v19.0/oauth/access_token',{method:'POST',
