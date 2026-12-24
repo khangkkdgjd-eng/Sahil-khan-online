@@ -7575,3 +7575,33 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .pf321-frame{position:absolute;right:8px;bottom:2px;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,215,0,.85));pointer-events:none}
 .pf320-vip,.pf320-svip{overflow:hidden;min-height:92px}
 .pf320-vip small,.pf320-svip small{position:relative;z-index:2}
+
+/* v322 medals real round shining, oval cartoon eggs khatam */
+.medal322-grid{gap:12px}
+.medal322{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px}
+.medal322-disc{position:relative;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff7cc,#f59e0b 42%,#92400e 78%,#451a03);border:3px solid #ffd700;box-shadow:0 0 18px rgba(255,215,0,.55),inset 0 2px 8px rgba(255,255,255,.8),inset 0 -8px 16px rgba(0,0,0,.35);overflow:hidden}
+.medal322-disc::after{content:'';position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.75);pointer-events:none}
+.medal322-disc img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.medal322-locked .medal322-disc{filter:grayscale(.85) brightness(.65);box-shadow:none}
+.medal322 .item-name{font-weight:900}
+
+/* v323 VIP page tabs/frame/price/privileges fit */
+.vip-topbar{gap:4px;margin-bottom:14px;position:relative;z-index:3}
+.vip-topbar>button{padding:7px 8px;font-size:13px}
+.vip-tabs{overflow:visible;gap:0}
+.vip-tabs button{flex:1;padding:8px 1px;font-size:12.5px;white-space:nowrap}
+.svip-page .vip-tabs button{font-size:11.5px}
+.vip-card{margin-top:8px;padding:18px 16px 18px}
+.vip-card-dp{width:104px;height:104px;margin:0 auto 2px}
+.vip-card-dp img{width:104px;height:104px}
+.vip-card-name{margin-top:10px}
+.vip-priv-head{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 10px;font-size:17px;white-space:nowrap}
+.vip-priv-head small{display:inline;color:#fff;font-size:13px}
+.vip-priv-grid{gap:8px}
+.vip-priv{padding:12px 4px}
+.vip-buybar{flex-wrap:wrap}
+.vip-buy-txt{flex:1 1 150px;display:flex;flex-direction:column;gap:2px}
+.vip-buybar b{font-size:16px;white-space:nowrap}
+.vip-buybar small{white-space:nowrap;font-size:12.5px}
+.vip-send,.vip-buy{flex:none;padding:11px 18px}
+@media(max-width:380px){.vip-tabs button{font-size:11.5px}.svip-page .vip-tabs button{font-size:10.5px}.vip-card-row h2{font-size:38px}.vip-crest{width:80px;height:80px}}

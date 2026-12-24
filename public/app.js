@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=321;
+const BUILD_VERSION=323;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -3889,11 +3889,11 @@ const SVIP_CREST=['https://sahil-khan-assets.pages.dev/assets/gifts/cobra.webp',
 const PRIV_IMG={'SVIP Label':'https://sahil-khan-assets.pages.dev/assets/gifts/crown.webp','SVIP Medal':'https://sahil-khan-assets.pages.dev/assets/gifts/diamond.webp','SVIP Mall Props':'https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp','Beast avatar frame':'https://sahil-khan-assets.pages.dev/assets/gifts/golden-lion.webp','Aristocrat avatar frame':'https://sahil-khan-assets.pages.dev/assets/gifts/golden-tiger.webp','Colorful user name':'https://sahil-khan-assets.pages.dev/assets/gifts/golden-rose.webp','Exclusive message frame':'https://sahil-khan-assets.pages.dev/assets/gifts/diamond-ring.webp','Entrance effect':'https://sahil-khan-assets.pages.dev/assets/entry/lion.webp','Mic ring glow':'https://sahil-khan-assets.pages.dev/assets/themes/blue-stage.webp','Ranking priority':'https://sahil-khan-assets.pages.dev/assets/wheel/football-trophy.webp','VIP name card':'https://sahil-khan-assets.pages.dev/assets/gifts/emerald-jewelry.webp','Customized inbox theme':'https://sahil-khan-assets.pages.dev/assets/themes/blue-butterfly.webp','Room decoration':'https://sahil-khan-assets.pages.dev/assets/themes/golden-palace.webp','Anti-kick shield':'https://sahil-khan-assets.pages.dev/assets/gifts/boxing.webp','Exclusive stickers':'https://sahil-khan-assets.pages.dev/assets/gifts/bunny.webp','Profile background':'https://sahil-khan-assets.pages.dev/assets/themes/couple-heart-sky.webp','Chat bubble frame':'https://sahil-khan-assets.pages.dev/assets/gifts/heart.webp','Entrance banner':'https://sahil-khan-assets.pages.dev/assets/gifts/rocket.webp','Seat priority':'https://sahil-khan-assets.pages.dev/assets/entry/king-throne.webp','Celebrity gifts':'https://sahil-khan-assets.pages.dev/assets/gifts/grand-wedding.webp','Celebrity gift access':'https://sahil-khan-assets.pages.dev/assets/gifts/grand-wedding.webp','All privileges':'https://sahil-khan-assets.pages.dev/assets/gifts/emperor-dragon.webp','VIP identity':'https://sahil-khan-assets.pages.dev/assets/gifts/crown.webp','Gift discount':'https://sahil-khan-assets.pages.dev/assets/gifts/gold-fountain.webp','Private room lock':'https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp'};
 const VIP_PRIV=['Customized inbox theme','VIP identity','Entrance effect','Aristocrat avatar frame','Colorful user name','Exclusive message frame','golds/day','VIP name card','Ranking priority','Mic ring glow','Room decoration','Gift discount','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Private room lock','Celebrity gift access','All privileges'];
 const VIP_PRIV_N=[7,9,12,16,19,21,21],SVIP_PRIV_N=[9,10,12,13,14,17,18,20];
-const vipPrice=lv=>(cat.vipPrices||[])[lv]||0,vipRenew=lv=>(cat.vipRenew||[])[lv]||0,vipDaily=lv=>(cat.vipDaily||[])[lv]||0;
+const vipPrice=lv=>(cat.vipPrices||[])[lv]||0,vipRenew=lv=>(cat.vipRenew||[])[lv]||0,vipDaily=lv=>(cat.vipDaily||[])[lv]||0;const fmtN=n=>Number(n||0).toLocaleString('en-US');
 function tierRow(kind,i){const lv=i+1,isVip=kind==='vip',mine=isVip?me.vip:me.svip,unlocked=mine>=lv;
  const name=isVip?VIP_ROWS[i][0]:cat.svipNames[lv]+' beast frame, roaring entry, top badge';
  const col=isVip?VIP_ROWS[i][1]:SVIP_COLORS[i];
- const sub=isVip?('VIP'+lv+':'+vipPrice(lv)+' golds /30 day(s) • '+vipDaily(lv)+' golds/day'+(unlocked?' • Active ✓':' • 🔒 Locked'))
+ const sub=isVip?('VIP'+lv+': '+fmtN(vipPrice(lv))+' golds / 30 days • '+fmtN(vipDaily(lv))+' golds/day'+(unlocked?' • Active ✓':' • 🔒 Locked'))
   :(cat.svipT[lv]+' points'+(unlocked?' • Active ✓':' • 🔒 Locked'));
  const dp=(displayUser(me).role==='owner')?OWNER_DP:(me.picture||DEFAULT_DP);
  return `<button class="vip-row ${unlocked?'tier-on':'tier-locked'}" style="--vc:${col}" onclick="openVip('${kind}',${lv})">
@@ -3904,8 +3904,8 @@ function tierRow(kind,i){const lv=i+1,isVip=kind==='vip',mine=isVip?me.vip:me.sv
 function privGrid(kind,lv,col){const n=kind==='vip'?VIP_PRIV_N[lv-1]:SVIP_PRIV_N[lv-1];
  const list=kind==='vip'?VIP_PRIV:['SVIP Label','SVIP Medal','SVIP Mall Props','Beast avatar frame','Colorful user name','Exclusive message frame','Entrance effect','Mic ring glow','Ranking priority','VIP name card','Customized inbox theme','Room decoration','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Celebrity gifts','All privileges'];
  return `<div class="vip-priv-head">✦ Exclusive Privileges ✦<small>(${n}/${list.length})</small></div>
- <div class="vip-priv-grid">${list.map((x,i)=>`<button class="vip-priv ${i<n?'':'locked'}" style="--vc:${col}" onclick="vipPrivilege('${esc(x==='golds/day'?vipDaily(lv)+' golds/day':x).replace(/'/g,"\\'")}')">
-  <img class="priv-3d" src="${PRIV_IMG[x]||'https://sahil-khan-assets.pages.dev/assets/gifts/gold-fountain.webp'}" alt="" loading="lazy">${i<n?'':'<span class="priv-lock">🔒</span>'}<b>${x==='golds/day'?vipDaily(lv)+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
+ <div class="vip-priv-grid">${list.map((x,i)=>`<button class="vip-priv ${i<n?'':'locked'}" style="--vc:${col}" onclick="vipPrivilege('${esc(x==='golds/day'?fmtN(vipDaily(lv))+' golds/day':x).replace(/'/g,"\\'")}')">
+  <img class="priv-3d" src="${PRIV_IMG[x]||'https://sahil-khan-assets.pages.dev/assets/gifts/gold-fountain.webp'}" alt="" loading="lazy">${i<n?'':'<span class="priv-lock">🔒</span>'}<b>${x==='golds/day'?fmtN(vipDaily(lv))+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
 window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=window._vipTab;
  const meD=displayUser(me),dp=meD.role==='owner'?OWNER_DP:(me.picture||DEFAULT_DP);
  if(tabNow==='vip'){const L=Math.min(7,Math.max(1,lv||window._vipLv||Math.max(1,me.vip||1)));window._vipLv=L;
@@ -3919,10 +3919,10 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
    <div class="vip-card-row"><div><h2>VIP${L}</h2><span class="vip-state">${active?'Active ✓'+(permGrant?' • Permanent 👑':until?' • till '+until:''):'Not activated yet'}</span></div>
    <div class="vip-crest"><i class="vip-crest-spark sl"></i><b>${L}</b><small>VIP</small><i class="vip-crest-spark sr"></i></div></div></div>
   ${privGrid('vip',L,col)}
-  <div class="vip-buybar"><div><b>VIP${L}:${vipPrice(L)} golds /30 day(s)</b><small>Renew: ${vipRenew(L)} golds /30 day(s) • ${vipDaily(L)} golds/day</small></div>
+  <div class="vip-buybar"><div class="vip-buy-txt"><b>VIP${L} — ${fmtN(vipPrice(L))} golds</b><small>30 days • Renew ${fmtN(vipRenew(L))} golds</small><small>Daily ${fmtN(vipDaily(L))} golds/day</small></div>
    <button class="vip-send" onclick="sendVip(${L})">Send</button>
    <button class="vip-buy" onclick="${permGrant?`toast('VIP${L} permanent active hai — renew ki zaroorat nahi 👑')`:`buyVip(${L})`}">${permGrant?'Permanent ✓':active&&me.vipBought===L?'Renew':'Purchase'}</button></div>
-  <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds (${vipDaily(me.vip)||100})</button>
+  <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds (${fmtN(vipDaily(me.vip)||100)})</button>
   <button style="width:100%;margin-top:8px" onclick="closeSheet();go('wallet')">Recharge to purchase</button></div>`);return;}
  const L=Math.min(8,Math.max(1,lv||window._svipLv||Math.max(1,me.svip||1)));window._svipLv=L;
  const col=SVIP_COLORS[L-1],svipMax=(me.svip||0)>=8,permSvip=!!(me.svipGrant&&me.svipGrant.permanent&&(me.svipGrant.level||0)>=L),pts=svipMax?cat.svipT[8]:(me.points||0),next=cat.svipT[Math.min(8,(me.svip||0)+1)]||cat.svipT[8];
@@ -3942,10 +3942,10 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
    <span>S${Math.min(8,(me.svip||0)+1)}</span><button class="vip-buy" onclick="closeSheet();go('wallet')">Recharge</button></div>
   <p class="hint center">${svipMax?'SVIP8 MAX 👑'+(permSvip?' • Permanent':''):('To next level: '+Math.max(0,next-pts))} • ${esc(cat.svipNames[L])} — frame mic seat par movement + shining karega</p></div>`);};
 window.buyVip=async(lv,toId)=>{try{const d=await post('/api/vip/purchase',{level:lv,toDisplayId:toId||undefined});me=d.user;
- toast('VIP'+lv+' active ✓ — '+d.price+' golds, 30 days. Frame shining on mic seat!');
+ toast('VIP'+lv+' active ✓ — '+fmtN(d.price)+' golds, 30 days. Frame shining on mic seat!');
  showFx(lv>=6?'Golden Lion':lv>=4?'Crown':'VIP Frame','VIP'+lv+' activated — real sound + movement');openVip('vip',lv);}
  catch(e){toast(e.message);if(/Coins kam/.test(e.message)){closeSheet();go('wallet');}}};
-window.sendVip=lv=>{const id=prompt('Friend ki ID likhein — VIP'+lv+' ('+vipPrice(lv)+' golds/30 days) gift bhejna hai');if(id)buyVip(lv,id.trim());};
+window.sendVip=lv=>{const id=prompt('Friend ki ID likhein — VIP'+lv+' ('+fmtN(vipPrice(lv))+' golds / 30 days) gift bhejna hai');if(id)buyVip(lv,id.trim());};
 window.vipPrivilege=name=>{const acts={'Entrance effect':"openMall('Car')",'Aristocrat avatar frame':"openMall('Frame')",'Beast avatar frame':"openMall('Frame')",'Exclusive message frame':"openMall('Chat Bubbles')",'Mic ring glow':"openMall('Mic Seat Effects')",'Customized inbox theme':"openMall('Profile Effects')"};
  sheet(`<div class="center"><h2>${esc(name)}</h2><div class="mall-detail-art">${PRIV_IMG[name]?`<span class="art art-img"><img loading="lazy" decoding="async" src="${PRIV_IMG[name]}" alt=""></span>`:art(name)}</div>
  <p class="hint">VIP${me.vip} • SVIP${me.svip} — ${me.vip||me.svip?'this privilege is active on your ID in rooms, chat and gifting.':'purchase VIP to unlock privileges.'}</p>
@@ -4953,8 +4953,9 @@ window.openMedals=async()=>{const mom=await api('/api/moments').catch(()=>({post
  const medals=[['Gift','gift',(me.giftSent||0)>0],['Host','mic',(roomsD.rooms||[]).some(r=>r.ownerId===me.id)],
   ['VIP','crown',me.vip>0],['SVIP','gem',me.svip>0],['Friend','users',(me.following||[]).length>0],
   ['Moment','spark',(mom.posts||[]).some(p=>p.userId===me.id)],['Level','star',me.level>=5],['Charm','heart',(me.giftReceived||0)>0]];
+ const MEDAL_IMG={Gift:'assets/gifts/gift-royal-golden-box.webp',Host:'assets/mic-themes/mic-golden-vip.webp',VIP:'assets/frames/anim-vip7-neon-music-frame.webp',SVIP:'assets/frames/anim-vip8-gold-frame.webp',Friend:'assets/gifts/gift-lovebirds.webp',Moment:'assets/badges/badge-prism-butterfly.webp',Level:'assets/badges/badge-eclipse-crest.webp',Charm:'assets/gifts/gift-diamond-crown-shine.webp'};
  sheet(`<h2>${icon('trophy','ic gold-ic')} Medals ${medals.filter(m=>m[2]).length}/8</h2>
- <div class="grid">${medals.map(m=>`<button class="item ${m[2]?'tier-on':''}" onclick="toast('${m[0]} medal ${m[2]?'unlocked ✓':'locked — keep playing'}')">${art(m[0]+' Medal')}<span class="item-name">${m[0]} ${m[2]?'✓':''}</span></button>`).join('')}</div>`);};
+ <div class="grid medal322-grid">${medals.map(m=>`<button class="item medal322 ${m[2]?'tier-on':'medal322-locked'}" onclick="toast('${m[0]} medal ${m[2]?'unlocked ✓':'locked — keep playing'}')"><span class="medal322-disc"><img src="${assetUrl(MEDAL_IMG[m[0]])}?v=322" alt="${m[0]} medal" loading="lazy" decoding="async"></span><span class="item-name">${m[0]} ${m[2]?'✓':''}</span></button>`).join('')}</div>`);};
 
 const PROFILE_BGS=[['royal','Royal Gold',0],['ice','Ice Diamond',5000],['purple','Purple Party',3000],
  ['rose','Rose Pink',3000],['emerald','Emerald',4000],['midnight','Midnight Blue',4000]];
