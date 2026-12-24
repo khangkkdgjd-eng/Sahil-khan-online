@@ -55,7 +55,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=280;
+const BUILD_VERSION=281;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1502,8 +1502,8 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=280';}
-function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=280';} /* v279 preview photo wale designs */
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=281';}
+function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=281';} /* v279 preview photo wale designs */
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
