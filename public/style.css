@@ -7308,3 +7308,11 @@ img,svg,video{max-width:100%}
 .room-stage .pro-clapper{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;margin:0}
 .room-stage .pro-lv{font-size:10px;padding:0 7px;bottom:-3px}
 @media(max-width:380px){.room-stage .pro-host-card{max-width:calc(100% - 72px);width:min(64vw,250px)}.room-stage .pro-host-name{font-size:15px!important}}
+
+/* v308 Koni: room top host DP thodi badi, thoda upar, har room/mode same; naam centre stable */
+.room-stage .pro-room-top{min-height:74px}
+.room-stage .pro-host-card{height:68px;min-height:68px!important}
+.room-stage .pro-host-dp{width:54px!important;height:58px!important;flex:0 0 54px;transform:translateY(-4px)}
+.room-stage .pro-host-av{width:50px!important;height:46px!important}
+.room-stage .pro-host-av img{width:100%;height:100%;object-fit:cover}
+@media(max-width:380px){.room-stage .pro-host-dp{width:48px!important;height:52px!important;flex-basis:48px}.room-stage .pro-host-av{width:44px!important;height:40px!important}}
