@@ -44,6 +44,8 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
  if(/^Error \d+$/.test(m.trim())||/\b(502|503|504)\b/.test(m))m='⏳ Server update ho raha hai — thodi der wait karein, app khud try karegi';
  else if(/Failed to fetch|NetworkError|Load failed/i.test(m))m='📶 Internet slow hai — thodi der mein dobara try karein';
  e.textContent=m;e.hidden=false;clearTimeout(window._toastT);window._toastT=setTimeout(()=>e.hidden=true,3400);}
+/* v282 Koni: mic permission wala bada toast bar bar aa raha tha (watchdog har 2s retry par) — ab 60s mein sirf ek baar, chhota sa */
+function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<60000)return;window._micPermToastAt=n;toast('🎤 Mic permission dein — phir voice sab ko jayegi');}
 
 /* ===== v111 AUTO-UPDATE sab ke liye (Koni) =====
    Server par naya build aate hi har khuli app khud refresh ho jaye —
@@ -55,7 +57,7 @@ function toast(x){const e=$('toast');let m=String(x==null?'':x);
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=281;
+const BUILD_VERSION=282;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1414,23 +1416,9 @@ const SEAT_STYLES_UI=[
  ['royal-golden-crown','Royal Golden Crown','Premium seat design — DP centre mein',50000,1],
  ['diamond-mic','Diamond Mic','Premium seat design — DP centre mein',35000,1],
  ['golden-wings','Golden Wings','Premium seat design — DP centre mein',30000,1],
- ['platinum-star','Platinum Star','Premium seat design — DP centre mein',28000,1],
- ['fire-dragon','Fire Dragon','Premium seat design — DP centre mein',40000,1],
- ['galaxy','Galaxy','Premium seat design — DP centre mein',0,1],
- ['rose-love','Rose Love','Premium seat design — DP centre mein',0,1],
- ['butterfly','Butterfly','Premium seat design — DP centre mein',0,1],
  ['lion-king','Lion King','Premium seat design — DP centre mein',38000,1],
- ['angel-wings','Angel Wings','Premium seat design — DP centre mein',32000,1],
  ['vip-elite','VIP Elite','Premium seat design — DP centre mein',45000,1],
- ['neon-music','Neon Music','Premium seat design — DP centre mein',0,1],
- ['islamic-theme','Islamic Theme','Premium seat design — DP centre mein',20000,1],
- ['knight-shield','Knight Shield','Premium seat design — DP centre mein',26000,1],
- ['ice-crystal','Ice Crystal','Premium seat design — DP centre mein',24000,1],
- ['heart-glow','Heart Glow','Premium seat design — DP centre mein',0,1],
- ['thunder','Thunder','Premium seat design — DP centre mein',22000,1],
- ['sakura','Sakura','Premium seat design — DP centre mein',0,1],
- ['ocean-pearl','Ocean Pearl','Premium seat design — DP centre mein',24000,1],
- ['phoenix','Phoenix','Premium seat design — DP centre mein',42000,1]]; /* v279 Koni: preview photo jaisi color/depth — 20 premium seat designs Seat Style mein */
+ ['phoenix','Phoenix','Premium seat design — DP centre mein',42000,1]]; /* v282 Koni FINAL: sirf 6 achhe premium seat designs + 5 simple lock, baaki khatm app halka */
 /* v203 Koni correction: paanch pyari seats nahi — YouTube wali
    Royal Red seat sab rooms mein default FREE, uske ilawa 4 premium
    look/movement seats LOCKED — coins se unlock, Owner ke liye
@@ -1448,7 +1436,7 @@ window.openSeatStyles=()=>{if(!me)return;const cur=seatStyleKey(me.seatStyle);
         :`<span class="seat seat-style-${k} seat-preview">${own?'':'<span class="seat-lock-badge">🔒</span>'}<span class="face">${icon('lock','seat-ic')}</span><span class="seat-name">${label.split(' ').slice(1).join(' ')}</span></span>`}
   <b>${label}</b><small>${sub}</small>${cur===k?'<em>✓ Lagi hui hai</em>':own?'<em class="tap">Tap karke lagao</em>':`<em class="locked">🔒 🪙 ${price.toLocaleString()} coins — Unlock karo</em>`}</button>`;};
  sheet(`<div class="opt-head"><span class="opt-head-logo">🪑</span><div><h2>Seat Style</h2><p>Baithne wali mic seat ke premium designs — DP centre mein</p></div></div>
- <h3 class="mic-theme-sec vip">👑 Premium Seat Designs (20)</h3>
+ <h3 class="mic-theme-sec vip">👑 Premium Seat Designs (6)</h3>
  <div class="seat-style-grid">${SEAT_STYLES_UI.filter(x=>x[4]).map(_ssCard).join('')}</div>
  <h3 class="mic-theme-sec">🔒 Simple Lock Seats (5)</h3>
  <div class="seat-style-grid">${SEAT_STYLES_UI.filter(x=>!x[4]).map(_ssCard).join('')}</div>
@@ -1502,8 +1490,8 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=281';}
-function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=281';} /* v279 preview photo wale designs */
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=282';}
+function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=282';} /* v282: sirf 6 premium seat designs */
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
@@ -2229,7 +2217,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _mt=s.userId?micThemeKey(m0?m0.micTheme:(room.ownerMicTheme||'')):'';
  const _pack=(SEAT_STYLES_UI.find(x=>x[0]===_ss)||[])[4]?_ss:''; /* v279 premium seat design: DP centre, khaali seat par mic centre */
  const _mtHtml=_pack?`<img class="mic-theme-frame seat-mic-frame seat-pack-frame" src="${seatDesignImg(_pack)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`
-  :_mt?`<span class="mic-orbit" aria-hidden="true"></span><img class="mic-theme-frame seat-mic-frame" src="${micThemeImg(_mt)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="mic-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${s.userId?'<span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''}`:'';
+  :_mt?`<img class="mic-theme-frame seat-mic-frame" src="${micThemeImg(_mt)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${s.userId?'<span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''}`:''; /* v282 Koni: gol gol ghoomne wala circle (mic-orbit) + sparkles khatm, app halka */
  /* v217 Koni: lock/unlock NAZAR aana chahiye. Pehle har khaali
     seat par lock icon tha — locked/unlocked ek jaisay lagtay thay.
     Ab khaali UNLOCKED = mic icon + hara Open, khaali LOCKED =
@@ -2542,7 +2530,7 @@ window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find
   window._seatMenu=null;window._seatInvite=false;
   if(msg)toast(msg);refreshSeatMenu();patchRoomDom();
   const mineAfter=room.seats.find(x=>x.userId===me.id);
-  if(mineAfter&&mineAfter.mic&&!agoraActive)ensureMic().then(()=>syncRtc()).catch(()=>toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤'));
+  if(mineAfter&&mineAfter.mic&&!agoraActive)ensureMic().then(()=>syncRtc()).catch(()=>micPermToast());
   else syncRtc();
  }catch(e){toast(e.message)}};
 window.leaveSeat=async()=>{const mine=room.seats.find(s=>s.userId===me.id);if(!mine)return toast('You are not on a seat');
@@ -2594,6 +2582,8 @@ function loadAgoraSdk(){if(window.AgoraRTC)return Promise.resolve(window.AgoraRT
   document.head.appendChild(sc);});
  return agoraSdkPromise;}
 async function agoraPublishSync(){
+ if(window._agPubBusy)return;window._agPubBusy=true;try{await agoraPublishSyncInner();}finally{window._agPubBusy=false;}}
+async function agoraPublishSyncInner(){
  if(songPlaying()){songBroadcastSync();return;} /* v248 mixed track publish rahe, mic mute par bhi */
  if(!agoraActive||!agoraClient)return;
  try{
@@ -2608,7 +2598,7 @@ async function agoraPublishSync(){
    await agoraTrack.setEnabled(false).catch(()=>{});
    if(agoraPublished){agoraPublished=false;await agoraClient.unpublish(agoraTrack).catch(()=>{});}} /* v228 mute = setEnabled false + unpublish, published track se voice nahi jayegi */
  }catch(e){agoraMicError=(e&&e.name)||'mic-error';
-  if(myMicOn())toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}}
+  if(myMicOn())micPermToast();}}
 function agoraUidLive(uid){const m=(room&&room.members||[]).find(x=>parseInt(x.displayId,10)===uid);
  if(!m)return false;
  if(room.music&&room.music.playing&&room.music.userId===m.userId)return true; /* v248 gaana mute par bhi sab ko */
@@ -2694,8 +2684,8 @@ function lkIdentityLive(identity){
 function lkApplyRemoteVolume(){
  for(const[identity,r]of lkVoiceRemote){
   const live=lkIdentityLive(identity)&&!roomSpeakerOff;
-  for(const el of r.els){el.muted=!live;
-   if(live&&el.paused)el.play().catch(()=>{});}}}
+  for(const el of r.els){el.muted=!live;el.volume=1;
+   if(live&&el.paused)el.play().catch(()=>{});}}} /* v282 remote voice volume pakka 1 */
 async function lkVoiceUnpublish(){
  const pub=lkVoicePub;lkVoicePub=null;lkVoicePubKind=null;
  if(pub&&lkVoiceRoom){try{await lkVoiceRoom.localParticipant.unpublishTrack(pub,false);}catch(_){}}}
@@ -2709,6 +2699,8 @@ async function lkVoicePublishTrack(mediaTrack,kind){
   {source:LK.Track.Source.Microphone,name:kind==='mix'?'song-mix':'mic',dtx:true,red:true});
  lkVoicePubKind=kind;return true;}
 async function lkVoicePublishSync(){
+ if(!lkVoiceActive||!lkVoiceRoom||window._lkPubBusy)return;window._lkPubBusy=true;try{await lkVoicePublishSyncInner();}finally{window._lkPubBusy=false;}}
+async function lkVoicePublishSyncInner(){
  if(!lkVoiceActive||!lkVoiceRoom)return;
  if(songPlaying()){songBroadcastSync();return;} /* v248 mixed track, mute par bhi gaana */
  try{
@@ -2722,7 +2714,7 @@ async function lkVoicePublishSync(){
    if(micStream)micStream.getAudioTracks().forEach(tr=>{tr.enabled=false;});
   }
  }catch(e){lkVoiceMicError=(e&&e.name)||'mic-error';
-  if(myMicOn())toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}}
+  if(myMicOn())micPermToast();}}
 function stopLiveKitVoice(){
  lkVoiceActive=false;lkVoiceRoomId=null;lkVoicePub=null;lkVoicePubKind=null;
  lkSpeaking=new Set();
@@ -2795,6 +2787,7 @@ async function syncLiveKit(){
 
 let micPromise=null;
 async function ensureMic(force){
+ if(!force&&window._micDeniedAt&&Date.now()-window._micDeniedAt<20000)throw new Error('Mic permission band hai'); /* v282: denied ke baad 20s tak dobara popup nahi, watchdog chup rahega */
  if(!force&&micStream&&micStream.getAudioTracks().some(tr=>tr.readyState==='live'&&!tr.muted)){
   micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());return micStream;}
  if(force&&micStream){try{micStream.getTracks().forEach(tr=>tr.stop());}catch(_){}micStream=null;stopRelayCapture();window._localAnalyser=null;}
@@ -2807,8 +2800,8 @@ async function ensureMic(force){
   sampleRate:{ideal:48000},channelCount:{ideal:1}},video:false});}
  catch(e1){ /* kuch WebView fancy settings reject kar dete hain — saada mic try karo */
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});}
-  catch(e2){window._micError=(e2&&e2.name)||'error';throw e2;}}
- window._micError=null;
+  catch(e2){window._micError=(e2&&e2.name)||'error';if(e2&&(e2.name==='NotAllowedError'||e2.name==='SecurityError'))window._micDeniedAt=Date.now();throw e2;}}
+ window._micError=null;window._micDeniedAt=0;
  micStream.getAudioTracks().forEach(tr=>{tr.enabled=myMicOn();tr.contentHint='speech';
   tr.onended=()=>{if(micStream&&micStream.getAudioTracks().every(x=>x.readyState!=='live')){micStream=null;stopRelayCapture();window._localAnalyser=null;if(myMicOn())refreshMic();}};
   tr.onmute=()=>{window._micMutedAt=Date.now();
@@ -3363,9 +3356,9 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  if(mine.ownerMuted&&!mine.mic&&!_iAmHost)return toast('Owner ne mute kiya hai'); /* v248 gaana phir bhi pure room bajega */
  if(_iAmHost&&mine.ownerMuted)mine.ownerMuted=false; /* v226 Owner khud par atka double-mute saaf, toolbar tap = pakka unmute */
  if(mine.mic&&!micStream&&!agoraTrack){try{if(lkVoiceActive)await lkVoicePublishSync();else if(agoraActive)await agoraPublishSync();else await ensureMic();syncRtc();patchRoomDom();}
-  catch(_){toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}return;}
+  catch(_){micPermToast();}return;}
  const on=!mine.mic;
- if(on&&!agoraActive){try{await ensureMic();}catch(_){return toast('Mic permission dein — phir aapki voice sab ko jayegi 🎤');}}
+ if(on&&!agoraActive){try{await ensureMic();}catch(_){return micPermToast();}}
  mine.mic=on;if(on)mine.ownerMuted=false;patchRoomDom();
  if(!on)applyLocalMute(); /* v228 pehle voice band, phir server */
  else if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=true);
