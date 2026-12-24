@@ -7538,3 +7538,6 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .wheel-frame .betbtn,.games-wrap .betbtn{height:42px;min-width:0;padding:0 6px;border-radius:12px;font-size:15px;white-space:nowrap}
 .wheel-frame .chip.on,.games-wrap .chip.on{transform:translateY(-2px) scale(1.03)}
 @media(max-height:760px){.wheel-frame .chip,.games-wrap .chip,.wheel-frame .betbtn,.games-wrap .betbtn{height:38px}}
+/* v319 Room Options tile label fit */
+.room-opt-grid .opt-tile b,.opt-grid .opt-tile b{font-size:12px;white-space:nowrap;letter-spacing:-.2px}
+.room-opts .opt-tile span:last-child{font-size:10.5px;overflow:visible;text-overflow:clip;white-space:nowrap;letter-spacing:-.3px}

@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=318;
+const BUILD_VERSION=319;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1581,7 +1581,7 @@ window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id
  sheet(`<div class="room-opts"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
  <div class="opt-grid">
  ${tile('gift','Gift','openGifts()','#f59e0b')}
- ${tile('game','3 Games',"openRoomGame('greedy')",'#f97316')}
+ ${tile('game','5 Games',"openRoomGame('greedy')",'#f97316')}
  ${tile('spark','Settings','openRoomSettings()','#facc15')}
  ${tile('home','Room Mode','openRoomModes()','#38bdf8')}
  ${tile('crown','Admins','openRoomAdmins()','#f59e0b')}
@@ -1630,7 +1630,7 @@ window.openRoomSettings=()=>{if(!room)return;const isHost=myRoomRank()>=2;const 
   <button onclick="rsLockAll(true)">🔒 All Mic Lock</button>
   <button onclick="rsLockAll(false)">🔓 All Mic Unlock</button>
   <button onclick="shareRoom()">💌 Invite / Share</button>
-  <button onclick="openRoomGame('greedy')">🎮 3 Games</button>
+  <button onclick="openRoomGame('greedy')">🎮 5 Games</button>
  </div>`);};
 window.rsSeatStep=d=>{const el=$('rs-seat-count');if(!el)return;let n=parseInt(el.textContent,10)+d;n=Math.max(2,Math.min(20,n));el.textContent=n;}; /* v145: 2-20 */
 window.rsSetSeats=n=>{const el=$('rs-seat-count');if(el)el.textContent=Math.max(2,Math.min(20,parseInt(n,10)||2));};
@@ -1667,7 +1667,7 @@ window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;
   toast(wasYt&&mode!=='youtube'?'YouTube band ✓ '+label+' Room aa gaya':label+' Room ✓');
  }catch(e){toast(e.message)}finally{window._modeBusy=false;}};
 window.openRoomGame=(g)=>{closeSheet();window._roomKept=true;game=g||'greedy';view='games';render();
- toast('🎮 3 Games — room Keep hai, upar tabs se Greedy / Supercar / Football ek-ek karke khelo');};
+ toast('🎮 5 Games — room Keep hai, upar tabs se Greedy / Fruit / Supercar / Football ek-ek karke khelo');};
 /* v213 Koni: ek hi room mein teeno games — sheet ke andar hi tabs,
    tap karte hi wahi room/seat/voice rehte hue doosri game aa jaye. */
 window.switchRoomGame=(g)=>{if(!g||g===game||view!=='games')return;
