@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=309; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=310; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -20,10 +20,10 @@ let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],e
   diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:'',agora:''},agoraAppId:'c3f800baf0394c39b2cfb403c6ff93c7',
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
- games:{greedy:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
+ games:{greedy:true,fruit:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},fruit:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
  vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],devices:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
 try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:'',agora:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.devices=db.devices||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
-const GAME_KEYS=['greedy','supercar','football'];
+const GAME_KEYS=['greedy','fruit','supercar','football'];
 const clampNum=(v,lo,hi,def)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):def;};
 const cleanTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v):'00:00';
 function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{};g.controls=g.controls||{};
@@ -1001,7 +1001,8 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
 // ---- games (server decides result; bets locked before result) ----
 const GAMES={greedy:{name:'Greedy Lion',options:[['strawberry','🍓 Strawberry',5],['chicken','🍗 Chicken',45],['octopus','🐙 Octopus',25],['fish','🐟 Fish',15],['meat','🥩 Meat',10],['grapes','🍇 Grapes',5],['lettuce','🥬 Lettuce',5],['corn','🌽 Corn',5]]},
  supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
- football:{name:'Bounty Football',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'⚽ x'+m,m])}};
+ football:{name:'Bounty Football',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'⚽ x'+m,m])},
+ fruit:{name:'Greedy Fruit',options:[['watermelon','🍉 Watermelon',2],['luck77','77',8],['plum','🍑 Plum',2]]}};
 /* v97 Greedy ring — clockwise from top-left, same layout as client TILES.
    Row1: apple lemonx2 BAR lemon apple | right: applex2 Lucky banana |
    bottom R->L: apple watermelonx2 watermelon banana apple |
@@ -1024,7 +1025,13 @@ const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+
 const gameBalance=(userId,fallback)=>{const u=userById(userId);
  return u?(u.role==='owner'?'∞':u.coins):(fallback!=null?fallback:null);};
 const withBalance=x=>({...x,balance:gameBalance(x.userId,x.balance)});
-function pickWeighted(g){const opts=GAMES[g].options,weights=opts.map(o=>1/o[2]),total=weights.reduce((a,b)=>a+b,0);
+function pickWeighted(g){const opts=GAMES[g].options;let weights=opts.map(o=>1/o[2]);
+ if(g==='greedy'||g==='fruit'){const target=gameControl(g).winPercent/100;
+  const rtp=k=>{const w=opts.map(o=>Math.pow(o[2],-k)),t=w.reduce((a,b)=>a+b,0),q=opts.map(o=>1/o[2]),qt=q.reduce((a,b)=>a+b,0);
+   return opts.reduce((a,o,i)=>a+(q[i]/qt)*(w[i]/t)*o[2],0);};
+  let lo=-2,hi=8;for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(rtp(mid)>target)lo=mid;else hi=mid;}
+  weights=opts.map(o=>Math.pow(o[2],-(lo+hi)/2));}
+ const total=weights.reduce((a,b)=>a+b,0);
  let x=(crypto.randomInt(1000000000)/1000000000)*total;
  for(let i=0;i<opts.length;i++){x-=weights[i];if(x<0)return opts[i];}return opts[opts.length-1];}
 function newRound(g){const control=gameControl(g),win=pickWeighted(g);
@@ -1045,7 +1052,7 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
     is liye Greedy par scaling khatam (Supercar/Football waisay hi). */
  const fruitTileIdx=g==='greedy'?(r.secretFruitTile!=null?r.secretFruitTile:r.secretTile):null;
  const tile=g==='greedy'?GREEDY_TILES[fruitTileIdx]:null;
- const eff=g==='greedy'?win[2]
+ const eff=(g==='greedy'||g==='fruit')?win[2]
   :effectiveMult(g,win[2],r.control.winPercent);
  /* v190 Koni: TEENO games mein same tabdeeli — result stage itna
     lamba ke SLOW smooth ghoomna (Greedy Lucky par chhota 2 baar /
@@ -1121,7 +1128,7 @@ function roundView(g,viewer){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r
  const ctl=r.control||gameControl(g);
  return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
- options:GAMES[g].options.map(o=>{const m=g==='greedy'?o[2]:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
+ options:GAMES[g].options.map(o=>{const m=(g==='greedy'||g==='fruit')?o[2]:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
  startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
  bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,balance:gameBalance(b.userId,b.balance),at:b.at||null})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10).map(h=>({...h,payouts:(h.payouts||[]).map(withBalance),winners:(h.winners||[]).map(withBalance),allWinners:(h.allWinners||h.winners||[]).map(withBalance)})),
@@ -1372,7 +1379,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       hota. ETag se 304 (body hi nahi jata), 30s browser cache.
       Key = data version (save par badhta hai) + Agora cert hai ya nahi. */
    const _st=db.settings;
-   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.micThemePrices,loginKeysPublic(),loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitReady()])).digest('hex');
+   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.fruit,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.micThemePrices,loginKeysPublic(),loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitReady()])).digest('hex');
    if(!global._catRaw||global._catK!==_ck){
    const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
@@ -1385,7 +1392,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),micThemePrices:micThemePrices(),games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:loginKeysPublic(),loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitVoice:livekitReady(),livekitPrimary:livekitReady()},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),micThemePrices:micThemePrices(),games:{greedy:db.settings.games.greedy,fruit:db.settings.games.fruit,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:loginKeysPublic(),loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitVoice:livekitReady(),livekitPrimary:livekitReady()},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
    global._catRaw=Buffer.from(JSON.stringify(_catBody));
    global._catGz=zlib.gzipSync(global._catRaw,{level:6});
    global._catBr=null; /* v170 BLACK SCREEN FIX: brotli band — kuch Android WebView/proxy br decode par atke, gzip har jagah safe */
@@ -2103,7 +2110,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(!freeAll(u))u.coins-=item.price;u.inventory.push(item.id);}
    u.equipped=u.equipped||{};u.equipped[item.cat]=item.id;if(item.cat==='Frame')delete u.equipped.frameOff;save();return send(res,200,{user:pub(u),item});}
   // games
-  const gm=/^\/api\/games\/(greedy|supercar|football)(\/bet|\/scoreboard)?$/.exec(p);
+  const gm=/^\/api\/games\/(greedy|fruit|supercar|football)(\/bet|\/scoreboard)?$/.exec(p);
   if(gm){const g=gm[1];
    if(gm[2]==='/scoreboard')return send(res,200,{game:g,name:GAMES[g].name,scoreboard:scoreboardFor(g)});
    if(!gm[2])return send(res,200,roundView(g,u));
