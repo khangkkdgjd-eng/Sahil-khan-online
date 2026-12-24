@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=295;
+const BUILD_VERSION=296;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4113,8 +4113,7 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
    <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
  <div class="rc-step"><span class="rc-step-n">3</span><b>Screenshot ya Transaction ID bhejein</b></div>
  <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">تیسرا قدم: پیسے بھیجنے کے بعد ادائیگی کا اسکرین شاٹ یہاں لگائیں۔ اسکرین شاٹ نہ ہو تو ٹرانزیکشن آئی ڈی لکھیں۔</p>
- <label class="rc-shot-btn">📸 Payment Screenshot Chunein<span class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">ادائیگی کا اسکرین شاٹ یہاں لگائیں</span><input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
- <div id="rc-shot-preview"></div>
+ <label class="rc-shot-btn" id="rc-shot-box"><span class="rc-shot-prompt">📸 Payment Screenshot Chunein<span class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">ادائیگی کا اسکرین شاٹ یہاں لگائیں</span></span><span id="rc-shot-preview" hidden></span><input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
  <input class="recharge-input" id="pay-txn" placeholder="OR Transaction ID (screenshot na ho to)">
  <input class="recharge-input" id="pay-sender" placeholder="Your sender number (optional)" value="${esc(localStorage.getItem('sk_sender_number')||'')}">
  <button class="recharge-btn" onclick="submitRecharge()">✅ Coin Purchasing</button>
@@ -4130,9 +4129,15 @@ let selPackId=null;window._selPackPrice=0;window.selPack=(id,el)=>{selPackId=id;
  const a=$('rc-amount');if(a&&p)a.textContent='Amount: Rs '+Number(p.price).toLocaleString()+' bhejein';};
 let _rcShot='';
 window.pickRechargeShot=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;
- try{_rcShot=await compressPhoto(f);const pv=$('rc-shot-preview');
-  if(pv)pv.innerHTML='<img loading="lazy" decoding="async" class="rc-shot-img" src="'+_rcShot+'" alt="Payment screenshot"><p class="recharge-note">✅ Screenshot lag gaya</p>';}
+ try{_rcShot=await compressPhoto(f);const pv=$('rc-shot-preview'),box=$('rc-shot-box');
+  if(pv){pv.hidden=false;pv.innerHTML='<img decoding="async" class="rc-shot-img" src="'+_rcShot+'" alt="Payment screenshot">'
+   +'<span class="rc-shot-badge">✅ Screenshot lag gaya — tap karke badlein</span>'
+   +'<button type="button" class="rc-shot-remove" aria-label="Screenshot hataein" onclick="removeRechargeShot(event)">✕</button>';}
+  if(box)box.classList.add('has-shot');}
  catch(_){toast('Screenshot nahi laga — dobara chunein');}};
+window.removeRechargeShot=ev=>{if(ev){ev.preventDefault();ev.stopPropagation();}
+ _rcShot='';const pv=$('rc-shot-preview'),box=$('rc-shot-box'),inp=$('pay-shot');
+ if(pv){pv.hidden=true;pv.innerHTML='';}if(box)box.classList.remove('has-shot');if(inp)inp.value='';};
 let _rechargeBusy=false;
 window.submitRecharge=async()=>{if(_rechargeBusy)return;if(!selPackId)return toast('Step 1: pehle coin pack chunein');
  if(!_rcShot&&!$('pay-txn').value.trim())return toast('Step 3: payment screenshot ya transaction ID dein');
@@ -4674,21 +4679,22 @@ function vipStrip(u,click){
  return `<div class="vip-strip">${cell('vip',u.vip>0,vipImg,u.vip?'VIP'+u.vip:'No VIP',u.vip?'Activated ✓':'Locked')}${cell('svip',u.svip>0,svipImg,u.svip?'SVIP'+u.svip:'No SVIP',u.svip?'Activated ✓':'Locked')}</div>`;}
 
 /* ===== CP page / card / actions ===== */
-function cpCardHtml(cpState,own){const cp=cpState&&cpState.cp;
+function cpDpBackdrop(cp,px){return cp&&cp.partner?`<span class="cp-dp-bg" aria-hidden="true">${cpHeartSvg(cp.level,px||170)}</span>`:'';}
+function cpCardHtml(cpState,own,subject){const cp=cpState&&cpState.cp;const subj=subject||me;
  const incoming=(cpState&&cpState.incoming)||[],outgoing=(cpState&&cpState.outgoing)||[];
  if(cp&&cp.partner){const p=cp.partner;
   return `<section class="card cp-card">
-   <div class="cp-card-head"><b>💞 My CP Partner</b><span class="cp-lv-pill">CP Lv${cp.level}${cp.level>=10?' MAX 👑':''}</span></div>
+   <div class="cp-card-head"><b>💞 ${own?'My CP Partner':'CP Partner'}</b><span class="cp-lv-pill">CP Lv${cp.level}${cp.level>=10?' MAX 👑':''}</span></div>
    <div class="cp-pair">
-    <button class="cp-person" onclick="openUserProfile('${me.id}')">${avatarHtml(me,'avatar cp-av')}<b>${esc(displayUser(me).name)}</b><small>ID ${esc(displayUser(me).displayId)}</small></button>
+    <button class="cp-person" onclick="openUserProfile('${subj.id}')">${avatarHtml(subj,'avatar cp-av')}<b>${esc(displayUser(subj).name)}</b><small>ID ${esc(displayUser(subj).displayId)} • ${(subj.online||subj.id===(me&&me.id))?'● Online':'● Offline'}</small></button>
     <div class="cp-mid">${cpHeartSvg(cp.level,74)}<b>CP Lv${cp.level}${cp.level>=10?' MAX':''}</b>
      <small>${cp.days} day${cp.days>1?'s':''} together</small></div>
     <button class="cp-person" onclick="openUserProfile('${p.id}')">${avatarHtml(p,'avatar cp-av')}<b>${esc(p.name)}</b><small>ID ${esc(p.displayId)} • ${p.online?'● Online':'● Offline'}</small></button>
    </div>
    <div class="cp-progress"><i style="width:${cp.progress}%"></i></div>
    <p class="hint center">💞 Intimacy ${Number(cp.points).toLocaleString()} pts${cp.level>=10?' — CP Lv10 MAX, sab se bada shining dil 👑':` • Lv${cp.level+1} ke liye ${(cp.nextLevelPoints-cp.points).toLocaleString()} pts aur (CP gift partner ko bhejein)`}</p>
-   <div class="row"><button class="gold" style="flex:1" onclick="sendCpGift('${p.id}','${esc(p.name).replace(/'/g,"\\'")}')">💞 Send CP Gift</button>
-   ${own?`<button class="cp-break-btn" onclick="breakCp()">Break CP</button>`:''}</div>
+   ${own?`<div class="row"><button class="gold" style="flex:1" onclick="sendCpGift('${p.id}','${esc(p.name).replace(/'/g,"\\'")}')">💞 Send CP Gift</button><button class="cp-break-btn" onclick="breakCp()">Break CP</button></div>`
+    :(me&&p.id===me.id)?`<div class="row"><button class="gold" style="flex:1" onclick="sendCpGift('${subj.id}','${esc(displayUser(subj).name).replace(/'/g,"\\'")}')">💞 Send CP Gift</button></div>`:''}
   </section>`;}
  return `<section class="card cp-card cp-empty">
   <div class="cp-card-head"><b>💞 CP Partner</b><span class="cp-lv-pill">Lv1 → Lv10 MAX</span></div>
@@ -4806,8 +4812,8 @@ async function renderProfile(){
   ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
-  <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
-   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.img?svgaFrameHtml(_fr,true):_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="${assetUrl(_fr.img)}?v=254" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
+  <div class="cp-dp-wrap">${cpDpBackdrop(cpD&&cpD.cp,190)}<button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
+   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.img?svgaFrameHtml(_fr,true):_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="${assetUrl(_fr.img)}?v=254" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button></div>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
@@ -5020,7 +5026,7 @@ window.openUserProfile=async(id)=>{
   sheet(`<div class="user-profile">
   ${_upfx&&_upfx.img?`<div class="profile-cover user-profile-cover" style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(/${_upfx.img}?v=254);background-size:cover;background-position:center;min-height:150px"></div>`:photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</div>`
    :'<div class="profile-cover profile-cover-empty user-profile-cover">🖼️ No profile photos yet</div>'}
-  <div class="user-profile-dp"><span class="dp-wrap">${avatarHtml(u,'avatar user-profile-av')}<button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
+  <div class="user-profile-dp"><span class="dp-wrap">${cpDpBackdrop(u.cp,150)}${avatarHtml(u,'avatar user-profile-av')}<button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
   <h2 class="royal-name">${esc(u.name)}</h2>
   <p class="royal-tag">${u.bio?esc(u.bio):'🎤 Sahil Khan Voice Club member'}</p>
   <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
@@ -5032,10 +5038,7 @@ window.openUserProfile=async(id)=>{
    <span>${u.online?'● Online':'● Offline'}</span></p>
   <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received</p>
   <p class="profile-social"><span><b>${u.followersCount||0}</b> Followers</span><span><b>${u.followingCount||0}</b> Following</span><span><b>${u.friendsCount||0}</b> Friends</span></p>
-  ${u.cp&&u.cp.partner?`<div class="cp-public">${cpHeartSvg(u.cp.level,52)}
-    <span><b>💞 CP Lv${u.cp.level}${u.cp.level>=10?' MAX':''}</b> with <b>${esc(u.cp.partner.name)}</b>
-    <small>ID ${esc(u.cp.partner.displayId)} • ${u.cp.days} days together • ${Number(u.cp.points).toLocaleString()} intimacy pts</small></span>
-    ${avatarHtml(u.cp.partner,'avatar mini-av')}</div>`:''}
+  ${u.cp&&u.cp.partner?cpCardHtml({cp:u.cp},false,u):''}
   ${vipStrip(u,false)}
   <div class="row user-profile-btns">
    <button class="gold profile-gift-btn" onclick="giftFromProfile('${u.id}','${esc(u.name).replace(/'/g,"\\'")}')">🎁 Send Gift</button>
@@ -5044,7 +5047,7 @@ window.openUserProfile=async(id)=>{
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'Follow'}</button>
   </div>
   ${(()=>{const r=d.cpRel||{};
-   if(r.isPartner)return `<div class="row"><button class="gold cp-make-btn" style="flex:1" onclick="sendCpGift('${u.id}','${esc(u.name).replace(/'/g,"\'")}')">💞 My CP Partner — Send CP Gift</button></div>`;
+   if(r.isPartner)return ''; /* v296: Send CP Gift upar full CP card mein hai */
    if(r.incoming)return `<div class="cp-req-row"><span>💞 <b>${esc(u.name)}</b> ne CP proposal bheja hai</span>
      <button class="gold small" onclick="respondCp('${r.incoming.id}',true)">Accept 💞</button>
      <button class="small" onclick="respondCp('${r.incoming.id}',false)">Reject</button></div>`;
