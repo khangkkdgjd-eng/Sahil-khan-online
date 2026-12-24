@@ -7316,3 +7316,32 @@ img,svg,video{max-width:100%}
 .room-stage .pro-host-av{width:50px!important;height:46px!important}
 .room-stage .pro-host-av img{width:100%;height:100%;object-fit:cover}
 @media(max-width:380px){.room-stage .pro-host-dp{width:48px!important;height:52px!important;flex-basis:48px}.room-stage .pro-host-av{width:44px!important;height:40px!important}}
+/* v309 Greedy Lion ferris wheel — video look, own CSS/assets */
+.greedy-lion{background:linear-gradient(180deg,#19c2d8 0 58%,#d9232e 58% 100%);border-radius:16px;padding:6px;color:#fff;overflow:hidden}
+.gl-top{display:flex;align-items:center;gap:6px;font-weight:900;font-size:12px}.gl-round{flex:1;text-shadow:0 1px 2px #0008}.gl-ac{background:#0006;padding:2px 8px;border-radius:99px}.gl-icon{width:28px;height:28px;border-radius:50%;border:0;background:#0e7490;color:#fff;font-weight:1000}
+.gl-wheel{position:relative;height:min(92vw,360px);margin:2px auto;background:radial-gradient(circle at 50% 48%,#a5f3fc55,transparent 55%)}
+.gl-wheel:before{content:"";position:absolute;inset:9% 12%;border:10px solid #b45309;border-radius:50%;box-shadow:inset 0 0 0 4px #f59e0b,0 4px 14px #0005}
+.gl-wheel:after{content:"";position:absolute;left:50%;top:48%;width:78%;height:10px;background:#92400e;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 0 transparent}
+.gl-cabin{position:absolute;transform:translate(-50%,-50%);width:23%;max-width:86px;border:0;background:none;cursor:pointer;z-index:2;padding:0;color:#fff}
+.gl-food{display:block;font-size:clamp(30px,9vw,44px);line-height:1;filter:drop-shadow(0 3px 3px #0007);position:relative;z-index:2}
+.gl-house{display:flex;justify-content:center;gap:5px;background:linear-gradient(#fde68a,#d97706);border:2px solid #92400e;border-radius:6px 6px 10px 10px;padding:5px 2px 3px;margin-top:-4px;box-shadow:0 3px 6px #0006}
+.gl-house i{width:12px;height:14px;background:#7c2d12;border-radius:6px 6px 2px 2px}
+.gl-mult{position:absolute;right:-4px;top:22px;color:#fde047;font-size:17px;font-style:italic;text-shadow:2px 2px 0 #b45309,-1px -1px 0 #7c2d12}
+.gl-hot{position:absolute;left:0;top:0;background:#dc2626;border-radius:4px;padding:1px 5px;font-weight:1000;z-index:3}
+.gl-amt{display:block;font-size:11px;font-weight:1000;color:#fff;text-shadow:0 1px 2px #000}.gl-amt.has{color:#fde047}
+.gl-cabin.lit .gl-house{background:linear-gradient(#fff7cc,#facc15);box-shadow:0 0 22px 8px #fde047}
+.gl-cabin.selected .gl-house{outline:3px solid #fff}
+.gl-centre{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;border:7px solid #d97706;background:#fef3c7;overflow:hidden;z-index:3;box-shadow:0 5px 16px #0007}
+.gl-centre img{width:100%;height:100%;object-fit:cover}
+.gl-clock{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#fff;color:#92400e;border:3px solid #d97706;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-weight:1000;font-size:17px}
+.gl-sides{display:flex;justify-content:space-between;font-weight:1000;text-shadow:0 1px 2px #000;padding:0 8px}
+.gl-score{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff3d6;border-radius:10px;padding:5px;margin-top:4px}
+.gl-myhist{border:0;background:#fff;border-radius:8px;padding:8px;font-weight:1000;color:#7c2d12}
+.gl-result-row{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:900}.gl-result-row .history-strip{flex:1;background:#0003;border-radius:99px;padding:3px}
+.gl-hist{font-size:20px}.gl-centre-item,.gl-result-item{font-size:44px}
+.greedy-lion .chiprow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:7px}
+.greedy-lion .chip{height:48px;border-radius:14px 14px 6px 6px;border:2px solid #fbbf24;background:linear-gradient(#f472b6,#be123c);color:#fff;font-weight:1000;font-size:16px}
+.greedy-lion .chip.on{background:linear-gradient(#fde047,#d97706);color:#451a03;box-shadow:0 0 14px #fde047}
+.greedy-lion .betbtn{display:none}
+.gl-bottom{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;font-weight:900}.gl-win{flex:1}
+.gl-auto{border:0;border-radius:99px;padding:10px 16px;background:linear-gradient(#a3e635,#16a34a);color:#fff;font-weight:1000;box-shadow:0 3px 0 #14532d}.gl-auto.on{background:linear-gradient(#fde047,#d97706);color:#451a03}
