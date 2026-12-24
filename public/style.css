@@ -7531,3 +7531,10 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .greedy-compact .greedy-bottombar .history-strip{min-height:28px!important;overflow:hidden}
 .greedy-compact .history-strip img,.greedy-compact .history-strip .hist-item{width:24px!important;height:24px!important}
 .greedy-sheet .greedy-frame{padding-bottom:2px!important}
+
+/* v318 Koni: Football/Supercar bottom chips oval/cut fix, proper button fit */
+.wheel-frame .chip,.games-wrap .chip{aspect-ratio:auto!important;justify-self:stretch!important;width:100%!important;max-width:none!important;min-width:0;height:42px;padding:0 2px;border-radius:12px;font-size:14px;line-height:1;text-align:center}
+.wheel-frame .chiprow,.games-wrap .chiprow{align-items:stretch;margin-top:6px}
+.wheel-frame .betbtn,.games-wrap .betbtn{height:42px;min-width:0;padding:0 6px;border-radius:12px;font-size:15px;white-space:nowrap}
+.wheel-frame .chip.on,.games-wrap .chip.on{transform:translateY(-2px) scale(1.03)}
+@media(max-height:760px){.wheel-frame .chip,.games-wrap .chip,.wheel-frame .betbtn,.games-wrap .betbtn{height:38px}}
