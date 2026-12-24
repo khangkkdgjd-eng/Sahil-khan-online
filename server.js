@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=299; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=300; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -95,6 +95,7 @@ function agoraRtcToken(channel,uid,expireSec){
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
 const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':'',agora:ls.agora?'saved':''}};};
 /* v162 direct login: sirf configured yes/no public hai, secret kabhi nahi */
+const loginKeysPublic=()=>{const lk=db.settings.loginKeys||{};return{facebook:process.env.FACEBOOK_APP_ID||lk.facebook||'',google:process.env.GOOGLE_CLIENT_ID||lk.google||'',x:process.env.X_CLIENT_ID||lk.x||''};};
 const loginConfigured=()=>{const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};return{google:!!((process.env.GOOGLE_CLIENT_ID||lk.google)&&(process.env.GOOGLE_CLIENT_SECRET||ls.google||lk.googleSecret)),x:!!((process.env.X_CLIENT_ID||lk.x)&&(process.env.X_CLIENT_SECRET||ls.x)),facebook:!!((process.env.FACEBOOK_APP_ID||lk.facebook)&&(process.env.FACEBOOK_APP_SECRET||ls.facebook))};};
 /* v129 data/perf (Koni: data ek hi server par, Android/iPhone sab smooth):
    - save() debounce 700ms + max-wait 3s (lagatar activity mein save kabhi
@@ -1351,7 +1352,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
       hota. ETag se 304 (body hi nahi jata), 30s browser cache.
       Key = data version (save par badhta hai) + Agora cert hai ya nahi. */
    const _st=db.settings;
-   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.micThemePrices,_st.loginKeys,loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitReady()])).digest('hex');
+   const _ck=crypto.createHash('sha1').update(JSON.stringify([_st.announcement,_st.banner,_st.coinPacks,_st.payments,_st.diamond,_st.targets,_st.maintenance,_st.featuredRoom,_st.games&&[_st.games.greedy,_st.games.supercar,_st.games.football,_st.games.minBet,_st.games.maxBet],_st.giftPrices,_st.mallPrices,_st.seatStylePrices,_st.micThemePrices,loginKeysPublic(),loginConfigured(),_st.agoraAppId,db.celebrity||[],/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitReady()])).digest('hex');
    if(!global._catRaw||global._catK!==_ck){
    const gp=db.settings.giftPrices||{},mp=db.settings.mallPrices||{};
    const celeb=(db.celebrity||[]).map(c=>({id:'celeb-'+c.id,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'}));
@@ -1364,7 +1365,7 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
    vipPrivileges:['Entrance effect','Colorful username','Aristocrat avatar frame','Exclusive message frame','Daily golds bonus','VIP name card','Ranking priority','Customized inbox theme','VIP identity','Mic ring glow'],
    svipPrivileges:['Emperor crest','Grand entrance','SVIP avatar frame','Colorful name','Exclusive gifts','Daily bonus','Ranking priority','Mic ring','Name card','Inbox theme'],
     settings:{announcement:db.settings.announcement,banner:db.settings.banner,coinPacks:db.settings.coinPacks,
-    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),micThemePrices:micThemePrices(),games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:db.settings.loginKeys||{facebook:'',google:'',x:''},loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitVoice:livekitReady(),livekitPrimary:livekitReady()},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
+    payments:db.settings.payments,diamond:db.settings.diamond,targets:db.settings.targets,maintenance:db.settings.maintenance,featuredRoom:db.settings.featuredRoom,seatStylePrices:seatStylePrices(),micThemePrices:micThemePrices(),games:{greedy:db.settings.games.greedy,supercar:db.settings.games.supercar,football:db.settings.games.football,minBet:db.settings.games.minBet,maxBet:db.settings.games.maxBet},loginKeys:loginKeysPublic(),loginConfigured:loginConfigured(),agoraAppId:agoraAppId(),agoraVoice:/^[0-9a-fA-F]{32}$/.test(agoraCertificate()),livekitVoice:livekitReady(),livekitPrimary:livekitReady()},vipT:VIP_T,svipT:SVIP_T,svipNames:SVIP_NAMES,vipPrices:VIP_PRICE,vipRenew:VIP_RENEW,vipDaily:VIP_DAILY};
    global._catRaw=Buffer.from(JSON.stringify(_catBody));
    global._catGz=zlib.gzipSync(global._catRaw,{level:6});
    global._catBr=null; /* v170 BLACK SCREEN FIX: brotli band — kuch Android WebView/proxy br decode par atke, gzip har jagah safe */
