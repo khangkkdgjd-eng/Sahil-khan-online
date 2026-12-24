@@ -7489,3 +7489,17 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .gl-hot{z-index:6}
 .greedy-sheet #g-anticheat{display:none!important}
 .greedy-sheet.greedy-compact{overflow-y:hidden}
+
+/* v315 Koni: Greedy SMOOTH — transform/opacity only, halki shadow, jank khatam */
+.greedy-sheet.greedy-compact{contain:layout paint}
+.gl-wheel,.fw-wrap{contain:layout paint}
+.gl-cabin{transition:transform .12s ease-out;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 0 rgba(124,45,18,.5)}
+.gl-cabin:active{box-shadow:0 1px 0 rgba(124,45,18,.5)}
+.gl-cabin.lit{transform:translate(-50%,-50%) scale(1.07)}
+.gl-cabin.lit .gl-house{box-shadow:0 0 10px 3px #fde047}
+.gl-cabin.selected{box-shadow:0 3px 0 rgba(124,45,18,.5),0 0 0 3px #facc15}
+.fw-wheel{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 4px #78350f,0 6px 14px rgba(0,0,0,.45)}
+#g-wheel,#g-wheel-labels{will-change:transform;backface-visibility:hidden}
+.chip,.gl-auto,.fw-bet{transition:transform .1s ease-out,opacity .1s ease-out;will-change:transform}
+.greedy-centre-result{will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.gl-cabin,.chip,.gl-auto{transition:none}}

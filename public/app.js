@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=314;
+const BUILD_VERSION=315;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4190,7 +4190,7 @@ window.wheelTap=ev=>{if(game!=='supercar')return;
  stageBet('x'+WHEEL_MULT[idx]);};
 const fmtAmt=v=>{v=+v||0;if(v<100000)return v.toLocaleString();const u=[[1e9,'B'],[1e6,'M'],[1e3,'K']];for(const[d,t]of u)if(v>=d)return (v/d).toFixed(v/d>=100?0:1).replace(/\.0$/,'')+t;return ''+v};
 function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);
-  e.textContent=fmtAmt(v);e.title=v.toLocaleString();e.classList.toggle('has',v>0);});
+  const _fv=fmtAmt(v);if(e.textContent!==_fv){e.textContent=_fv;e.title=v.toLocaleString();}e.classList.toggle('has',v>0);});
  document.querySelectorAll('.tile[data-key],.gv-pad[data-key],.wheel-label[data-key],.wheel-opt').forEach(e=>e.classList.toggle('selected',e.dataset.key===gState.selected));
  const b=$('g-betting');if(b){const bv=gState.confirmed+stagedTotal();b.textContent=fmtAmt(bv);b.title=bv.toLocaleString();}}
 const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
@@ -4515,7 +4515,7 @@ async function renderGames(){const g=game||'greedy';game=g;
    gState.confirmed=Object.values(gState.myBets).reduce((a,b)=>a+b,0);}
   const _bal=coins();if($('g-balance')&&$('g-balance').textContent!==_bal)$('g-balance').textContent=_bal;
   const opts=d.options;
-  if(g==='football'&&$('g-opts'))$('g-opts').innerHTML=opts.map(o=>
+  if(g==='football'&&$('g-opts')&&!$('g-opts').children.length)$('g-opts').innerHTML=opts.map(o=>
    `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
   paintStaged();
   if(g==='fruit'){const tot={};(d.bets||[]).forEach(b=>tot[b.choice]=(tot[b.choice]||0)+b.amount);
@@ -4558,7 +4558,7 @@ async function renderGames(){const g=game||'greedy';game=g;
     :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
    const gr=$('gr-remaining');if(gr&&gr.textContent!==remain+'s')gr.textContent=remain+'s';
    const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
-  if(ticks%4===0)load();},500);} /* v168 lag: game tick 200ms->500ms, server poll wahi 2s */
+  if(ticks%2===0)load();},1000);} /* v168 lag: game tick 200ms->500ms, server poll wahi 2s */
 window.renderGames=renderGames;
 window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
  try{const d=await post('/api/minigame',{game:name,amount:+amt});me=d.user;
