@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=289;
+const BUILD_VERSION=290;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -2342,7 +2342,7 @@ function rankedMembersHtml(r){
 /* v259 Koni photo: room upar right online members — do DP crown ke saath
    (pehla gold, dusra silver) + person icon count, jaise photo mein 2 log. */
 function onlineTopHtml(r){
- const list=rankedRoomMembers(r).filter(m=>m.online!==false).slice(0,5); /* v286 Koni: online bande upar strip mein saaf, level order */
+ const list=rankedRoomMembers(r).filter(m=>m.online!==false).slice(0,r.type==='youtube'?2:5); /* v290 Koni: YouTube chhod kar har room mein online bande upar strip, level order; YouTube purana 2 DP */
  const n=roomOnline(r).online;
  return `<button class="top-online" onclick="openRoomMembers()" title="${n} online — tap to see room members" aria-label="${n} online members">
   ${list.map((m,i)=>`<span class="top-online-av ${i===0?'crown-gold':i===1?'crown-silver':'online-plain'}" title="${esc(m.name||'')} Lv${m.level||0}">${i<2?'<i class="top-crown" aria-hidden="true">♛</i>':''}${avatarHtml(displayUser(m),'avatar top-online-img')}<i class="presence-dot online"></i></span>`).join('')}

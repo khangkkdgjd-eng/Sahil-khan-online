@@ -7200,3 +7200,46 @@ img,svg,video{max-width:100%}
 @keyframes fxGbLidOpen{0%,38%{transform:translateY(0) rotate(0);opacity:1}68%,100%{transform:translateY(-34px) rotate(-24deg);opacity:0}}
 @keyframes fxGbBow{0%,38%{opacity:1}68%,100%{transform:translate(-50%,-30px) rotate(18deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fx-giftbox-intro{animation-duration:.4s}.fx-giftbox,.fx-giftbox .gb-lid,.fx-giftbox .gb-bow,.fx-gb-glow{animation-duration:.4s}}
+
+/* ===== v290 Koni: room top setup har room mein, YouTube chhod kar =====
+   Normal/Family/Sweet/Couple/Chat/Meeting: v286 wali tarteeb —
+   patla host card, three-dot upar right side, trophy cup uske neeche,
+   online bande upar strip level order, gifting show same.
+   YouTube room bilkul waisa hi jaisa v286 se pehle tha. */
+.room-stage:not(.yt-room) .pro-room-top{position:relative;display:flex;align-items:flex-start;gap:6px;padding:8px 0 2px;min-height:62px}
+.room-stage:not(.yt-room) .pro-host-card{flex:0 1 auto;width:min(66vw,292px);max-width:calc(100% - 78px);min-height:56px!important;height:56px;padding:4px 8px 4px 6px!important;border-radius:14px}
+.room-stage:not(.yt-room) .pro-host-dp{width:42px!important;height:46px!important}
+.room-stage:not(.yt-room) .pro-host-av{width:38px!important;height:34px!important}
+.room-stage:not(.yt-room) .pro-host-name{font-size:15px!important}
+.room-stage:not(.yt-room) .pro-host-id{font-size:11px!important}
+.room-stage:not(.yt-room) .pro-dots{position:absolute;right:2px;top:6px;z-index:6;width:54px;height:30px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(0,0,0,.58)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff;font-size:19px;letter-spacing:2px;line-height:1}
+.room-stage:not(.yt-room) .pro-trophy{position:absolute;right:0;top:40px;z-index:5;width:60px;max-width:60px;flex-direction:column;gap:1px;padding:5px 3px!important;border-radius:14px;font-size:13px}
+.room-stage:not(.yt-room) .pro-room-sub{display:flex;align-items:center;gap:6px;padding:3px 66px 2px 2px;min-height:44px}
+.room-stage:not(.yt-room) .top-online{margin-left:auto;padding:9px 2px 2px;gap:4px}
+.room-stage:not(.yt-room) .top-online-av,.room-stage:not(.yt-room) .top-online-img{width:32px;height:32px}
+.room-stage:not(.yt-room) .top-online-count{padding:5px 8px;font-size:13px}
+/* YouTube: pre-v286 look wapas, koi badlaav nahi */
+.yt-room .pro-room-top{min-height:78px;padding-top:8px}
+.yt-room .pro-host-card{flex:1;width:auto;max-width:100%;min-height:62px!important;height:auto;padding:4px 8px 5px 6px!important}
+.yt-room .pro-host-dp{width:52px!important;height:56px!important}
+.yt-room .pro-host-av{width:48px!important;height:42px!important}
+.yt-room .pro-host-name{font-size:17px!important;max-width:none}
+.yt-room .pro-host-id{font-size:12.5px!important}
+.yt-room .pro-lv{font-size:11px;padding:1px 8px;bottom:-4px}
+.yt-room .sig-slot{transform:none}
+.yt-room .pro-clapper{width:44px;height:44px}
+.yt-room .pro-dots{position:absolute;right:12px;top:33px;z-index:auto;width:auto;height:auto;padding:0 2px!important;display:block;border-radius:0;background:none!important;border:none!important;font-size:24px;letter-spacing:2px;line-height:1}
+.yt-room .pro-trophy{top:46px}
+.yt-room .pro-room-sub{min-height:48px;padding:2px 66px 0 4px}
+.yt-room .top-online{padding:10px 2px 2px;gap:6px}
+.yt-room .top-online-av,.yt-room .top-online-img{width:36px;height:36px}
+.yt-room .top-online-count{padding:6px 10px;font-size:15px}
+@media(max-width:380px){
+ .room-stage:not(.yt-room) .pro-host-card{max-width:calc(100% - 72px);width:min(64vw,250px)}
+ .room-stage:not(.yt-room) .top-online-av,.room-stage:not(.yt-room) .top-online-img{width:28px;height:28px}
+ .room-stage:not(.yt-room) .pro-dots{width:50px}
+ .room-stage:not(.yt-room) .pro-trophy{width:56px;max-width:56px}
+ .yt-room .top-online-av,.yt-room .top-online-img{width:31px;height:31px}
+ .yt-room .pro-clapper{width:36px;height:36px}
+ .yt-room .pro-host-name{font-size:15px!important}
+}
