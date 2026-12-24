@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=327;
+const BUILD_VERSION=328;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4878,8 +4878,8 @@ async function renderProfile(){
    <span>🎁 ${(me.giftReceived||0).toLocaleString('en-IN')} received</span>
    <span>💎 ${(me.diamonds||0).toLocaleString('en-IN')} diamonds</span>
    ${isOwner?'<span class="pill-gold">👑 Owner</span>':''}
-   ${me.vip?`<span class="pill-gold">VIP${me.vip} FULL</span>`:''}
-   ${me.svip?`<span class="pill-ice">💎 SUPER SVIP${me.svip} FULL</span>`:''}
+   ${me.vip?`<span class="pill-gold pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip} FULL</span>`:''}
+   ${me.svip?`<span class="pill-ice pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SUPER SVIP${me.svip} FULL</span>`:''}
    <span class="gold-id">ID ${esc(meD.displayId)}</span></p>
   ${vipStrip(me,true)}
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
@@ -4887,8 +4887,8 @@ async function renderProfile(){
  <section class="card pf320">
   <div class="pf320-head"><img class="pf320-dp" src="${dp}" alt="">
    <div class="pf320-id"><b>${esc(meD.name)}</b>
-    <span class="pf320-badges">${isOwner?'<i class="pf320-badge gold">👑 Owner</i>':''}${me.vip?`<i class="pf320-badge vip">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip">💎 SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
-    <button class="pf320-copy" onclick="copyMyId('${esc(meD.displayId)}')">ID:${esc(meD.displayId)} ⧉ Copy</button></div>
+    <span class="pf320-badges">${isOwner?'<i class="pf320-badge gold">👑 Owner</i>':''}${me.vip?`<i class="pf320-badge vip"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
+    <button class="pf320-copy pf328-copy" onclick="copyMyId('${esc(meD.displayId)}')"><span>ID:${esc(meD.displayId)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
    <button class="pf320-like" title="Profile likes">❤️ ${(me.likesCount||0).toLocaleString()}</button></div>
   <div class="pf320-counts">
    <span><b>${me.followingCount||0}</b><small>Following</small></span>
@@ -5110,8 +5110,8 @@ window.openUserProfile=async(id)=>{
    <span>Level ${u.level||0} • ${(u.xp||0).toLocaleString()} XP</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
    ${u.role==='owner'?'<span class="pill-gold">👑 Owner</span>':''}
    ${room&&roomRoleOfId(u.id)==='super'?'<span class="pill-gold">⭐ Super Admin</span>':room&&roomRoleOfId(u.id)==='admin'?'<span class="pill-gold">🛡️ Admin</span>':''}
-   ${u.vip?`<span class="pill-gold">VIP${u.vip}</span>`:''}
-   ${u.svip?`<span class="pill-ice">💎 SVIP${u.svip}</span>`:''}
+   ${u.vip?`<span class="pill-gold pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${u.vip}</span>`:''}
+   ${u.svip?`<span class="pill-ice pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${u.svip}</span>`:''}
    <span>${u.online?'● Online':'● Offline'}</span></p>
   <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received</p>
   <div class="pf320-counts">

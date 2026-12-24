@@ -7643,3 +7643,13 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .vip-buybar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vip-buybar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .vip-send,.vip-buy{width:100%;min-width:0;padding:12px 8px;white-space:nowrap}
+
+/* v328 profile top VIP7/SVIP8 badge logos shining + premium ID copy */
+.pf320-badge.vip,.pf320-badge.svip,.pf328-pill{display:inline-flex;align-items:center;gap:6px}
+.pf328-badge-logo{width:26px;height:26px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(255,210,80,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.45));animation:pf328Logo 1.8s ease-in-out infinite}
+.pf320-badge.svip .pf328-badge-logo,.pill-ice .pf328-badge-logo{filter:drop-shadow(0 0 7px rgba(125,211,252,1)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+@keyframes pf328Logo{0%,100%{transform:translateY(0) scale(1);filter:brightness(1) drop-shadow(0 0 5px rgba(255,210,80,.8))}50%{transform:translateY(-1.5px) scale(1.14);filter:brightness(1.35) drop-shadow(0 0 11px rgba(255,225,120,1))}}
+.pf328-copy{display:inline-flex;align-items:center;gap:8px;margin-top:7px;padding:7px 14px;border-radius:999px;border:1.5px solid rgba(255,226,122,.9);background:linear-gradient(110deg,#3b0764,#6d28d9 45%,#b45309 130%);color:#fff7cc;font-size:14px;font-weight:900;letter-spacing:.3px;box-shadow:0 0 12px rgba(167,139,250,.55),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer}
+.pf328-copy svg{width:17px;height:17px;flex:0 0 auto;color:#ffe27a}
+.pf328-copy:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.pf328-badge-logo{animation:none}}
