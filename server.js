@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=300; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=301; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -95,8 +95,9 @@ function agoraRtcToken(channel,uid,expireSec){
 /* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
 const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':'',agora:ls.agora?'saved':''}};};
 /* v162 direct login: sirf configured yes/no public hai, secret kabhi nahi */
-const loginKeysPublic=()=>{const lk=db.settings.loginKeys||{};return{facebook:process.env.FACEBOOK_APP_ID||lk.facebook||'',google:process.env.GOOGLE_CLIENT_ID||lk.google||'',x:process.env.X_CLIENT_ID||lk.x||''};};
-const loginConfigured=()=>{const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};return{google:!!((process.env.GOOGLE_CLIENT_ID||lk.google)&&(process.env.GOOGLE_CLIENT_SECRET||ls.google||lk.googleSecret)),x:!!((process.env.X_CLIENT_ID||lk.x)&&(process.env.X_CLIENT_SECRET||ls.x)),facebook:!!((process.env.FACEBOOK_APP_ID||lk.facebook)&&(process.env.FACEBOOK_APP_SECRET||ls.facebook))};};
+const _trim=v=>String(v||'').trim();
+const loginKeysPublic=()=>{const lk=db.settings.loginKeys||{};return{facebook:_trim(process.env.FACEBOOK_APP_ID)||_trim(lk.facebook),google:_trim(process.env.GOOGLE_CLIENT_ID)||_trim(lk.google),x:_trim(process.env.X_CLIENT_ID)||_trim(lk.x)};};
+const loginConfigured=()=>{const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};return{google:!!((_trim(process.env.GOOGLE_CLIENT_ID)||_trim(lk.google))&&(_trim(process.env.GOOGLE_CLIENT_SECRET)||_trim(ls.google)||_trim(lk.googleSecret))),x:!!((_trim(process.env.X_CLIENT_ID)||_trim(lk.x))&&(_trim(process.env.X_CLIENT_SECRET)||_trim(ls.x))),facebook:!!((_trim(process.env.FACEBOOK_APP_ID)||_trim(lk.facebook))&&(_trim(process.env.FACEBOOK_APP_SECRET)||_trim(ls.facebook)))};};
 /* v129 data/perf (Koni: data ek hi server par, Android/iPhone sab smooth):
    - save() debounce 700ms + max-wait 3s (lagatar activity mein save kabhi
      starve nahi hoga) aur ASYNC atomic write (tmp+fsync+rename) — poori
@@ -1295,33 +1296,66 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     res.writeHead(302,{Location:'/?auth=ok-x#auth_token='+encodeURIComponent(sessionToken(xu.id)), 'Set-Cookie':cookie(xu.id)});return res.end();
    }catch(e){console.error('x oauth',e.message);return fail('x-error');}}
 
-  if(p==='/auth/facebook/callback'&&req.method==='GET'){ /* v101 Facebook OAuth + device rule */
-   const fail=msg=>{res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)});res.end();};
+  if(p==='/auth/facebook/callback'&&req.method==='GET'){ /* v101 Facebook OAuth + device rule; v301 robust exchange + safe error codes */
+   const fail=(msg,fbCode)=>{const c=/^\d{1,10}$/.test(String(fbCode||''))?String(fbCode):'';
+    res.writeHead(302,{Location:'/?auth='+encodeURIComponent(msg)+(c?'&fbcode='+c:'')});res.end();};
+   /* FB error param (denied / app not active waghera): sirf error naam log,
+      secret/code/state kabhi log nahi */
+   const fbErr=String(url.searchParams.get('error')||'').replace(/[^a-z_]/gi,'').slice(0,40);
+   if(fbErr){console.error('facebook oauth denied',fbErr);return fail('facebook-denied');}
    const code=url.searchParams.get('code');if(!code)return fail('facebook-no-code');
    const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};
-   const clientId=process.env.FACEBOOK_APP_ID||lk.facebook;
-   const clientSecret=process.env.FACEBOOK_APP_SECRET||ls.facebook;
+   const clientId=_trim(process.env.FACEBOOK_APP_ID)||_trim(lk.facebook);
+   const clientSecret=_trim(process.env.FACEBOOK_APP_SECRET)||_trim(ls.facebook);
    if(!clientId||!clientSecret)return fail('facebook-not-configured');
-   const proto=req.headers['x-forwarded-proto']||'https';
-   const redirectUri=proto+'://'+req.headers.host+'/auth/facebook/callback';
+   /* redirect_uri bilkul wahi jo dialog mein gaya tha (location.origin +
+      /auth/facebook/callback). PUBLIC_URL/APP_URL set ho to wahi canonical;
+      warna forwarded proto ka pehla hissa, non-localhost par https pakka
+      (Render proxy kabhi 'https,https' bhejta hai — woh mismatch token
+      exchange fail kar deta tha). */
+   const pubBase=_trim(process.env.PUBLIC_URL||process.env.APP_URL).replace(/\/+$/,'');
+   const host=String(req.headers.host||'').trim();
+   const isLocal=/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+   const proto=isLocal?String(req.headers['x-forwarded-proto']||'http').split(',')[0].trim():'https';
+   const redirectUri=(pubBase||(proto+'://'+host))+'/auth/facebook/callback';
+   /* test-only graph override; production hamesha graph.facebook.com */
+   const graph=(process.env.NODE_ENV==='test'&&_trim(process.env.FACEBOOK_GRAPH_BASE))?_trim(process.env.FACEBOOK_GRAPH_BASE).replace(/\/+$/,''):'https://graph.facebook.com';
+   const fbLog=(stage,status,err)=>{const e=err&&typeof err==='object'?err:{};
+    console.error('facebook oauth',stage,'status',status||0,'code',e.code||'','subcode',e.error_subcode||'');};
    try{
-    const tr=await fetch('https://graph.facebook.com/v19.0/oauth/access_token?'+new URLSearchParams({client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,code}));
-    const tok=await tr.json().catch(()=>({}));if(!tr.ok||!tok.access_token)return fail('facebook-token-failed');
-    const ur=await fetch('https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token='+encodeURIComponent(tok.access_token));
-    const prof=await ur.json().catch(()=>({}));if(!ur.ok||!prof.id)return fail('facebook-profile-failed');
-    const email=String(prof.email||'').toLowerCase();
-    let fu=db.users.find(x=>x.facebookId===String(prof.id))||(email?db.users.find(x=>x.email===email):null);
+    /* token exchange POST body mein (secret URL/query/log mein nahi) */
+    const tr=await fetch(graph+'/v19.0/oauth/access_token',{method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,code}),
+     signal:AbortSignal.timeout(10000)});
+    const tok=await tr.json().catch(()=>({}));
+    if(!tr.ok||!tok.access_token){fbLog('token-failed',tr.status,tok.error);return fail('facebook-token-failed',tok.error&&tok.error.code);}
+    /* profile versioned /v19.0/me, Bearer header; email permission na mile
+       to email khaali rehta hai (login phir bhi hota hai, facebookId se) */
+    const fetchProfile=async fields=>{
+     const ur=await fetch(graph+'/v19.0/me?'+new URLSearchParams({fields}),
+      {headers:{Authorization:'Bearer '+tok.access_token},signal:AbortSignal.timeout(10000)});
+     const body=await ur.json().catch(()=>({}));return{ur,body};};
+    let{ur,body:prof}=await fetchProfile('id,name,email,picture.type(large)');
+    if((!ur.ok||!prof.id)&&prof.error&&prof.error.code===100){
+     /* field/permission masla: sirf id,name se dobara (email optional hai) */
+     fbLog('profile-retry',ur.status,prof.error);
+     ({ur,body:prof}=await fetchProfile('id,name'));}
+    if(!ur.ok||!prof.id){fbLog('profile-failed',ur.status,prof.error);return fail('facebook-profile-failed',prof.error&&prof.error.code);}
+    const email=_trim(prof.email).toLowerCase();
+    let fu=db.users.find(x=>x.facebookId===String(prof.id))||(email?db.users.find(x=>String(x.email||'').toLowerCase()===email):null);
     if(fu&&fu.blocked)return fail('blocked');
     const fDev=deviceFromState(url.searchParams.get('state'))||deviceFromReq(req,null);
     if(!fu){const chk=checkDeviceRegister(fDev,'facebook',email||String(prof.id),!!(OWNER_EMAIL&&email===OWNER_EMAIL));
      if(!chk.ok)return fail('device-limit');
      fu=chk.upgrade||makeUser({name:prof.name||'Facebook Member',email:email||undefined});
      if(chk.upgrade&&email&&!fu.email)fu.email=email;}
-    fu.facebookId=String(prof.id);fu.provider='facebook';fu.guest=false;
-    if(prof.picture&&prof.picture.data&&prof.picture.data.url)fu.picture=prof.picture.data.url;
+    fu.facebookId=String(prof.id);fu.provider='facebook';fu.guest=false;if(email&&!fu.email)fu.email=email;
+    const picUrl=(prof.picture&&prof.picture.data&&prof.picture.data.url)||(typeof prof.picture==='string'?prof.picture:'');
+    if(picUrl)fu.picture=picUrl;
     bindDeviceLogin(fDev,fu,'facebook');saveNow();
     res.writeHead(302,{Location:'/?auth=ok-facebook#auth_token='+encodeURIComponent(sessionToken(fu.id)), 'Set-Cookie':cookie(fu.id)});return res.end();
-   }catch(e){console.error('facebook oauth',e.message);return fail('facebook-error');}}
+   }catch(e){console.error('facebook oauth error',e&&e.name||'Error',(e&&e.code)||'');return fail('facebook-error');}}
   if(p==='/api/youtube/search'){const q=clean(url.searchParams.get('q'),120);
    if(!q)return send(res,400,{error:'Write a song name'});
    try{const r=await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q),
