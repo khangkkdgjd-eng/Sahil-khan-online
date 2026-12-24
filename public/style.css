@@ -7136,3 +7136,41 @@ img,svg,video{max-width:100%}
 .room-menu-item b{white-space:nowrap}
 .room-menu-item.exit{color:#ff4d4d}
 .room-menu-item.exit .room-menu-circle{color:#fff;background:radial-gradient(circle at 35% 28%,#ff8a8a,#e11d2e 60%,#991b1b);border-color:#fecaca;box-shadow:0 0 18px rgba(225,29,46,.85),0 8px 20px rgba(0,0,0,.5)}
+
+/* ===== v286 Koni screenshot: room top setup =====
+   Host card patla/chhota, three-dot upar right corner saaf pill,
+   trophy cup uske neeche, online members strip upar level order. */
+.pro-room-top{position:relative;display:flex;align-items:flex-start;gap:6px;padding:8px 0 2px;min-height:62px}
+.pro-host-card{flex:0 1 auto;width:min(66vw,292px);max-width:calc(100% - 78px);min-height:56px!important;height:56px;padding:4px 8px 4px 6px!important;border-radius:14px}
+.pro-host-dp{width:42px!important;height:46px!important}
+.pro-host-av{width:38px!important;height:34px!important}
+.pro-host-name{font-size:15px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.pro-host-id{font-size:11px!important;white-space:nowrap}
+.pro-lv{font-size:10px;padding:0 7px;bottom:-3px}
+.sig-slot{transform:scale(.85);transform-origin:right center}
+.pro-clapper{width:32px;height:32px}
+.pro-dots{position:absolute;right:2px;top:6px;z-index:6;width:54px;height:30px;padding:0!important;
+ display:flex;align-items:center;justify-content:center;border-radius:999px;
+ background:rgba(0,0,0,.58)!important;border:1px solid rgba(255,255,255,.35)!important;
+ color:#fff;font-size:19px;letter-spacing:2px;line-height:1;cursor:pointer}
+.pro-trophy{position:absolute;right:0;top:40px;z-index:5;width:60px;max-width:60px;
+ flex-direction:column;gap:1px;padding:5px 3px!important;border-radius:14px;font-size:13px}
+.pro-trophy .ic{width:18px;height:18px}
+.pro-room-sub{display:flex;align-items:center;gap:6px;padding:3px 66px 2px 2px;min-height:44px}
+.ranked-members{flex:1 1 auto;min-width:0}
+.top-online{margin-left:auto;padding:9px 2px 2px;gap:4px}
+.top-online-av,.top-online-img{width:32px;height:32px}
+.top-online-av.online-plain .top-online-img{border:2px solid rgba(255,255,255,.85)}
+.top-online-count{padding:5px 8px;font-size:13px}
+.yt-room .pro-room-top{min-height:62px;padding-top:6px}
+.yt-room .pro-host-card{min-height:56px!important;height:56px}
+.yt-room .pro-dots{top:6px}
+.yt-room .pro-trophy{top:40px}
+.yt-room .pro-room-sub{min-height:44px}
+@media(max-width:380px){
+ .pro-host-card{max-width:calc(100% - 72px);width:min(64vw,250px)}
+ .pro-host-name{font-size:14px!important;max-width:36vw}
+ .top-online-av,.top-online-img{width:28px;height:28px}
+ .pro-dots{width:50px}.pro-trophy{width:56px;max-width:56px}
+ .pro-room-sub{padding-right:62px}
+}
