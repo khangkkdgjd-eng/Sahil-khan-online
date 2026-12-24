@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=300;
+const BUILD_VERSION=301;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -2016,8 +2016,12 @@ window.setLang=v=>{lang=v;localStorage.setItem('sk_lang',v);document.dir=(v==='u
  'google-profile-failed':'Google account ki maloomat nahi mili — dobara try karo.','x-profile-failed':'X account ki maloomat nahi mili — dobara try karo.',
  'google-no-code':'Google se wapas code nahi aaya — dobara try karo.','x-no-code':'X se wapas code nahi aaya — dobara try karo.','x-no-state':'X login adhoora reh gaya — dobara try karo.',
  'google-error':'Google login mein masla aaya — internet check karke dobara try karo.','x-error':'X login mein masla aaya — internet check karke dobara try karo.',
+ 'facebook-denied':'Facebook login cancel / allow nahi hua — dobara try karke Continue dabao.','facebook-no-code':'Facebook se wapas code nahi aaya — dobara try karo.',
+ 'facebook-token-failed':'Facebook login complete nahi hua — Owner ko Facebook App Secret / redirect check karna hai.','facebook-profile-failed':'Facebook account ki maloomat nahi mili — dobara try karo.',
+ 'facebook-error':'Facebook login mein masla aaya — internet check karke dobara try karo.',
  'blocked':'Ye account blocked hai.','device-limit':'Only one account per device — is device par pehle se doosra account hai. Usi purane account se login karo, ya Owner se device unban karwao.'};
- setTimeout(()=>toast(msgs[a]||('Login nahi hua — dobara try karo.')),600);
+ const fbc=/^\d{1,10}$/.test(new URLSearchParams(location.search).get('fbcode')||'')?new URLSearchParams(location.search).get('fbcode'):'';
+ setTimeout(()=>toast((msgs[a]||('Login nahi hua — dobara try karo.'))+(fbc?' (Facebook code '+fbc+')':'')),600);
  history.replaceState(null,'',location.pathname);})();
 window.oauthLogin=provider=>{
  const names={facebook:'Facebook',google:'Google',x:'X'};
