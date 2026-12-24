@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=290; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=291; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -459,22 +459,23 @@ function followIndex(){let total=0;for(const x of db.users||[])total+=(x.followi
    counts.set(f,(counts.get(f)||0)+1);}}
  _followIdx={key,followers,following,counts};return _followIdx;}
 function followerCounts(){return followIndex().counts;}
-const SEAT_PACK=['royal-golden-crown','diamond-mic','golden-wings','lion-king','vip-elite','phoenix']; /* v282 Koni FINAL: 20 mein se sirf 6 achhe premium seat designs rakhe, baaki 14 khatm — app halka. Jisne hataya hua design lagaya tha wo seatStyleOf se Red lock par wapas */
+const SEAT_PACK=['diamond-mic','red-diamond','gold-diamond','purple-diamond','black-diamond']; /* v291 Koni FINAL diamond seat designs: Diamond Mic barqarar + Red/Gold/Purple/Black Diamond (white diamond upar), baaki 5 premium khatm */
+const SEAT_REMOVED_V291=['royal-golden-crown','golden-wings','lion-king','vip-elite','phoenix'];
 const SEAT_STYLES=['royal','golden','emerald','sapphire','rose',...SEAT_PACK];
 /* v203 Koni correction: YouTube wali Royal Red seat default FREE
    hai, uske ilawa 4 premium seats LOCKED — coins se unlock hongi. Owner (1111) ke liye sab FREE, baaki sab ke
    liye coins katega, ek dafa unlock = hamesha ki. Prices Owner
    Panel se badal sakta hai (settings.seatStylePrices). */
-const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,'royal-golden-crown':50000,'diamond-mic':35000,'golden-wings':30000,'lion-king':38000,'vip-elite':45000,'phoenix':42000}; /* v282: 5 simple lock + 6 premium, starting prices Owner Panel se */
+const SEAT_STYLE_PRICES={royal:0,golden:10000,emerald:6000,sapphire:8000,rose:6000,'diamond-mic':35000,'red-diamond':38000,'gold-diamond':45000,'purple-diamond':40000,'black-diamond':42000}; /* v291: 5 simple lock + 5 diamond premium, starting prices Owner Panel se, Owner/Muskan free */
 function seatStylePrice(k){const o=(db.settings&&db.settings.seatStylePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):SEAT_STYLE_PRICES[k];
  return Number.isFinite(v)&&v>=0?v:(SEAT_STYLE_PRICES[k]||0);}
 function seatStylePrices(){const o={};for(const k of SEAT_STYLES)o[k]=seatStylePrice(k);return o;}
 function seatStyleOwned(u,k){if(!u)return k==='royal'||!seatStylePrice(k);
- return k==='royal'||!seatStylePrice(k)||freeAll(u)||(u.inventory||[]).includes('seat-'+k)||(u.inventory||[]).includes('mic-'+k);} /* v279 purana unlock = seat unlock, dobara coins nahi */
+ return k==='royal'||!seatStylePrice(k)||freeAll(u)||(u.inventory||[]).includes('seat-'+k)||(u.inventory||[]).includes('mic-'+k)||(k==='diamond-mic'&&SEAT_REMOVED_V291.some(x=>(u.inventory||[]).includes('seat-'+x)||(u.inventory||[]).includes('mic-'+x)));} /* v291 hataye design ka unlock Diamond Mic par migration, dobara coins nahi */
 function seatStylesOwned(u){return SEAT_STYLES.filter(k=>seatStyleOwned(u,k));}
-function seatStyleOf(u){if(!u)return'royal';if(SEAT_STYLES.includes(u.seatStyle)&&seatStyleOwned(u,u.seatStyle))return u.seatStyle;
- return'royal';} /* v278: jisne 20 designs mein se koi seat lagayi thi, wo wapas Red lock seat par */
+function seatStyleOf(u){if(!u)return'royal';if(SEAT_REMOVED_V291.includes(u.seatStyle))return'diamond-mic';if(SEAT_STYLES.includes(u.seatStyle)&&seatStyleOwned(u,u.seatStyle))return u.seatStyle;
+ return'royal';} /* v291: hataya premium design lagaya tha to Diamond Mic par migration */
 /* v221 Koni Premium Mic Themes: 4 selectable mic-seat themes, DP centre
    saaf, frame+glow DP ke gird, bolne par sound-wave (client). Neon FREE
    sab ke liye, baaki premium coins-unlock ek dafa permanent, Owner free.
