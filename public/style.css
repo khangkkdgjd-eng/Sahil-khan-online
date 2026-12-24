@@ -7503,3 +7503,18 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .chip,.gl-auto,.fw-bet{transition:transform .1s ease-out,opacity .1s ease-out;will-change:transform}
 .greedy-centre-result{will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.gl-cabin,.chip,.gl-auto{transition:none}}
+
+/* v316 Koni: games mein copy-paste selection band, tap instant smooth */
+.greedy-frame,.greedy-sheet,.games-wrap,.greedy-compact{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.greedy-frame *,.greedy-sheet *,.games-wrap .greedy-compact *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.greedy-frame input,.greedy-frame textarea,.greedy-sheet input,.greedy-sheet textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.greedy-frame img,.greedy-sheet img{-webkit-user-drag:none;pointer-events:none}
+.gl-cabin,.fw-bet,.wheel-opt,.chip,.gl-auto,.betbtn,.rgt,.gl-myhist,.gl-icon{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gl-cabin:active{transform:translate(-50%,-50%) scale(.96)}
+.fw-bet:active,.wheel-opt:active{transform:scale(.96)}
+/* v316 Koni: paanchon tabs Room/Greedy/Fruit/Supercar/Football ek line mein poore dikhen, cut/scroll nahi */
+.room-game-tabs{display:flex!important;flex-wrap:nowrap;overflow:hidden!important;gap:4px;width:100%}
+.room-game-tabs .rgt,.room-game-tabs .rgt-back{flex:1 1 0!important;min-width:0;padding:7px 2px!important;font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+@media(max-width:380px){.room-game-tabs .rgt,.room-game-tabs .rgt-back{font-size:10.5px!important;padding:7px 1px!important}}
+.games-wrap .tabs{display:flex;flex-wrap:nowrap;overflow:hidden;gap:4px}
+.games-wrap .tabs button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
