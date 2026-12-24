@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=298; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=299; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -747,9 +747,10 @@ function moderateText(text){const raw=String(text||'');const t=modNormalize(raw)
   return{bad:true,reason:'phone',hit:'phone'};
  if(/\b(whatsapp|telegram|imo|viber)\b/.test(t)&&/\d/.test(raw))return{bad:true,reason:'phone',hit:'messenger-number'};
  return{bad:false};}
-function roomMuteLeft(u){if(!u||deviceExempt(u))return 0;if(u.roomBanPermanent)return Infinity;return Math.max(0,(u.roomMuteUntil||0)-now());}
+function roomMuteLeft(u){if(!u||u.role==='owner'||u.displayId==='1111')return 0;if((u.ownerReportBanUntil||0)>now())return u.ownerReportBanUntil-now();if(deviceExempt(u))return 0;if(u.roomBanPermanent)return Infinity;return Math.max(0,(u.roomMuteUntil||0)-now());}
 function roomMuteMsg(u){if(u&&u.roomBanPermanent)return '🚫 Permanent ID ban — teesri violation. Owner hi Owner panel se unban kar sakta hai.';
  const m=Math.ceil(roomMuteLeft(u)/60000);
+ if((u.ownerReportBanUntil||0)>now())return '🚫 Owner ID 1111 report karne par aapki ID '+m+' minute band hai.';
  return '🚫 Room ban — '+m+' minute baaki. Gaali / doosri app / link / number promo mana hai.';}
 function punishModeration(u,room,hit,text){if(deviceExempt(u))return 0;
  u.modStrikes=(u.modStrikes||0)+1;
@@ -798,6 +799,38 @@ function punishReport(u,report){
   if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);}
  db.audit=db.audit||[];db.audit.unshift({action:'report-punish ID '+u.displayId+' '+u.name+' '+action+' report-strike '+strikes,at:now(),kind:'report-punish',to:u.displayId,reportId:report?report.id:''});
  return{action,mins,strikes,permanent};}
+
+/* v299 OWNER REPORT PROTECTION (Koni): Owner ID 1111 report nahi hoti —
+   profile / room message / DM kahin se bhi nahi. Jo report karne ki
+   koshish kare, usi ki ID ulta 30 minute band (Muskan samet sab par
+   rule; sirf Owner khud exempt). Owner ke khilaf koi report banti hi
+   nahi, purani open report auto reject/close. */
+const isOwnerTarget=u=>!!u&&(u.role==='owner'||String(u.displayId)==='1111');
+function closeOwnerReports(){let changed=0;const owner=db.users.find(isOwnerTarget);
+ for(const r of db.reports||[]){if(r.status!=='open')continue;
+  if(String(r.targetDisplayId||'')==='1111'||(owner&&r.targetId===owner.id)){
+   r.status='rejected';r.decision='auto-owner-protection';r.decidedAt=now();changed++;}}
+ for(const m of db.messages||[])if(m.held&&(String(m.displayId)==='1111'||(owner&&m.userId===owner.id))){m.held=false;delete m.heldBy;delete m.heldAt;changed++;}
+ if(changed){db.audit=db.audit||[];db.audit.unshift({action:'owner-reports-auto-closed '+changed,at:now(),kind:'owner-protection',to:'1111'});saveNow();}
+ return changed;}
+function punishOwnerReportAttempt(reporter,via){
+ const until=Math.max(now()+30*60000,reporter.ownerReportBanUntil||0);
+ reporter.ownerReportBanUntil=until;reporter.roomMuteUntil=Math.max(reporter.roomMuteUntil||0,until);
+ reporter.ownerReportAttempts=(reporter.ownerReportAttempts||0)+1;
+ for(const r of db.rooms||[]){let changed=false;
+  if((r.members||[]).some(m=>m.userId===reporter.id)){r.members=r.members.filter(m=>m.userId!==reporter.id);changed=true;}
+  (r.seats||[]).forEach(x=>{if(x.userId===reporter.id){x.userId=null;x.name=null;x.mic=false;changed=true;}});
+  if(changed)try{broadcast(r.id,'room',roomView(r));}catch(_){}}
+ const owner=db.users.find(isOwnerTarget);
+ const msgText='🚫 Owner ID 1111 report nahi hoti. Aap ne Owner ko report karne ki koshish ki, is liye aapki ID ulta 30 minute ke liye band ho gayi hai.';
+ reporter.antiCheatNotice={action:'owner-report-ban',strikes:reporter.ownerReportAttempts,at:now(),text:msgText};
+ if(owner&&owner.id!==reporter.id){db.privateMessages=db.privateMessages||[];
+  db.privateMessages.push({id:id(),cid:null,fromId:owner.id,toId:reporter.id,type:'text',text:msgText,at:now(),readAt:null,antiCheat:true});
+  if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);}
+ db.audit=db.audit||[];db.audit.unshift({action:'owner-report-attempt ID '+reporter.displayId+' '+reporter.name+' via '+via+' reverse-ban 30min',at:now(),kind:'owner-protection',to:reporter.displayId,mins:30});
+ closeOwnerReports();saveNow();
+ return{error:msgText,code:'owner-report-ban',mins:30,banUntil:until};}
+closeOwnerReports();
 function moderationBlock(res,u,room,text){const hit=moderateText(text);if(!hit.bad||deviceExempt(u))return false;
  const mins=punishModeration(u,room,hit,text);
  send(res,403,{error:mins<0?'⚠️ Warning! Message blocked — teesri violation par PERMANENT ID ban lag gaya hai. Sirf Owner unban kar sakta hai.':'⚠️ Warning! Message blocked — gaali, doosri app ka naam, link ya number promo mana hai. Aap rooms se '+mins+' minute ke liye ban hain.'+(u.modStrikes===2?' Agli violation par permanent ban hoga.':''),code:'moderation',mins,permanent:mins<0,reason:hit.reason});
@@ -1775,6 +1808,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const msg=db.messages.find(m=>m.id===b.messageId&&m.roomId===room.id);
     if(!msg)return send(res,404,{error:'Message not found'});
     if(msg.userId===u.id)return send(res,400,{error:'Apna message report nahi kar sakte'});
+    if(String(msg.displayId)==='1111'||isOwnerTarget(db.users.find(x=>x.id===msg.userId)))return send(res,403,punishOwnerReportAttempt(u,'room-message'));
     msg.held=true;msg.heldBy=u.id;msg.heldAt=now();
     db.reports.push({id:id(),userId:u.id,name:u.name,text:'Room message report: '+msg.name+' ID '+msg.displayId+' — '+(msg.type==='image'?'[image] ':'')+String(msg.text||'').slice(0,200),status:'open',at:now(),kind:'room-message',roomId:room.id,messageId:msg.id,targetId:msg.userId,targetDisplayId:msg.displayId});
     db.audit=db.audit||[];db.audit.unshift({action:'message-report ID '+msg.displayId+' '+msg.name+' by ID '+u.displayId+' room '+room.name,at:now(),kind:'moderation-report',to:msg.displayId});
@@ -2183,6 +2217,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const target=b.targetId?db.users.find(x=>x.id===b.targetId||x.displayId===String(b.targetId)):null;
    if(b.targetId&&!target)return send(res,404,{error:'Reported member not found'});
    if(target&&target.id===u.id)return send(res,400,{error:'Apni ID report nahi kar sakte'});
+   if(isOwnerTarget(target))return send(res,403,punishOwnerReportAttempt(u,'profile'));
    const photos=Array.isArray(b.photos)?b.photos.slice(0,3):[];
    for(const ph of photos)if(typeof ph!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(ph)||ph.length>900000)
     return send(res,400,{error:'Photo proof invalid ya boht bada hai (max 3 photos)'});
@@ -2328,6 +2363,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    if(p==='/api/owner/report/decide'){/* v102 Accept=strike ban, Reject fake=no ban */
     const r=db.reports.find(x=>x.id===b.id);if(!r)return send(res,404,{error:'Report not found'});
     if(r.status!=='open')return send(res,409,{error:'Report pehle decide ho chuka hai: '+r.status});
+    if(String(r.targetDisplayId||'')==='1111'){closeOwnerReports();return send(res,200,{ok:true,status:'rejected',autoOwnerProtection:true});}
     db.audit=db.audit||[];
     if(b.decision==='accept'){const t=r.targetId?db.users.find(x=>x.id===r.targetId):null;
      if(!t)return send(res,400,{error:'Is report mein target ID nahi — Resolve karein'});
