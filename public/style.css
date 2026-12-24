@@ -7518,3 +7518,16 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 @media(max-width:380px){.room-game-tabs .rgt,.room-game-tabs .rgt-back{font-size:10.5px!important;padding:7px 1px!important}}
 .games-wrap .tabs{display:flex;flex-wrap:nowrap;overflow:hidden;gap:4px}
 .games-wrap .tabs button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* v317 Koni: tab names poore, Supercar hub/bottom fit */
+.room-game-tabs{gap:3px!important}
+.room-game-tabs .rgt,.room-game-tabs .rgt-back{font-size:10px!important;letter-spacing:-.2px;padding:7px 0!important;text-overflow:clip!important;overflow:visible!important}
+.room-game-tabs .rgt-back{flex:.72 1 0!important}.room-game-tabs .rgt:nth-child(2){flex:1.05 1 0!important}.room-game-tabs .rgt:nth-child(3){flex:.78 1 0!important}.room-game-tabs .rgt:nth-child(4){flex:1.35 1 0!important}.room-game-tabs .rgt:nth-child(5){flex:1.25 1 0!important}
+.greedy-compact .wheel-frame.supercar .hub-timer{max-width:92%;padding:1px 3px 3px!important}
+.greedy-compact .hub-timer small{font-size:8.5px!important;white-space:nowrap;line-height:1.05}
+.greedy-compact .hub-timer #g-clock{font-size:20px!important;line-height:1}
+.greedy-compact .greedy-bottombar{margin-top:4px!important;padding:3px!important;align-items:center}
+.greedy-compact .gb-btn{width:28px!important;height:28px!important;flex:none}
+.greedy-compact .greedy-bottombar .history-strip{min-height:28px!important;overflow:hidden}
+.greedy-compact .history-strip img,.greedy-compact .history-strip .hist-item{width:24px!important;height:24px!important}
+.greedy-sheet .greedy-frame{padding-bottom:2px!important}

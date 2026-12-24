@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=316;
+const BUILD_VERSION=317;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4444,8 +4444,8 @@ async function renderGames(){const g=game||'greedy';game=g;
   $('app').insertAdjacentHTML('beforeend',`<div class="greedy-sheet-backdrop greedy-compact-backdrop"><div class="greedy-sheet greedy-compact game-${g}">
    <div class="greedy-sheet-head"><span class="sheet-grab"></span>
    <div class="room-game-tabs" role="tablist" aria-label="Room games">
-    <button class="rgt-back" onclick="returnRoom()" aria-label="Room mein wapas — ${esc(room.name)}">🎤 Room ›</button>
-    ${[['greedy','🍎 Greedy'],['fruit','🍉 Fruit'],['supercar','🏎️ Supercar'],['football','⚽ Football']].map(x=>`<button role="tab" aria-selected="${g===x[0]}" class="rgt ${g===x[0]?'on':''}" onclick="switchRoomGame('${x[0]}')">${x[1]}</button>`).join('')}
+    <button class="rgt-back" onclick="returnRoom()" aria-label="Room mein wapas — ${esc(room.name)}">Room</button>
+    ${[['greedy','Greedy'],['fruit','Fruit'],['supercar','Supercar'],['football','Football']].map(x=>`<button role="tab" aria-selected="${g===x[0]}" class="rgt ${g===x[0]?'on':''}" onclick="switchRoomGame('${x[0]}')">${x[1]}</button>`).join('')}
    </div></div>
    ${g==='greedy'?greedyBoard():g==='fruit'?fruitBoard():wheelBoard(g)}
    <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result</p>
