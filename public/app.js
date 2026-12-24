@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=282;
+const BUILD_VERSION=283;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -908,7 +908,7 @@ window.goBack=async()=>{if(window._emojiPanelOpen){closeEmojiPanel();return;}con
  if(window._seatMenu!=null){window.chatExpandTap=()=>{const c=$('chat');if(!c)return;const on=c.classList.toggle('chat-expanded');if(on)chatScrollBottom(c,false);};
 window._seatMenu=null;window._seatInvite=false;refreshSeatMenu();return;}
  if(room&&!window._roomKept){window._roomKept=true;view='home';render();syncBackBtn();
-  toast('🎤 Room Keep hai — aapki ID mic par hi hai, left nahi hui. Wapas jaane ke liye upar wala button dabayein');return;}
+  if(room){window._keptRoomId=room.id;try{localStorage.setItem('sk_kept_room',room.id);}catch(_){}}toast('🎤 Keep Room hai — galti se Back dab gaya, ID mic par room mein hi hai, left nahi hui');return;} /* v283 Koni: Back = Keep, Exit sirf three-dot Room Exit se */
  let prev=navStack.pop();while(prev&&(prev===view||prev==='room'||prev==='chat'))prev=navStack.pop();
  view=prev||'home';window._seatMenu=null;window._seatInvite=false;
  if(window._keptRoomId)window._roomKept=true;else{room=null;if(events)events.close();}
@@ -1490,8 +1490,8 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=282';}
-function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=282';} /* v282: sirf 6 premium seat designs */
+function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=283';}
+function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=283';} /* v282: sirf 6 premium seat designs */
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
@@ -1959,17 +1959,17 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
  const st=document.querySelector('.room-stage');if(!st)return;
  st.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
-  <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep</b></button>
+  <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep Room</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomModes()"><span class="room-menu-circle">🔄</span><b>Room Mode</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openSeatStyles()"><span class="room-menu-circle">🪑</span><b>Seat Style</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openMicThemes()"><span class="room-menu-circle">🎤</span><b>Mic Theme</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();toggleMicEmojiPanel(null)"><span class="room-menu-circle">😊</span><b>Stickers</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
-  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Exit</b></button>
+  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
  </div></div>`);};
 window.closeRoomMenu=()=>{const o=document.querySelector('.room-menu-backdrop');if(o)o.remove();};
 window.roomMenuShare=async()=>{closeRoomMenu();await shareRoom();};
-window.keepRoom=()=>{closeRoomMenu();window._roomKept=true;view='home';render();toast('Room Keep — aap room mein hi hain, wapas jaane ke liye upar wala button dabayein');};
+window.keepRoom=()=>{closeRoomMenu();if(room){window._keptRoomId=room.id;try{localStorage.setItem('sk_kept_room',room.id);}catch(_){}}window._roomKept=true;view='home';render();toast('🎤 Keep Room — aapki ID mic par room mein hi hai, left nahi hui. Room Exit karne par hi ID niklegi');}; /* v283 Koni */
 window.returnRoom=()=>{clearInterval(gameTimer);window._roomKept=false;view='room';renderRoom(true);};
 
 async function render(){syncBackBtn();const a=$('app');
@@ -2049,7 +2049,7 @@ window.openRoomMembers=()=>{if(!room)return;
   return `<div class="admin-row room-member-row" onclick="openUserProfile('${m.userId}')">
    <span class="rm-av">${avatarHtml(m,'avatar mini-av')}<i class="presence-dot ${m.online?'online':'offline'}"></i></span>
    <span class="admin-row-txt"><b>${esc(m.name)}${me&&m.userId===me.id?' (You)':''}</b>
-   <small>NO.${m.rankNo||''} • ID ${esc(m.displayId||'')} • Lv${m.level||0}${m.svip?' • SVIP'+m.svip:m.vip?' • VIP'+m.vip:''} • ${m.online?(m.away?'🌙 Away':'● Online'):'○ Offline (seat grace)'}</small></span>
+   <small>NO.${m.rankNo||''} • ID ${esc(m.displayId||'')} • Lv${m.level||0}${m.svip?' • SVIP'+m.svip:m.vip?' • VIP'+m.vip:''} • ${m.online?(m.away?'🌙 Away':'● Online'):'○ Offline'}</small></span>
    ${roomRoleBadge(m.userId)||''}
    <span class="rm-where ${sn?'on-mic':''}">${sn?'🎤 Mic '+sn:'👀 Audience'}</span></div>`;}).join('');
  sheet(`<div class="opt-head"><span class="opt-head-logo">👥</span><div><h2>Room Members</h2>
@@ -2168,7 +2168,7 @@ async function renderHome(){let rooms;
    ${mallRow}
    <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
  }
- $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room Keep hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${cpBannerHtml()}${body}</div>${nav()}`;
+ $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Keep Room hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${cpBannerHtml()}${body}</div>${nav()}`;
  if(roomFilter.search&&roomFilter._searchFocus){const i=document.querySelector('.home-search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}}
  return live.length;}
 
@@ -2483,16 +2483,9 @@ async function seatPost(n,payload){room=(await postRetry(`/api/rooms/${room.id}/
 function rememberMySeat(){try{if(!room||!me)return;const x=(room.seats||[]).find(z=>z.userId===me.id);
  if(x)localStorage.setItem('sk_my_seat',JSON.stringify({roomId:room.id,n:x.n,mic:!!x.mic}));
  else if(window._keptRoomId===room.id)localStorage.removeItem('sk_my_seat');}catch(_){}}
-/* v183: server se ID nikal bhi gayi ho (deploy/lamba background) to chup-chaap
-   wahi room + wahi mic seat dobara — entry dobara nahi bajegi */
-let _rejoinBusy=false;
-async function silentRejoin(){const rid=window._keptRoomId;if(!rid||!me||_rejoinBusy)return;_rejoinBusy=true;
- try{let seat=null,mic=true;try{const sv=JSON.parse(localStorage.getItem('sk_my_seat')||'null');if(sv&&sv.roomId===rid){seat=sv.n;mic=!!sv.mic;}}catch(_){}
-  const jd=await post(`/api/rooms/${rid}/join`,{silent:true,seat,mic});
-  room=jd.room;window._lastRoomId=rid;rememberMySeat();
-  if(!events||events.readyState===2||window._eventsRoomId!==rid)connectRoomEvents(rid);
-  if(view==='room'){renderRoom(true);syncRtc();}else if(view==='home')renderHome();
- }catch(_){}finally{_rejoinBusy=false;}}
+/* v283 Koni: offline ID room se nikal jati hai, khud-b-khud silent rejoin
+   NAHI hoga — wapas aane par room khud join karega. Keep/Back par app
+   zinda rehta hai, heartbeat ID mic par rakhta hai, rejoin ki zaroorat nahi. */
 window.seatMenuDo=async(kind)=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);if(!s)return;
  const isHost=myRoomRank()>=1;
  const mySeat=room.seats.find(x=>x.userId===me.id);
@@ -3365,7 +3358,7 @@ window.toggleMic=async()=>{const mine=room.seats.find(s=>s.userId===me.id);
  try{await seatPost(mine.n,{action:'mic'});patchRoomDom();syncRtc();} /* v212 mute/unmute screen par nahi — mic badge/button par dikhega */
  catch(e){if(on){mine.mic=false;applyLocalMute();}patchRoomDom();toast(e.message)}}; /* v228 server fail ho tab bhi mute band rahega */
 window.leaveRoom=async()=>{if(songAudio&&!songAudio.paused)songAudio.pause();songWasPlaying=false;songSaveMeta(true); /* v180 gaana+playlist save, wapas aane par wahi milega */stopRtc(true);window._lastRoomId=null;window._keptRoomId=null;try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){} /* v183: sirf Exit par hi left */if(room)await post(`/api/rooms/${room.id}/leave`).catch(()=>{});
- if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();};
+ if(events)events.close();room=null;window._roomKept=false;window._seatMenu=null;window._seatInvite=false;view='home';render();toast('🚪 Room Exit — aapki ID room se nikal gayi');}; /* v283 Koni: sirf Room Exit par ID left */
 window.seatTap=(n)=>{const s=room&&room.seats.find(x=>x.n===n);
  /* v133 Koni: khaali mic tap = chhota menu (Change Mic + Invite + Close);
     Change Mic = seated seat badle / audience baithe. Locked = toast. */
@@ -5403,7 +5396,7 @@ let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
 function updateDmBadge(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);const b=$('dm-nav-badge');if(b){b.hidden=!total;b.textContent=total>99?'99+':total;}}
 async function dmHeartbeat(){if(!me||(document.hidden&&!room&&!window._keptRoomId))return;try{const d=await post('/api/presence',{away:!!document.hidden,roomId:window._keptRoomId||(room&&room.id)||undefined});dmUnread=d.unread||0;
- if(d.inRoom===false&&window._keptRoomId)silentRejoin(); /* v183 ID nikal gayi ho to khud wapas, wahi seat */
+ if(d.inRoom===false&&window._keptRoomId){window._keptRoomId=null;window._roomKept=false;try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){}if(events)events.close();room=null;if(view==='room'){view='home';render();}toast('📶 Offline ho gaye thay — ID room se nikal gayi hai, dobara room join karein');} /* v283 Koni: offline = ID room se bahar, khud wapas nahi */
  cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();
  if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
@@ -5420,7 +5413,7 @@ function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInt
    (privacy) — track pause rehta hai, seat par "Mic on" waisa hi dikhta hai.
    Gallery/camera picker aur mic-permission popup par kuch nahi hota.
    Exit button / Logout phir bhi foran leave hai. */
-const AWAY_GRACE_MS=12*60*60*1000; /* v183 server grace ke barabar */ /* v122 Koni: WhatsApp/minimize par ID seat par hi padi rahe */
+const AWAY_GRACE_MS=5*60*1000; /* v283 Koni: server offline grace ke barabar — app zinda/minimize me heartbeat ID mic par rakhta hai, ~5 minute offline = ID room se bahar */
 let _filePickAt=0,_awayAt=0;
 document.addEventListener('click',e=>{if(e.target&&e.target.matches&&e.target.matches('input[type=file]'))_filePickAt=Date.now();},true);
 function beaconPost(p,b){try{const tok=localStorage.getItem('sk_token');
@@ -5450,7 +5443,7 @@ function backFromAway(){setTimeout(()=>{_filePickAt=0;window._micAskAt=0;},1500)
  /* v183 Koni: kitni bhi der bahar raho, Exit tak room left NAHI — wapas
     aane par wahi room, wahi mic seat (silent rejoin agar server se nikli ho) */
  try{if(micStream)micStream.getAudioTracks().forEach(tr=>tr.enabled=myMicOn());}catch(_){}
- if(window._keptRoomId){if(!events||events.readyState===2||Date.now()-(window._lastEventAt||0)>15000)connectRoomEvents(window._keptRoomId);silentRejoin();syncRtc();if(myMicOn())startRelayCapture();if(view==='room')patchRoomDom();toast('Welcome back — aap room mein hi hain 🎤');}
+ /* v283: lambi offline ke baad khud rejoin nahi — heartbeat inRoom check karega, ID nikal gayi ho to saaf bata kar home */ if(window._keptRoomId&&(!events||events.readyState===2))connectRoomEvents(window._keptRoomId);
 }
 document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('anim-paused',document.hidden);if(document.hidden)goAway();else backFromAway();});
 window.addEventListener('pagehide',()=>goAway());
@@ -5822,7 +5815,7 @@ window.bootApp=async()=>{try{songRestore();}catch(_){} /* v180 saved gaane pehle
   /* v111: auto-update reload se pehle room mein thay to seedha wahi room */
   let _updRoom='';try{_updRoom=sessionStorage.getItem('sk_update_room')||'';sessionStorage.removeItem('sk_update_room');}catch(_){}
   if(me&&_updRoom){toast('✅ Updated — wapas room mein aa gaye');joinRoom(_updRoom);}
-  else if(me){try{const _kr=localStorage.getItem('sk_kept_room')||'';if(_kr){window._keptRoomId=_kr;window._roomKept=true;silentRejoin();}}catch(_){}} /* v183 app dobara khula, Exit nahi kiya tha — ID wahi room/mic par */
+  else if(me){try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){}} /* v283 Koni: app band/offline tha to ID room se nikal gayi — dobara khulne par khud mic par nahi, room khud join karega (auto-update reload alag, upar wala rasta) */
  }catch(e){window.__skBooted=true;
   try{const _r=parseInt(sessionStorage.getItem('sk_boot_retries')||'0',10)||0;
    if(_r<2){sessionStorage.setItem('sk_boot_retries',String(_r+1));setTimeout(()=>bootApp(),4000);}}catch(_){}
