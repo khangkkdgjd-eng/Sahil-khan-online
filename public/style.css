@@ -7631,3 +7631,15 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 @keyframes pf326Pulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.25)}}
 @keyframes pf326Sweep{0%,45%{left:-60%}80%,100%{left:130%}}
 @media(prefers-reduced-motion:reduce){.pf320-badge.vip,.pf320-badge.svip,.pill-gold,.pill-ice,.pf320-badge.vip::after,.pf320-badge.svip::after,.pill-gold::after,.pill-ice::after{animation:none}}
+
+/* v327 VIP page DP frame exact centre, name clear, buybar no overlap */
+.vip-card{padding:16px 16px 18px;overflow:visible}
+.vip-card-dp{position:relative;width:104px;height:104px;margin:30px auto 42px;overflow:visible}
+.vip-card-dp>img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;margin:0;display:block}
+.vip-card-dp>.vip-frame-real{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:156%!important;height:156%!important}
+.vip-card-name{position:relative;z-index:2;margin:0 0 4px;font-size:17px;line-height:1.25;text-align:center}
+.vip-buybar{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.vip-buy-txt{grid-column:1/-1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vip-buybar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip-buybar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.vip-send,.vip-buy{width:100%;min-width:0;padding:12px 8px;white-space:nowrap}
