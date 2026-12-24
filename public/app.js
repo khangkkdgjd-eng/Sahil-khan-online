@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=292;
+const BUILD_VERSION=294;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1499,7 +1499,7 @@ function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
 function micThemeImg(k){return 'https://sahil-khan-assets.pages.dev/assets/mic-themes/mic-'+k+'.webp?v=283';}
-function seatDesignImg(k){return 'https://sahil-khan-assets.pages.dev/assets/seat-designs/seat-'+k+'.webp?v=291';} /* v291 diamond seat designs Cloudflare se */
+function seatDesignImg(k){return 'https://sahil-khan-assets.pages.dev/assets/seat-designs/seat-'+k+'.webp?v=293';} /* v293 diamond seat animated shine Cloudflare se */
 const SEAT_SPARKLES='<span class="seat-diamond-sparkles" aria-hidden="true"><i></i><i></i><i></i></span>'; /* v291 halki shining star sparkle, centre fixed */
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
@@ -4117,7 +4117,7 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
  <div id="rc-shot-preview"></div>
  <input class="recharge-input" id="pay-txn" placeholder="OR Transaction ID (screenshot na ho to)">
  <input class="recharge-input" id="pay-sender" placeholder="Your sender number (optional)" value="${esc(localStorage.getItem('sk_sender_number')||'')}">
- <button class="recharge-btn" onclick="submitRecharge()">✅ Submit — Coins Mangwayein</button>
+ <button class="recharge-btn" onclick="submitRecharge()">✅ Coin Purchasing</button>
  <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">اونر اسکرین شاٹ چیک کر کے منظور کرے گا، پھر کوائن آپ کی آئی ڈی میں آ جائیں گے۔</p>
  <p class="recharge-note">Owner screenshot / txn check karke Approve karega, coins foran ID par aa jayenge.<br>
  Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
@@ -4140,7 +4140,7 @@ window.submitRecharge=async()=>{if(_rechargeBusy)return;if(!selPackId)return toa
  _rechargeBusy=true;const btn=document.querySelector('.recharge-btn');if(btn){btn.disabled=true;btn.textContent='Sending…';}
  try{const d=await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender,txn:$('pay-txn').value.trim(),screenshot:_rcShot});
  _rcShot='';toast('✅ Recharge request Owner ko gaya — approval par 🪙 '+(d.recharge?d.recharge.coins.toLocaleString():'')+' coins milenge');renderWallet();}
- catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='✅ Submit — Coins Mangwayein';}}_rechargeBusy=false;};
+ catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='✅ Coin Purchasing';}}_rechargeBusy=false;};
 window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;toast('Diamonds golds mein exchange ho gaye ✓');renderWallet();}
  catch(e){toast(e.message)}};
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
