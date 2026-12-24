@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=319;
+const BUILD_VERSION=320;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4877,6 +4877,28 @@ async function renderProfile(){
   ${vipStrip(me,true)}
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
+ <section class="card pf320">
+  <div class="pf320-head"><img class="pf320-dp" src="${dp}" alt="">
+   <div class="pf320-id"><b>${esc(meD.name)}</b>
+    <span class="pf320-badges">${isOwner?'<i class="pf320-badge gold">👑 Owner</i>':''}${me.vip?`<i class="pf320-badge vip">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip">💎 SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
+    <button class="pf320-copy" onclick="copyMyId('${esc(meD.displayId)}')">ID:${esc(meD.displayId)} ⧉ Copy</button></div>
+   <button class="pf320-like" title="Profile likes">❤️ ${(me.likesCount||0).toLocaleString()}</button></div>
+  <div class="pf320-counts">
+   <span><b>${me.followingCount||0}</b><small>Following</small></span>
+   <span><b>${me.friendsCount||0}</b><small>Friends</small></span>
+   <span><b>${me.followersCount||0}</b><small>Followers</small></span>
+   <span><b>${me.visitorsCount||0}</b><small>Visitors</small></span></div>
+  <button class="pf320-banner" onclick="go('home')"><img src="${assetUrl('assets/royal-banner.webp')}?v=320" alt="" loading="lazy" onerror="this.remove()"><span>👑 SAHIL KHAN HALL OF GLORY</span></button>
+  <button class="pf320-wallet" onclick="go('wallet')"><b>Wallet</b><span>${coinIc()} ${isOwner?'∞':coins()} ›</span></button>
+  <div class="pf320-viprow">
+   <button class="pf320-vip" onclick="openVip()"><b>VIP</b><small>${me.vip?'VIP'+me.vip+' Active':'Join ›'}</small><em>◆</em></button>
+   <button class="pf320-svip" onclick="openVip()"><b>SVIP</b><small>${me.svip?'SVIP'+me.svip+' Active':'Join ›'}</small><em>👑</em></button></div>
+  <div class="profile-icon-row">${iconRow}</div>
+  ${menuRow('Task','Reward',"claimDaily('task')",'gift')}
+  ${menuRow('Title',me.title||'Equip','openTitle()','star')}
+  ${menuRow('Medal',medalCount+'/8','openMedals()','trophy')}
+  ${menuRow('Invitation','Earn golds','openInvitation()','users')}
+ </section>
  ${cpCardHtml(cpD,true)}
  <section class="card"><h3 class="shine">My rooms</h3>
   ${myRooms.map(r=>`<div class="myroom-row"><span>${icon('mic','ic')} <b>${esc(r.name)}</b> <small>${esc(r.type)} • 🔥 ${Number(r.giftTotal||0).toLocaleString()}</small></span>
@@ -5084,7 +5106,15 @@ window.openUserProfile=async(id)=>{
    ${u.svip?`<span class="pill-ice">💎 SVIP${u.svip}</span>`:''}
    <span>${u.online?'● Online':'● Offline'}</span></p>
   <p class="hint center">${(u.giftSent||0).toLocaleString()} coins gifted • ${(u.giftReceived||0).toLocaleString()} received</p>
-  <p class="profile-social"><span><b>${u.followersCount||0}</b> Followers</span><span><b>${u.followingCount||0}</b> Following</span><span><b>${u.friendsCount||0}</b> Friends</span></p>
+  <div class="pf320-counts">
+   <span><b>${u.followingCount||0}</b><small>Following</small></span>
+   <span><b>${u.friendsCount||0}</b><small>Friends</small></span>
+   <span><b>${u.followersCount||0}</b><small>Followers</small></span>
+   <span><b>${u.visitorsCount||0}</b><small>Visitors</small></span></div>
+  <div class="row pf320-actions">
+   <button class="gold" onclick="likeProfile('${u.id}')">❤️ Like • ${(u.likesCount||0).toLocaleString()}</button>
+   <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'➕ Follow'}</button>
+   <button onclick="copyMyId('${esc(u.displayId||'')}')">ID:${esc(u.displayId||'')} ⧉</button></div>
   ${u.cp&&u.cp.partner?cpCardHtml({cp:u.cp},false,u):''}
   ${vipStrip(u,false)}
   <div class="row user-profile-btns">
@@ -5109,6 +5139,8 @@ window.openUserProfile=async(id)=>{
  }catch(e){sheet('<h2>👤 Profile</h2><p class="hint center">📶 '+esc(e.message)+'</p><button class="gold" style="width:100%" onclick="openUserProfile(\''+id+'\')">↻ Dobara try karein</button>');}};
 window.followFromProfile=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;
  toast('Done ✓');openUserProfile(id);}catch(e){toast(e.message)}};
+window.copyMyId=async(id)=>{try{await navigator.clipboard.writeText(String(id));toast('ID copied ✓ '+id);}catch(e){toast('ID: '+id);}};
+window.likeProfile=async(id)=>{try{const d=await post('/api/profile/like',{userId:id});toast(d.liked?'❤️ Liked':'Like removed');openUserProfile(id);}catch(e){toast(e.message)}};
 /* Profile sheet se gift: room mein saath ho to room gift (effect sab ko dikhe),
    warna direct gift — coins katega, usko diamonds + gift wall par record milega. */
 let directGiftTo='',directGiftQty=1;
