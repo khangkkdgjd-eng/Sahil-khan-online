@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=297;
+const BUILD_VERSION=298;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4116,9 +4116,9 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
  <label class="rc-shot-btn" id="rc-shot-box"><span class="rc-shot-prompt">📸 Payment Screenshot Chunein<span class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">ادائیگی کا اسکرین شاٹ یہاں لگائیں</span></span><span id="rc-shot-preview" hidden></span><input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
  <input class="recharge-input" id="pay-txn" placeholder="OR Transaction ID (screenshot na ho to)">
  <input class="recharge-input" id="pay-sender" placeholder="Your sender number (optional)" value="${esc(localStorage.getItem('sk_sender_number')||'')}">
- <label class="rc-tick-row" id="rc-tick-row"><input type="checkbox" id="rc-tick" onchange="toggleRechargeTick(this)"><span class="rc-tick-box" aria-hidden="true"></span><span class="rc-tick-txt"><b>Segment Tick karein — payment bhej di hai</b><small>Segment Tick karne ke baad hi Coin Purchasing chalega</small></span></label>
+ <label class="rc-tick-row" id="rc-tick-row"><input type="checkbox" id="rc-tick" onchange="toggleRechargeTick(this)"><span class="rc-tick-box" aria-hidden="true"></span><span class="rc-tick-txt"><b>Submit Tick karein — payment bhej di hai</b><small>Submit Tick karne ke baad hi Coin Purchasing chalega</small></span></label>
  <button class="recharge-btn rc-btn-off" id="rc-buy-btn" disabled onclick="submitRecharge()">Coin Purchasing</button>
- <p class="rc-tick-hint" id="rc-tick-hint">☝️ Pehle upar Segment Tick karein, phir Coin Purchasing dabayein</p>
+ <p class="rc-tick-hint" id="rc-tick-hint">☝️ Pehle upar Submit Tick karein, phir Coin Purchasing dabayein</p>
  <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">اونر اسکرین شاٹ چیک کر کے منظور کرے گا، پھر کوائن آپ کی آئی ڈی میں آ جائیں گے۔</p>
  <p class="recharge-note">Owner screenshot / txn check karke Approve karega, coins foran ID par aa jayenge.<br>
  Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
@@ -4145,7 +4145,7 @@ window.toggleRechargeTick=cb=>{const btn=$('rc-buy-btn'),hint=$('rc-tick-hint'),
  if(btn){btn.disabled=!cb.checked;btn.classList.toggle('rc-btn-off',!cb.checked);btn.textContent=cb.checked?'✅ Coin Purchasing':'Coin Purchasing';}
  if(hint)hint.style.display=cb.checked?'none':'';
  if(row)row.classList.toggle('on',cb.checked);};
-window.submitRecharge=async()=>{if(_rechargeBusy)return;const _tick=$('rc-tick');if(!_tick||!_tick.checked)return toast('Pehle Segment Tick karein — phir Coin Purchasing dabayein');if(!selPackId)return toast('Step 1: pehle coin pack chunein');
+window.submitRecharge=async()=>{if(_rechargeBusy)return;const _tick=$('rc-tick');if(!_tick||!_tick.checked)return toast('Pehle Submit Tick karein — phir Coin Purchasing dabayein');if(!selPackId)return toast('Step 1: pehle coin pack chunein');
  if(!_rcShot&&!$('pay-txn').value.trim())return toast('Step 3: payment screenshot ya transaction ID dein');
  const sender=$('pay-sender').value.trim();if(sender)localStorage.setItem('sk_sender_number',sender);
  _rechargeBusy=true;const btn=document.querySelector('.recharge-btn');if(btn){btn.disabled=true;btn.textContent='Sending…';}
