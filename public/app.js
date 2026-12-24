@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=286;
+const BUILD_VERSION=287;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1132,8 +1132,12 @@ function playGiftAudioFile(src,store){
   const p=au.play();if(p)p.catch(()=>{});
   return au;
  }catch(_){return null;}}
+const _fxSeen=new Map();
 function showFx(title,sub,ms,opts){
  if(localStorage.getItem('sk_giftanim')==='off')return;
+ const _eid=opts&&opts.eventId; /* v287 Koni: gift EK baar — local+SSE echo dedupe */
+ if(_eid){const _now=Date.now();for(const[k,t]of _fxSeen)if(_now-t>60000)_fxSeen.delete(k);
+  if(_fxSeen.has(_eid))return;_fxSeen.set(_eid,_now);}
  if(String(title).trim().toLowerCase()==='rose')return showFxNow(title,sub,ms,opts);
  if(_fxBusy){if(_fxQueue.length<5)_fxQueue.push([title,sub,ms,opts]);return;}
  _fxBusy=true;showFxNow(title,sub,ms,opts);}
@@ -1147,7 +1151,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  let fxFrom=(opts&&opts.from)||'',fxTo=(opts&&opts.to)||'',fxQty=(opts&&opts.qty)||0;
  if(!fxFrom&&!isEntry){const m=String(sub||'').match(/^(.+?)\s*→\s*(.+?)(?:\s*×(\d+))?$/);if(m){fxFrom=m[1];fxTo=m[2];fxQty=+m[3]||fxQty;}}
  const _fxDp=(pic,name)=>pic?`<img class="fx-names-dp" src="${esc(pic)}" alt="" loading="eager" fetchpriority="high" decoding="sync">`:`<span class="fx-names-dp fx-names-dp-fb">${esc(String(name||'?').slice(0,1))}</span>`;
- const fxNames=fxFrom&&fxTo?`<span class="fx-names">${_fxDp(opts&&opts.fromPicture,fxFrom)}<b>${esc(fxFrom)}</b><em>➜</em>${_fxDp(opts&&opts.toPicture,fxTo)}<b>${esc(fxTo)}</b>${fxQty>1?`<u>×${fxQty}</u>`:''}</span>`:''; /* v247 Koni: send karte DP turant show */ 
+ const fxNames=fxFrom&&fxTo?`<span class="fx-names fx-gift-banner"><span class="fx-gb-row">${_fxDp(opts&&opts.fromPicture,fxFrom)}<b>${esc(fxFrom)}</b><em>➜</em>${_fxDp(opts&&opts.toPicture,fxTo)}<b>${esc(fxTo)}</b>${fxQty>1?`<u>×${fxQty}</u>`:''}</span><small class="fx-gb-txt">${esc(fxFrom)} sent ${esc(title)} to ${esc(fxTo)}</small></span>`:''; /* v247 Koni: send karte DP turant show */ 
  const _efx=(opts&&opts.itemId&&ENTRY_FX_BY_ID[opts.itemId])||null;
  const entryWho=isEntry?((opts&&opts.entryName)||String(sub||'').replace(/ entered the room.*$/,'').trim()):'';
  const entryCard=isEntry&&entryWho?`<span class="fx-entry-card" style="--fxc:${esc((opts&&opts.color)||'#f59e0b')}">${avatarHtml({name:entryWho,picture:(opts&&opts.entryPicture)||'',customDp:!!(opts&&opts.entryCustomDp),role:(opts&&opts.entryRole)||'member',vip:(opts&&opts.entryVip)||0,svip:(opts&&opts.entrySvip)||0,equipped:(opts&&opts.entryEquipped)||{}},'avatar fx-entry-av')}<span class="fx-entry-txt"><b>${esc(entryWho)}</b><small>${esc(title)} • entered the room${opts&&opts.entryDisplayId?' • ID '+esc(opts.entryDisplayId):''}</small></span></span>`:'';
@@ -1230,8 +1234,9 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
     }catch(_){return null;}}).filter(Boolean);
    let _voiceStarted=false;
    const _showPill=()=>{if(_pill&&_audioBytes.length&&!e._closing)_pill.hidden=false;};
+   let _voicePlayed=false;
    const _playVoice=()=>{
-    if(!_audioBytes.length||e._closing)return;
+    if(_voicePlayed||!_audioBytes.length||e._closing)return;_voicePlayed=true; /* v287 tap par dobara nahi */
     _skUnlockAudio();
     _audioBytes.forEach(ab=>{
      const startIn=ab.delayMs/1000;
@@ -2221,7 +2226,7 @@ function connectRoomEvents(id){
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
   if(b&&String(g.gift).trim().toLowerCase()==='rose'){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,fromPicture:g.fromPicture||'',toPicture:g.toPicture||'',qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{eventId:g.id||'',giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,fromPicture:g.fromPicture||'',toPicture:g.toPicture||'',qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
  _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room',0,{itemId:d.itemId,color:d.color,entryName:d.name,entryPicture:d.picture,entryCustomDp:d.customDp,entryDisplayId:d.displayId,entryRole:d.role,entryVip:d.vip,entrySvip:d.svip,entryEquipped:d.equipped});});
  _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
@@ -5089,7 +5094,7 @@ window.giftFromProfile=(id,name)=>{
  <button style="width:100%" onclick="openUserProfile('${id}')">‹ Back to Profile</button>`);};
 window.sendDirectGift=async(gid)=>{_skUnlockAudio();try{const d=await post('/api/gift/direct',{giftId:gid,qty:directGiftQty,toUserId:directGiftTo,roomId:(room&&room.id)||window._lastRoomId||undefined});
  me=d.user;closeSheet();toast('Gift sent 🎁 '+(d.gift?d.gift.gift+' → '+d.gift.toName:''));levelUpToast(d);cpToast(d);
- if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,fromPicture:d.gift.fromPicture||'',toPicture:d.gift.toPicture||'',qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});if(view==='room')renderRoom(true);else render();}
+ if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{eventId:(d.gift&&d.gift.id)||'',from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,fromPicture:d.gift.fromPicture||'',toPicture:d.gift.toPicture||'',qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
 
 window.openTribe=async()=>{let d;try{d=await api('/api/tribe');}catch(e){return toast(e.message);}
@@ -5777,7 +5782,7 @@ window.openDmGifts=()=>{const cats=['Recommend','💞 CP','Lucky','Event','Fun',
    <span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')
    ||'<p class="hint">Nothing here yet</p>'}</div>`);};
 window.sendDmGift=async gid=>{closeSheet();const d=await postDm({type:'gift',giftId:gid,qty:dmGiftQty,roomId:(room&&room.id)||window._lastRoomId||undefined});
- if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName.startsWith('Pyara Song')?16000:undefined,{from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,fromPicture:d.gift.fromPicture||'',toPicture:d.gift.toPicture||'',qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});}};
+ if(d){toast('Gift sent 🎁');levelUpToast(d);cpToast(d);const m=d.message;if(m)showFx(m.giftName,'Private chat gift • '+displayUser(dmOther).name,m.giftName.startsWith('Pyara Song')?16000:undefined,{eventId:(d.message&&d.message.id)||'',from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,fromPicture:d.gift.fromPicture||'',toPicture:d.gift.toPicture||'',qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});}};
 window.followUser=async(id,after)=>{try{const d=await post('/api/follow',{userId:id});me=d.user;
   await refreshDmSummary();
   if(d.relation&&d.relation.friend)toast('Friend ban gaya ✓ — chat khul gayi 💬');

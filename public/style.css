@@ -7174,3 +7174,15 @@ img,svg,video{max-width:100%}
  .pro-dots{width:50px}.pro-trophy{width:56px;max-width:56px}
  .pro-room-sub{padding-right:62px}
 }
+
+/* v287 Koni: shining golden gift banner — kis ne kis ko gift bheja, saaf naam+DP */
+.fx-gift-banner{flex-direction:column;gap:3px;padding:9px 20px 8px;border-radius:22px;position:relative;overflow:hidden;
+ background:linear-gradient(90deg,rgba(90,45,0,.88),rgba(150,24,84,.88),rgba(90,45,0,.88));
+ border:2px solid rgba(255,215,0,.98);box-shadow:0 0 34px rgba(255,190,0,.7),0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.fx-gift-banner::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-50%;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,240,180,.45),transparent);animation:fxGbShine 2.2s ease-in-out infinite}
+@keyframes fxGbShine{0%{left:-50%}60%,100%{left:110%}}
+.fx-gb-row{display:inline-flex;align-items:center;gap:7px;position:relative;z-index:1}
+.fx-gb-row .fx-names-dp{width:34px;height:34px;border:2px solid rgba(255,215,0,.95);border-radius:50%;object-fit:cover;box-shadow:0 0 12px rgba(255,190,0,.8)}
+.fx-gb-txt{position:relative;z-index:1;font-size:12px;font-weight:800;letter-spacing:.4px;color:#ffe9a8;text-shadow:0 1px 8px rgba(0,0,0,.8);max-width:88vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.fx-gift-banner::after{animation:none}}
