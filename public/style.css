@@ -224,7 +224,7 @@ box-shadow:0 0 26px rgba(255,200,0,.5);display:block}
 .art-frame img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .art-frame .frame-gem{position:absolute;top:-2px;left:50%;transform:translateX(-50%) rotate(45deg);width:13px;height:13px;
 background:linear-gradient(135deg,#fff,var(--fc,#ffd700));border:1.5px solid #fff;box-shadow:0 0 10px var(--fc,#ffd700);z-index:2}
-body{background:linear-gradient(165deg,rgba(42,10,74,.88),rgba(109,40,168,.82) 35%,rgba(180,83,9,.78) 75%,rgba(26,16,51,.92)),url(assets/palace-bg.webp) center/cover fixed}
+body{background:linear-gradient(165deg,rgba(42,10,74,.88),rgba(109,40,168,.82) 35%,rgba(180,83,9,.78) 75%,rgba(26,16,51,.92)),url(https://sahil-khan-assets.pages.dev/assets/palace-bg.webp) center/cover fixed}
 .room-wrap{max-width:900px;padding:6px 6px 92px}
 .room-stage{min-height:calc(100vh - 96px);border-radius:22px}
 .seat.locked-seat{background:radial-gradient(circle at 50% 28%,rgba(255,120,120,.75),rgba(140,10,20,.88) 68%);border-color:#fca5a5}
@@ -1283,7 +1283,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .balance-actions button{width:42px;height:42px;border:none;border-radius:12px;background:rgba(255,255,255,.2);
  color:#fff;font-size:21px;font-weight:900;padding:0;box-shadow:none}
 .rewards-banner{position:relative;overflow:hidden;min-height:104px;padding:18px;border-radius:18px;align-items:flex-end;
- background:linear-gradient(90deg,rgba(40,16,0,.08),rgba(40,16,0,.38)),url('/assets/royal-banner.webp') center/cover}
+ background:linear-gradient(90deg,rgba(40,16,0,.08),rgba(40,16,0,.38)),url('https://sahil-khan-assets.pages.dev/assets/royal-banner.webp') center/cover}
 .rewards-txt{display:flex;flex-direction:column;align-items:flex-end;text-align:right;margin-left:auto;color:#fff;
  text-shadow:0 2px 9px #000}
 .rewards-txt b{font-size:27px;font-style:italic;color:#ffe27a;white-space:normal;line-height:1.05}
@@ -3953,7 +3953,7 @@ body.kb-locked .room-wrap,body.kb-locked .room-stage{height:var(--room-h)}
    par. Har DP (apni + doosre ki profile, har avatar) par extra ghare
    (conic ring / dashed ring / shine ring) band; asal VIP/SVIP frame
    asset waisa hi shining rehta hai. ===== */
-.profile-wrap .royal-profile.profile-bg-royal{background:linear-gradient(180deg,rgba(20,8,40,.04),rgba(20,8,40,.20)),url(assets/palace-bg.webp) center/cover}
+.profile-wrap .royal-profile.profile-bg-royal{background:linear-gradient(180deg,rgba(20,8,40,.04),rgba(20,8,40,.20)),url(https://sahil-khan-assets.pages.dev/assets/palace-bg.webp) center/cover}
 .royal-tag{text-shadow:0 1px 6px rgba(0,0,0,.65),0 0 12px rgba(0,0,0,.35)}
 .royal-dp{background:none!important;box-shadow:none!important}
 .royal-dp::before,.royal-dp>i{display:none!important}

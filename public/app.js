@@ -57,7 +57,30 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=284;
+const BUILD_VERSION=285;
+/* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
+   (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
+   khud Render /assets par fallback — feature band nahi hoga. */
+const ASSET_CDN='https://sahil-khan-assets.pages.dev';
+function assetUrl(u){u=String(u==null?'':u);if(/^\/?assets\//.test(u))return ASSET_CDN+'/'+u.replace(/^\//,'');return u;}
+function _cdnLocal(u){return String(u||'').startsWith(ASSET_CDN+'/assets/')?String(u).slice(ASSET_CDN.length):'';}
+document.addEventListener('error',function(ev){const el=ev.target;if(!el||!el.getAttribute||el.dataset&&el.dataset.cdnFb)return;
+ const attr=el.getAttribute('src')?'src':(el.getAttribute('href')?'href':'');if(!attr)return;
+ const local=_cdnLocal(el.getAttribute(attr));if(!local)return;
+ el.dataset.cdnFb='1';ev.stopPropagation();el.setAttribute(attr,local);
+ if(el.load)try{el.load();}catch(_){
+}},true);
+(function(){const fix=el=>{if(!el||el.nodeType!==1)return;
+  const nodes=[el,...(el.querySelectorAll?el.querySelectorAll('[src],[href],[data-anim],[data-still],[style]'):[])];
+  for(const n of nodes){for(const a of['src','href','data-anim','data-still']){const v=n.getAttribute&&n.getAttribute(a);
+    if(v&&/^\/?assets\//.test(v))n.setAttribute(a,assetUrl(v));}
+   const st=n.getAttribute&&n.getAttribute('style');
+   if(st&&/url\(\s*['"]?\/?assets\//.test(st))n.setAttribute('style',st.replace(/url\((\s*['"]?)(\/?assets\/)/g,'url($1'+ASSET_CDN+'/$2'));}};
+ try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes')fix(m.target);
+   else for(const n of m.addedNodes)fix(n);}})
+  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','style','data-anim','data-still']});}catch(_){
+}})();
+
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -482,10 +505,10 @@ function entryBannerArt(name,color,who){return `<span class="entry-banner" style
    Grid/list mein static thumb, sirf badi jagah (profile DP, mic seat,
    Mall preview) aur full-screen fx mein animated canvas. ===== */
 const SVGA_BY_ID={
- 'heart-balloon-sky':{svga:'assets/svga/heart-balloon-sky.svga',thumb:'assets/svga/thumbs/heart-balloon-sky.webp'},
- 'blue-crystal-rose':{svga:'assets/svga/blue-crystal-rose.svga',thumb:'assets/svga/thumbs/blue-crystal-rose.webp'},
- 'svga-flaming-supercar':{svga:'assets/svga/flaming-supercar-arrival.svga',thumb:'assets/svga/thumbs/flaming-supercar-arrival.webp'},
- 'svga-gold-flame-vip-ring':{img:'assets/frames/anim-gold-flame-vip-ring.webp',thumb:'assets/svga/thumbs/gold-flame-vip-ring.webp'}};
+ 'heart-balloon-sky':{svga:'https://sahil-khan-assets.pages.dev/assets/svga/heart-balloon-sky.svga',thumb:'https://sahil-khan-assets.pages.dev/assets/svga/thumbs/heart-balloon-sky.webp'},
+ 'blue-crystal-rose':{svga:'https://sahil-khan-assets.pages.dev/assets/svga/blue-crystal-rose.svga',thumb:'https://sahil-khan-assets.pages.dev/assets/svga/thumbs/blue-crystal-rose.webp'},
+ 'svga-flaming-supercar':{svga:'https://sahil-khan-assets.pages.dev/assets/svga/flaming-supercar-arrival.svga',thumb:'https://sahil-khan-assets.pages.dev/assets/svga/thumbs/flaming-supercar-arrival.webp'},
+ 'svga-gold-flame-vip-ring':{img:'https://sahil-khan-assets.pages.dev/assets/frames/anim-gold-flame-vip-ring.webp',thumb:'https://sahil-khan-assets.pages.dev/assets/svga/thumbs/gold-flame-vip-ring.webp'}};
 const SVGA_BY_NAME={'Heart Balloon Sky':SVGA_BY_ID['heart-balloon-sky'],'Blue Crystal Rose':SVGA_BY_ID['blue-crystal-rose'],
  'Flaming Supercar Arrival':SVGA_BY_ID['svga-flaming-supercar'],'Gold Flame VIP Ring Premium Frame':SVGA_BY_ID['svga-gold-flame-vip-ring']};
 function svgaOf(id,name){const it=id&&cat?((cat.mall||[]).find(x=>x.id===id)||(cat.gifts||[]).find(x=>x.id===id)):null;
@@ -497,8 +520,8 @@ function loadSvgaLib(){if(window.SVGA)return Promise.resolve(window.SVGA);
  const one=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;
   s.onload=()=>res();s.onerror=()=>rej(new Error('svga lib load fail'));document.head.appendChild(s);});
  /* Howler pehle — SVGA embedded audio (aane wali VoltKit files) isi se chalega */
- _svgaLibP=one('/assets/vendor/howler.core.min.js?v=254').catch(()=>{})
-  .then(()=>one('/assets/vendor/svga.min.js?v=254'))
+ _svgaLibP=one('https://sahil-khan-assets.pages.dev/assets/vendor/howler.core.min.js?v=254').catch(()=>{})
+  .then(()=>one('https://sahil-khan-assets.pages.dev/assets/vendor/svga.min.js?v=254'))
   .then(()=>{if(!window.SVGA)throw new Error('SVGA global missing');return window.SVGA;})
   .catch(e=>{_svgaLibP=null;throw e;});
  return _svgaLibP;}
@@ -523,7 +546,7 @@ const _svgaItemCache={};
 function loadSvgaItem(url){if(_svgaItemCache[url])return _svgaItemCache[url];
  _svgaItemCache[url]=loadSvgaLib().then(SVGA=>new Promise((res,rej)=>{
   const parser=new SVGA.Parser();
-  parser.load('/'+url.replace(/^\//,'')+'?v=254',vi=>res(vi),err=>rej(err||new Error('svga parse fail')));}))
+  parser.load(assetUrl(url)+'?v=254',vi=>res(vi),err=>{try{new SVGA.Parser().load('/'+String(url).replace(/^\//,'')+'?v=254',vi=>res(vi),e2=>rej(e2||err||new Error('svga parse fail')));}catch(_){rej(err||new Error('svga parse fail'));}});}))
   .catch(e=>{delete _svgaItemCache[url];throw e;});
  return _svgaItemCache[url];}
 const _svgaFramePlayers=new Set();
@@ -718,20 +741,20 @@ function svgaFrameHtml(fr,big){
     tasveer ke andar, position static centre (Cherry Blossom/Dragon
     wala pakka system) — frame side bhaag hi nahi sakta. */
  const src=fr.img||fr.thumb;
- return `<span class="${frameWrapCls(fr)} pf-12 svga-frame-wrap" aria-hidden="true"><img class="svga-frame-thumb anim-frame-img" src="/${esc(src)}?v=254" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}</span>`;
+ return `<span class="${frameWrapCls(fr)} pf-12 svga-frame-wrap" aria-hidden="true"><img class="svga-frame-thumb anim-frame-img" src="${assetUrl(src)}?v=254" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}</span>`;
 }
 const SEAT_ICON={'Golden Ring':'🟡','Fire Ring':'🔥','Ice Ring':'❄️','Rainbow Ring':'🌈','Dragon Ring':'🐲','Flower Ring':'🌸'};
 function seatRingArt(name,color){return `<span class="seat-ring-art" style="--bc:${color||'#f59e0b'}"><i class="seat-ring-spin"></i><b>${SEAT_ICON[name]||'🎤'}</b></span>`;}
-function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="/${esc(_sv.thumb)}?v=254" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/grand-wedding.webp'"></span>`;
+function art(name,cat='',id='',color=''){const _sv=svgaOf(id,name);if(_sv&&_sv.thumb)return `<span class="art art-img art-svga"><img src="${assetUrl(_sv.thumb)}?v=254" alt="" loading="lazy" decoding="async"></span>`;const gi=GIFT_IMG[name],ei=ENTRY_IMG[name];if(GIFT_THEME_IMG[name])return `<span class="art art-img"><img src="https://sahil-khan-assets.pages.dev/assets/themes/${GIFT_THEME_IMG[name]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/gifts/grand-wedding.webp'"></span>`;
  if(cat==='Mic Seat Effects')return seatRingArt(name,color);
  if(cat==='Chat Bubbles')return bubbleArt(name,color);
  if(cat==='Entrance')return entryBannerArt(name,color);
- if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="/assets/frames/frame-mall-${esc(id)}.webp?v=254" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='/assets/frames/frame-mall-${esc(id)}.webp?v=254r'+Date.now()}"></span>`;}
- if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
- if(gi)return `<span class="art art-img"><img src="/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
- if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
- if(cat==='cat')return `<span class="art art-img"><img src="/assets/gifts/bunny.webp" alt="" loading="lazy"></span>`;
- if(cat)return `<span class="art art-img"><img src="/assets/${keywordImg(name)}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;
+ if(cat==='Frame'){const pf=PREMIUM_FRAMES.indexOf(id);return `<span class="art art-frame-hd${pf>=0?' premium-art pf-'+(pf+1):''}"><img loading="eager" fetchpriority="high" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/frames/frame-mall-${esc(id)}.webp?v=254" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='https://sahil-khan-assets.pages.dev/assets/frames/frame-mall-${esc(id)}.webp?v=254r'+Date.now()}"></span>`;}
+ if(id&&MALL_IMG[id])return `<span class="art art-img"><img src="https://sahil-khan-assets.pages.dev/assets/${MALL_IMG[id]}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp'"></span>`;
+ if(gi)return `<span class="art art-img"><img src="https://sahil-khan-assets.pages.dev/assets/gifts/${gi}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp'"></span>`;
+ if(ei&&(cat==='Car'||cat==='Entrance'||cat==='entry'))return `<span class="art art-img"><img src="https://sahil-khan-assets.pages.dev/assets/entry/${ei}.webp" alt="" loading="lazy"></span>`;
+ if(cat==='cat')return `<span class="art art-img"><img src="https://sahil-khan-assets.pages.dev/assets/gifts/bunny.webp" alt="" loading="lazy"></span>`;
+ if(cat)return `<span class="art art-img"><img src="https://sahil-khan-assets.pages.dev/assets/${keywordImg(name)}.webp" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp'"></span>`;
  const k=artKind(name+' '+cat);let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%997;
  const pal=PALETTES[h%PALETTES.length];
  return `<span class="art" style="--a1:${pal[0]};--a2:${pal[1]}"><span class="art-ring"></span>${icon(k,'art-ic')}<i class="art-spark s1"></i><i class="art-spark s2"></i></span>`;}
@@ -785,7 +808,7 @@ const VIP_BADGE_FRAMES={1:{slug:'vip1-wing-frame',color:'#38bdf8'},2:{slug:'vip2
 function vipBadgeFrame(lv){const b=VIP_BADGE_FRAMES[Math.max(1,Math.min(8,lv))];if(!b)return null;
  const fromCat=cat&&cat.vipFrames&&cat.vipFrames[String(Math.max(1,Math.min(8,lv)))];
  return{color:b.color,name:'VIP'+Math.max(1,Math.min(8,lv))+' Frame',bought:false,kind:'VIP',lv:Math.max(1,Math.min(8,lv)),
-  img:(fromCat&&fromCat.img)||('assets/frames/anim-'+b.slug+'.webp'),thumb:(fromCat&&fromCat.thumb)||('assets/svga/thumbs/'+b.slug+'.webp')};}
+  img:(fromCat&&fromCat.img)||('https://sahil-khan-assets.pages.dev/assets/frames/anim-'+b.slug+'.webp'),thumb:(fromCat&&fromCat.thumb)||('https://sahil-khan-assets.pages.dev/assets/svga/thumbs/'+b.slug+'.webp')};}
 function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)return null;
  /* Worn premium Mall frame sab se upar — VIP badge frame usay nahi dabayega */
  if(eq.Frame){const item=cat&&cat.mall?cat.mall.find(x=>x.id===eq.Frame&&x.cat==='Frame'):null;
@@ -794,7 +817,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
     thumb:_s&&_s.thumb,img:item.img||(_s&&_s.img)||''};}
   /* purana equipped frame catalog se gaya (cached user) — gold flame fallback, app toote nahi */
   return{color:'#f59e0b',name:'Gold Flame VIP Ring Premium Frame',id:'svga-gold-flame-vip-ring',bought:true,premium:1,
-   img:'assets/frames/anim-gold-flame-vip-ring.webp',thumb:'assets/svga/thumbs/gold-flame-vip-ring.webp'};}
+   img:'https://sahil-khan-assets.pages.dev/assets/frames/anim-gold-flame-vip-ring.webp',thumb:'https://sahil-khan-assets.pages.dev/assets/svga/thumbs/gold-flame-vip-ring.webp'};}
  /* Auto VIP/SVIP badge: level = max(VIP,SVIP) cap 8. Owner/Muskan SVIP8 = VIP8 gold frame. */
  const vf=String(eq['VIP Frame']||'');const m=/^(VIP|SVIP)([1-8])$/.exec(vf);
  const lv=Math.max(u.vip||0,u.svip||0,m?+m[2]:0);
@@ -809,7 +832,7 @@ function frameInfo(u){if(!u)return null;const eq=u.equipped||{};if(eq.frameOff)r
 function vipFrameArt(kind,lv,color){return svgaFrameHtml(vipBadgeFrame(lv),true);}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
- const deco=fr?((fr.img||fr.svga)?svgaFrameHtml(fr,true):fr.bought?`<span class="${frameWrapCls(fr)}${fr.premium?' pf-'+fr.premium:''}" aria-hidden="true"><img src="/assets/frames/frame-mall-${esc(fr.id)}.webp?v=254" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}<i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
+ const deco=fr?((fr.img||fr.svga)?svgaFrameHtml(fr,true):fr.bought?`<span class="${frameWrapCls(fr)}${fr.premium?' pf-'+fr.premium:''}" aria-hidden="true"><img src="https://sahil-khan-assets.pages.dev/assets/frames/frame-mall-${esc(fr.id)}.webp?v=254" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}<i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
  if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
@@ -831,10 +854,10 @@ const CP_HEART_SIZES=[0,34,38,42,46,52,56,62,68,76,86];
    shine sweep + sparkles. Lv<5 wings nahi, Lv5+ wings, Lv9 gem, Lv10 crown. */
 function cpHeartSvg(lv,px){lv=Math.max(1,Math.min(10,lv||1));
  const size=px||CP_HEART_SIZES[lv];
- const wings=lv>=5?`<img loading="lazy" decoding="async" class="cp-wing wl" src="/assets/cp-wing-left.webp?v=85" alt=""><img loading="lazy" decoding="async" class="cp-wing wr" src="/assets/cp-wing-right.webp?v=85" alt="">`:'';
- const crown=lv>=10?`<img loading="lazy" decoding="async" class="cp-crown" src="/assets/cp-crown.webp?v=85" alt="">`:'';
+ const wings=lv>=5?`<img loading="lazy" decoding="async" class="cp-wing wl" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-left.webp?v=85" alt=""><img loading="lazy" decoding="async" class="cp-wing wr" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-right.webp?v=85" alt="">`:'';
+ const crown=lv>=10?`<img loading="lazy" decoding="async" class="cp-crown" src="https://sahil-khan-assets.pages.dev/assets/cp-crown.webp?v=85" alt="">`:'';
  const gem=lv>=9?`<i class="cp-gem"></i>`:'';
- return `<span class="cp-heart lv${lv}" style="width:${size}px;height:${Math.round(size*.96)}px" title="CP Lv${lv}${lv>=10?' MAX':''}">${wings}<img loading="lazy" decoding="async" class="cp-heart-img" src="/assets/cp-heart.webp?v=85" alt="">${crown}${gem}<i class="cp-shine"></i><i class="cp-heart-spark s1"></i><i class="cp-heart-spark s2"></i><i class="cp-heart-spark s3"></i></span>`;}
+ return `<span class="cp-heart lv${lv}" style="width:${size}px;height:${Math.round(size*.96)}px" title="CP Lv${lv}${lv>=10?' MAX':''}">${wings}<img loading="lazy" decoding="async" class="cp-heart-img" src="https://sahil-khan-assets.pages.dev/assets/cp-heart.webp?v=85" alt="">${crown}${gem}<i class="cp-shine"></i><i class="cp-heart-spark s1"></i><i class="cp-heart-spark s2"></i><i class="cp-heart-spark s3"></i></span>`;}
 function cpBadge(cp){if(!cp)return'';
  return `<span class="badge cp-badge" title="CP partner hai">💞 CP Lv${cp.level||1}${cp.level>=10?' MAX':''}</span> `;}
 function cpToast(d){const cp=d&&d.cp;if(!cp)return;
@@ -936,16 +959,16 @@ const THEME_BG=['linear-gradient(160deg,#4c1d95,#7c3aed 55%,#1e1b4b)','linear-gr
 'linear-gradient(160deg,#581c87,#db2777 60%,#160a2e)'];
 function themeStyle(th){if(room&&room.customTheme&&th&&/custom/i.test(th.name))
  return `background-image:url(${room.customTheme});background-size:cover;background-position:center;`;
- if(th&&th.img)return `background-image:url(${th.img});background-size:cover;background-position:center;`;
+ if(th&&th.img)return `background-image:url(${assetUrl(th.img)});background-size:cover;background-position:center;`;
  const i=cat.themes.indexOf(th);return `background:${THEME_BG[i<0?0:i%THEME_BG.length]};`;}
-const DEFAULT_ROOM_BG='assets/themes/golden-palace.webp';
+const DEFAULT_ROOM_BG='https://sahil-khan-assets.pages.dev/assets/themes/golden-palace.webp';
 function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
- if(!src||!th)src=room&&room.type==='sweet'?'assets/themes/dream-castle.webp':room&&room.type==='family'?'assets/themes/obsidian-portal.webp':DEFAULT_ROOM_BG;
+ if(!src||!th)src=room&&room.type==='sweet'?'https://sahil-khan-assets.pages.dev/assets/themes/dream-castle.webp':room&&room.type==='family'?'https://sahil-khan-assets.pages.dev/assets/themes/obsidian-portal.webp':DEFAULT_ROOM_BG;
  if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=254';
- return src;}
-function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='/assets/palace-bg.webp'">`;}
+ return assetUrl(src);}
+function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
    warna YouTube iframe dobara banta aur song band/restart ho jata tha. */
 function patchThemeDom(){if(!room||view!=='room')return false;const img=document.querySelector('.room-stage .room-bg');if(!img)return false;
@@ -1046,7 +1069,7 @@ function preloadFx(){if(_fxPreloaded)return;_fxPreloaded=true;
  const bytes=65535; /* v252 lag: 128KB->64KB har video */
  const warm=async()=>{for(const k of keys){
    if(document.hidden||document.body.classList.contains('fx-open'))return;
-   try{await fetch('/assets/fx/'+k+'.mp4?v=254',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
+   try{await fetch('https://sahil-khan-assets.pages.dev/assets/fx/'+k+'.mp4?v=254',{headers:{Range:'bytes=0-'+bytes}});}catch(_){return;}}};
  if(window.requestIdleCallback)requestIdleCallback(()=>setTimeout(warm,6000),{timeout:12000}) /* v252: room join/voice pehle settle */;
  else setTimeout(warm,4000);}
 /* v139 Koni: free Rose full-screen NAHI — chhota pyara phool sender ki
@@ -1074,7 +1097,7 @@ function showRoseFly(opts,sub){
  const offs=[[0,0],[-30,14],[30,14],[-18,-24],[18,-24]];
  for(let i=0;i<n;i++){const[ox,oy]=offs[i];
   const el=document.createElement('div');el.className='rose-fly';
-  el.innerHTML=`<span class="rose-fly-ring"></span><img src="/assets/gifts/rose.webp" alt="Rose">`;
+  el.innerHTML=`<span class="rose-fly-ring"></span><img src="https://sahil-khan-assets.pages.dev/assets/gifts/rose.webp" alt="Rose">`;
   el.style.left=start.x+'px';el.style.top=start.y+'px';document.body.appendChild(el);
   const tx=end.x+ox-start.x,ty=end.y+oy-start.y;
   const land=()=>{el.classList.add('landed');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450);},1900);};
@@ -1104,7 +1127,7 @@ function playGiftAudioFile(src,store){
  try{_skUnlockAudio();
   const au=(_skSharedAudio&&(!store||store.indexOf(_skSharedAudio)<0))?_skSharedAudio:new Audio();
   au.muted=false;au.volume=1;au.preload='auto';au.playsInline=true;
-  au.src='/'+src+'?v=254';
+  au.src=assetUrl(src)+'?v=254';au.onerror=()=>{if(!au.dataset.cdnFb){au.dataset.cdnFb='1';au.src='/'+String(src).replace(/^\//,'')+'?v=254';au.play().catch(()=>{});}};
   if(store&&store.indexOf(au)<0)store.push(au);
   const p=au.play();if(p)p.catch(()=>{});
   return au;
@@ -1137,7 +1160,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const _svgaFx=svgaOf((opts&&(opts.itemId||opts.giftId))||'',title);
  if(_svgaFx&&_svgaFx.svga){
   e.innerHTML=`<div class="fx-stage fx-premium fx-svga-stage${isEntry?' fx-entry fx-vip-entry':''}">
-   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="/${esc(_svgaFx.thumb)}?v=254" alt="">`:''}
+   ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="${assetUrl(_svgaFx.thumb)}?v=254" alt="">`:''}
    <div class="svga-fx-host"></div>
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner">
@@ -1269,7 +1292,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   const iid=opts&&opts.itemId;const m=iid&&cat&&cat.mall?cat.mall.find(x=>x.id===iid):null;
   return m&&m.static&&m.img&&!m.svga?m:null;})(); /* v243 static entry (carriage/car) wahi stage */
  if(_staticGift){
-  e.innerHTML=`<div class="fx-stage fx-premium fx-static-stage${isEntry?' fx-vip-entry':''}"><img class="fx-static-img" src="/${esc(_staticGift.img)}?v=254" alt="">
+  e.innerHTML=`<div class="fx-stage fx-premium fx-static-stage${isEntry?' fx-vip-entry':''}"><img class="fx-static-img" src="${assetUrl(_staticGift.img)}?v=254" alt="">
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
    <div class="fx-banner">${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
    <span class="fx-progress"><i style="animation-duration:${isEntry?6000:8000}ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
@@ -1282,7 +1305,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
-  <video class="fx-video" src="/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=254" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=254" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
@@ -1307,7 +1330,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=254&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=254&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -1490,8 +1513,8 @@ function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrice
 function micThemeOwned(k){if(!micThemePrice(k)||!me)return true;
  return me.role==='owner'||(me.inventory||[]).includes('mic-'+k)||(me.micThemesOwned||[]).includes(k);}
 function micThemeKey(k){return MIC_THEMES_UI.some(x=>x[0]===k)?k:'';}
-function micThemeImg(k){return '/assets/mic-themes/mic-'+k+'.webp?v=283';}
-function seatDesignImg(k){return '/assets/seat-designs/seat-'+k+'.webp?v=283';} /* v282: sirf 6 premium seat designs */
+function micThemeImg(k){return 'https://sahil-khan-assets.pages.dev/assets/mic-themes/mic-'+k+'.webp?v=283';}
+function seatDesignImg(k){return 'https://sahil-khan-assets.pages.dev/assets/seat-designs/seat-'+k+'.webp?v=283';} /* v282: sirf 6 premium seat designs */
 window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
@@ -1539,7 +1562,7 @@ window.openLiveKitTest=()=>{
  </div>
  <p class="hint">Android par mic + reconnection test: join karke net band/chalu karo — room khud dobara judna chahiye, status yahan dikhega.</p></div>`);};
 const lkLoadSdk=()=>new Promise((ok,no)=>{if(window.LivekitClient)return ok();
- const s=document.createElement('script');s.src='/assets/vendor/livekit-client.umd.min.js';
+ const s=document.createElement('script');s.src='https://sahil-khan-assets.pages.dev/assets/vendor/livekit-client.umd.min.js';
  s.onload=()=>window.LivekitClient?ok():no(new Error('LiveKit load nahi hua'));
  s.onerror=()=>no(new Error('LiveKit load nahi hua — net check karo'));document.head.appendChild(s);});
 window.lkJoin=async()=>{try{
@@ -1973,7 +1996,7 @@ window.keepRoom=()=>{closeRoomMenu();if(room){window._keptRoomId=room.id;try{loc
 window.returnRoom=()=>{clearInterval(gameTimer);window._roomKept=false;view='room';renderRoom(true);};
 
 async function render(){syncBackBtn();const a=$('app');
- if(!me){a.innerHTML=`<div class="wrap">${header()}<img loading="lazy" decoding="async" class="splash-img" src="/assets/sahil-splash.jpg" alt="Sahil Khan"><section class="card"><h2>Welcome</h2>
+ if(!me){a.innerHTML=`<div class="wrap">${header()}<img loading="lazy" decoding="async" class="splash-img" src="https://sahil-khan-assets.pages.dev/assets/sahil-splash.jpg" alt="Sahil Khan"><section class="card"><h2>Welcome</h2>
   <input id="name" placeholder="Your name" autocomplete="name"><input id="email" type="email" placeholder="Email (for account)" autocomplete="email" inputmode="email">
   <span class="pw-wrap"><input id="password" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth('login')"><button type="button" class="pw-eye" onclick="togglePw('password',this)" aria-label="Show password" title="Show password">👁️</button></span>
   <select id="country">${(cat.countries||['Pakistan']).map(c=>`<option>${c}</option>`).join('')}</select>
@@ -2094,7 +2117,7 @@ async function renderHome(){let rooms;
  const topRoom=[...rooms].sort((a,b)=>(b.giftTotal||0)-(a.giftTotal||0))[0];
  const charmName=topRoom&&topRoom.giftTotal?topRoom.ownerName:'Sahil Khan';
  const ticker=topRoom?`${topRoom.ownerName} · ${topRoom.name}`:(s.announcement||'Sahil Khan · Welcome to voice chat');
- const palace=`<div class="home-palace"><img loading="lazy" decoding="async" src="/assets/palace-bg.webp" alt=""><span class="home-palace-shade"></span>
+ const palace=`<div class="home-palace"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/palace-bg.webp" alt=""><span class="home-palace-shade"></span>
   <div class="home-palace-row"><div class="home-tabs">${['Me','Party','Discover'].map(x=>`<button class="${homeTab===x?'on':''}" onclick="homeTab='${x}';render()">${x}</button>`).join('')}</div>
   <span class="home-palace-icons"><button class="coin-btn" onclick="go('wallet')" aria-label="Wallet">${icon('coin','ic')}</button>
   <button onclick="openRanking()" aria-label="Ranking">🏆</button>
@@ -2102,7 +2125,7 @@ async function renderHome(){let rooms;
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="_homeSearch(this.value)">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="/assets/sahil-logo.jpg" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/sahil-logo.jpg" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
   <p class="hint">Ek hi simple room. Family, Sweet, Couple, YouTube ya Greedy — sab room ke andar Settings se hoga.</p>
@@ -2114,7 +2137,7 @@ async function renderHome(){let rooms;
   <p class="home-create-note">Your room cover photo (DP) shows outside. The room with the most gifting comes on top 👑</p>${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
-   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'assets/sahil-logo.jpg'):roomCover(r)}" alt=""></button>
+   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/sahil-logo.jpg'):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
    <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
@@ -2146,7 +2169,7 @@ async function renderHome(){let rooms;
    ${mallRow}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
-   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="/assets/sahil-logo.jpg" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
+   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/sahil-logo.jpg" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
    <b>#1 ${esc(charmName)}</b></span></button>
    <div class="home-list-tabs">${['Joined','Favorites'].map(x=>`<button class="${roomFilter.list===x?'on':''}" onclick="roomFilter.list='${x}';renderHome()">${x}</button>`).join('')}</div>
    <section class="home-pastel-list">${list.length?list.map(pastel).join(''):empty(roomFilter.list==='Favorites'?'🤍 No favorite room yet — tap 🤍 on a room':'🏠 No room yet')}</section>
@@ -2157,7 +2180,7 @@ async function renderHome(){let rooms;
  }else{
   const countries=['Hot','Pakistan','India','Bangladesh'];
   body=`<button class="home-celebration" onclick="openEvents()" aria-label="Sahil Khan Monthly Time-limit Bonus — open events">
-   <img loading="lazy" decoding="async" src="/assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
+   <img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
    <span class="home-celebration-text"><b>Sahil Khan Monthly<br>Time-limit Bonus</b><small>Receive for free on 1st, 10th, 20th day of each month</small></span></button>
    <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
    <button class="country-more" onclick="roomFilter.allCountries=!roomFilter.allCountries;renderHome()" aria-label="All countries">${roomFilter.allCountries?'▴':'▾'}</button></div>
@@ -2173,10 +2196,10 @@ async function renderHome(){let rooms;
  return live.length;}
 
 function roomCover(r){const t=String(r.type||'').toLowerCase();
- if(/sing|poet/.test(t))return'assets/cover-singing.webp';
- if(/game/.test(t))return'assets/cover-game.webp';
- if(/poetry/.test(t))return'assets/cover-poetry.webp';
- return'assets/cover-party.webp';}
+ if(/sing|poet/.test(t))return'https://sahil-khan-assets.pages.dev/assets/cover-singing.webp';
+ if(/game/.test(t))return'https://sahil-khan-assets.pages.dev/assets/cover-game.webp';
+ if(/poetry/.test(t))return'https://sahil-khan-assets.pages.dev/assets/cover-poetry.webp';
+ return'https://sahil-khan-assets.pages.dev/assets/cover-party.webp';}
 window.createRoom=async()=>{if(window._busy)return;window._busy=true;
  try{const d=await postRetry('/api/rooms',{name:$('room-name')?$('room-name').value:'',country:$('room-country')?$('room-country').value:''});const r=d.room;roomFilter.create=false;try{localStorage.setItem('sk_my_room',r.id)}catch(_){}if(d.oneRoom)toast('🏠 Aapka ek hi room hai — wahi khul raha hai');await joinRoom(r.id);}catch(e){toast(e.message)}finally{window._busy=false;}};
 /* v110: SSE managed connection — server har 10s named ping bhejta hai.
@@ -2359,7 +2382,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}${room.yt&&room.yt.videoId?`<div class="yt-ctl"><div class="yt-ctl-top"><span class="yt-ctl-title" id="yt-ctl-title">${esc(room.yt.title||'YouTube Video')}</span><button class="yt-ctl-set" onclick="ytVolPanel(true)" aria-label="Volume setting" title="Volume setting">🎚</button><button class="yt-ctl-close" onclick="ytCloseVideo()">Close</button></div><div class="yt-ctl-mid"><button class="yt-seek10" onclick="ytSeekBy(-10)" aria-label="10 second peeche">↺<b>10</b></button><button class="yt-ctl-play" id="yt-ctl-play" onclick="ytPlayToggle()" aria-label="Pause / Play">❚❚</button><button class="yt-seek10" onclick="ytSeekBy(10)" aria-label="10 second aage"><b>10</b>↻</button></div><div class="yt-ctl-bot"><button class="yt-ctl-search" onclick="document.getElementById('yt-input')&&document.getElementById('yt-input').focus()" aria-label="Search">🔍</button><span id="yt-cur">00:00</span><input id="yt-seek" type="range" min="0" max="1000" value="0" onpointerdown="window._ytSeekDrag=1" oninput="ytSeekInput(this.value)" onchange="ytSeekCommit(this.value)" aria-label="Video seek"><span id="yt-dur">00:00</span></div><div class="yt-vol-panel" id="yt-vol-panel" hidden><button class="yt-vol-ok" onclick="ytVolPanel(false)">OK</button><p>Only the volume can be adjusted</p><div class="yt-vol-row"><span>🔈</span><input id="yt-vol2" type="range" min="0" max="100" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><span>🔊</span></div></div></div>`:''}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
-    <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
+    <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
   <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}${room.type==='youtube'&&f==='All'?' ▾':''}</button>`).join('')}${room.type==='youtube'?'<button class="chipbtn yt-tab-brush" onclick="clearRoomChat()" title="Clear chat" aria-label="Clear chat">🗑</button><span class="yt-tab-spacer"></span><button class="chipbtn yt-tab-expand" onclick="chatExpandTap()" title="Chat bada karein" aria-label="Expand chat">⌃⌃</button>':''}</div>
   ${room.type==='youtube'?`<div class="yt-notice-card"><button class="yt-notice" onclick="editNotice()" title="Room notice"><span class="yt-notice-label">Notice:</span> <span>${esc(room.notice||'Welcome to Sahil Khan — respect the room and each other, stay like a family ❤️')}</span></button><button class="yt-mode-btn" onclick="openRoomModes()" title="Room Mode — YouTube band karke Chat / Family room lao" aria-label="Room Mode">🔄 Room Mode</button></div>`:''}
   <div id="chat" class="chat" onscroll="_chatOnScroll(this)">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
@@ -3379,7 +3402,7 @@ let _lottieLibP=null;const _lottieJsonCache={};
 function loadLottieLib(){if(window.lottie)return Promise.resolve(window.lottie);
  if(_lottieLibP)return _lottieLibP;
  _lottieLibP=new Promise((res,rej)=>{const s=document.createElement('script');
-  s.src='/assets/vendor/lottie_light.min.js?v=254';s.async=true;
+  s.src='https://sahil-khan-assets.pages.dev/assets/vendor/lottie_light.min.js?v=254';s.async=true;
   s.onload=()=>window.lottie?res(window.lottie):rej(new Error('lottie missing'));
   s.onerror=()=>rej(new Error('lottie load fail'));document.head.appendChild(s);})
   .catch(e=>{_lottieLibP=null;throw e;});
@@ -3392,7 +3415,7 @@ function showAnimEmoji(seat,m,ae){
  const host=b.querySelector('.sme-lottie');let anim=null;
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!reduced){
-  const url='/assets/emoji/'+ae[0]+'.json?v=254';
+  const url='https://sahil-khan-assets.pages.dev/assets/emoji/'+ae[0]+'.json?v=254';
   if(!_lottieJsonCache[url])_lottieJsonCache[url]=fetch(url).then(r=>{if(!r.ok)throw new Error('emoji json');return r.json();})
    .catch(e=>{delete _lottieJsonCache[url];throw e;});
   Promise.all([loadLottieLib(),_lottieJsonCache[url]]).then(([lottie,data])=>{
@@ -3722,7 +3745,7 @@ const BG_ACTS=[['Dance','dance'],['Laugh','laugh'],['Kiss','kiss'],['Clap','clap
 const BG_ANIM={Dance:'dance',Laugh:'laugh',Kiss:'kiss',Clap:'clap',Wave:'wave',Sing:'sway',Like:'bounce',Heart:'kiss',Surprise:'shake',Angry:'shake',Shy:'sway',Celebrate:'bounce',Cool:'sway',LaughCry:'laugh',Hug:'sway',Sleep:'sleep'};
 function bgSticker(name){const m=/^(Boy|Girl) (.+)$/.exec(name||'');if(!m)return null;const act=BG_ACTS.find(x=>x[0]===m[2]);if(!act)return null;
  return{kind:m[1].toLowerCase(),act:act[1],label:m[2],anim:BG_ANIM[m[2]]||'bounce',
-  src:'/assets/stickers/'+m[1].toLowerCase()+'-'+act[1]+'.webp?v=123' /* v123 boy bhi glossy webp (svg live par missing tha, broken dikhta tha) */};}
+  src:'https://sahil-khan-assets.pages.dev/assets/stickers/'+m[1].toLowerCase()+'-'+act[1]+'.webp?v=123' /* v123 boy bhi glossy webp (svg live par missing tha, broken dikhta tha) */};}
 function stickerAnim(n){const bg=bgSticker(n);if(bg)return bg.anim;return (CAT_CFG[n]||[])[3]||'bounce';}
 function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 /* v89 REAL glossy cat sticker images (original generated sheets, sliced
@@ -3738,8 +3761,8 @@ function stickerSlug(n){return String(n).toLowerCase().replace(/['!]/g,'').repla
    hote hain (IntersectionObserver) taake lag/data na badhe. */
 function catStickerSvg(name,anim,panel){
  const slug=stickerSlug(name);
- const animSrc='/assets/stickers/'+slug+'-anim.webp?v=254';
- const stillSrc='/assets/stickers/'+slug+'.webp?v=89';
+ const animSrc='https://sahil-khan-assets.pages.dev/assets/stickers/'+slug+'-anim.webp?v=254';
+ const stillSrc='https://sahil-khan-assets.pages.dev/assets/stickers/'+slug+'.webp?v=89';
  if(panel)return `<img class="cat-img sticker-tile-img" src="${stillSrc}" data-anim="${animSrc}" data-still="${stillSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  if(anim)return `<img class="cat-img" src="${animSrc}" onerror="this.onerror=null;this.src='${stillSrc}'" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;
  return `<img class="cat-img" src="${stillSrc}" alt="${esc(name)} sticker" loading="lazy" decoding="async" draggable="false">`;}
@@ -3819,7 +3842,7 @@ window.openThemes=()=>{if(room&&myRoomRank()<2)return toast('Theme sirf Owner ya
  <p class="hint">Balance: ${coinIc()} ${coins()} coins</p>
  <button class="gold" style="width:100%" onclick="setTheme('theme37')">${me.role==='owner'?'Apply My Photo — Free':(me.customThemeUntil&&me.customThemeUntil>Date.now()?'Apply My Photo — Active ✓':'Purchase & Apply — 2,800 coins / 3 days')}</button>`:''}
  <div class="grid">${cat.themes.filter(th=>th.tab===themeTab).map(th=>
- `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${th.img}?v=254" loading="lazy" decoding="async">`:art(th.name,'theme')}
+ `<button class="item theme-item" onclick="setTheme('${th.id}')">${th.img?`<img class="theme-thumb" src="${assetUrl(th.img)}?v=254" loading="lazy" decoding="async">`:art(th.name,'theme')}
  <span class="item-name">${esc(th.name)}${th.currency==='coins'&&th.price?' GIF':''}</span>
  <span class="price">${th.price?th.price.toLocaleString()+' '+(th.currency==='diamond'?'diamonds':th.id==='theme37'?'coins / 3 days':'coins'):'FREE'}</span>
  ${th.premium?'<span class="premium-badge">PREMIUM</span>':''}${th.price&&th.currency==='coins'?'<span class="badge">Purchase</span>':''}</button>`).join('')}</div>`);};
@@ -3861,7 +3884,7 @@ window.openMall=(tab)=>{if(tab)mallTab=tab==='Entrance'?'Car':tab;const cats=['F
    <span class="mall-name">${esc(x.name)}</span><span class="mall-price"><i>★</i> ${x.price}</span>
    <span class="mall-state">${worn?'Wearing ✓':owned?'Equip':'Buy & wear'}</span></button>`}).join('')||'<p class="mall-empty">Bag empty here</p>'}</div></div>`);};
 window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
- sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?'/'+x.img+'?v=254':'/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
+ sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?assetUrl(x.img)+'?v=254':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
  <p class="price big">${coinIc()} ${x.price}${x.days?' / '+x.days+' days':''}${x.vipReq?' • VIP'+x.vipReq:x.levelReq?' • ★'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?(x.premium?'👑 Premium frame — shining ke saath profile, mic seat aur chat par DP ke gird lagega. Ek dafa kharido, hamesha tumhara.':'This frame shines around your DP on profile, mic seat and chat.'):x.cat==='Car'||x.cat==='Entrance'?'Your own name + DP with this shining effect when you join a room.':x.cat==='Chat Bubbles'?'Room chat mein aapka message aapke apne naam wale shining bubble mein dikhega.':x.cat==='Profile Effects'?'Ye effect aapki profile ke peeche lagega — sab ko dikhega.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
  <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
@@ -3874,8 +3897,8 @@ window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});m
  catch(e){toast(e.message)}};
 const VIP_ROWS=[['Aristocrat frame + entrance effect','#b45309'],['Blue aristocrat frame + name card','#2563eb'],['Bronze aristocrat frame + ranking priority','#92400e'],['Purple aristocrat frame + grand entrance','#9333ea'],['Royal blue frame + shining entrance','#1d4ed8'],['Emerald aristocrat frame + royal entrance','#16a34a'],['Royal gold frame + grand entry, top badge','#b91c1c']];
 const SVIP_COLORS=['#38bdf8','#22c55e','#7dd3fc','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
-const SVIP_CREST=['/assets/gifts/cobra.webp','/assets/gifts/falcon.webp','/assets/gifts/silver-wolf.webp','/assets/gifts/giant-elephant.webp','/assets/gifts/brown-bear.webp','/assets/gifts/white-tiger.webp','/assets/svip7-lion-crest.webp','/assets/svip8-ice-dragon-crest.webp'];
-const PRIV_IMG={'SVIP Label':'/assets/gifts/crown.webp','SVIP Medal':'/assets/gifts/diamond.webp','SVIP Mall Props':'/assets/gifts/palace.webp','Beast avatar frame':'/assets/gifts/golden-lion.webp','Aristocrat avatar frame':'/assets/gifts/golden-tiger.webp','Colorful user name':'/assets/gifts/golden-rose.webp','Exclusive message frame':'/assets/gifts/diamond-ring.webp','Entrance effect':'/assets/entry/lion.webp','Mic ring glow':'/assets/themes/blue-stage.webp','Ranking priority':'/assets/wheel/football-trophy.webp','VIP name card':'/assets/gifts/emerald-jewelry.webp','Customized inbox theme':'/assets/themes/blue-butterfly.webp','Room decoration':'/assets/themes/golden-palace.webp','Anti-kick shield':'/assets/gifts/boxing.webp','Exclusive stickers':'/assets/gifts/bunny.webp','Profile background':'/assets/themes/couple-heart-sky.webp','Chat bubble frame':'/assets/gifts/heart.webp','Entrance banner':'/assets/gifts/rocket.webp','Seat priority':'/assets/entry/king-throne.webp','Celebrity gifts':'/assets/gifts/grand-wedding.webp','Celebrity gift access':'/assets/gifts/grand-wedding.webp','All privileges':'/assets/gifts/emperor-dragon.webp','VIP identity':'/assets/gifts/crown.webp','Gift discount':'/assets/gifts/gold-fountain.webp','Private room lock':'/assets/gifts/palace.webp'};
+const SVIP_CREST=['https://sahil-khan-assets.pages.dev/assets/gifts/cobra.webp','https://sahil-khan-assets.pages.dev/assets/gifts/falcon.webp','https://sahil-khan-assets.pages.dev/assets/gifts/silver-wolf.webp','https://sahil-khan-assets.pages.dev/assets/gifts/giant-elephant.webp','https://sahil-khan-assets.pages.dev/assets/gifts/brown-bear.webp','https://sahil-khan-assets.pages.dev/assets/gifts/white-tiger.webp','https://sahil-khan-assets.pages.dev/assets/svip7-lion-crest.webp','https://sahil-khan-assets.pages.dev/assets/svip8-ice-dragon-crest.webp'];
+const PRIV_IMG={'SVIP Label':'https://sahil-khan-assets.pages.dev/assets/gifts/crown.webp','SVIP Medal':'https://sahil-khan-assets.pages.dev/assets/gifts/diamond.webp','SVIP Mall Props':'https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp','Beast avatar frame':'https://sahil-khan-assets.pages.dev/assets/gifts/golden-lion.webp','Aristocrat avatar frame':'https://sahil-khan-assets.pages.dev/assets/gifts/golden-tiger.webp','Colorful user name':'https://sahil-khan-assets.pages.dev/assets/gifts/golden-rose.webp','Exclusive message frame':'https://sahil-khan-assets.pages.dev/assets/gifts/diamond-ring.webp','Entrance effect':'https://sahil-khan-assets.pages.dev/assets/entry/lion.webp','Mic ring glow':'https://sahil-khan-assets.pages.dev/assets/themes/blue-stage.webp','Ranking priority':'https://sahil-khan-assets.pages.dev/assets/wheel/football-trophy.webp','VIP name card':'https://sahil-khan-assets.pages.dev/assets/gifts/emerald-jewelry.webp','Customized inbox theme':'https://sahil-khan-assets.pages.dev/assets/themes/blue-butterfly.webp','Room decoration':'https://sahil-khan-assets.pages.dev/assets/themes/golden-palace.webp','Anti-kick shield':'https://sahil-khan-assets.pages.dev/assets/gifts/boxing.webp','Exclusive stickers':'https://sahil-khan-assets.pages.dev/assets/gifts/bunny.webp','Profile background':'https://sahil-khan-assets.pages.dev/assets/themes/couple-heart-sky.webp','Chat bubble frame':'https://sahil-khan-assets.pages.dev/assets/gifts/heart.webp','Entrance banner':'https://sahil-khan-assets.pages.dev/assets/gifts/rocket.webp','Seat priority':'https://sahil-khan-assets.pages.dev/assets/entry/king-throne.webp','Celebrity gifts':'https://sahil-khan-assets.pages.dev/assets/gifts/grand-wedding.webp','Celebrity gift access':'https://sahil-khan-assets.pages.dev/assets/gifts/grand-wedding.webp','All privileges':'https://sahil-khan-assets.pages.dev/assets/gifts/emperor-dragon.webp','VIP identity':'https://sahil-khan-assets.pages.dev/assets/gifts/crown.webp','Gift discount':'https://sahil-khan-assets.pages.dev/assets/gifts/gold-fountain.webp','Private room lock':'https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp'};
 const VIP_PRIV=['Customized inbox theme','VIP identity','Entrance effect','Aristocrat avatar frame','Colorful user name','Exclusive message frame','golds/day','VIP name card','Ranking priority','Mic ring glow','Room decoration','Gift discount','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Private room lock','Celebrity gift access','All privileges'];
 const VIP_PRIV_N=[7,9,12,16,19,21,21],SVIP_PRIV_N=[9,10,12,13,14,17,18,20];
 const vipPrice=lv=>(cat.vipPrices||[])[lv]||0,vipRenew=lv=>(cat.vipRenew||[])[lv]||0,vipDaily=lv=>(cat.vipDaily||[])[lv]||0;
@@ -3894,7 +3917,7 @@ function privGrid(kind,lv,col){const n=kind==='vip'?VIP_PRIV_N[lv-1]:SVIP_PRIV_N
  const list=kind==='vip'?VIP_PRIV:['SVIP Label','SVIP Medal','SVIP Mall Props','Beast avatar frame','Colorful user name','Exclusive message frame','Entrance effect','Mic ring glow','Ranking priority','VIP name card','Customized inbox theme','Room decoration','Anti-kick shield','Exclusive stickers','Profile background','Chat bubble frame','Entrance banner','Seat priority','Celebrity gifts','All privileges'];
  return `<div class="vip-priv-head">✦ Exclusive Privileges ✦<small>(${n}/${list.length})</small></div>
  <div class="vip-priv-grid">${list.map((x,i)=>`<button class="vip-priv ${i<n?'':'locked'}" style="--vc:${col}" onclick="vipPrivilege('${esc(x==='golds/day'?vipDaily(lv)+' golds/day':x).replace(/'/g,"\\'")}')">
-  <img class="priv-3d" src="${PRIV_IMG[x]||'/assets/gifts/gold-fountain.webp'}" alt="" loading="lazy">${i<n?'':'<span class="priv-lock">🔒</span>'}<b>${x==='golds/day'?vipDaily(lv)+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
+  <img class="priv-3d" src="${PRIV_IMG[x]||'https://sahil-khan-assets.pages.dev/assets/gifts/gold-fountain.webp'}" alt="" loading="lazy">${i<n?'':'<span class="priv-lock">🔒</span>'}<b>${x==='golds/day'?vipDaily(lv)+' golds/day':esc(x)}</b></button>`).join('')}</div>`;}
 window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow=window._vipTab;
  const meD=displayUser(me),dp=meD.role==='owner'?OWNER_DP:(me.picture||DEFAULT_DP);
  if(tabNow==='vip'){const L=Math.min(7,Math.max(1,lv||window._vipLv||Math.max(1,me.vip||1)));window._vipLv=L;
@@ -3969,16 +3992,16 @@ window.openFrameSheet=(from)=>{const fr=frameInfo(displayUser(me));
 window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');if(from==='task')renderProfile();else openVip();}catch(e){toast(e.message)}};
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
 function coinPackArt(coinsAmt){
- const src=coinsAmt>=1000000?'/assets/coin-chest.webp':coinsAmt>=500000?'/assets/coin-bag.webp':'/assets/coin-stack.webp';
+ const src=coinsAmt>=1000000?'https://sahil-khan-assets.pages.dev/assets/coin-chest.webp':coinsAmt>=500000?'https://sahil-khan-assets.pages.dev/assets/coin-bag.webp':'https://sahil-khan-assets.pages.dev/assets/coin-stack.webp';
  return `<span class="pack-art-wrap"><span class="pack-art-fallback">🪙</span><img class="pack-art" src="${src}?v=120" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="this.remove()"></span>`;}
 
 function payLogo(m){
- if(m==='easypaisa')return `<img loading="lazy" decoding="async" class="pay-logo-img" src="/assets/pay-easypaisa.webp" alt="Easypaisa">`;
+ if(m==='easypaisa')return `<img loading="lazy" decoding="async" class="pay-logo-img" src="https://sahil-khan-assets.pages.dev/assets/pay-easypaisa.webp" alt="Easypaisa">`;
  if(m==='jazzcash')return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="JazzCash">
   <circle cx="18" cy="22" r="16" fill="#d71920"/>
   <path d="M24 10c1 8-1 15-7 19-4 3-9 2-10-2 5 1 8-1 10-5 2-4 2-8 1-12z" fill="#fff"/>
   <text x="39" y="29" font-size="17" font-weight="900" font-family="Arial,sans-serif"><tspan fill="#111">Jazz</tspan><tspan fill="#d71920">Cash</tspan></text></svg>`;
- if(m==='upaisa')return `<img loading="lazy" decoding="async" class="pay-logo-img" src="/assets/pay-upaisa.webp" alt="UPaisa">`;
+ if(m==='upaisa')return `<img loading="lazy" decoding="async" class="pay-logo-img" src="https://sahil-khan-assets.pages.dev/assets/pay-upaisa.webp" alt="UPaisa">`;
  return `<svg class="pay-logo-svg" viewBox="0 0 132 44" role="img" aria-label="Bank Islami">
   <path d="M6 38V20c6-8 10-12 12-16 2 4 6 8 12 16v18h-7V24c-2-3-4-5-5-7-1 2-3 4-5 7v14z" fill="#007a5e"/>
   <path d="M4 40h28" stroke="#0057a8" stroke-width="3" stroke-linecap="round"/>
@@ -4139,7 +4162,7 @@ window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how man
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
 const FRUIT={apple:'🍎',banana:'🍌',lemon:'🍋',watermelon:'🍉',bar:'BAR',lucky:'Lucky'};
 let fruitUid=0;
-function fruitHtml(key,cls='',eager){return `<span class="fruit3d fruit-${key} ${cls}" aria-hidden="true"><img loading="${eager?'eager':'lazy'}" decoding="async" src="/assets/fruits/${key}.webp?v=97" alt="${key}" draggable="false">${key==='lucky'?'<small class="lucky-label">Lucky</small>':''}</span>`;}
+function fruitHtml(key,cls='',eager){return `<span class="fruit3d fruit-${key} ${cls}" aria-hidden="true"><img loading="${eager?'eager':'lazy'}" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/fruits/${key}.webp?v=97" alt="${key}" draggable="false">${key==='lucky'?'<small class="lucky-label">Lucky</small>':''}</span>`;}
 const TILES=[ // v97 clockwise from top-left: [key,x2,gridRow,gridCol]
  ['apple',0,1,1],['lemon',1,1,2],['bar',0,1,3],['lemon',0,1,4],['apple',0,1,5],
  ['apple',1,2,5],['lucky',0,3,5],['banana',0,4,5],['apple',0,5,5],['watermelon',1,5,4],
@@ -4299,14 +4322,14 @@ function greedyResultSheet(d){const pays=d.payouts||[];
 const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100];
 const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','gifts/supercar-beauty','gifts/wild-speed','entry/blue-supercar','entry/red-supercar','themes/fire-supercar'],
  football:['wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center','wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center']};
-function wheelImg(g,i,cls){return `<img class="${cls||''}" src="/assets/${WHEEL_IMG[g][i%10]}.webp" alt="" loading="lazy">`;}
+function wheelImg(g,i,cls){return `<img class="${cls||''}" src="https://sahil-khan-assets.pages.dev/assets/${WHEEL_IMG[g][i%10]}.webp" alt="" loading="lazy">`;}
 function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8','#dc2626','#16a34a','#f59e0b','#0284c7','#15803d','#7c3aed','#b91c1c']
  :['#1e40af','#6d28d9','#be185d','#d97706','#1d4ed8','#0369a1','#7c3aed','#b91c1c','#ca8a04','#1e3a8a'];
  const grad=cols.map((c,i)=>`${c} ${i*36}deg ${(i+1)*36}deg`).join(',');
  const labels=WHEEL_MULT.map((m,i)=>{const a=(i*36+18)*Math.PI/180;
   const x=50+Math.sin(a)*38.5,y=50-Math.cos(a)*38.5;
   return `<span class="wheel-label" data-key="x${m}" style="left:${x}%;top:${y}%"><span class="wheel-label-in">
-   <img src="/assets/${WHEEL_IMG[g][i]}.webp" alt="" loading="lazy"><b>x${m}</b>${g==='supercar'?`<small class="seg-amt" data-amt="x${m}">0</small>`:''}</span></span>`;}).join('');
+   <img src="https://sahil-khan-assets.pages.dev/assets/${WHEEL_IMG[g][i]}.webp" alt="" loading="lazy"><b>x${m}</b>${g==='supercar'?`<small class="seg-amt" data-amt="x${m}">0</small>`:''}</span></span>`;}).join('');
  const lights=Array.from({length:20},(_,i)=>{const a=i*18*Math.PI/180;
   return `<i class="rim-light" style="left:${50+Math.sin(a)*49}%;top:${50-Math.cos(a)*49}%;animation-delay:${(i%2)*.45}s"></i>`;}).join('');
  return `<div class="greedy-frame wheel-frame ${g}">${gameTopBar()}<button class="g-side-lb" onclick="openLeaderboard()" aria-label="Leaderboard" title="Leaderboard">🏆<small>Rank</small></button>
@@ -4315,7 +4338,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div class="bigwheel" id="g-wheel" style="background:conic-gradient(${grad})"></div>
  <div class="wheel-shine"></div><div class="wheel-labels" id="g-wheel-labels">${labels}</div>
  <div class="wheel-rim">${lights}</div>
- <div class="wheel-hub"><img loading="lazy" decoding="async" class="wheel-center-img" src="/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
+ <div class="wheel-hub"><img loading="lazy" decoding="async" class="wheel-center-img" src="https://sahil-khan-assets.pages.dev/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
  <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div><div id="g-centre-result" class="greedy-centre-result wheel-centre-result" hidden aria-live="polite"></div></div>
  <div id="g-result"></div><div id="g-live-dps" class="live-dps" hidden></div>${g==='football'?'<div class="wheel-opts" id="g-opts"></div>':''}<div id="g-chips"></div>
  ${g==='supercar'?`<div class="greedy-bottombar">
@@ -4558,9 +4581,9 @@ window.betGame=async(g)=>{
  }catch(e){toast(e.message);if(window.loadGame)loadGame();}};
 function giftSender(g){return{level:g.fromLevel||0,id:g.fromId,name:g.fromName,picture:g.fromPicture||'',role:g.fromRole||'member',vip:g.fromVip||0,svip:g.fromSvip||0,equipped:g.fromEquipped||{},customDp:!!g.fromCustomDp,displayId:g.fromDisplayId||''};}
 function giftReceiver(g){return{level:g.toLevel||0,id:g.toId,name:g.toName,picture:g.toPicture||'',role:g.toRole||'member',vip:g.toVip||0,svip:g.toSvip||0,equipped:g.toEquipped||{},customDp:!!g.toCustomDp,displayId:g.toDisplayId||''};}
-function giftArtHD(name){const src=GIFT_THEME_IMG[name]?'/assets/themes/'+GIFT_THEME_IMG[name]+'.webp'
- :GIFT_IMG[name]?'/assets/gifts/'+GIFT_IMG[name]+'.webp':'/assets/'+keywordImg(name)+'.webp';
- return `<span class="wall-art"><img src="${src}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/gifts/palace.webp'"></span>`;}
+function giftArtHD(name){const src=GIFT_THEME_IMG[name]?'https://sahil-khan-assets.pages.dev/assets/themes/'+GIFT_THEME_IMG[name]+'.webp'
+ :GIFT_IMG[name]?'https://sahil-khan-assets.pages.dev/assets/gifts/'+GIFT_IMG[name]+'.webp':'https://sahil-khan-assets.pages.dev/assets/'+keywordImg(name)+'.webp';
+ return `<span class="wall-art"><img src="${src}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/gifts/palace.webp'"></span>`;}
 function buildGiftCards(list,all){const grouped={};
  list.forEach(g=>{const k=g.gift;const c=grouped[k]||(grouped[k]={gift:g.gift,count:0,coins:0,records:[],senders:{},latestIdx:all.indexOf(g),latestAt:0});
   c.count+=(g.qty||1);c.coins+=(g.cost||0);c.records.push(all.indexOf(g));
@@ -4659,7 +4682,7 @@ window.giftPreview=name=>{const g=(window._momGifts||[]).find(x=>x.gift===name);
  showFx(name,'Gift effect');};
 /* v65: compact VIP strip — chhota badge, badi tasveer nahi (lag khatam) */
 function vipStrip(u,click){
- const vipImg=u.vip>=7?'/assets/vip7-royal-emblem.webp':'/assets/gifts/crown.webp';
+ const vipImg=u.vip>=7?'https://sahil-khan-assets.pages.dev/assets/vip7-royal-emblem.webp':'https://sahil-khan-assets.pages.dev/assets/gifts/crown.webp';
  const svipImg=SVIP_CREST[Math.min(8,u.svip||1)-1];
  const cell=(kind,on,img,label,sub)=>click
   ?`<button class="vip-mini ${on?'on':'locked'}" onclick="openVip('${kind}')">${on?`<img src="${img}" alt="" loading="lazy">`:'<span class="vip-mini-lock">🔒</span>'}<span class="vip-mini-txt"><b>${label}</b><small>${sub}</small></span><span class="vip-chev">›</span></button>`
@@ -4795,12 +4818,12 @@ async function renderProfile(){
   .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'⛺':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
- <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?'/'+_pfx.img+'?v=254':'/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
+ <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?assetUrl(_pfx.img)+'?v=254':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
   ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
   <button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
-   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.img?svgaFrameHtml(_fr,true):_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="/${esc(_fr.img)}?v=254" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
+   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.img?svgaFrameHtml(_fr,true):_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="${assetUrl(_fr.img)}?v=254" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
@@ -4876,7 +4899,7 @@ window.openMedals=async()=>{const mom=await api('/api/moments').catch(()=>({post
 
 const PROFILE_BGS=[['royal','Royal Gold',0],['ice','Ice Diamond',5000],['purple','Purple Party',3000],
  ['rose','Rose Pink',3000],['emerald','Emerald',4000],['midnight','Midnight Blue',4000]];
-const DEFAULT_AVATARS=[["/assets/avatars/avatar-cloud-panda.webp", "Cloud Panda"], ["/assets/avatars/avatar-pearl-ocean.webp", "Pearl Ocean"], ["/assets/avatars/avatar-neon-dj.webp", "Neon DJ"], ["/assets/avatars/avatar-obsidian-knight.webp", "Obsidian Knight"], ["/assets/avatars/avatar-nebula-fox.webp", "Nebula Fox"], ["/assets/avatars/avatar-lotus-empress.webp", "Lotus Empress"], ["/assets/avatars/avatar-lava-guardian.webp", "Lava Guardian"], ["/assets/avatars/avatar-lavender-axolotl.webp", "Lavender Axolotl"], ["/assets/avatars/avatar-pearl-oracle.webp", "Pearl Oracle"]];
+const DEFAULT_AVATARS=[["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-cloud-panda.webp", "Cloud Panda"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-pearl-ocean.webp", "Pearl Ocean"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-neon-dj.webp", "Neon DJ"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-obsidian-knight.webp", "Obsidian Knight"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-nebula-fox.webp", "Nebula Fox"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-lotus-empress.webp", "Lotus Empress"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-lava-guardian.webp", "Lava Guardian"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-lavender-axolotl.webp", "Lavender Axolotl"], ["https://sahil-khan-assets.pages.dev/assets/avatars/avatar-pearl-oracle.webp", "Pearl Oracle"]];
 window.setAvatarDp=async(src)=>{try{me=(await post('/api/profile/picture',{picture:src})).user;toast('DP set — shining! ✨');openCustomDp();}catch(e){toast(e.message)}};
 window.openCustomDp=(focus)=>{const owned=me.ownedBgs||['royal'];
  const dp=(me.customDp&&me.picture)?me.picture:(me.role==='owner'?OWNER_DP:(me.picture||DEFAULT_DP));
@@ -5798,7 +5821,7 @@ window.copyInvite=()=>{const i=$('invite-link');const done=()=>toast('Invitation
  else{i.select();toast('Long-press the link to copy');}};
 window.roomCoverInfo=()=>sheet(`<h2>${icon('star','ic gold-ic')} Room Cover</h2>
  <p class="hint">Choose your room cover — it shows outside your room.</p>
- <div class="grid">${[['My DP','assets/sahil-logo.jpg'],['Party','assets/cover-party.webp'],['Singing','assets/cover-singing.webp'],['Game','assets/cover-game.webp'],['Poetry','assets/cover-poetry.webp'],['Palace','assets/palace-bg.webp']]
+ <div class="grid">${[['My DP','https://sahil-khan-assets.pages.dev/assets/sahil-logo.jpg'],['Party','https://sahil-khan-assets.pages.dev/assets/cover-party.webp'],['Singing','https://sahil-khan-assets.pages.dev/assets/cover-singing.webp'],['Game','https://sahil-khan-assets.pages.dev/assets/cover-game.webp'],['Poetry','https://sahil-khan-assets.pages.dev/assets/cover-poetry.webp'],['Palace','https://sahil-khan-assets.pages.dev/assets/palace-bg.webp']]
  .map(c=>`<button class="item" onclick="pickRoomCover('${c[1]}','${c[0]}')"><img loading="lazy" decoding="async" class="theme-thumb" src="${c[1]}" alt=""><span class="item-name">${c[0]}</span></button>`).join('')}</div>`);
 window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toast('Room cover set: '+name);closeSheet();if(view==='home')renderHome();};
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
