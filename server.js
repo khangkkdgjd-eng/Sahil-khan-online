@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=291; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=292; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -481,31 +481,11 @@ function seatStyleOf(u){if(!u)return'royal';if(SEAT_REMOVED_V291.includes(u.seat
    sab ke liye, baaki premium coins-unlock ek dafa permanent, Owner free.
    Prices Owner Panel se (settings.micThemePrices). Room theme se alag. */
 const MIC_THEMES=[
- {key:'royal-gold',name:'Royal Gold',img:'assets/mic-themes/mic-royal-gold.webp',price:0,color:'#f5c542',premium:0},
- {key:'black-gold',name:'Black Gold',img:'assets/mic-themes/mic-black-gold.webp',price:0,color:'#f5c542',premium:0},
- {key:'purple-diamond',name:'Purple Diamond',img:'assets/mic-themes/mic-purple-diamond.webp',price:0,color:'#a855f7',premium:0},
- {key:'royal-blue',name:'Royal Blue',img:'assets/mic-themes/mic-royal-blue.webp',price:0,color:'#3b82f6',premium:0},
- {key:'ice-diamond',name:'Ice Diamond',img:'assets/mic-themes/mic-ice-diamond.webp',price:0,color:'#7dd3fc',premium:0},
- {key:'emerald-luxury',name:'Emerald Luxury',img:'assets/mic-themes/mic-emerald-luxury.webp',price:0,color:'#10b981',premium:0},
- {key:'ruby-royal',name:'Ruby Royal',img:'assets/mic-themes/mic-ruby-royal.webp',price:0,color:'#e11d48',premium:0},
- {key:'rose-gold',name:'Rose Gold',img:'assets/mic-themes/mic-rose-gold.webp',price:0,color:'#e8a58c',premium:0},
- {key:'platinum-silver',name:'Platinum Silver',img:'assets/mic-themes/mic-platinum-silver.webp',price:0,color:'#d1d5db',premium:0},
- {key:'sapphire-night',name:'Sapphire Night',img:'assets/mic-themes/mic-sapphire-night.webp',price:0,color:'#60a5fa',premium:0},
- {key:'amethyst-glow',name:'Amethyst Glow',img:'assets/mic-themes/mic-amethyst-glow.webp',price:0,color:'#c084fc',premium:0},
- {key:'champagne-gold',name:'Champagne Gold',img:'assets/mic-themes/mic-champagne-gold.webp',price:0,color:'#e7cf8f',premium:0},
- {key:'neon-blue',name:'Neon Blue',img:'assets/mic-themes/mic-neon-blue.webp',price:0,color:'#0ea5e9',premium:0},
- {key:'neon-purple',name:'Neon Purple',img:'assets/mic-themes/mic-neon-purple.webp',price:0,color:'#d946ef',premium:0},
- {key:'neon-pink',name:'Neon Pink',img:'assets/mic-themes/mic-neon-pink.webp',price:0,color:'#ec4899',premium:0},
- {key:'crystal-white',name:'Crystal White',img:'assets/mic-themes/mic-crystal-white.webp',price:0,color:'#e2e8f0',premium:0},
- {key:'obsidian-black',name:'Obsidian Black',img:'assets/mic-themes/mic-obsidian-black.webp',price:0,color:'#a1a1aa',premium:0},
- {key:'golden-crown',name:'Golden Crown',img:'assets/mic-themes/mic-golden-crown.webp',price:0,color:'#f59e0b',premium:0},
- {key:'pearl-luxury',name:'Pearl Luxury',img:'assets/mic-themes/mic-pearl-luxury.webp',price:0,color:'#e7e5e4',premium:0},
- {key:'neon',name:'Neon',img:'assets/mic-themes/mic-neon.webp',price:0,color:'#e879f9',premium:0},
  {key:'golden-vip',name:'Golden VIP',img:'assets/mic-themes/mic-golden-vip.webp',price:15000,color:'#f5c542',premium:1},
  {key:'diamond',name:'Diamond',img:'assets/mic-themes/mic-diamond.webp',price:20000,color:'#bfe3ff',premium:1},
  {key:'royal-fire',name:'Royal Fire',img:'assets/mic-themes/mic-royal-fire.webp',price:25000,color:'#fb923c',premium:1},
  {key:'emperor-crown',name:'Emperor Crown',img:'assets/mic-themes/mic-emperor-crown.webp',price:30000,color:'#f59e0b',premium:1},
- {key:'diamond-royal',name:'Diamond Royal',img:'assets/mic-themes/mic-diamond-royal.webp',price:28000,color:'#60a5fa',premium:1},]; /* v254 20 FREE + 5 VIP. v276 Koni correction: v272 wale 20 designs Mic Theme se HATA kar Seat Style (baithne wali seat) mein laga diye — yahan sirf 25 mic themes */
+ {key:'diamond-royal',name:'Diamond Royal',img:'assets/mic-themes/mic-diamond-royal.webp',price:28000,color:'#60a5fa',premium:1},]; /* v292 Koni: 20 FREE Professional mic themes kachra khatm, sirf neeche wale 5 VIP premium. Free theme lagaya tha to micThemeOf '' = none/default, koi charge nahi */
 function micThemePrice(k){const t=MIC_THEMES.find(x=>x.key===k);if(!t)return 0;
  const o=(db.settings&&db.settings.micThemePrices)||{};
  const v=o[k]!=null?parseInt(o[k],10):t.price;
