@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=291;
+const BUILD_VERSION=292;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1487,31 +1487,11 @@ window.setSeatStyle=async(k)=>{if(window._seatStyleBusy)return;
    Royal Fire. DP centre saaf, frame+glow gird, bolne par sound-wave.
    Room theme se bilkul alag select hota hai. */
 const MIC_THEMES_UI=[
- ['royal-gold','Royal Gold','Professional luxury frame — FREE',0,'#f5c542'],
- ['black-gold','Black Gold','Professional luxury frame — FREE',0,'#f5c542'],
- ['purple-diamond','Purple Diamond','Professional luxury frame — FREE',0,'#a855f7'],
- ['royal-blue','Royal Blue','Professional luxury frame — FREE',0,'#3b82f6'],
- ['ice-diamond','Ice Diamond','Professional luxury frame — FREE',0,'#7dd3fc'],
- ['emerald-luxury','Emerald Luxury','Professional luxury frame — FREE',0,'#10b981'],
- ['ruby-royal','Ruby Royal','Professional luxury frame — FREE',0,'#e11d48'],
- ['rose-gold','Rose Gold','Professional luxury frame — FREE',0,'#e8a58c'],
- ['platinum-silver','Platinum Silver','Professional luxury frame — FREE',0,'#d1d5db'],
- ['sapphire-night','Sapphire Night','Professional luxury frame — FREE',0,'#60a5fa'],
- ['amethyst-glow','Amethyst Glow','Professional luxury frame — FREE',0,'#c084fc'],
- ['champagne-gold','Champagne Gold','Professional luxury frame — FREE',0,'#e7cf8f'],
- ['neon-blue','Neon Blue','Professional luxury frame — FREE',0,'#0ea5e9'],
- ['neon-purple','Neon Purple','Professional luxury frame — FREE',0,'#d946ef'],
- ['neon-pink','Neon Pink','Professional luxury frame — FREE',0,'#ec4899'],
- ['crystal-white','Crystal White','Professional luxury frame — FREE',0,'#e2e8f0'],
- ['obsidian-black','Obsidian Black','Professional luxury frame — FREE',0,'#a1a1aa'],
- ['golden-crown','Golden Crown','Professional luxury frame — FREE',0,'#f59e0b'],
- ['pearl-luxury','Pearl Luxury','Professional luxury frame — FREE',0,'#e7e5e4'],
- ['neon','Neon','Purple blue pink neon glow — FREE sab ke liye',0,'#e879f9'],
  ['golden-vip','Golden VIP','Gold metallic wings + crown, premium shine',15000,'#f5c542'],
  ['diamond','Diamond','Crystal diamond frame, sparkling reflections',20000,'#bfe3ff'],
  ['royal-fire','Royal Fire','Golden dragon royal fire frame',25000,'#fb923c'],
  ['emperor-crown','Emperor Crown','VIP exclusive royal crown frame',30000,'#f59e0b'],
- ['diamond-royal','Diamond Royal','VIP exclusive royal crown frame',28000,'#60a5fa']]; /* v254: 20 FREE + 5 VIP exclusive */
+ ['diamond-royal','Diamond Royal','VIP exclusive royal crown frame',28000,'#60a5fa']]; /* v292 Koni: 20 FREE kachra khatm, sirf 5 VIP premium mic themes */
 function micThemeList(){return (cat&&cat.micThemes&&cat.micThemes.length)?cat.micThemes.map(t=>[t.key,t.name,'',t.price,t.color,0]):MIC_THEMES_UI;} /* v278: 20 designs kahin nahi — Seat Style sirf 5 simple lock, Mic Theme purane 25 */
 function micThemePrice(k){const o=(cat&&cat.settings&&cat.settings.micThemePrices)||(me&&me.micThemePrices)||{};
  if(o[k]!=null)return +o[k]||0;const f=MIC_THEMES_UI.find(x=>x[0]===k);return f?f[3]:0;}
@@ -1527,10 +1507,8 @@ window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
   ${price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}
   <span class="mic-theme-preview">${avatarHtml(me,'avatar mic-theme-av')}<img class="mic-theme-frame" src="${micThemeImg(k)}" alt="" loading="lazy" decoding="async"></span>
   <b>${label}</b><small>${sub||''}</small>${cur===k?'<em>✓ Laga hua hai</em>':own?'<em class="tap">Tap karke lagao</em>':`<em class="locked">🔒 🪙 ${price.toLocaleString()} coins — Unlock karo</em>`}</button>`;};
- const _free=micThemeList().filter(([k])=>!micThemePrice(k)),_vip=micThemeList().filter(([k])=>micThemePrice(k));
+ const _vip=micThemeList(); /* v292 sirf 5 VIP premium */
  sheet(`<div class="opt-head"><span class="opt-head-logo">🎤</span><div><h2>Mic Theme</h2><p>Premium mic seat themes — DP centre mein saaf, frame gird, bolne par sound-wave</p></div></div>
- <h3 class="mic-theme-sec">✨ FREE Professional Themes (${_free.length})</h3>
- <div class="mic-theme-grid">${_free.map(_mtCard).join('')}</div>
  <h3 class="mic-theme-sec vip">👑 VIP Exclusive Themes</h3>
  <div class="mic-theme-grid">${_vip.map(_mtCard).join('')}</div>
  ${cur?`<button class="small" style="width:100%" onclick="setMicTheme('none')">Mic theme hatao</button>`:''}
