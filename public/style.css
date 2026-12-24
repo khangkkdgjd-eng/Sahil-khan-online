@@ -7186,3 +7186,17 @@ img,svg,video{max-width:100%}
 .fx-gb-row .fx-names-dp{width:34px;height:34px;border:2px solid rgba(255,215,0,.95);border-radius:50%;object-fit:cover;box-shadow:0 0 12px rgba(255,190,0,.8)}
 .fx-gb-txt{position:relative;z-index:1;font-size:12px;font-weight:800;letter-spacing:.4px;color:#ffe9a8;text-shadow:0 1px 8px rgba(0,0,0,.8);max-width:88vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.fx-gift-banner::after{animation:none}}
+
+/* v289 Koni: gift send par shining gift box khulta hai (1.5s, phir gift full screen) */
+.fx-giftbox-intro{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:fxGbIntro 1.5s ease forwards}
+.fx-gb-glow{position:absolute;width:min(72vw,340px);height:min(72vw,340px);border-radius:50%;background:radial-gradient(circle,rgba(255,230,150,.95) 0%,rgba(255,180,0,.45) 38%,transparent 70%);animation:fxGbGlow 1.5s ease forwards}
+.fx-giftbox{transform:scale(2.9);animation:fxGbPop 1.5s cubic-bezier(.2,1.4,.4,1) forwards;filter:drop-shadow(0 10px 26px rgba(220,38,38,.65)) drop-shadow(0 0 22px rgba(255,200,0,.8))}
+.fx-giftbox .gb-body{background:linear-gradient(160deg,#f87171,#dc2626 55%,#7f1d1d)}
+.fx-giftbox .gb-lid{background:linear-gradient(160deg,#fca5a5,#ef4444 60%,#991b1b);animation:fxGbLidOpen 1.5s ease forwards}
+.fx-giftbox .gb-bow{animation:fxGbBow 1.5s ease forwards}
+@keyframes fxGbIntro{0%{opacity:0}12%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes fxGbGlow{0%{transform:scale(.3);opacity:0}35%{opacity:1}70%{transform:scale(1.25);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes fxGbPop{0%{transform:scale(.4) translateY(60px) rotate(-6deg)}35%{transform:scale(3.05) translateY(0) rotate(2deg)}55%{transform:scale(2.9) rotate(-1deg)}80%{transform:scale(3.1) translateY(-14px)}100%{transform:scale(3.6) translateY(-30px);opacity:0}}
+@keyframes fxGbLidOpen{0%,38%{transform:translateY(0) rotate(0);opacity:1}68%,100%{transform:translateY(-34px) rotate(-24deg);opacity:0}}
+@keyframes fxGbBow{0%,38%{opacity:1}68%,100%{transform:translate(-50%,-30px) rotate(18deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx-giftbox-intro{animation-duration:.4s}.fx-giftbox,.fx-giftbox .gb-lid,.fx-giftbox .gb-bow,.fx-gb-glow{animation-duration:.4s}}

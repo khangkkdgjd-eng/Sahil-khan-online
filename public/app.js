@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=288;
+const BUILD_VERSION=289;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1152,6 +1152,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  if(!fxFrom&&!isEntry){const m=String(sub||'').match(/^(.+?)\s*→\s*(.+?)(?:\s*×(\d+))?$/);if(m){fxFrom=m[1];fxTo=m[2];fxQty=+m[3]||fxQty;}}
  const _fxDp=(pic,name)=>pic?`<img class="fx-names-dp" src="${esc(pic)}" alt="" loading="eager" fetchpriority="high" decoding="sync">`:`<span class="fx-names-dp fx-names-dp-fb">${esc(String(name||'?').slice(0,1))}</span>`;
  const fxNames=fxFrom&&fxTo?`<span class="fx-names fx-gift-banner"><span class="fx-gb-row">${_fxDp(opts&&opts.fromPicture,fxFrom)}<b>${esc(fxFrom)}</b><em>➜</em>${_fxDp(opts&&opts.toPicture,fxTo)}<b>${esc(fxTo)}</b>${fxQty>1?`<u>×${fxQty}</u>`:''}</span><small class="fx-gb-txt">${esc(fxFrom)} sent ${esc(title)} to ${esc(fxTo)}</small></span>`:''; /* v247 Koni: send karte DP turant show */ 
+ const giftBoxIntro=(!isEntry&&fxFrom&&fxTo)?`<div class="fx-giftbox-intro" aria-hidden="true"><span class="fx-gb-glow"></span><div class="giftbox fx-giftbox"><i class="gb-spark s1"></i><i class="gb-spark s2"></i><i class="gb-spark s3"></i><span class="gb-lid"></span><span class="gb-body"></span><span class="gb-ribbon"></span><span class="gb-bow"></span></div></div>`:''; /* v289 Koni: gift send par shining gift box khulta hai, phir gift full screen */
  const _efx=(opts&&opts.itemId&&ENTRY_FX_BY_ID[opts.itemId])||null;
  const entryWho=isEntry?((opts&&opts.entryName)||String(sub||'').replace(/ entered the room.*$/,'').trim()):'';
  const entryCard=isEntry&&entryWho?`<span class="fx-entry-card" style="--fxc:${esc((opts&&opts.color)||'#f59e0b')}">${avatarHtml({name:entryWho,picture:(opts&&opts.entryPicture)||'',customDp:!!(opts&&opts.entryCustomDp),role:(opts&&opts.entryRole)||'member',vip:(opts&&opts.entryVip)||0,svip:(opts&&opts.entrySvip)||0,equipped:(opts&&opts.entryEquipped)||{}},'avatar fx-entry-av')}<span class="fx-entry-txt"><b>${esc(entryWho)}</b><small>${esc(title)} • entered the room${opts&&opts.entryDisplayId?' • ID '+esc(opts.entryDisplayId):''}</small></span></span>`:'';
@@ -1166,7 +1167,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.innerHTML=`<div class="fx-stage fx-premium fx-svga-stage${isEntry?' fx-entry fx-vip-entry':''}">
    ${_svgaFx.thumb?`<img class="fx-svga-thumb" src="${assetUrl(_svgaFx.thumb)}?v=254" alt="">`:''}
    <div class="svga-fx-host"></div>
-   <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
+   <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
    <div class="fx-banner">
     ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
     <button type="button" class="fx-sound fx-sound-btn" hidden>🔊 Tap for sound</button>
@@ -1298,7 +1299,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   return m&&m.static&&m.img&&!m.svga?m:null;})(); /* v243 static entry (carriage/car) wahi stage */
  if(_staticGift){
   e.innerHTML=`<div class="fx-stage fx-premium fx-static-stage${isEntry?' fx-vip-entry':''}"><img class="fx-static-img" src="${assetUrl(_staticGift.img)}?v=254" alt="">
-   <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>
+   <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
    <div class="fx-banner">${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
    <span class="fx-progress"><i style="animation-duration:${isEntry?6000:8000}ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
   e.hidden=false;e._closing=0;e.classList.remove('fx-out');document.body.classList.add('fx-open');
@@ -1311,7 +1312,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
   <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=254" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
-  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
+  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
   <div class="fx-banner">
    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
    <button type="button" class="fx-sound fx-sound-btn" hidden>🔊 Tap for sound</button>
