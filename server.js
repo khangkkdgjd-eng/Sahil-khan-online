@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=319; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=320; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -502,7 +502,7 @@ function micThemesOwned(u){return MIC_THEMES.filter(t=>micThemeOwned(u,t.key)).m
 function micThemeOf(u){return u&&MIC_THEMES.some(t=>t.key===u.micTheme)&&micThemeOwned(u,u.micTheme)?u.micTheme:'';} /* v202: 5 pyari seat types, banda khud change kare, har room mein wahi; locked premium bina unlock kabhi nahi dikhegi */
 function pub(u){if(!u)return null;levels(u);const _fc=followerCounts();return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,coOwner:isCoOwner(u),vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',seatStyle:seatStyleOf(u),seatStylesOwned:seatStylesOwned(u),seatStylePrices:seatStylePrices(),micTheme:micThemeOf(u),micThemesOwned:micThemesOwned(u),micThemePrices:micThemePrices(),inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id)};}
+ picture:u.picture||'',seatStyle:seatStyleOf(u),seatStylesOwned:seatStylesOwned(u),seatStylePrices:seatStylePrices(),micTheme:micThemeOf(u),micThemesOwned:micThemesOwned(u),micThemePrices:micThemePrices(),inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id),visitorsCount:(u.visitors||[]).length,likesCount:(u.profileLikes||[]).length};}
 /* v132 lite user: inbox/leaderboard/chat-head ke liye sirf dikhne wali
    cheezein. Poora pub() profilePhotos (3x data-URL), inventory, following
    waghera bhejta tha — 80 bandon par payload MBs mein chala jata tha. */
@@ -1475,10 +1475,16 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    u.following=u.following||[];const i=u.following.indexOf(t.id);
    if(i>=0)u.following.splice(i,1);else u.following.push(t.id);
    save();return send(res,200,{user:pub(u),target:pub(t),relation:relationOf(u,t)});}
+  if(p==='/api/profile/like'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
+   const t=db.users.find(x=>x.id===b.userId);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
+   t.profileLikes=t.profileLikes||[];const i=t.profileLikes.indexOf(u.id);
+   if(i>=0)t.profileLikes.splice(i,1);else t.profileLikes.push(u.id);
+   save();return send(res,200,{liked:i<0,likesCount:t.profileLikes.length,target:pub(t)});} /* v320 profile Like */
   const upm=/^\/api\/users\/([^/]+)\/profile$/.exec(p);
   if(upm&&req.method==='GET'){const key=decodeURIComponent(upm[1]);
    const t=userById(key)||userByDisplay(key);
    if(!t)return send(res,404,{error:'Member not found'});
+   if(u&&u.id!==t.id){t.visitors=t.visitors||[];if(!t.visitors.includes(u.id)){t.visitors.push(u.id);save();}} /* v320 real Visitors */
    const gifts=db.gifts.filter(g=>g.toId===t.id||g.fromId===t.id);
    const gwTotals={recCoins:gifts.filter(g=>g.toId===t.id).reduce((a,g)=>a+(g.cost||0),0),sentCoins:gifts.filter(g=>g.fromId===t.id).reduce((a,g)=>a+(g.cost||0),0),recCount:gifts.filter(g=>g.toId===t.id).length,sentCount:gifts.filter(g=>g.fromId===t.id).length};
    return send(res,200,{user:pub(t),isMe:!!(u&&u.id===t.id),
