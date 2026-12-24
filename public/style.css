@@ -7128,3 +7128,11 @@ img,svg,video{max-width:100%}
  .seat .face{box-shadow:0 2px 8px rgba(0,0,0,.45)}
  .seat.taken{box-shadow:none}
 }
+
+/* ===== v284 Koni: three-dot menu 4x2 grid, Room Exit laal saaf =====
+   Pehle 8 item ek nowrap line me the, Room Exit screen se bahar tha */
+.room-menu{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;width:min(100vw,430px);padding:20px 16px calc(84px + env(safe-area-inset-bottom));box-sizing:border-box}
+.room-menu-item{min-width:0!important}
+.room-menu-item b{white-space:nowrap}
+.room-menu-item.exit{color:#ff4d4d}
+.room-menu-item.exit .room-menu-circle{color:#fff;background:radial-gradient(circle at 35% 28%,#ff8a8a,#e11d2e 60%,#991b1b);border-color:#fecaca;box-shadow:0 0 18px rgba(225,29,46,.85),0 8px 20px rgba(0,0,0,.5)}

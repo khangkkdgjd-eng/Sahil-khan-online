@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=283;
+const BUILD_VERSION=284;
 let _updateBusy=false,_updateChecking=false;
 function _buildNum(v){const n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return Number.isFinite(n)?n:0;}
 function maybeAutoUpdate(serverBuild){
@@ -1960,12 +1960,12 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
  st.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
   <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep Room</b></button>
+  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomModes()"><span class="room-menu-circle">🔄</span><b>Room Mode</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openSeatStyles()"><span class="room-menu-circle">🪑</span><b>Seat Style</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openMicThemes()"><span class="room-menu-circle">🎤</span><b>Mic Theme</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();toggleMicEmojiPanel(null)"><span class="room-menu-circle">😊</span><b>Stickers</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
-  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
  </div></div>`);};
 window.closeRoomMenu=()=>{const o=document.querySelector('.room-menu-backdrop');if(o)o.remove();};
 window.roomMenuShare=async()=>{closeRoomMenu();await shareRoom();};
