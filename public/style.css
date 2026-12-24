@@ -7569,3 +7569,9 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .pf320-vip b,.pf320-svip b{display:block;font-size:19px}.pf320-vip small,.pf320-svip small{font-weight:800}
 .pf320-vip em,.pf320-svip em{position:absolute;right:14px;bottom:10px;font-size:30px;font-style:normal}
 .pf320-actions{gap:8px;margin:10px 0}.pf320-actions button{flex:1;white-space:nowrap}
+
+/* v321 profile VIP frame + top fix */
+.pf320{margin-top:52px}
+.pf321-frame{position:absolute;right:8px;bottom:2px;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,215,0,.85));pointer-events:none}
+.pf320-vip,.pf320-svip{overflow:hidden;min-height:92px}
+.pf320-vip small,.pf320-svip small{position:relative;z-index:2}

@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=320;
+const BUILD_VERSION=321;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4888,11 +4888,11 @@ async function renderProfile(){
    <span><b>${me.friendsCount||0}</b><small>Friends</small></span>
    <span><b>${me.followersCount||0}</b><small>Followers</small></span>
    <span><b>${me.visitorsCount||0}</b><small>Visitors</small></span></div>
-  <button class="pf320-banner" onclick="go('home')"><img src="${assetUrl('assets/royal-banner.webp')}?v=320" alt="" loading="lazy" onerror="this.remove()"><span>👑 SAHIL KHAN HALL OF GLORY</span></button>
+  <button class="pf320-banner" onclick="go('home')"><img src="${assetUrl('assets/royal-banner.webp')}?v=321" alt="" loading="lazy" onerror="this.remove()"><span>👑 SAHIL KHAN HALL OF GLORY</span></button>
   <button class="pf320-wallet" onclick="go('wallet')"><b>Wallet</b><span>${coinIc()} ${isOwner?'∞':coins()} ›</span></button>
   <div class="pf320-viprow">
-   <button class="pf320-vip" onclick="openVip()"><b>VIP</b><small>${me.vip?'VIP'+me.vip+' Active':'Join ›'}</small><em>◆</em></button>
-   <button class="pf320-svip" onclick="openVip()"><b>SVIP</b><small>${me.svip?'SVIP'+me.svip+' Active':'Join ›'}</small><em>👑</em></button></div>
+   <button class="pf320-vip" onclick="openVip()"><b>VIP</b><small>${me.vip?'VIP'+me.vip+' Active':'Join ›'}</small><img class="pf321-frame" src="${assetUrl('assets/frames/anim-vip7-neon-music-frame.webp')}?v=321" alt="VIP7 frame" loading="lazy"></button>
+   <button class="pf320-svip" onclick="openVip()"><b>SVIP</b><small>${me.svip?'SVIP'+me.svip+' Active':'Join ›'}</small><img class="pf321-frame" src="${assetUrl('assets/frames/anim-vip8-gold-frame.webp')}?v=321" alt="SVIP8 frame" loading="lazy"></button></div>
   <div class="profile-icon-row">${iconRow}</div>
   ${menuRow('Task','Reward',"claimDaily('task')",'gift')}
   ${menuRow('Title',me.title||'Equip','openTitle()','star')}
