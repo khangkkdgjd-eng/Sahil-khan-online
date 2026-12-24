@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=323;
+const BUILD_VERSION=324;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4624,8 +4624,8 @@ function buildGiftCards(list,all){const grouped={};
  list.forEach(g=>{const k=g.gift;const c=grouped[k]||(grouped[k]={gift:g.gift,count:0,coins:0,records:[],senders:{},latestIdx:all.indexOf(g),latestAt:0});
   c.count+=(g.qty||1);c.coins+=(g.cost||0);c.records.push(all.indexOf(g));
   if((g.at||0)>=c.latestAt){c.latestAt=g.at||0;c.latestIdx=all.indexOf(g);}
-  const sk=g.fromId||g.fromName;const s=c.senders[sk]||(c.senders[sk]={user:giftSender(g),qty:0,coins:0,lastAt:0});
-  s.qty+=(g.qty||1);s.coins+=(g.cost||0);s.lastAt=Math.max(s.lastAt,g.at||0);});
+  const sk=g.fromId||g.fromName;const s=c.senders[sk]||(c.senders[sk]={user:giftSender(g),qty:0,times:0,coins:0,lastAt:0});
+  s.times++;s.qty+=(g.qty||1);s.coins+=(g.cost||0);s.lastAt=Math.max(s.lastAt,g.at||0);});
  return Object.values(grouped).map(c=>({...c,senders:Object.values(c.senders).sort((a,b)=>b.qty-a.qty||b.coins-a.coins)}))
   .sort((a,b)=>b.count-a.count||b.coins-a.coins||b.latestAt-a.latestAt);}
 function giftWallSection(key,title,cards,totalTypes,rerender){const showAll=window._wallShowAll&&window._wallShowAll[key];
@@ -4657,7 +4657,7 @@ function giftWallCompact(u,gifts,own,totals){
    <span class="gw-stat"><b>${recCoins.toLocaleString()}</b><small>coins received • ${recCount} gifts</small></span>
    <span class="gw-stat"><b>${sentCoins.toLocaleString()}</b><small>coins sent • ${sentCount} gifts</small></span>
   </div>
-  ${top.length?`<div class="gw-icons">${top.map((c,i)=>`<button class="gw-icon" onclick="giftWallDetail('all',${i})" title="${esc(c.gift)} ×${c.count}">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()}</b><small>${esc(c.gift)}</small></button>`).join('')}</div>`
+  ${top.length?`<div class="gw-icons">${top.map((c,i)=>{const tp=c.senders[0];return `<button class="gw-icon gw324" onclick="giftWallDetail('all',${i})" title="${esc(c.gift)} ×${c.count}">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()} sent</b><small>${esc(c.gift)}</small>${tp?`<span class="gw-sender">${avatarHtml(tp.user,'avatar gw-sender-av')}<em>${esc(tp.user.name)} ×${tp.qty.toLocaleString()}</em></span>`:''}</button>`}).join('')}</div>`
    :'<p class="hint dark-hint gw-empty">Abhi koi gift nahi mila</p>'}
  </section>`;}
 window.openGiftWallSheet=(filter,shown)=>{
@@ -4673,7 +4673,7 @@ window.openGiftWallSheet=(filter,shown)=>{
   <div class="gw-strip"><span class="gw-stat"><b>${recCoins.toLocaleString()}</b><small>coins received</small></span>
   <span class="gw-stat"><b>${sentCoins.toLocaleString()}</b><small>coins sent</small></span></div>
   <div class="tabs">${[['all','All gifts'],['received','Received'],['sent','Sent']].map(x=>`<button class="${filter===x[0]?'on':''}" onclick="openGiftWallSheet('${x[0]}',20)">${x[1]}</button>`).join('')}</div>
-  ${cards.length?`<div class="gw-icons gw-icons-sheet">${cards.slice(0,24).map((c,i)=>`<button class="gw-icon" onclick="giftWallDetail('all',${i})" title="${esc(c.gift)} ×${c.count}">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()}</b><small>${esc(c.gift)}</small></button>`).join('')}</div>`:''}
+  ${cards.length?`<div class="gw-icons gw-icons-sheet">${cards.slice(0,24).map((c,i)=>{const tp=c.senders[0];return `<button class="gw-icon gw324" onclick="giftWallDetail('all',${i})">${giftArtHD(c.gift)}<b>×${c.count.toLocaleString()} sent</b><small>${esc(c.gift)}</small>${tp?`<span class="gw-sender">${avatarHtml(tp.user,'avatar gw-sender-av')}<em>${esc(tp.user.name)} ×${tp.qty.toLocaleString()}</em></span>`:''}</button>`}).join('')}</div>`:''}
   <h3 class="full-record">${list.length} GIFT RECORDS</h3>
   <div class="gift-record">${list.slice(0,shown).map(g=>`<button class="gift-record-row" onclick="giftBio(${gifts.indexOf(g)})">
    ${giftArtHD(g.gift)}${avatarHtml(giftSender(g),'avatar mini-av')}<span class="gift-record-txt"><b>${esc(g.gift)} ×${g.qty||1}</b>
@@ -4687,7 +4687,14 @@ window.giftWallDetail=(key,i)=>{const c=(window._giftWall&&window._giftWall[key]
  sheet(`<div class="gift-bio"><h2>${icon('gift','ic gold-ic')} ${esc(c.gift)}</h2>
   <div class="wall-detail-art">${giftArtHD(c.gift)}</div>
   <p class="big center gift-bio-name">${esc(c.gift)} <span class="gold-id">×${c.count.toLocaleString()}</span></p>
-  <p class="hint center">${c.coins.toLocaleString()} coins total • ${c.senders.length} sender${c.senders.length===1?'':'s'} • tap any record for full detail</p>
+  <p class="hint center">${c.coins.toLocaleString()} coins total • sent ${c.count.toLocaleString()} time${c.count===1?'':'s'} • ${c.senders.length} sender${c.senders.length===1?'':'s'}</p>
+  <h3 class="full-record">WHO SENT THIS GIFT</h3>
+  <div class="gift-record">${c.senders.map(sn=>`<button class="gift-record-row gw-sender-row" onclick="closeSheet();openUserProfile('${sn.user.id||''}')">
+   ${avatarHtml(sn.user,'avatar mini-av')}
+   <span class="gift-record-txt"><b>${esc(sn.user.name||'—')}</b>
+   <small>${sn.user.displayId?'ID '+esc(sn.user.displayId)+' • ':''}Lv${sn.user.level||0} • sent ${sn.times} time${sn.times===1?'':'s'} • ×${sn.qty.toLocaleString()} gifts${sn.lastAt?'<br>Last '+new Date(sn.lastAt).toLocaleString():''}</small></span>
+   <span class="gift-record-coins">${sn.coins.toLocaleString()} coins</span></button>`).join('')}</div>
+  <h3 class="full-record">EVERY GIFT RECORD</h3>
   <div class="gift-record">${recs.map(g=>`<button class="gift-record-row" onclick="giftBio(${(window._momGifts||[]).indexOf(g)})">
    ${avatarHtml(giftSender(g),'avatar mini-av')}
    <span class="gift-record-txt"><b>${esc(g.fromName)} → ${esc(g.toName)}</b>
