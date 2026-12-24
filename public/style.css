@@ -7365,3 +7365,46 @@ img,svg,video{max-width:100%}
 .fruit-frame .chip.on{background:linear-gradient(#fde047,#d97706);color:#451a03}
 .fruit-frame .betbtn{display:none}
 @media(max-width:380px){.fw-seg i{top:-128px;font-size:28px}}
+
+/* ===== v311 screenshot fix: Back overlap + games tabs + Fruit fit ===== */
+.global-back[hidden]{display:none!important}
+body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:none!important}
+.room-game-tabs{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px;box-sizing:border-box}
+.room-game-tabs::-webkit-scrollbar{display:none}
+.room-game-tabs button{flex:0 0 auto!important;padding:6px 10px;font-size:11px}
+.room-game-tabs .rgt-back{flex:0 0 auto!important}
+.games-wrap .tabs{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.games-wrap .tabs::-webkit-scrollbar{display:none}
+.games-wrap .tabs button{flex:0 0 auto!important;padding:8px 12px;font-size:12px;white-space:nowrap}
+.fruit-frame{padding:8px}
+.fruit-frame .fw-wrap{--fw:min(68vw,280px);width:var(--fw);margin:6px auto}
+.fruit-frame .fw-seg i{left:-20px;top:calc(var(--fw)/-2 + 13px);width:40px;font-size:27px}
+.fruit-frame .fw-luck77 i{font-size:23px}
+.fruit-frame .fw-hub{width:78px;height:78px}
+.fruit-frame .fw-hub #g-clock{font-size:27px}
+.fruit-frame .fw-bets{gap:6px;margin-top:6px}
+.fruit-frame .fw-bet{padding:5px 2px;gap:1px;border-radius:13px}
+.fruit-frame .fw-bet-e{font-size:26px}
+.fruit-frame .fw-bet small{font-size:10px}
+.fruit-frame .chiprow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.fruit-frame .chip{height:40px;max-width:none;font-size:13px}
+.fruit-frame .gl-bottom{margin-top:6px}
+.fruit-frame .gl-auto{padding:8px 13px}
+.greedy-compact .fruit-frame{width:min(100%,340px)}
+.greedy-compact .fruit-frame .fw-wrap{--fw:min(54vw,222px,32dvh)}
+.greedy-compact .fruit-frame .fw-seg i{font-size:24px}
+.greedy-compact .fruit-frame .fw-luck77 i{font-size:20px}
+.greedy-compact .fruit-frame .fw-hub{width:68px;height:68px}
+.greedy-compact .fruit-frame .fw-hub #g-clock{font-size:23px}
+@media(max-width:380px){.room-game-tabs button{font-size:10.5px;padding:6px 8px}.greedy-compact .fruit-frame .fw-wrap{--fw:min(52vw,205px,30dvh)}}
+
+/* v311b Koni correction: Greedy BADA, neeche full-width, upar seats nazar, sab fit */
+.greedy-sheet.greedy-compact{left:0;right:0;bottom:0;width:100%;max-height:66dvh;border-radius:22px 22px 0 0;padding:6px 8px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
+.greedy-compact .greedy-frame,.greedy-compact .fruit-frame{width:min(97vw,392px);margin-inline:auto;box-sizing:border-box}
+.greedy-compact .fruit-frame .fw-wrap{--fw:min(60vw,252px,29dvh)}
+.greedy-compact .fruit-frame .fw-seg i{font-size:27px}
+.greedy-compact .fruit-frame .fw-luck77 i{font-size:23px}
+.greedy-compact .fruit-frame .fw-hub{width:74px;height:74px}
+.greedy-compact .fruit-frame .fw-bet-e{font-size:28px}
+.greedy-compact .fruit-frame .chip{height:42px}
+@media(max-width:380px){.greedy-compact .fruit-frame .fw-wrap{--fw:min(58vw,232px,27dvh)}.greedy-sheet.greedy-compact{max-height:68dvh}}

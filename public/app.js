@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=310;
+const BUILD_VERSION=311;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -911,7 +911,7 @@ function syncBackBtn(){armBackTrap();let b=$('global-back');if(!b){b=document.cr
  /* v196 Koni: room ke top par Back button bilkul nahi — host profile/
     frame ke upar aa raha tha. Room se bahar three-dot menu ka Exit hai;
     baaki pages/sheet par Back waisa hi rahega. */
- const inRoom=!!(room&&view==='room');
+ const inRoom=!!(room&&(view==='room'||view==='games'||window._roomKept)); /* v311: room games sheet par bhi Back host card par nahi aayega */
  b.classList.toggle('in-room',inRoom);
  b.hidden=inRoom||!(me&&(sheetOpen||!['home','messages','chat','room'].includes(view)));}
 /* v210 Koni: back par haath lag jaye to ID room/mic se LEFT nahi hogi.
