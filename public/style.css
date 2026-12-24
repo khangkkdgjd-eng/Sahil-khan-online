@@ -7478,3 +7478,14 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .gl-round{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:74px}
 .history-strip{overflow:hidden;white-space:nowrap;min-width:0}
 @media(max-width:380px){.fw-bet [data-total],.fw-bet [data-amt]{min-width:32px;max-width:48px}.gl-bal b,#g-betting{min-width:36px;max-width:60px}.gl-bottom{font-size:10px;gap:4px}}
+
+/* v314 screenshot fix: chips chaudi cut nahi, multiplier food ke aage pill, neeche anti-cheat strip hide, sab fit */
+.greedy-lion .chip,.fruit-frame .chip{aspect-ratio:auto!important;justify-self:stretch!important;width:100%!important;max-width:none!important;min-width:0;height:42px;padding:0 4px;font-size:15px;line-height:1;text-align:center}
+.greedy-compact .greedy-lion .chip,.greedy-compact .fruit-frame .chip{height:42px}
+.gl-cabin{overflow:visible}
+.gl-food{z-index:1}
+.gl-mult{z-index:6;top:2px;right:2px;background:rgba(69,26,3,.88);border:1.5px solid #fde047;color:#fde047;border-radius:99px;padding:1px 6px;font-size:13px;line-height:1.2;box-shadow:0 2px 5px rgba(0,0,0,.5);text-shadow:none;pointer-events:none}
+.greedy-compact .gl-mult{top:2px;right:2px;font-size:12.5px;padding:1px 5px}
+.gl-hot{z-index:6}
+.greedy-sheet #g-anticheat{display:none!important}
+.greedy-sheet.greedy-compact{overflow-y:hidden}
