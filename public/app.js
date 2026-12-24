@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=294;
+const BUILD_VERSION=295;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4854,7 +4854,7 @@ async function renderProfile(){
   <select onchange="setLang(this.value)">${[['en','English'],['ur','اردو'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['tr','Türkçe'],['id','Indonesia'],['es','Español'],['fr','Français']]
    .map(x=>`<option value="${x[0]}" ${lang===x[0]?'selected':''}>Language: ${x[1]}</option>`).join('')}</select>
   ${me.role==='owner'?`<button class="gold" style="width:100%" onclick="openOwner()">${icon('crown')} Owner page — only for Sahil Khan ${icon('lock','ic sm')}</button>`
-  :`<button style="width:100%" onclick="claimOwner()">${icon('crown')} Owner claim (first time only)</button>`}
+  :''}
   <button style="width:100%;margin-top:8px" onclick="logout()">Logout</button>
  </section>
  ${giftWallCompact(meD,mine,true,mom.gwTotals)}
@@ -5184,10 +5184,10 @@ window.decideReport=async(id,decision)=>{try{const d=await post('/api/owner/repo
 window.saveProfile=async()=>{if(!$('p-name').value.trim())return toast('Write your name');try{me=(await post('/api/profile/update',{name:$('p-name').value,bio:$('p-bio')?$('p-bio').value:me.bio})).user;toast('Name saved');render();}catch(e){toast(e.message)}};
 window.followUser=async(id)=>{try{me=(await post('/api/follow',{userId:id})).user;renderProfile();}catch(e){toast(e.message)}};
 window.logout=async()=>{stopRtc(true);try{await post('/api/presence',{online:false});}catch(_){}stopPresence();try{await post('/api/auth/logout');}catch(_){}localStorage.removeItem('sk_token');try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){}window._keptRoomId=null;closeSheet();if(events)events.close();clearInterval(gameTimer);me=null;room=null;dmUnread=0;view='home';render();};
-window.claimOwner=async()=>{const pin=await askSheet({title:'Owner Claim',icon:'crown',hint:'Only if you are Sahil Khan and no owner exists yet.',label:'Create your Owner PIN (4+ digits)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Claim Owner'});
+window.claimOwner=async()=>{if(!me||me.role!=='owner')return;const pin=await askSheet({title:'Owner Claim',icon:'crown',hint:'Only if you are Sahil Khan and no owner exists yet.',label:'Create your Owner PIN (4+ digits)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Claim Owner'});
  if(!pin)return;try{const d=await post('/api/owner/claim',{pin});me=d.user;localStorage.setItem('sk_owner',d.token);
  toast('You are Owner — ID 1111');render();}catch(e){toast(e.message)}};
-window.openOwner=async()=>{let token=localStorage.getItem('sk_owner');
+window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='1111')return;let token=localStorage.getItem('sk_owner');
  if(!token){const pin=await askSheet({title:'Owner Page',icon:'lock',hint:'Only for Sahil Khan.',label:'Enter Owner PIN (first time: create it)',placeholder:'••••',type:'password',inputmode:'numeric',okText:'Open Panel'});if(!pin)return;
   try{token=(await post('/api/owner/pin',{pin})).token;localStorage.setItem('sk_owner',token);}catch(e){return toast(e.message);}}
  const h={'x-owner-token':token};window._oh=h;
