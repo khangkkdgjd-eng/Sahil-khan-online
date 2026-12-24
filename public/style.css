@@ -7295,3 +7295,16 @@ img,svg,video{max-width:100%}
 .room-stage:not(.yt-room) .pro-host-name{display:block;width:100%;text-align:center;font-size:16px!important;line-height:1.1;max-width:100%}
 .room-stage:not(.yt-room) .pro-host-id{display:block;width:100%;text-align:center;font-size:11px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room-stage:not(.yt-room) .sig-slot{flex:0 0 auto}
+
+/* v307 Koni: har room/mode mein host naam bilkul same jagah centre, aage-peeche nahi */
+.room-stage .pro-room-top{position:relative;display:flex;align-items:flex-start;gap:6px;padding:8px 0 2px;min-height:68px}
+.room-stage .pro-host-card{position:relative;flex:0 1 auto;width:min(66vw,292px);max-width:calc(100% - 78px);height:62px;min-height:62px!important;align-items:center;overflow:hidden;padding:4px 38px 4px 6px!important;border-radius:14px;box-sizing:border-box}
+.room-stage .pro-host-dp{width:42px!important;height:46px!important;flex:0 0 42px}
+.room-stage .pro-host-av{width:38px!important;height:34px!important}
+.room-stage .pro-host-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:0 2px}
+.room-stage .pro-host-name{display:block;width:100%;text-align:center;font-size:16px!important;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-stage .pro-host-id{display:block;width:100%;text-align:center;font-size:11px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-stage .sig-slot{flex:0 0 34px;width:34px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;transform:none}
+.room-stage .pro-clapper{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;margin:0}
+.room-stage .pro-lv{font-size:10px;padding:0 7px;bottom:-3px}
+@media(max-width:380px){.room-stage .pro-host-card{max-width:calc(100% - 72px);width:min(64vw,250px)}.room-stage .pro-host-name{font-size:15px!important}}
