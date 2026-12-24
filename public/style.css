@@ -7408,3 +7408,39 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .greedy-compact .fruit-frame .fw-bet-e{font-size:28px}
 .greedy-compact .fruit-frame .chip{height:42px}
 @media(max-width:380px){.greedy-compact .fruit-frame .fw-wrap{--fw:min(58vw,232px,27dvh)}.greedy-sheet.greedy-compact{max-height:68dvh}}
+
+/* v312 Koni: poori Greedy ek screen, bet chips/balance/AutoPlay neeche fit, scroll nahi, upar seats nazar */
+.greedy-sheet.greedy-compact{max-height:72dvh;padding:5px 7px calc(6px + env(safe-area-inset-bottom))}
+.greedy-compact .greedy-lion{padding:5px}
+.greedy-compact .gl-top{font-size:11px}
+.greedy-compact .gl-icon{width:24px;height:24px}
+.greedy-compact .gl-wheel{height:min(66vw,272px,34dvh);margin:0 auto}
+.greedy-compact .gl-cabin{width:21%;max-width:76px}
+.greedy-compact .gl-food{font-size:clamp(24px,7.5vw,36px)}
+.greedy-compact .gl-house{gap:4px;padding:3px 2px 2px;margin-top:-3px}
+.greedy-compact .gl-house i{width:10px;height:11px}
+.greedy-compact .gl-mult{right:1px;top:16px;font-size:13px;background:rgba(124,45,18,.72);border-radius:99px;padding:0 4px;line-height:1.25}
+.greedy-compact .gl-hot{font-size:10px;padding:0 4px}
+.greedy-compact .gl-amt{font-size:10px;line-height:1.15}
+.greedy-compact .gl-centre{width:31%;border-width:5px}
+.greedy-compact .gl-clock{width:32px;height:32px;font-size:14px;border-width:2px}
+.greedy-compact .gl-sides{font-size:14px;line-height:1.15;padding:0 6px}
+.greedy-compact .gl-score{gap:5px;padding:4px;margin-top:3px}
+.greedy-compact .gl-myhist{padding:5px;font-size:13px}
+.greedy-compact .gl-result-row{margin-top:4px;font-size:12px}
+.greedy-compact .gl-hist{font-size:16px}
+.greedy-compact .greedy-lion .chiprow{gap:6px;margin-top:5px}
+.greedy-compact .greedy-lion .chip{height:40px;font-size:14px;border-radius:11px 11px 5px 5px}
+.greedy-compact .gl-bottom{margin-top:5px;font-size:11px}
+.greedy-compact .gl-auto{padding:7px 13px}
+.greedy-compact .fruit-frame{padding:6px}
+.greedy-compact .fruit-frame .fw-wrap{--fw:min(56vw,238px,27dvh);margin:3px auto}
+.greedy-compact .fruit-frame .fw-seg i{font-size:24px}
+.greedy-compact .fruit-frame .fw-luck77 i{font-size:20px}
+.greedy-compact .fruit-frame .fw-hub{width:66px;height:66px}
+.greedy-compact .fruit-frame .fw-bets{gap:5px;margin-top:4px}
+.greedy-compact .fruit-frame .fw-bet{padding:4px 2px}
+.greedy-compact .fruit-frame .fw-bet-e{font-size:23px}
+.greedy-compact .fruit-frame .chiprow{margin-top:5px}
+.greedy-compact .fruit-frame .chip{height:38px}
+@media(max-height:700px){.greedy-sheet.greedy-compact{max-height:76dvh}.greedy-compact .gl-wheel{height:min(60vw,238px,32dvh)}.greedy-compact .fruit-frame .fw-wrap{--fw:min(52vw,216px,25dvh)}}
