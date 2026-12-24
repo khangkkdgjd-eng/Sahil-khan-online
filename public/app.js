@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=312;
+const BUILD_VERSION=313;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4188,10 +4188,11 @@ window.wheelTap=ev=>{if(game!=='supercar')return;
  const ang=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
  const idx=Math.floor((((ang-(gState.wheelAngle||0))%360)+360)%360/36);
  stageBet('x'+WHEEL_MULT[idx]);};
+const fmtAmt=v=>{v=+v||0;if(v<100000)return v.toLocaleString();const u=[[1e9,'B'],[1e6,'M'],[1e3,'K']];for(const[d,t]of u)if(v>=d)return (v/d).toFixed(v/d>=100?0:1).replace(/\.0$/,'')+t;return ''+v};
 function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);
-  e.textContent=v.toLocaleString();e.classList.toggle('has',v>0);});
+  e.textContent=fmtAmt(v);e.title=v.toLocaleString();e.classList.toggle('has',v>0);});
  document.querySelectorAll('.tile[data-key],.gv-pad[data-key],.wheel-label[data-key],.wheel-opt').forEach(e=>e.classList.toggle('selected',e.dataset.key===gState.selected));
- const b=$('g-betting');if(b)b.textContent=(gState.confirmed+stagedTotal()).toLocaleString();}
+ const b=$('g-betting');if(b){const bv=gState.confirmed+stagedTotal();b.textContent=fmtAmt(bv);b.title=bv.toLocaleString();}}
 const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
 function gameTopBar(){return `<div class="greedy-top">
  <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${coins()}</span></b></div>
@@ -4518,7 +4519,7 @@ async function renderGames(){const g=game||'greedy';game=g;
    `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
   paintStaged();
   if(g==='fruit'){const tot={};(d.bets||[]).forEach(b=>tot[b.choice]=(tot[b.choice]||0)+b.amount);
-   document.querySelectorAll('[data-total]').forEach(e=>e.textContent=(tot[e.dataset.total]||0).toLocaleString());}
+   document.querySelectorAll('[data-total]').forEach(e=>{const tv=tot[e.dataset.total]||0;e.textContent=fmtAmt(tv);e.title=tv.toLocaleString();});}
   const _histSig=(d.history||[]).slice(0,10).map(h=>h.result&&h.result.roundNo).join(',');
   if(window._gHistSig!==g+':'+_histSig){window._gHistSig=g+':'+_histSig;
   $('g-history').innerHTML=d.history.slice(0,10).map(h=>
