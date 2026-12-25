@@ -7698,3 +7698,19 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .pf330-heart-lg{right:2px;bottom:2px;width:32px;height:32px;padding:0;font-size:16px}
 .pf330-like{flex-direction:row;gap:5px;padding:8px 13px;border-radius:999px;font-size:14px;font-weight:1000;align-self:flex-start}
 .pf330-like small{font-size:11px}
+
+/* v335 profile naam poora, Likes pill chhota neeche */
+.pf320-id>b{font-size:21px;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
+.pf335-like{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#e11d48,#fb7185);color:#fff;font-size:12px;font-weight:1000;line-height:1;box-shadow:0 0 10px rgba(225,29,72,.65);cursor:pointer}
+.pf335-like:active{transform:scale(.95)}
+
+/* v336 profile naam shining plate strip, DP red heart circle removed */
+.pf336-nameplate{position:relative;display:inline-flex;align-items:center;max-width:100%;padding:6px 18px 7px;border-radius:999px;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#3b0764,#7c3aed 28%,#b45309 52%,#f59e0b 72%,#581c87);background-size:220% 100%;border:1.5px solid #ffe27a;box-shadow:0 0 14px rgba(255,190,0,.75),0 0 26px rgba(167,139,250,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -8px 14px rgba(0,0,0,.28);animation:pf336Plate 3s linear infinite}
+.pf336-nameplate::before{content:'';position:absolute;top:-30%;bottom:-30%;left:-55%;width:36%;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:pf336Sweep 2.4s ease-in-out infinite}
+.pf336-nameplate::after{content:'✦';position:absolute;right:7px;top:2px;z-index:2;color:#fff7cc;font-size:11px;text-shadow:0 0 8px #ffd700;animation:pf336Sparkle 1.8s ease-in-out infinite;pointer-events:none}
+.pf336-nameplate>b{position:relative;z-index:2;font-size:20px;line-height:1.15;font-weight:1000;letter-spacing:.3px;color:#fff;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 10px rgba(255,215,0,.75)}
+.pf336-nameplate-center{display:flex;width:fit-content;margin-left:auto;margin-right:auto}
+@keyframes pf336Plate{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+@keyframes pf336Sweep{0%{left:-55%}55%,100%{left:125%}}
+@keyframes pf336Sparkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+@media(prefers-reduced-motion:reduce){.pf336-nameplate,.pf336-nameplate::before,.pf336-nameplate::after{animation:none}}
