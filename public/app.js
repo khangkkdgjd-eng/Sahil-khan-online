@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=347;
+const BUILD_VERSION=348;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4479,7 +4479,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   </div></div>`);
  }else{
   $('app').innerHTML=`<div class="wrap games-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room mein wapas — <b>${esc(room.name)}</b> ›</button>`:''}${header()}
-  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['fruit','🍉 Fruit'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Bounty Football']]
+  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['fruit','🍉 Fruit'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Football']]
   .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
   ${g==='greedy'?greedyBoard():g==='fruit'?fruitBoard():`<div class="game-compact greedy-compact game-${g}">${wheelBoard(g)}</div>`}
   <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result • Chip chuno, board par tap = bet</p>

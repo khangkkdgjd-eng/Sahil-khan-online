@@ -7807,3 +7807,25 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 /* v345 Tribe entry/chat welcome mein shining, mic seat par nahi */
 .tribe345-welcome,.tribe345-entry{align-self:flex-start;margin-top:3px;max-width:100%}
 .fx-entry-txt .tribe345-entry{font-size:10px}
+
+/* v348 Koni screenshot: Games screen Back overlap, tabs/Bet/bottom-nav cut fix — sab ek screen fit */
+.games-wrap{box-sizing:border-box;width:100%;max-width:min(560px,100vw);padding:54px 8px 118px!important;overflow-x:hidden}
+.games-wrap .hero{padding:0 4px 2px}
+.games-wrap .hero h1{font-size:min(26px,7vw);line-height:1.15}
+.games-wrap .hero p{margin:3px 0;font-size:min(14px,3.9vw);line-height:1.35;overflow-wrap:anywhere}
+.games-wrap .tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;box-sizing:border-box;overflow:hidden}
+.games-wrap .tabs button{min-width:0;padding:8px 1px!important;font-size:min(11.5px,3.1vw)!important;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.2px}
+.games-wrap .game-compact,.games-wrap .greedy-compact{width:100%;max-width:100%;box-sizing:border-box}
+.games-wrap .greedy-frame,.games-wrap .fruit-frame,.games-wrap .wheel-frame{width:100%!important;max-width:100%!important;box-sizing:border-box;margin-inline:auto}
+.games-wrap .wheel-wrap,.games-wrap .wheel-frame.supercar .wheel-wrap{width:min(100%,400px)!important;max-width:100%}
+.games-wrap .g-side-lb{right:5px}
+.games-wrap .wheel-hub{width:36%}
+.games-wrap .hub-timer{max-width:94%;box-sizing:border-box}
+.games-wrap .hub-timer small{white-space:normal!important;text-align:center;font-size:8px!important}
+.games-wrap .chiprow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(46px,.9fr)!important;gap:4px!important;width:100%;box-sizing:border-box}
+.games-wrap .chip,.games-wrap .betbtn{width:100%;min-width:0;box-sizing:border-box;padding-inline:1px!important}
+.games-wrap .greedy-bottombar{display:flex;width:100%;box-sizing:border-box;overflow:hidden}
+.games-wrap .greedy-bottombar .history-strip{flex:1 1 0;min-width:0}
+.bottomnav{overflow:visible}
+.bottomnav button{overflow:visible!important}
+.bottomnav .nav-lb{max-width:100%}
