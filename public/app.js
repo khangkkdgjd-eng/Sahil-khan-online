@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=367;
+const BUILD_VERSION=368;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4222,6 +4222,9 @@ window.stageBet=key=>{if(game==='greedy'){
   /* v353 Koni: item tap = bet taiyaar, neeche Bet dabane par confirm,
      uske baad spin, phir result. Beech mein koi auto cheez nahi. */
   if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
+  /* v368 Koni: Lucky Fruits final bet zyada se zyada 60,000 */
+  const _max=Math.min(60000,(window._gData&&window._gData.control&&window._gData.control.maxBet)||60000);
+  if((gState.confirmed||0)+stagedTotal()+gState.chip>_max)return toast('Lucky Fruits mein final bet zyada se zyada 60,000 coins hai — is se zyada bet nahi lagegi');
   gState.selected=key;gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();gameSnd('coin');return;}
  if(game==='fruit'){
   /* v354 Koni: Fruit bhi Greedy wali tarteeb — item tap = bet taiyaar,
@@ -4381,7 +4384,7 @@ window.openParticipation=()=>{sheet(participationHtml());
  clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
   const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
   const h=participationHtml();if(el._h!==h){el.outerHTML=h;const n=$('part-pop');if(n)n._h=h;}},4000);}; /* v252 lag */
-window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x30, Watermelon x12, Lemon x8, Banana x6, Apple x3. x2 wale tile par ruke to double. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x30, Watermelon x12, Lemon x8, Banana x6, Apple x3. Final bet zyada se zyada 60,000 coins. x2 wale tile par ruke to double. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.fruitHelp=()=>sheet(`<h2>🍉 Greedy Fruit</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), neeche Watermelon / 77 / Plum par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir wheel ghoomega aur result centre mein aayega. Watermelon x2, 77 x8, Plum x2. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
@@ -5573,6 +5576,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
   <div class="row"><label class="gc-label">Lucky chance % (0–50)<input id="o-g-greedy-lucky" type="number" min="0" max="50" value="${c.luckyChancePercent!=null?c.luckyChancePercent:8}"></label>
   <label class="gc-label">Big Lucky % (0–100)<input id="o-g-greedy-big" type="number" min="0" max="100" value="${c.bigLuckyPercent!=null?c.bigLuckyPercent:50}"></label>
   <label class="gc-label">x2 tile chance % (0–100)<input id="o-g-greedy-x2" type="number" min="0" max="100" value="${c.x2ChancePercent!=null?c.x2ChancePercent:15}"></label></div>
+  <div class="row"><label class="gc-label">Final max bet (zyada se zyada 60,000)<input id="o-g-greedy-maxbet" type="number" min="100" max="60000" value="${Math.min(60000,c.maxBet||60000)}"></label></div>
   <div class="row"><label class="gc-label">Small Lucky kul spin (2–5)<input id="o-g-greedy-smallspin" type="number" min="2" max="5" value="${c.smallLuckySpins||2}"></label>
   <label class="gc-label">Big Lucky kul spin (3–6)<input id="o-g-greedy-bigspin" type="number" min="3" max="6" value="${c.bigLuckySpins||3}"></label></div>`:''}
   <div class="row">
@@ -5647,7 +5651,7 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||'',agora:$('o-agora-cert').value.trim()||(s.loginSecrets||{}).agora||''};
  s.agoraAppId=$('o-agora-id').value.trim()||s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7';
  s.games={greedy:$('o-g-greedy-on').checked,fruit:$('o-g-fruit-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
-  controls:Object.fromEntries(['greedy','fruit','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,winnerShowSeconds:+$('o-g-'+k+'-winner').value||7,...(k==='greedy'?{luckyChancePercent:+$('o-g-greedy-lucky').value,bigLuckyPercent:+$('o-g-greedy-big').value,x2ChancePercent:+$('o-g-greedy-x2').value,smallLuckySpins:+$('o-g-greedy-smallspin').value||2,bigLuckySpins:+$('o-g-greedy-bigspin').value||3}:{}),startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
+  controls:Object.fromEntries(['greedy','fruit','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,winnerShowSeconds:+$('o-g-'+k+'-winner').value||7,...(k==='greedy'?{luckyChancePercent:+$('o-g-greedy-lucky').value,bigLuckyPercent:+$('o-g-greedy-big').value,x2ChancePercent:+$('o-g-greedy-x2').value,maxBet:Math.min(60000,+$('o-g-greedy-maxbet').value||60000),smallLuckySpins:+$('o-g-greedy-smallspin').value||2,bigLuckySpins:+$('o-g-greedy-bigspin').value||3}:{}),startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
  toast('Settings saved — applied in the app!');closeSheet();render();}catch(e){toast(e.message)}};
 window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{roomId:id},window._oh);toast(action==='delete'?'Room deleted':'Room featured');openOwner();}catch(e){toast(e.message)}};
