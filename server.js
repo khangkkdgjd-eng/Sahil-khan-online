@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=369; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=370; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -20,7 +20,7 @@ let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],e
   diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:'',agora:''},agoraAppId:'c3f800baf0394c39b2cfb403c6ff93c7',
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
- games:{greedy:true,fruit:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,maxBet:60000,maxWin:600000,roundSeconds:35,resultSeconds:5,lockSeconds:1,winnerShowSeconds:7,luckyChancePercent:8,bigLuckyPercent:50,smallLuckySpins:2,bigLuckySpins:3,x2ChancePercent:15,startTime:'00:00',endTime:'00:00'},fruit:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,winnerShowSeconds:15,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
+ games:{greedy:true,fruit:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,barMaxBet:60000,maxWin:600000,roundSeconds:35,resultSeconds:5,lockSeconds:1,winnerShowSeconds:7,luckyChancePercent:8,bigLuckyPercent:50,smallLuckySpins:2,bigLuckySpins:3,x2ChancePercent:15,startTime:'00:00',endTime:'00:00'},fruit:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,winnerShowSeconds:15,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
  vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],devices:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
 try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:'',agora:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.devices=db.devices||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 const GAME_KEYS=['greedy','fruit','supercar','football'];
@@ -40,8 +40,11 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
    c.bigLuckySpins=Math.round(clampNum(c.bigLuckySpins,3,6,3));
    if(c.bigLuckySpins<c.smallLuckySpins)c.bigLuckySpins=c.smallLuckySpins;
    c.x2ChancePercent=Math.round(clampNum(c.x2ChancePercent,0,100,15));
-   /* v368 Koni: Lucky Fruits final bet zyada se zyada 60,000 — is se upar kabhi nahi */
-   c.maxBet=Math.round(clampNum(c.maxBet,100,60000,60000));
+   /* v370 Koni correction: SIRF BAR pad par bet zyada se zyada 60,000 —
+      baaki sab pads (Watermelon/Lemon/Banana/Apple) par jitni bet
+      lagaye allow hai, koi final/total limit nahi. Panel se BAR limit
+      kam ho sakti hai, 60,000 se zyada nahi. Purana maxBet migrate. */
+   c.barMaxBet=Math.round(clampNum(c.barMaxBet!=null?c.barMaxBet:c.maxBet,100,60000,60000));delete c.maxBet;
    /* v369 Koni: ek banday ki ek round ki kul winning zyada se zyada
       6,00,000 — 60,000 bet par BAR x30 aaye tab bhi 6 lakh hi milega,
       is se upar kabhi nahi. Owner panel se kam kar sakta hai, zyada nahi. */
@@ -1296,7 +1299,7 @@ function participationRecord(g,viewer){
 function roundView(g,viewer){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
  const ctl=r.control||gameControl(g);
  return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,serverNow:now(),lockAt:r.endsAt-(ctl.lockSeconds||1)*1000,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
- control:{winPercent:ctl.winPercent,maxBet:g==='greedy'?Math.min(60000,ctl.maxBet||60000):undefined,maxWin:g==='greedy'?Math.min(600000,ctl.maxWin||600000):undefined,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,winnerShowSeconds:ctl.winnerShowSeconds||7,luckyChancePercent:ctl.luckyChancePercent,bigLuckyPercent:ctl.bigLuckyPercent,smallLuckySpins:ctl.smallLuckySpins,bigLuckySpins:ctl.bigLuckySpins,x2ChancePercent:ctl.x2ChancePercent,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
+ control:{winPercent:ctl.winPercent,barMaxBet:g==='greedy'?Math.min(60000,ctl.barMaxBet||60000):undefined,maxWin:g==='greedy'?Math.min(600000,ctl.maxWin||600000):undefined,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,winnerShowSeconds:ctl.winnerShowSeconds||7,luckyChancePercent:ctl.luckyChancePercent,bigLuckyPercent:ctl.bigLuckyPercent,smallLuckySpins:ctl.smallLuckySpins,bigLuckySpins:ctl.bigLuckySpins,x2ChancePercent:ctl.x2ChancePercent,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
  options:GAMES[g].options.map(o=>{const m=(g==='greedy'||g==='fruit')?o[2]:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
  startedAt:r.startedAt||null,endsAt:r.endsAt,totalBet:r.bets.reduce((a,b)=>a+(+b.amount||0),0),walletCoins:viewer?(viewer.coins!=null?viewer.coins:gameBalance(viewer.id)):null /* v367 Koni: Owner ka bhi asal Total Amount number dikhe, sirf ∞ nahi */,myBetTotal:viewer?r.bets.filter(b=>b.userId===viewer.id).reduce((a,b)=>a+(+b.amount||0),0):0,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
  bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,balance:gameBalance(b.userId,b.balance),at:b.at||null})),
@@ -2309,12 +2312,15 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    if(r.result||now()>=r.endsAt-ctl.lockSeconds*1000)return send(res,409,{error:'Bet lock ho gayi — next round ka wait karein'});
    const opt=GAMES[g].options.find(o=>o[0]===b.choice);if(!opt)return send(res,400,{error:'Choose an option'});
    const amount=Number(b.amount);const mn=(db.settings.games||{}).minBet||10;let mx=(db.settings.games||{}).maxBet||1000000;
-   /* v368 Koni: Lucky Fruits mein final (kul) bet 60,000 se zyada nahi lagegi */
-   if(g==='greedy')mx=Math.min(mx,60000,ctl.maxBet||60000);
-   if(!Number.isSafeInteger(amount)||amount<mn||amount>mx)return send(res,400,{error:g==='greedy'?'Lucky Fruits mein final bet zyada se zyada 60,000 coins hai':'Bet '+mn+'–'+mx+' coins'});
+   /* v370 Koni correction: Lucky Fruits mein SIRF BAR par 60,000 ki rok
+      hai. Baaki sab pads par jitni bet lagaye allow hai — na final/total
+      limit, na global maxBet rok (wallet coins ki rok waisi hi hai). */
+   const _barMax=g==='greedy'?Math.min(60000,ctl.barMaxBet||60000):0;
+   if(g==='greedy'&&b.choice!=='bar')mx=Number.MAX_SAFE_INTEGER;
+   if(!Number.isSafeInteger(amount)||amount<mn||amount>mx)return send(res,400,{error:'Bet '+mn+'–'+mx+' coins'});
    const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g,u)});
-   if(g==='greedy'){const _mine=r.bets.filter(x=>x.userId===u.id).reduce((a,x)=>a+(+x.amount||0),0);
-    if(_mine+amount>mx)return send(res,400,{error:'Lucky Fruits mein final bet zyada se zyada 60,000 coins hai — aapki bet pehle hi '+_mine.toLocaleString()+' hai'});}
+   if(g==='greedy'&&b.choice==='bar'){const _mineBar=r.bets.filter(x=>x.userId===u.id&&x.choice==='bar').reduce((a,x)=>a+(+x.amount||0),0);
+    if(_mineBar+amount>_barMax)return send(res,400,{error:'BAR par bet zyada se zyada '+_barMax.toLocaleString()+' coins hai — aapki BAR bet pehle hi '+_mineBar.toLocaleString()+' hai. Baaki sab pads par jitni chaaho bet allow hai'});}
    if(!freeAll(u)&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
    if(!freeAll(u))u.coins-=amount;
    levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,balance:u.role==='owner'?'∞':u.coins,at:now()});syncRounds();saveNow();
