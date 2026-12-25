@@ -8222,3 +8222,39 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .gr-car-mult{color:#e60012!important;text-shadow:0 0 7px rgba(255,26,26,.7),0 1px 0 #fff!important}
 .greedy-compact .wheel-label-in b{min-width:28px}
 .greedy-compact .hub-timer small{font-size:7.5px!important}
+
+/* v373 Koni: standalone Games (Greedy) mein Bet button BILKUL
+   CENTRE — button bhi, andar ka lafz "Bet" bhi (coin icon hata
+   diya, usi ki wajah se lafz centre se hata lagta tha). Saath
+   standalone ek screen fit: board shrink hoga, chips + cup
+   bottom nav ke neeche nahi chhupenge, sab poora nazar aayega. */
+.lf-betrow{display:flex;justify-content:center;align-items:center}
+.lf-bet{display:flex;align-items:center;justify-content:center;text-align:center;padding:0;line-height:1}
+.lf-bet span{display:block;width:100%;text-align:center;margin:0}
+.games-wrap:has(.lucky-frame){height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+.games-wrap:has(.lucky-frame) .hero,.games-wrap:has(.lucky-frame) .tabs{flex:none}
+.games-wrap:has(.lucky-frame) #g-anticheat{flex:none;margin:3px 0 0;font-size:11px}
+.games-wrap .lucky-frame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px}
+.games-wrap .lucky-frame .lf-topbar,.games-wrap .lucky-frame .lf-pads,.games-wrap .lucky-frame .lf-betrow,.games-wrap .lucky-frame .lf-chipbet,.games-wrap .lucky-frame .lf-historyrow,.games-wrap .lucky-frame .lf-bottombar{flex:none}
+.games-wrap .lucky-frame .lf-board{flex:1 1 auto;min-height:150px;aspect-ratio:auto;margin:6px;padding:7px;gap:4px}
+.games-wrap .lucky-frame .lf-pads{gap:5px;padding:0 8px 5px}
+.games-wrap .lucky-frame .lf-pad-mult{font-size:14px;line-height:1.15}
+.games-wrap .lucky-frame .lf-pad{aspect-ratio:1.5;padding:2px}
+.games-wrap .lucky-frame .lf-pad-amt{font-size:11.5px;line-height:1.35}
+.games-wrap .lucky-frame .lf-betrow{padding:5px 10px 1px}
+.games-wrap .lucky-frame .lf-bet{width:min(38%,148px);height:36px;font-size:16px;margin-inline:auto}
+.games-wrap .lucky-frame .lf-chipbet{padding:4px 8px 5px}
+.games-wrap .lucky-frame .chip{height:36px}
+.games-wrap .lucky-frame .lf-historyrow{padding:3px 8px}
+.games-wrap .lucky-frame .lf-history .hist-tile{width:30px;height:30px}
+.games-wrap .lucky-frame .lf-bottombar{padding:3px 8px 4px}
+.games-wrap .lucky-frame .lf-bb-btn{height:36px;max-width:46px}
+.games-wrap .lucky-frame .lf-cup{width:38px;height:38px;max-width:38px;font-size:20px}
+@media(max-height:700px){
+ .games-wrap .lucky-frame .lf-board{min-height:118px}
+ .games-wrap .lucky-frame .lf-pad{aspect-ratio:1.7}
+ .games-wrap .lucky-frame .chip{height:32px}
+ .games-wrap .lucky-frame .lf-historyrow{display:none}
+ .games-wrap .lucky-frame .lf-bb-btn{height:32px}
+ .games-wrap .lucky-frame .lf-cup{width:34px;height:34px;max-width:34px}
+}

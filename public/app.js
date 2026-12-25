@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=372;
+const BUILD_VERSION=373;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4287,7 +4287,7 @@ function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
   <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>
  </div>
  <div class="lf-pads">${pads}</div>
- <div class="lf-betrow"><button class="lf-bet" id="g-bet-confirm" onclick="confirmGreedyBet()"><span>🪙 Bet</span></button></div>
+ <div class="lf-betrow"><button class="lf-bet" id="g-bet-confirm" onclick="confirmGreedyBet()"><span>Bet</span></button></div>
  <div class="lf-chipbet"><div id="g-chips"></div></div>
  <div class="lf-historyrow"><span class="lf-history-label">latest</span><div class="history-strip lf-history" id="g-history"></div></div>
  <div class="lf-bottombar">
@@ -4319,8 +4319,8 @@ window.confirmGreedyBet=()=>{if(game!=='greedy'&&game!=='fruit')return;
  if(!entries.length)return toast('Pehle item par tap karke bet lagao, phir Bet dabao');
  gState.staged={};gameSnd('coin');
  entries.forEach(([choice,amount])=>queueBet(game,choice,amount));
- const _bb=$('g-bet-confirm');if(_bb){_bb.classList.add('lf-bet-ok');_bb.innerHTML='<span>✅ Bet Confirm</span>';
-  clearTimeout(window._betOkTimer);window._betOkTimer=setTimeout(()=>{const x=$('g-bet-confirm');if(x){x.classList.remove('lf-bet-ok');x.innerHTML=game==='greedy'?'<span>🪙 Bet</span>':'Bet';}},2600);}
+ const _bb=$('g-bet-confirm');if(_bb){_bb.classList.add('lf-bet-ok');_bb.innerHTML='<span>Bet Confirm</span>';
+  clearTimeout(window._betOkTimer);window._betOkTimer=setTimeout(()=>{const x=$('g-bet-confirm');if(x){x.classList.remove('lf-bet-ok');x.innerHTML=game==='greedy'?'<span>Bet</span>':'Bet';}},2600);}
  toast('✅ Successful — Bet Confirm! Ab spin hoga, phir result aayega');};
 window.greedySoundToggle=btn=>{const off=localStorage.getItem('sk_sound')==='off';
  localStorage.setItem('sk_sound',off?'on':'off');if(btn)btn.classList.toggle('gb-off',!off);
