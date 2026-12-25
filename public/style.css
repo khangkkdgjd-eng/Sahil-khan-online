@@ -8159,3 +8159,38 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .g-pill.g-big #g-balance,.g-pill.g-big#g-betting{white-space:nowrap;overflow:visible;text-overflow:clip}
 .greedy-compact .lf-top-box{font-size:clamp(12px,4vw,15px);padding:3px 4px}
 .greedy-compact .lf-top-label{font-size:9.5px}
+
+/* v371 Koni: ROOM sheet mein cup/bottom bar cut ho raha tha — sheet
+   fixed height flex, board/wheel shrink hoga, chips+Bet+cup hamesha
+   sheet ke andar poore nazar aayenge, seats upar dikhte rahenge. */
+.greedy-sheet.greedy-compact{height:74dvh;max-height:74dvh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.greedy-sheet.greedy-compact .greedy-sheet-head{flex:none;margin-bottom:3px}
+.greedy-sheet.greedy-compact .greedy-frame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.greedy-sheet.greedy-compact .lf-topbar,.greedy-sheet.greedy-compact .lf-pads,.greedy-sheet.greedy-compact .lf-betrow,.greedy-sheet.greedy-compact .lf-chipbet,.greedy-sheet.greedy-compact .lf-bottombar{flex:none}
+.greedy-sheet.greedy-compact .lf-board{flex:1 1 auto;min-height:118px;height:auto;max-height:none;margin:4px 5px;padding:5px;gap:3px}
+.greedy-sheet.greedy-compact .lf-centre{gap:2px;padding:3px}
+.greedy-sheet.greedy-compact .lf-title{font-size:clamp(16px,5vw,22px)}
+.greedy-sheet.greedy-compact .lf-stage{font-size:11px}
+.greedy-sheet.greedy-compact .lf-clockbox #g-clock{font-size:clamp(20px,6.2vw,28px)}
+.greedy-sheet.greedy-compact .lf-pads{gap:4px;padding:0 7px 4px}
+.greedy-sheet.greedy-compact .lf-pad-mult{font-size:12px;line-height:1.1}
+.greedy-sheet.greedy-compact .lf-pad{aspect-ratio:1.62;padding:2px}
+.greedy-sheet.greedy-compact .lf-pad-amt{font-size:10.5px;line-height:1.3}
+.greedy-sheet.greedy-compact .lf-betrow{padding:4px 8px 1px}
+.greedy-sheet.greedy-compact .lf-bet{height:30px}
+.greedy-sheet.greedy-compact .lf-chipbet{padding:3px 8px 5px}
+.greedy-sheet.greedy-compact .lucky-frame .chip{height:32px}
+.greedy-sheet.greedy-compact .lf-bottombar{padding:3px 8px calc(4px + env(safe-area-inset-bottom))}
+.greedy-sheet.greedy-compact .lf-bb-btn{height:32px;max-width:42px;font-size:15px}
+.greedy-sheet.greedy-compact .lf-cup{width:34px;height:34px;max-width:34px;font-size:18px}
+/* Fruit / Supercar / Football bhi room sheet mein poore fit */
+.greedy-sheet.greedy-compact .fruit-frame .fw-wrap{--fw:min(48vw,198px,19dvh);flex:none}
+.greedy-sheet.greedy-compact .fruit-frame .gl-bottom{flex:none;margin-top:auto;padding-bottom:2px}
+.greedy-sheet.greedy-compact .wheel-frame .wheel-wrap{width:min(50vw,208px,21dvh)!important;flex:none}
+.greedy-sheet.greedy-compact .wheel-frame .gl-bottom{flex:none;margin-top:auto;padding-bottom:2px}
+@media(max-height:700px){
+ .greedy-sheet.greedy-compact{height:78dvh;max-height:78dvh}
+ .greedy-sheet.greedy-compact .lf-board{min-height:104px}
+ .greedy-sheet.greedy-compact .fruit-frame .fw-wrap{--fw:min(44vw,180px,17dvh)}
+ .greedy-sheet.greedy-compact .wheel-frame .wheel-wrap{width:min(46vw,190px,19dvh)!important}
+}
