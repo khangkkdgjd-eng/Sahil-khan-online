@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=364;
+const BUILD_VERSION=365;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4264,7 +4264,7 @@ function gameTopBar(){return `<div class="greedy-top">
 /* v358 Koni: sab Greedy games mein aakhri 4 second RED counting —
    bet band honay se pehle bhi, aur winning profile ke baad next bet
    se pehle bhi 4,3,2,1 saaf nazar aaye, phir next bet khule. */
-function redCountdownHtml(){return `<div id="g-red-countdown" class="g-red-countdown" hidden aria-live="assertive" aria-label="Countdown"><small id="g-red-count-label">Next bet</small><b id="g-red-count-num">4</b></div>`;}
+/* v365 Koni: SINGLE timing — sirf main clock chalega, doosri red overlay counting hata di. */
 function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
   const inner=k==='lucky'?`<span class="lf-lucky ${i===6?'lf-lucky-r':'lf-lucky-l'}"><b>Lucky</b></span>`:fruitHtml(k,'lf-fruit',true);
   const tap=k==='lucky'?'luckyTileTap()':`stageBet('${k}')`;
@@ -4279,11 +4279,11 @@ function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
   <div class="lf-centre"><div class="lf-title">Lucky Fruits</div>
   <div class="lf-stage"><i></i><span id="g-stage">Select stage</span><i></i></div>
   <div class="lf-clockbox"><span id="g-clock">35</span></div></div>
-  <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}
+  <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>
  </div>
  <div class="lf-pads">${pads}</div>
- <div class="lf-chipbet"><div id="g-chips"></div></div>
  <div class="lf-betrow"><button class="lf-bet" id="g-bet-confirm" onclick="confirmGreedyBet()"><span>🪙 Bet</span></button></div>
+ <div class="lf-chipbet"><div id="g-chips"></div></div>
  <div class="lf-historyrow"><span class="lf-history-label">latest</span><div class="history-strip lf-history" id="g-history"></div></div>
  <div class="lf-bottombar">
   <button class="lf-bb-btn" onclick="greedyHelp()" aria-label="Help">?</button>
@@ -4300,7 +4300,7 @@ function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','lu
  <div class="gl-top"><span class="gl-round" id="g-round">round:—</span><span class="gl-ac">🛡 Anti-Cheat ON</span><button class="gl-icon" onclick="greedySoundToggle(this)" aria-label="Sound">♪</button><button class="gl-icon" onclick="fruitHelp()" aria-label="Help">?</button></div>
  <div class="fw-wrap"><div class="fw-pointer"></div><div class="fw-wheel" id="fw-wheel">${segs.map((k,i)=>`<span class="fw-seg fw-${k}" style="transform:rotate(${i*30}deg)"><i>${FRUIT_ITEMS[k].e}</i></span>`).join('')}</div>
  <div class="fw-hub"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div>
- <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}</div>
+ <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div></div>
  <div class="gl-score"><button class="gl-myhist" onclick="openRanking()">🏆 Ranking ›</button><button class="gl-myhist" onclick="openParticipation()">📒 MyHistory ›</button></div>
  <div class="gl-result-row"><span>result</span><div class="history-strip" id="g-history"></div></div>
  <div class="fw-bets">${Object.keys(FRUIT_ITEMS).map(k=>`<button class="fw-bet fw-bet-${k}" data-key="${k}" onclick="stageBet('${k}')"><span class="fw-bet-e">${FRUIT_ITEMS[k].e}</span><b>x${FRUIT_ITEMS[k].m}</b><small>Total <span data-total="${k}">0</span></small><small>My bet <span data-amt="${k}">0</span></small></button>`).join('')}</div>
@@ -4426,7 +4426,7 @@ function greedyResultSheet(d){const pays=d.payouts||[];
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
  /* v361 Koni: winner profile (1st/2nd/3rd) sirf EK baar — centre
     podium mein. Result sheet mein dobara podium nahi aayega. */
- return `<div class="gr-head"><span class="gr-remaining">Remaining <b id="gr-remaining">—</b></span>
+ return `<div class="gr-head"><span class="gr-remaining">Result</span>
   <span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
  <div class="gr-result-fruit">${greedyItemHtml(d.result.key,'gl-result-item')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}${d.result.lucky?`<small class="gr-lucky-badge">${d.result.luckyKind==='big'?'Big Lucky!':d.result.luckyKind==='small'?'Small Lucky!':'Lucky!'}</small>`:''}</div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
@@ -4451,7 +4451,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div class="wheel-shine"></div><div class="wheel-labels" id="g-wheel-labels">${labels}</div>
  <div class="wheel-rim">${lights}</div>
  <div class="wheel-hub"><img loading="lazy" decoding="async" class="wheel-center-img" src="https://sahil-khan-assets.pages.dev/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
- <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div><div id="g-centre-result" class="greedy-centre-result wheel-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}</div>
+ <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div><div id="g-centre-result" class="greedy-centre-result wheel-centre-result" hidden aria-live="polite"></div></div>
  <div id="g-result"></div><div id="g-live-dps" class="live-dps" hidden></div>${g==='football'?'<div class="wheel-opts" id="g-opts"></div>':''}<div id="g-chips"></div>
  ${g==='supercar'?`<div class="greedy-bottombar">
   <button class="gb-btn" onclick="supercarHelp()" aria-label="Help" title="Help">?</button>
@@ -4474,7 +4474,7 @@ function supercarResultSheet(d){const pays=d.payouts||[];
  const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
- return `<div class="gr-head"><span class="gr-remaining">Remaining <b id="gr-remaining">—</b></span>
+ return `<div class="gr-head"><span class="gr-remaining">Result</span>
   <span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
  <div class="gr-result-car">${wheelImg('supercar',idx,'gr-car-img')}<b class="gr-car-mult">x${d.result.baseMult||d.result.mult}</b></div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
@@ -4693,12 +4693,9 @@ async function renderGames(){const g=game||'greedy';game=g;
    let redSec=0,redLabel='';
    if(data.result&&data.nextAt&&remainMs>0&&remainMs<=15000){redSec=remain;redLabel='Next bet';}
    else if(!data.result&&gState.phase==='select'&&msLeft>0&&msLeft<=4000){redSec=left;redLabel='Bet closing';}
-   const rc=$('g-red-countdown');
-   if(rc){rc.hidden=!redSec;rc.classList.toggle('g-red-long',redSec>4);
-    if(redSec){const rn=$('g-red-count-num'),rl=$('g-red-count-label');
-     if(rl&&rl.textContent!==redLabel)rl.textContent=redLabel;
-     if(rn&&rn.textContent!==String(redSec)){rn.textContent=String(redSec);
-      if(redSec<=4){rc.classList.remove('g-red-pop');void rc.offsetWidth;rc.classList.add('g-red-pop');if(redLabel==='Next bet')gameSnd('count',redSec);}}}}
+   /* v365: single timing — redSec sirf main clock ko laal karta hai,
+      alag overlay counting nahi chalegi. */
+   if(redSec&&redSec<=4&&redLabel==='Next bet'&&gState._redSnd!==redSec){gState._redSnd=redSec;gameSnd('count',redSec);}
    const c=$('g-clock');if(c){const _ct=(g==='greedy'||g==='fruit')?(gState.phase==='luck'?'00':String(gState.phase==='result'?remain:left).padStart(2,'0')):String(g==='supercar'?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
     c.classList.toggle('clock-final',redSec>0||!!data.result);const _cb=c.closest('.lf-clockbox');if(_cb)_cb.classList.toggle('lf-clock-red',!!data.result||redSec>0);
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
@@ -4706,7 +4703,6 @@ async function renderGames(){const g=game||'greedy';game=g;
    const s=$('g-stage');if(s){const _st=(g==='greedy'||g==='fruit'||g==='supercar')
     ?(data.control&&!data.control.open&&!data.result?'Band hai':gState.phase==='luck'?(gState.luckLabel||'Luck stage'):gState.phase==='result'?'Result stage':'Select stage')
     :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
-   const gr=$('gr-remaining');if(gr&&gr.textContent!==remain+'s')gr.textContent=remain+'s';
    const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=4&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
   if(ticks%8===0&&gState.phase!=='luck')load();},250);} /* v358: red counting smooth 250ms paint, server poll wahi 2s */
 window.renderGames=renderGames;

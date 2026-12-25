@@ -8080,3 +8080,17 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .lf-topbar{gap:5px}.lf-top-label{font-size:11px;line-height:1.05;text-align:center}
 .greedy-top .g-top-box small{white-space:nowrap}
 @media(max-width:380px){.lf-top-label{font-size:9.5px}.lf-top-box{font-size:13px;padding:4px 5px}}
+
+/* v365 Koni: Bet chhota shining CENTRE chips/rates ke upar, cup
+   chhota bilkul centre, aur SINGLE timing (doosri counting band). */
+.lf-betrow{padding:7px 10px 2px;background:linear-gradient(180deg,#7f1d1d,#5b2333)}
+.lf-bet{width:min(38%,148px);height:38px;font-size:16px;border-radius:999px;margin-inline:auto}
+.lf-bet-ok{font-size:13px!important}
+.lf-chipbet{padding-top:6px}
+.lf-bottombar{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+.lf-bb-btn{width:100%;max-width:48px;height:42px;margin-inline:auto;justify-self:center}
+.lf-cup{width:44px;height:44px;max-width:44px;font-size:23px;margin-inline:auto;justify-self:center;align-self:center}
+.greedy-compact .lf-bet{width:min(40%,138px);height:34px;font-size:15px}
+.greedy-compact .lf-bb-btn{height:38px}
+.greedy-compact .lf-cup{width:40px;height:40px;font-size:21px}
+.g-red-countdown{display:none!important}
