@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=358; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=359; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1111,7 +1111,7 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
   ownerPicture:o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'',
   ownerCustomDp:!!(o&&o.customDp)};}
 // ---- games (server decides result; bets locked before result) ----
-const GAMES={greedy:{name:'Greedy Lion',options:[['strawberry','🍓 Strawberry',5],['chicken','🍗 Chicken',45],['octopus','🐙 Octopus',25],['fish','🐟 Fish',15],['meat','🥩 Meat',10],['grapes','🍇 Grapes',5],['lettuce','🥬 Lettuce',5],['corn','🌽 Corn',5]]},
+const GAMES={greedy:{name:'Lucky Fruits',options:[['bar','BAR',30],['watermelon','Watermelon',12],['lemon','Lemon',8],['banana','Banana',6],['apple','Apple',3]]},
  supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
  football:{name:'Bounty Football',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'⚽ x'+m,m])},
  fruit:{name:'Greedy Fruit',options:[['watermelon','🍉 Watermelon',2],['luck77','77',8],['plum','🍑 Plum',2]]}};
@@ -1119,10 +1119,18 @@ const GAMES={greedy:{name:'Greedy Lion',options:[['strawberry','🍓 Strawberry'
    Row1: apple lemonx2 BAR lemon apple | right: applex2 Lucky banana |
    bottom R->L: apple watermelonx2 watermelon banana apple |
    left bottom->up: lemon Lucky bananax2 */
-const GREEDY_TILES=[['strawberry',0],['chicken',0],['octopus',0],['fish',0],['meat',0],['grapes',0],['lettuce',0],['corn',0]];
-const greedyLuckyKind=()=>null;
-function greedyFruitTile(winKey){return Math.max(0,GREEDY_TILES.findIndex(x=>x[0]===winKey));}
-function greedyPickTile(winKey){const tileIndex=greedyFruitTile(winKey);return{tileIndex,lucky:false,luckyKind:null,luckySpins:0,fruitTileIndex:tileIndex};}
+const GREEDY_TILES=[['apple',0],['lemon',1],['bar',0],['lemon',0],['apple',0],['apple',1],['lucky',0],['banana',0],['apple',0],['watermelon',1],['watermelon',0],['banana',0],['apple',0],['lemon',0],['lucky',0],['banana',1]];
+function greedyFruitTile(winKey){return Math.max(0,GREEDY_TILES.findIndex(x=>x[0]===winKey&&!x[1]));}
+/* v359: final tile jeet wale fruit ka hi hoga; x2 tile kabhi kabhi
+   (double payout), aur kabhi light pehle Lucky par ruk kar dobara
+   ghoomti hai (Small 2 / Big 3 chakkar) phir fruit tile par. */
+function greedyPickTile(winKey){
+ const normal=GREEDY_TILES.map((x,i)=>[x,i]).filter(([x])=>x[0]===winKey&&!x[1]).map(([,i])=>i);
+ const dbl=GREEDY_TILES.map((x,i)=>[x,i]).filter(([x])=>x[0]===winKey&&x[1]).map(([,i])=>i);
+ const fruitTileIndex=(dbl.length&&crypto.randomInt(100)<15)?dbl[0]:normal[crypto.randomInt(normal.length||1)]??greedyFruitTile(winKey);
+ if(crypto.randomInt(100)<8){const big=crypto.randomInt(2)===0;
+  return{tileIndex:big?6:14,lucky:true,luckyKind:big?'big':'small',luckySpins:big?3:2,fruitTileIndex};}
+ return{tileIndex:fruitTileIndex,lucky:false,luckyKind:null,luckySpins:0,fruitTileIndex};}
 /* v352 Koni: Greedy bet gayab / winner nahi — active round (bets samet)
    disk par persist hai. Server restart/deploy/upgrade par bet nahi
    gayab hogi, round wahi chalega aur winner settle hokar dikhega. */
@@ -1171,7 +1179,7 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
     is liye Greedy par scaling khatam (Supercar/Football waisay hi). */
  const fruitTileIdx=g==='greedy'?(r.secretFruitTile!=null?r.secretFruitTile:r.secretTile):null;
  const tile=g==='greedy'?GREEDY_TILES[fruitTileIdx]:null;
- const eff=(g==='greedy'||g==='fruit')?win[2]
+ const eff=g==='greedy'?win[2]*(tile&&tile[1]?2:1):g==='fruit'?win[2]
   :effectiveMult(g,win[2],r.control.winPercent);
  /* v190 Koni: TEENO games mein same tabdeeli — result stage itna
     lamba ke SLOW smooth ghoomna (Greedy Lucky par chhota 2 baar /
