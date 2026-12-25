@@ -8043,3 +8043,15 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .lf-clockbox.lf-clock-red{border-color:#ef4444;box-shadow:0 0 0 2px #991b1b,0 0 26px rgba(239,68,68,.95),inset 0 0 16px rgba(127,29,29,.8)}
 .lf-clockbox.lf-clock-red #g-clock{color:#ff3b30!important;text-shadow:0 0 16px rgba(239,68,68,.95),0 2px 0 #450a0a}
 @media(prefers-reduced-motion:reduce){.lf-bet:before{animation:none}}
+
+/* v362 Koni: Fruit atak-atak khatam + red 15s next-bet countdown.
+   Wheel spin ke dauran bhaari shadow/filter band, GPU transform only. */
+.fruit-frame .greedy-top{margin-bottom:4px;padding:4px 6px}
+.fruit-frame .g-top-box small{font-size:9.5px}
+.fruit-frame .g-pill.g-big{font-size:16px;padding:3px 6px}
+.fw-wheel{transform:translateZ(0);will-change:transform}
+.fw-seg i{filter:none;text-shadow:0 1px #fff8}
+.fw-wheel.fw-spinning{box-shadow:0 0 0 4px #78350f}
+.g-red-countdown.g-red-long{min-width:78px;padding:2px 12px 3px;opacity:.96}
+.g-red-countdown.g-red-long b{font-size:26px}
+.greedy-compact .g-red-countdown.g-red-long b{font-size:22px}

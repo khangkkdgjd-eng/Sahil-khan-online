@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=361;
+const BUILD_VERSION=362;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4250,11 +4250,11 @@ const fmtAmt=v=>{v=+v||0;if(v<100000)return v.toLocaleString();const u=[[1e9,'B'
 function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);
   const _fv=fmtAmt(v);if(e.textContent!==_fv){e.textContent=_fv;e.title=v.toLocaleString();}e.classList.toggle('has',v>0);});
  document.querySelectorAll('.tile[data-key],.lf-pad[data-key],.gv-pad[data-key],.wheel-label[data-key],.wheel-opt').forEach(e=>e.classList.toggle('selected',e.dataset.key===gState.selected));
- const b=$('g-betting');if(b){const _pend=Object.values(gState.pending||{}).reduce((a,x)=>a+x,0);const bv=(game==='greedy'?Math.max(gState.totalBet||0,gState.confirmed)+stagedTotal()+_pend:gState.confirmed+stagedTotal());const _bv=fmtAmt(bv);if(b.textContent!==_bv){b.textContent=_bv;b.title=bv.toLocaleString();}}}
+ const b=$('g-betting');if(b){const _pend=Object.values(gState.pending||{}).reduce((a,x)=>a+x,0);const bv=Math.max(gState.totalBet||0,gState.confirmed)+stagedTotal()+_pend;const mb=$('g-mybet');if(mb){const mv=gState.confirmed+stagedTotal()+_pend;const _mv=fmtAmt(mv);if(mb.textContent!==_mv){mb.textContent=_mv;mb.title=mv.toLocaleString();}}const _bv=fmtAmt(bv);if(b.textContent!==_bv){b.textContent=_bv;b.title=bv.toLocaleString();}}}
 const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
 function gameTopBar(){return `<div class="greedy-top">
  <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${coins()}</span></b></div>
- <div class="g-top-box g-betbox"><small>🎯 Bet Coins</small><b class="g-pill g-big" id="g-betting">0</b></div></div>`;}
+ <div class="g-top-box g-betbox"><small>🎯 Bet Total</small><b class="g-pill g-big" id="g-betting">0</b></div></div>`;}
 /* v358 Koni: sab Greedy games mein aakhri 4 second RED counting —
    bet band honay se pehle bhi, aur winning profile ke baad next bet
    se pehle bhi 4,3,2,1 saaf nazar aaye, phir next bet khule. */
@@ -4288,7 +4288,7 @@ function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
 
 function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','luck77','plum'][i%3]);
- return `<div class="greedy-frame fruit-frame">
+ return `<div class="greedy-frame fruit-frame">${gameTopBar()}
  <div class="gl-top"><span class="gl-round" id="g-round">round:—</span><span class="gl-ac">🛡 Anti-Cheat ON</span><button class="gl-icon" onclick="greedySoundToggle(this)" aria-label="Sound">♪</button><button class="gl-icon" onclick="fruitHelp()" aria-label="Help">?</button></div>
  <div class="fw-wrap"><div class="fw-pointer"></div><div class="fw-wheel" id="fw-wheel">${segs.map((k,i)=>`<span class="fw-seg fw-${k}" style="transform:rotate(${i*30}deg)"><i>${FRUIT_ITEMS[k].e}</i></span>`).join('')}</div>
  <div class="fw-hub"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div>
@@ -4297,7 +4297,7 @@ function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','lu
  <div class="gl-result-row"><span>result</span><div class="history-strip" id="g-history"></div></div>
  <div class="fw-bets">${Object.keys(FRUIT_ITEMS).map(k=>`<button class="fw-bet fw-bet-${k}" data-key="${k}" onclick="stageBet('${k}')"><span class="fw-bet-e">${FRUIT_ITEMS[k].e}</span><b>x${FRUIT_ITEMS[k].m}</b><small>Total <span data-total="${k}">0</span></small><small>My bet <span data-amt="${k}">0</span></small></button>`).join('')}</div>
  <div id="g-chips"></div>
- <div class="gl-bottom"><span class="gl-bal">${coinIc()} <b id="g-balance">${coins()}</b></span><span class="gl-win">Total win today: ${coinIc()} <b id="g-betting">0</b></span><button class="gl-auto" id="g-bet-confirm" onclick="confirmGreedyBet()">Bet</button></div>
+ <div class="gl-bottom"><span class="gl-win">My Bet: ${coinIc()} <b id="g-mybet">0</b></span><button class="gl-auto" id="g-bet-confirm" onclick="confirmGreedyBet()">Bet</button></div>
  <div id="g-live-dps" class="live-dps" hidden></div><div id="g-result" hidden></div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
 window.confirmGreedyBet=()=>{if(game!=='greedy'&&game!=='fruit')return;
@@ -4545,7 +4545,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(litIdx===gState.light&&tileEls[litIdx]&&tileEls[litIdx].classList.contains('lit'))return;
   if(tileEls[litIdx])tileEls[litIdx].classList.remove('lit');
   litIdx=gState.light;if(tileEls[litIdx])tileEls[litIdx].classList.add('lit');}
- const winnerShowMs=d=>Math.min(15,Math.max(3,+(d.control&&d.control.winnerShowSeconds)||7))*1000;
+ const winnerShowMs=d=>Math.min(15,Math.max(3,+(d.control&&d.control.winnerShowSeconds)||(g==='fruit'?15:7)))*1000;
  function showResultSheet(d,quiet){
   /* v361 Koni: winner profile har round mein sirf EK baar upar aaye —
      centre podium ek dafa, phir history/reconnect se dobara nahi. */
@@ -4635,8 +4635,8 @@ async function renderGames(){const g=game||'greedy';game=g;
     const finish=()=>{if(view!=='games')return;showResultSheet(d,Date.now()-(d.result.at||0)>9000);gState.podiumUntil=Date.now()+winnerShowMs(d);};
     const w=$('fw-wheel');
     if(w&&Date.now()-(d.result.at||0)<=3000){gState.phase='luck';gameSnd('spin');
-     w.style.transition='transform 7s cubic-bezier(.12,.8,.08,1)';
-     w.style.transform=`rotate(${1440-(idx*30)}deg)`;setTimeout(finish,7200);}
+     w.classList.add('fw-spinning');w.style.transition='transform 6.4s cubic-bezier(.08,.72,.06,1)';
+     w.style.transform=`rotate(${1440-(idx*30)}deg)`;setTimeout(()=>{w.classList.remove('fw-spinning');finish();},6600);}
     else{if(w)w.style.transform=`rotate(${-(idx*30)}deg)`;finish();}}
    else{const i=d.options.findIndex(o=>o.key===d.result.key);
     const finish=()=>{if(view!=='games')return;
@@ -4660,15 +4660,14 @@ async function renderGames(){const g=game||'greedy';game=g;
       2) Winning profile/result ke baad next round se pehle aakhri 4s:
          4,3,2,1, phir next bet khul jati hai (server nextAt par). */
    let redSec=0,redLabel='';
-   if(data.result&&data.nextAt&&remainMs>0&&remainMs<=4000){redSec=remain;redLabel='Next bet';}
+   if(data.result&&data.nextAt&&remainMs>0&&remainMs<=15000){redSec=remain;redLabel='Next bet';}
    else if(!data.result&&gState.phase==='select'&&msLeft>0&&msLeft<=4000){redSec=left;redLabel='Bet closing';}
    const rc=$('g-red-countdown');
-   if(rc){rc.hidden=!redSec;
+   if(rc){rc.hidden=!redSec;rc.classList.toggle('g-red-long',redSec>4);
     if(redSec){const rn=$('g-red-count-num'),rl=$('g-red-count-label');
      if(rl&&rl.textContent!==redLabel)rl.textContent=redLabel;
      if(rn&&rn.textContent!==String(redSec)){rn.textContent=String(redSec);
-      rc.classList.remove('g-red-pop');void rc.offsetWidth;rc.classList.add('g-red-pop');
-      if(redLabel==='Next bet')gameSnd('count',redSec);}}}
+      if(redSec<=4){rc.classList.remove('g-red-pop');void rc.offsetWidth;rc.classList.add('g-red-pop');if(redLabel==='Next bet')gameSnd('count',redSec);}}}}
    const c=$('g-clock');if(c){const _ct=(g==='greedy'||g==='fruit')?(gState.phase==='luck'?'00':String(gState.phase==='result'?remain:left).padStart(2,'0')):String(g==='supercar'?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
     c.classList.toggle('clock-final',redSec>0||!!data.result);const _cb=c.closest('.lf-clockbox');if(_cb)_cb.classList.toggle('lf-clock-red',!!data.result||redSec>0);
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
@@ -4678,7 +4677,7 @@ async function renderGames(){const g=game||'greedy';game=g;
     :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
    const gr=$('gr-remaining');if(gr&&gr.textContent!==remain+'s')gr.textContent=remain+'s';
    const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=4&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
-  if(ticks%8===0)load();},250);} /* v358: red counting smooth 250ms paint, server poll wahi 2s */
+  if(ticks%8===0&&gState.phase!=='luck')load();},250);} /* v358: red counting smooth 250ms paint, server poll wahi 2s */
 window.renderGames=renderGames;
 window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
  try{const d=await post('/api/minigame',{game:name,amount:+amt});me=d.user;
