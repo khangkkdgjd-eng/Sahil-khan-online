@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=371;
+const BUILD_VERSION=372;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4653,7 +4653,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const _bal=gameCoins();if($('g-balance')&&$('g-balance').textContent!==_bal)$('g-balance').textContent=_bal;
   const opts=d.options;
   if(g==='football'&&$('g-opts')&&!$('g-opts').children.length)$('g-opts').innerHTML=opts.map(o=>
-   `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
+   `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.baseMult||o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
   paintStaged();
   if(g==='fruit'){const tot={};(d.bets||[]).forEach(b=>tot[b.choice]=(tot[b.choice]||0)+b.amount);
    document.querySelectorAll('[data-total]').forEach(e=>{const tv=tot[e.dataset.total]||0;e.textContent=fmtAmt(tv);e.title=tv.toLocaleString();});}

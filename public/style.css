@@ -8194,3 +8194,31 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
  .greedy-sheet.greedy-compact .fruit-frame .fw-wrap{--fw:min(44vw,180px,17dvh)}
  .greedy-sheet.greedy-compact .wheel-frame .wheel-wrap{width:min(46vw,190px,19dvh)!important}
 }
+
+/* v372 Koni: Supercar/Football wheel ke number (x2, x5, x88, x100)
+   BLACK nahi — RED shining, har number apni pill ke bilkul CENTRE
+   mein, idhar-udhar bhage nahi. Centre hub ka timer bhi bilkul
+   centre mein red shining. Football ke neeche bet options par wahi
+   simple x jo wheel ke andar ghoomta hai (x2...x100), decimal
+   faltu khatam — red shining centre mein. 0 wale amount pill band,
+   sirf asal bet amount dikhega. */
+.wheel-label{display:flex;align-items:center;justify-content:center}
+.wheel-label-in{width:100%;align-items:center;justify-content:center;text-align:center;transform-origin:50% 50%}
+.wheel-label-in b{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:34px;
+ color:#e60012!important;background:linear-gradient(180deg,#ffffff,#ffe9a8 55%,#ffd34d)!important;
+ border:1.5px solid #fff!important;text-shadow:0 0 6px rgba(255,26,26,.75),0 1px 0 #fff!important;
+ box-shadow:0 0 10px rgba(255,26,26,.55),0 3px 8px rgba(0,0,0,.45)!important}
+.wheel-frame .seg-amt{display:none!important}
+.wheel-frame .seg-amt.has{display:inline-flex!important;align-items:center;justify-content:center;text-align:center}
+.wheel-hub{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hub-timer{margin:auto!important;width:92%;max-width:92%;box-sizing:border-box;text-align:center;
+ display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wheel-hub #g-clock{color:#ff1a1a!important;text-align:center;width:100%;
+ text-shadow:0 0 8px rgba(255,26,26,.9),0 0 18px rgba(255,26,26,.65),0 2px 0 rgba(69,10,10,.8)!important}
+.hub-timer small{text-align:center;width:100%;white-space:nowrap}
+.wheel-opt{align-items:center;text-align:center}
+.wheel-opt b{display:block;width:100%;text-align:center;color:#ff1a1a!important;font-weight:1000;
+ text-shadow:0 0 7px rgba(255,26,26,.8),0 1px 0 rgba(255,255,255,.85)!important}
+.gr-car-mult{color:#e60012!important;text-shadow:0 0 7px rgba(255,26,26,.7),0 1px 0 #fff!important}
+.greedy-compact .wheel-label-in b{min-width:28px}
+.greedy-compact .hub-timer small{font-size:7.5px!important}
