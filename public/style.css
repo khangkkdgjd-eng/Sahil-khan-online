@@ -8258,3 +8258,43 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
  .games-wrap .lucky-frame .lf-bb-btn{height:32px}
  .games-wrap .lucky-frame .lf-cup{width:34px;height:34px;max-width:34px}
 }
+
+/* v374 Koni: Greedy RESTORE — v373 mein board dab gaya tha (tiles
+   chapte, Lucky Fruits bahar, chips/cup gayab). Board apni asal
+   chaukor shape mein wapas (aspect-ratio), dabega nahi; poora
+   frame height ke hisaab se chhota hoga taake Bet centre, chips
+   aur cup bottom nav ke upar poore nazar aayein. Hero compact. */
+.games-wrap:has(.lucky-frame){padding-top:46px!important;padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+.games-wrap:has(.lucky-frame) .hero{padding:0 4px 1px}
+.games-wrap:has(.lucky-frame) .hero h1{font-size:19px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:6px}
+.games-wrap:has(.lucky-frame) .hero .logo-dp{width:26px;height:26px;flex:none}
+.games-wrap:has(.lucky-frame) .hero p{margin:1px 0;font-size:11px;line-height:1.25}
+.games-wrap:has(.lucky-frame) .hero p:first-of-type{display:none}
+.games-wrap:has(.lucky-frame) .tabs button{padding:6px 1px!important}
+.games-wrap .lucky-frame{flex:none;width:min(100%,440px,calc((100dvh - 448px)*.96));min-width:min(100%,262px);margin-inline:auto;padding:0}
+.games-wrap .lucky-frame .lf-topbar{padding:4px 7px}
+.games-wrap .lucky-frame .lf-top-label{font-size:10px}
+.games-wrap .lucky-frame .lf-top-box{font-size:14px;padding:2px 6px}
+.games-wrap .lucky-frame .lf-board{flex:none;aspect-ratio:1/.96;min-height:0;margin:6px;padding:7px;gap:4px}
+.games-wrap .lucky-frame .lf-title{font-size:clamp(19px,5.8vw,28px)}
+.games-wrap .lucky-frame .lf-stage{font-size:12.5px}
+.games-wrap .lucky-frame .lf-clockbox #g-clock{font-size:clamp(26px,7.8vw,38px)}
+.games-wrap .lucky-frame .lf-pads{gap:5px;padding:0 8px 5px}
+.games-wrap .lucky-frame .lf-pad-mult{font-size:13.5px;line-height:1.12}
+.games-wrap .lucky-frame .lf-pad{aspect-ratio:1.38;padding:2px}
+.games-wrap .lucky-frame .lf-pad-amt{font-size:11px;line-height:1.3}
+.games-wrap .lucky-frame .lf-betrow{padding:4px 10px 1px}
+.games-wrap .lucky-frame .lf-bet{width:min(38%,148px);height:34px;font-size:15.5px;margin-inline:auto}
+.games-wrap .lucky-frame .lf-chipbet{padding:3px 8px 4px}
+.games-wrap .lucky-frame .chip{height:34px}
+.games-wrap .lucky-frame .lf-historyrow{padding:2px 8px}
+.games-wrap .lucky-frame .lf-history .hist-tile{width:26px;height:26px}
+.games-wrap .lucky-frame .lf-bottombar{padding:2px 8px 3px}
+.games-wrap .lucky-frame .lf-bb-btn{height:34px;max-width:44px}
+.games-wrap .lucky-frame .lf-cup{width:36px;height:36px;max-width:36px;font-size:19px}
+.games-wrap:has(.lucky-frame) #g-anticheat{margin:2px 0 0;font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:720px){
+ .games-wrap .lucky-frame{width:min(100%,440px,calc((100dvh - 402px)*.96))}
+ .games-wrap .lucky-frame .lf-historyrow{display:none}
+ .games-wrap:has(.lucky-frame) .hero p{display:none}
+}
