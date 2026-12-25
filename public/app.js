@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=353;
+const BUILD_VERSION=354;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4197,9 +4197,11 @@ const greedyItemHtml=(k,cls='')=>(GREEDY_ITEMS[k]||FRUIT_ITEMS[k])?`<span class=
 const barHtml=cls=>fruitHtml('bar',cls||'');
 let gState={chip:100,staged:{},confirmed:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:'apple',myBets:{},phase:'select',betting:false,betQueue:[],pending:{},lastBet:null,luckLabel:'',endsAt:0,lockAt:0,serverOffset:0,resultUntil:0,holdUntil:0};
 function stagedTotal(){return Object.values(gState.staged).reduce((a,b)=>a+b,0);}
-function chipRow(g){return `<div class="chiprow">${((g==='greedy'||g==='fruit')?[100,500,1000,2000]:[100,500,1000,3000,5000]).map(c=>
- `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})">${c>=1000?c/1000+'k':c}</button>`).join('')}
- ${g==='greedy'?'':`<button class="betbtn" onclick="betGame('${g}')">Bet</button>`}</div>`;}
+/* v354 Koni: sab games mein wahi pyare chips — 100, 500, 1k, 2k, 5k, 10k.
+   Bara bet lagana ho to 5k/10k chip se aaram se lagega. */
+function chipRow(g){return `<div class="chiprow chiprow-${g}">${[100,500,1000,2000,5000,10000].map(c=>
+ `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})" aria-label="Chip ${c}">${c>=1000?c/1000+'k':c}</button>`).join('')}
+ ${(g==='greedy'||g==='fruit')?'':`<button class="betbtn" onclick="betGame('${g}')">Bet</button>`}</div>`;}
 window.setChip=c=>{gState.chip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===(c>=1000?c/1000+'k':''+c)));};
 function gameBetLocked(){return gState.phase!=='select'||(gState.lockAt&&Date.now()+(gState.serverOffset||0)>=gState.lockAt);}
 window.stageBet=key=>{if(game==='greedy'){
@@ -4207,7 +4209,12 @@ window.stageBet=key=>{if(game==='greedy'){
      uske baad spin, phir result. Beech mein koi auto cheez nahi. */
   if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
   gState.selected=key;gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();gameSnd('coin');return;}
- if(game==='fruit'||game==='supercar'){
+ if(game==='fruit'){
+  /* v354 Koni: Fruit bhi Greedy wali tarteeb — item tap = bet taiyaar,
+     neeche Bet dabane par confirm, phir spin, phir result. */
+  if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
+  gState.selected=key;gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();gameSnd('coin');return;}
+ if(game==='supercar'){
   if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
   gState.selected=key;paintStaged();gameSnd('coin');queueBet(game,key,gState.chip);return;}
  if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
@@ -4249,22 +4256,23 @@ function greedyBoard(){return `<div class="greedy-frame greedy-lion">
 
 function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','luck77','plum'][i%3]);
  return `<div class="greedy-frame fruit-frame">
- <div class="gl-top"><span class="gl-round" id="g-round">Round:—</span><span class="gl-ac">🛡 Anti-Cheat ON</span><button class="gl-icon" onclick="greedyHelp()" aria-label="Help">?</button></div>
+ <div class="gl-top"><span class="gl-round" id="g-round">round:—</span><span class="gl-ac">🛡 Anti-Cheat ON</span><button class="gl-icon" onclick="greedySoundToggle(this)" aria-label="Sound">♪</button><button class="gl-icon" onclick="fruitHelp()" aria-label="Help">?</button></div>
  <div class="fw-wrap"><div class="fw-pointer"></div><div class="fw-wheel" id="fw-wheel">${segs.map((k,i)=>`<span class="fw-seg fw-${k}" style="transform:rotate(${i*30}deg)"><i>${FRUIT_ITEMS[k].e}</i></span>`).join('')}</div>
  <div class="fw-hub"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div>
  <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div></div>
- <div class="gl-result-row"><span>NEW</span><div class="history-strip" id="g-history"></div></div>
+ <div class="gl-score"><button class="gl-myhist" onclick="openRanking()">🏆 Ranking ›</button><button class="gl-myhist" onclick="openParticipation()">📒 MyHistory ›</button></div>
+ <div class="gl-result-row"><span>result</span><div class="history-strip" id="g-history"></div></div>
  <div class="fw-bets">${Object.keys(FRUIT_ITEMS).map(k=>`<button class="fw-bet fw-bet-${k}" data-key="${k}" onclick="stageBet('${k}')"><span class="fw-bet-e">${FRUIT_ITEMS[k].e}</span><b>x${FRUIT_ITEMS[k].m}</b><small>Total <span data-total="${k}">0</span></small><small>My bet <span data-amt="${k}">0</span></small></button>`).join('')}</div>
  <div id="g-chips"></div>
- <div class="gl-bottom"><span class="gl-bal">${coinIc()} <b id="g-balance">${coins()}</b></span><span class="gl-win">Bet: <b id="g-betting">0</b></span><button class="gl-auto" onclick="betGame('fruit')">Repeat Bet</button></div>
+ <div class="gl-bottom"><span class="gl-bal">${coinIc()} <b id="g-balance">${coins()}</b></span><span class="gl-win">Total win today: ${coinIc()} <b id="g-betting">0</b></span><button class="gl-auto" id="g-bet-confirm" onclick="confirmGreedyBet()">Bet</button></div>
  <div id="g-live-dps" class="live-dps" hidden></div><div id="g-result" hidden></div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
-window.confirmGreedyBet=()=>{if(game!=='greedy')return;
+window.confirmGreedyBet=()=>{if(game!=='greedy'&&game!=='fruit')return;
  if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
  const entries=Object.entries(gState.staged).filter(([,a])=>a>0);
  if(!entries.length)return toast('Pehle item par tap karke bet lagao, phir Bet dabao');
  gState.staged={};gameSnd('coin');
- entries.forEach(([choice,amount])=>queueBet('greedy',choice,amount));
+ entries.forEach(([choice,amount])=>queueBet(game,choice,amount));
  toast('✅ Bet confirm ho gayi — ab spin hoga, phir result aayega');};
 window.greedySoundToggle=btn=>{const off=localStorage.getItem('sk_sound')==='off';
  localStorage.setItem('sk_sound',off?'on':'off');if(btn)btn.classList.toggle('gb-off',!off);
@@ -4308,7 +4316,8 @@ window.openParticipation=()=>{sheet(participationHtml());
  clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
   const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
   const h=participationHtml();if(el._h!==h){el.outerHTML=h;const n=$('part-pop');if(n)n._h=h;}},4000);}; /* v252 lag */
-window.greedyHelp=()=>sheet(`<h2>🦁 Greedy Lion</h2><p class="hint">Chip chunein (100, 500, 1K, 2K), wheel ke item par tap karke bet taiyaar karein, phir neeche Bet dabayein — bet confirm hogi, phir spin aur result aayega. Strawberry/Corn/Lettuce/Grapes x5, Meat x10, Fish x15, Octopus x25, Chicken x45. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.greedyHelp=()=>sheet(`<h2>🦁 Greedy Lion</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), wheel ke item par tap karke bet taiyaar karein, phir neeche Bet dabayein — bet confirm hogi, phir spin aur result aayega. Strawberry/Corn/Lettuce/Grapes x5, Meat x10, Fish x15, Octopus x25, Chicken x45. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.fruitHelp=()=>sheet(`<h2>🍉 Greedy Fruit</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), neeche Watermelon / 77 / Plum par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir wheel ghoomega aur result centre mein aayega. Watermelon x2, 77 x8, Plum x2. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
  sheet(`<h2>☰ My Bets — This Round</h2>${mine.length?mine.map(b=>`<p class="hint">${esc(b.choice)} — ${Number(b.amount).toLocaleString()} coins</p>`).join(''):'<p class="hint">Is round mein abhi koi bet nahi lagi.</p>'}
@@ -4392,7 +4401,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div>`
  :'<div class="history-strip" id="g-history"></div>'}</div>`;}
 window.supercarHelp=()=>sheet(`<h2>🏎️ Supercar</h2>
- <p class="hint">Chip chunein (100, 500, 1k, 3k ya 5k — default 100), phir wheel ke <b>car segment par seedha tap = bet lag gayi</b> (x2, x5, x8, x18, x20, x30, x50, x66, x88, x100). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
+ <p class="hint">Chip chunein (100, 500, 1k, 2k, 5k ya 10k — default 100), phir wheel ke <b>car segment par seedha tap = bet lag gayi</b> (x2, x5, x8, x18, x20, x30, x50, x66, x88, x100). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
  Wheel slow aur smooth ghum kar upar wale pointer par rukega — wahi result hai, phir jeet ka result wheel ke bilkul centre mein 7 second dikhega (1st/2nd/3rd + jeete coins).
  Result server par pehle se locked hota hai — Anti-Cheat ON 🛡</p>`);
 window.supercarList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];

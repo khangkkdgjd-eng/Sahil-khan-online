@@ -7829,3 +7829,25 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .bottomnav{overflow:visible}
 .bottomnav button{overflow:visible!important}
 .bottomnav .nav-lb{max-width:100%}
+
+/* v354 Koni: 5k/10k chips sab games mein + Fruit game Greedy wali
+   tarteeb/size mein saaf nazar aaye, Anti-Cheat ON upar. */
+.chiprow .chip:nth-child(6){background:radial-gradient(circle at 35% 28%,#fef9c3,#eab308 68%,#854d0e)}
+.greedy-lion .chiprow,.fruit-frame .chiprow,.games-wrap .chiprow-greedy,.games-wrap .chiprow-fruit{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;width:100%;box-sizing:border-box}
+.wheel-frame .chiprow,.games-wrap .chiprow-supercar,.games-wrap .chiprow-football{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(44px,.95fr)!important;gap:4px!important;width:100%;box-sizing:border-box}
+.greedy-lion .chip,.fruit-frame .chip,.wheel-frame .chip,.games-wrap .chip{height:42px;padding:0 1px;font-size:13.5px;white-space:nowrap}
+.fruit-frame{width:100%;box-sizing:border-box}
+.fruit-frame .fw-wrap{--fw:min(64vw,262px,30dvh);width:var(--fw)}
+.fruit-frame .gl-score{margin-top:6px}
+.room-game-tabs .rgt,.room-game-tabs .rgt-back{flex:1 1 0!important}
+.games-wrap .tabs button{font-size:min(12px,3.3vw)!important}
+.greedy-compact .greedy-lion .chip,.greedy-compact .fruit-frame .chip,.greedy-compact .wheel-frame .chip{height:38px;font-size:11.5px;border-radius:10px 10px 5px 5px}
+.greedy-compact .fruit-frame{width:min(97vw,392px);padding:6px}
+.greedy-compact .fruit-frame .fw-wrap{--fw:min(54vw,226px,24dvh);margin:3px auto}
+.greedy-compact .fruit-frame .fw-seg i{font-size:23px}
+.greedy-compact .fruit-frame .fw-luck77 i{font-size:19px}
+.greedy-compact .fruit-frame .fw-hub{width:64px;height:64px}
+.greedy-compact .fruit-frame .fw-bet-e{font-size:22px}
+.greedy-compact .fruit-frame .gl-score{margin-top:4px}
+@media(max-width:380px){.greedy-lion .chip,.fruit-frame .chip,.wheel-frame .chip,.games-wrap .chip{font-size:12px;height:40px}.greedy-compact .chip{font-size:10.5px}}
+@media(max-height:700px){.greedy-compact .fruit-frame .fw-wrap{--fw:min(50vw,205px,22dvh)}}
