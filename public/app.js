@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=341;
+const BUILD_VERSION=342;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -5430,14 +5430,14 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
  <div class="row"><input id="o-t-daily" type="number" value="${(s.targets||{}).dailyGift||0}" title="daily target">
  <input id="o-t-host" type="number" value="${(s.targets||{}).host||0}" title="host target"></div>
  <label class="setrow">Maintenance mode <input type="checkbox" id="o-maint" style="width:auto" ${s.maintenance?'checked':''}></label>
- <p class="hint">🔑 Direct login status: Google <b>${(s.loginSecrets||{}).google==='saved'?'✅ ON (secret saved)':'❌ OFF — Google Client Secret neeche daalo'}</b> • X <b>${(s.loginSecrets||{}).x==='saved'?'✅ ON (secret saved)':'❌ OFF — X Client Secret neeche daalo'}</b> • Facebook <b>${(s.loginSecrets||{}).facebook==='saved'?'✅ ON':'❌ OFF'}</b></p>
+ <p class="hint">🔑 Direct login status: Google <b>${((s.loginConfigured||{}).google||(s.loginSecrets||{}).google==='saved')?'✅ ON (server par set hai — kuch daalna nahi)':'❌ OFF'}</b> • X <b>${((s.loginConfigured||{}).x||(s.loginSecrets||{}).x==='saved')?'✅ ON (server par set hai — kuch daalna nahi)':'❌ OFF'}</b> • Facebook <b>${((s.loginConfigured||{}).facebook||(s.loginSecrets||{}).facebook==='saved')?'✅ ON (server par set hai — kuch daalna nahi)':'❌ OFF'}</b></p>
  <input id="o-fb" placeholder="Facebook App ID" value="${esc((s.loginKeys||{}).facebook||'')}">
  <input id="o-fb-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).facebook==='saved'?'Facebook App Secret — saved hai (khaali chhodo, wahi rahega)':'Facebook App Secret'}">
  <input id="o-go" placeholder="Google Client ID" value="${esc((s.loginKeys||{}).google||'')}">
  <input id="o-go-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).google==='saved'?'Google Client Secret — saved hai (khaali chhodo, wahi rahega)':'Google Client Secret'}">
  <input id="o-x" placeholder="X Client ID" value="${esc((s.loginKeys||{}).x||'')}">
  <input id="o-x-secret" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).x==='saved'?'X Client Secret — saved hai (khaali chhodo, wahi rahega)':'X Client Secret'}">
- <p class="hint">🔐 Client Secret sirf Owner ke liye hai — members ko kabhi nahi dikhta. Naya secret likh kar Save karo; khaali chhoda to purana saved secret hi rahega.</p>
+ <p class="hint">🔐 Client Secret server par pehle se set hai — yahan kuch daalna nahi, khaali chhodo. Members ko secret kabhi nahi dikhta.</p>
  <h3 class="shine">🎙️ Agora Voice Server — HD voice</h3>
  <p class="hint">Room voice Agora server se jayegi (kam net par bhi clear). App ID neeche hai; Agora Console se <b>App Certificate</b> copy karke yahan daalo aur Save karo — voice khud Agora par on ho jayegi. Certificate khaali ho to purani voice chalti rahegi.</p>
  <input id="o-agora-id" placeholder="Agora App ID" value="${esc(s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7')}">
