@@ -7653,3 +7653,34 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .pf328-copy svg{width:17px;height:17px;flex:0 0 auto;color:#ffe27a}
 .pf328-copy:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.pf328-badge-logo{animation:none}}
+
+/* v330 profile DP heart like + who-liked list */
+.pf330-dpwrap{position:relative;flex:none;line-height:0}
+.pf330-dpwrap2{position:relative}
+.pf330-heart{position:absolute;right:-8px;bottom:-6px;z-index:5;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:999px;border:2px solid #fff;background:linear-gradient(135deg,#e11d48,#fb7185);color:#fff;font-size:14px;line-height:1;box-shadow:0 4px 14px rgba(225,29,72,.65),0 0 12px rgba(251,113,133,.8);cursor:pointer;animation:pf330Beat 1.6s ease-in-out infinite}
+.pf330-heart b{font-size:12.5px;font-weight:1000}
+.pf330-heart:active{transform:scale(.92)}
+.pf330-heart-lg{right:-14px;bottom:2px;padding:7px 12px;font-size:17px}
+.pf330-heart-lg b{font-size:14px}
+.pf330-heart.on{background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 4px 16px rgba(225,29,72,.9),0 0 20px rgba(251,113,133,1)}
+@keyframes pf330Beat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+.pf330-like{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(135deg,#e11d48,#fb7185);color:#fff;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 14px rgba(225,29,72,.7)}
+.pf330-like small{font-size:10px;font-weight:900;letter-spacing:.6px;text-transform:uppercase}
+.pf330-count{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 12px;text-align:center}
+.pf330-big-heart{font-size:44px;line-height:1;filter:drop-shadow(0 0 14px rgba(225,29,72,.9));animation:pf330Beat 1.6s ease-in-out infinite}
+.pf330-count b{font-size:34px;line-height:1.1;color:#fff}
+.pf330-count small{color:#fda4af;font-weight:800}
+.pf330-toggle{width:100%;margin-bottom:12px;padding:13px;font-size:16px}
+.pf330-list{display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;padding-bottom:4px}
+.pf330-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;border:1.5px solid rgba(251,113,133,.45);background:linear-gradient(110deg,rgba(76,5,25,.85),rgba(59,7,100,.85));color:#fff;cursor:pointer}
+.pf330-row:active{transform:scale(.98)}
+.pf330-row-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pf330-row-txt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf330-row-txt small{color:#fda4af;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf330-row-heart{font-size:19px;filter:drop-shadow(0 0 8px rgba(225,29,72,.9))}
+@media(prefers-reduced-motion:reduce){.pf330-heart,.pf330-big-heart{animation:none}}
+
+/* v331 VIP page sirf apna shining frame (VIP7 = VIP7 frame), centre, koi extra ring nahi */
+.vip-card-dp>img{border:none!important;box-shadow:none!important;animation:none!important}
+.vip-card-dp>.vip331-own-frame{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:156%!important;height:156%!important;pointer-events:none;filter:drop-shadow(0 0 14px rgba(232,121,249,.75)) drop-shadow(0 0 26px rgba(255,210,80,.45))}
+.vip-card-dp>.vip331-own-frame>img{width:100%!important;height:100%!important;object-fit:contain;object-position:center;display:block;border:none!important;box-shadow:none!important;animation:none!important}
