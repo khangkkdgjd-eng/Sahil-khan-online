@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=345; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=346; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -789,6 +789,15 @@ function makeUser({name,email,password,guest,country}){const isOwner=email&&OWNE
    fingerprint ke saath aata hai; server sirf hash rakhta hai. */
 const DEVICE_MSG='Only one account per device';
 const deviceExempt=u=>!!u&&(u.role==='owner'||u.displayId==='1111'||u.displayId==='1003');
+/* v346: Owner/Muskan har login path par exempt. Device Owner/Muskan se bound
+   ho ya kabhi unka login us device par hua ho to naya account/guest/OAuth
+   device-limit se kabhi block nahi, ban flag saaf. Identity pehchan email
+   (case-insensitive) / provider id / X username se, OWNER_EMAIL env na ho
+   tab bhi 1111/1003 ke saved identity se. */
+const exemptIdentityOf=(email,providerId,username)=>{const e=String(email||'').trim().toLowerCase(),pid=String(providerId||''),un=String(username||'').trim().toLowerCase();
+ if(e&&OWNER_EMAIL&&e===OWNER_EMAIL)return true;
+ return db.users.filter(deviceExempt).some(u=>(e&&String(u.email||'').toLowerCase()===e)||(pid&&(String(u.googleId||'')===pid||String(u.facebookId||'')===pid||String(u.xId||'')===pid))||(un&&String(u.xUsername||'').toLowerCase()===un));};
+const deviceHasExempt=d=>!!d&&([d.userId,...(d.userIds||[])].some(id=>deviceExempt(db.users.find(x=>x.id===id))));
 function deviceKeyOf(raw){const v=clean(raw,200);if(!v||v.length<8)return'';
  return crypto.createHash('sha256').update(SECRET+':device:'+v).digest('hex').slice(0,32);}
 function deviceFromReq(req,b){return deviceKeyOf((b&&(b.deviceId||b.device))||req.headers['x-device-id']||'');}
@@ -802,7 +811,7 @@ function auditDevice(action,extra){db.audit=db.audit||[];db.audit.unshift({actio
 function bindDeviceLogin(key,u,provider){if(!key||!u)return null;db.devices=db.devices||[];
  let d=findDevice(key);
  if(!d){d={key,userId:u.id,displayId:u.displayId,name:u.name,userIds:[u.id],banned:false,attempts:0,firstAt:now(),lastAt:now(),providers:[provider||'login']};db.devices.push(d);}
- else{d.lastAt=now();d.userIds=d.userIds||[d.userId];if(!d.userIds.includes(u.id))d.userIds.push(u.id);
+ else{d.lastAt=now();d.userIds=d.userIds||[d.userId];if(!d.userIds.includes(u.id))d.userIds.push(u.id);if(deviceExempt(u)){d.banned=false;delete d.banAt;}
   if(provider&&!(d.providers||[]).includes(provider)){d.providers=d.providers||[];d.providers.push(provider);}
   if(!deviceBoundUser(d)){d.userId=u.id;d.displayId=u.displayId;d.name=u.name;}}
  save();return d;}
@@ -813,6 +822,7 @@ function checkDeviceRegister(key,provider,label,exemptIdentity){
  if(exemptIdentity||!key)return{ok:true};
  const d=findDevice(key);if(!d)return{ok:true};
  const bound=deviceBoundUser(d);
+ if(deviceHasExempt(d)){if(d.banned){d.banned=false;delete d.banAt;save();}return{ok:true};} /* v346 Owner/Muskan device kabhi block nahi */
  if(!bound){/* bound account delete ho gaya — device free hai */db.devices=db.devices.filter(x=>x.key!==key);return{ok:true};}
  if(bound.guest)return{ok:true,upgrade:bound};
  d.banned=true;d.banAt=now();d.attempts=(d.attempts||0)+1;d.lastAt=now();
@@ -1340,10 +1350,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     const ur=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tok.access_token}});
     const prof=await ur.json().catch(()=>({}));if(!ur.ok||!prof.email){console.error('google profile',ur.status);return fail('google-profile-failed');}
     const email=String(prof.email).toLowerCase();
-    let gu=db.users.find(x=>x.googleId===prof.sub)||db.users.find(x=>x.email===email);
-    if(gu&&gu.blocked)return fail('blocked');
+    let gu=db.users.find(x=>x.googleId===prof.sub)||db.users.find(x=>String(x.email||'').toLowerCase()===email);
+    if(gu&&gu.blocked&&!deviceExempt(gu))return fail('blocked');
     const gDev=deviceFromState(url.searchParams.get('state'))||deviceFromReq(req,null);
-    if(!gu){const chk=checkDeviceRegister(gDev,'google',email,!!(OWNER_EMAIL&&email===OWNER_EMAIL));
+    if(!gu){const chk=checkDeviceRegister(gDev,'google',email,exemptIdentityOf(email,prof.sub));
      if(!chk.ok)return fail('device-limit');
      gu=chk.upgrade||makeUser({name:prof.name||email.split('@')[0],email});
      if(chk.upgrade&&!gu.email)gu.email=email;}
@@ -1375,10 +1385,10 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!ur.ok||!xd||!xd.id){console.error('x profile',ur.status);return fail('x-profile-failed');}
     const username=String(xd.username||'').toLowerCase();
     let xu=db.users.find(x=>x.xId===String(xd.id))||(username?db.users.find(x=>String(x.xUsername||'').toLowerCase()===username):null);
-    if(xu&&xu.blocked)return fail('blocked');
+    if(xu&&xu.blocked&&!deviceExempt(xu))return fail('blocked');
     const xDev=deviceFromState(state)||deviceFromReq(req,null);
     const isNew=!xu;
-    if(!xu){const chk=checkDeviceRegister(xDev,'x',username,false);
+    if(!xu){const chk=checkDeviceRegister(xDev,'x',username,exemptIdentityOf('',xd.id,username));
      if(!chk.ok)return fail('device-limit');
      xu=chk.upgrade||makeUser({name:xd.name||xd.username||'X Member'});}
     xu.xId=String(xd.id);if(xd.username)xu.xUsername=xd.username;xu.provider='x';xu.guest=false;
@@ -1437,9 +1447,9 @@ const server=http.createServer(async(req,res)=>{const url=new URL(req.url,'http:
     if(!ur.ok||!prof.id){fbLog('profile-failed',ur.status,prof.error);return fail('facebook-profile-failed',prof.error&&prof.error.code);}
     const email=_trim(prof.email).toLowerCase();
     let fu=db.users.find(x=>x.facebookId===String(prof.id))||(email?db.users.find(x=>String(x.email||'').toLowerCase()===email):null);
-    if(fu&&fu.blocked)return fail('blocked');
+    if(fu&&fu.blocked&&!deviceExempt(fu))return fail('blocked');
     const fDev=deviceFromState(url.searchParams.get('state'))||deviceFromReq(req,null);
-    if(!fu){const chk=checkDeviceRegister(fDev,'facebook',email||String(prof.id),!!(OWNER_EMAIL&&email===OWNER_EMAIL));
+    if(!fu){const chk=checkDeviceRegister(fDev,'facebook',email||String(prof.id),exemptIdentityOf(email,prof.id));
      if(!chk.ok)return fail('device-limit');
      fu=chk.upgrade||makeUser({name:prof.name||'Facebook Member',email:email||undefined});
      if(chk.upgrade&&email&&!fu.email)fu.email=email;}
@@ -1518,7 +1528,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    if(p.endsWith('/register')){const email=clean(b.email,120).toLowerCase();
     if(!email.includes('@')||String(b.password||'').length<6)return send(res,400,{error:'Valid email + password 6+ chars'});
     if(userByEmail(email))return send(res,409,{error:'Email already registered'});
-    const chk=checkDeviceRegister(devKey,'email',email,!!(OWNER_EMAIL&&email===OWNER_EMAIL));
+    const chk=checkDeviceRegister(devKey,'email',email,exemptIdentityOf(email));
     if(!chk.ok)return send(res,403,{error:DEVICE_MSG+' — this device already has an account. Please login with your existing account.',code:'device-limit'});
     let u;
     if(chk.upgrade){u=chk.upgrade;u.email=email;u.pw=hashPw(b.password);u.guest=false;
@@ -1528,7 +1538,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     touchPresence(u,true,req);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/login')){const email=clean(b.email,120).toLowerCase();const u=userByEmail(email);
     if(!u||!checkPw(String(b.password||''),u.pw))return send(res,401,{error:'Wrong email or password'});
-    if(u.blocked)return send(res,403,{error:'Account blocked by Owner'});
+    if(u.blocked&&!deviceExempt(u))return send(res,403,{error:'Account blocked by Owner'});
     bindDeviceLogin(devKey,u,'email');
     touchPresence(u,true,req);res.setHeader('Set-Cookie',cookie(u.id));return send(res,200,{user:pub(u),token:sessionToken(u.id)});}
    if(p.endsWith('/logout')){const lu=currentUser(req);if(lu&&!dropSession(lu,req)){lu.lastSeen=now();
