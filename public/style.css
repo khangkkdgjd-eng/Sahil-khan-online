@@ -7874,3 +7874,22 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
  text-align:center!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font-variant-numeric:tabular-nums;letter-spacing:0}
 .gcr-pod-empty,.gr-pod-empty{margin-inline:auto;text-align:center;justify-content:center}
+
+
+/* v357 Koni: Supercar black-black nahi — roshan pyara shining.
+   Wheel ke rang halke chamkeele, hub/amount kale nahi, car tasveerein
+   saaf roshan. Coins: 1 ho ya 20 lakh, profile ke neeche frame ke
+   ANDAR bilkul centre — font pod ki chaudai ke hisaab se khud chhota
+   ho jata hai, bahar kabhi nahi nikalta, kata (ellipsis) bhi nahi. */
+.wheel-frame.supercar{background:radial-gradient(120% 90% at 50% 0%,#c084fc,#7c3aed 45%,#4c1d95 78%,#312e81)!important}
+.wheel-frame.supercar .bigwheel{box-shadow:0 0 0 3px #fde68a,0 0 0 6px #d97706,0 14px 30px rgba(76,29,149,.55),0 0 34px rgba(250,204,21,.65),inset 0 0 26px rgba(255,255,255,.35)!important}
+.wheel-frame.supercar .wheel-label-in img{filter:saturate(1.45) contrast(1.05) brightness(1.18)!important;background:#e0e7ff}
+.wheel-frame.supercar .seg-amt{background:linear-gradient(180deg,#fff7cc,#fde68a)!important;color:#7c2d12!important;border-color:#fff!important;box-shadow:0 2px 6px rgba(76,29,149,.45)}
+.wheel-frame.supercar .hub-timer{background:linear-gradient(180deg,rgba(124,58,237,.92),rgba(190,24,93,.92))!important;border-color:#fde68a!important;box-shadow:inset 0 0 14px rgba(255,255,255,.35),0 0 18px rgba(244,114,182,.75)!important}
+.wheel-frame.supercar .wheel-hub{box-shadow:0 0 0 3px #d97706,0 0 26px rgba(250,204,21,.8),inset 0 0 18px rgba(255,255,255,.35)!important}
+.wheel-frame.supercar .wheel-center-img{filter:saturate(1.4) brightness(1.15)}
+.gcr-pod,.gr-pod,.podium-card{container-type:inline-size;overflow:hidden!important}
+.gcr-pod-coins,.gr-pod-coins,.podium-coins{overflow:hidden!important;text-overflow:clip!important;
+ font-size:min(12px,11.5cqw)!important;line-height:1.25;gap:2px}
+.gcr-pod.rank-1 .gcr-pod-coins,.gr-pod.rank-1 .gr-pod-coins,.podium-card.rank-1 .podium-coins{font-size:min(13px,12cqw)!important}
+.gcr-pod-name,.gr-pod>b,.podium-card>b{overflow:hidden!important;text-overflow:ellipsis;white-space:nowrap}

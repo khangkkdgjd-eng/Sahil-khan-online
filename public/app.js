@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=356;
+const BUILD_VERSION=357;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4377,7 +4377,7 @@ const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pin
  football:['wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center','wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center']};
 function wheelImg(g,i,cls){return `<img class="${cls||''}" src="https://sahil-khan-assets.pages.dev/assets/${WHEEL_IMG[g][i%10]}.webp" alt="" loading="lazy">`;}
 function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8','#dc2626','#16a34a','#f59e0b','#0284c7','#15803d','#7c3aed','#b91c1c']
- :['#1e40af','#6d28d9','#be185d','#d97706','#1d4ed8','#0369a1','#7c3aed','#b91c1c','#ca8a04','#1e3a8a'];
+ :['#38bdf8','#a78bfa','#f472b6','#fbbf24','#60a5fa','#22d3ee','#c084fc','#fb7185','#facc15','#818cf8'];
  const grad=cols.map((c,i)=>`${c} ${i*36}deg ${(i+1)*36}deg`).join(',');
  const labels=WHEEL_MULT.map((m,i)=>{const a=(i*36+18)*Math.PI/180;
   const x=50+Math.sin(a)*38.5,y=50-Math.cos(a)*38.5;
