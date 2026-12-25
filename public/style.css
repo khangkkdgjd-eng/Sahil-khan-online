@@ -7684,3 +7684,7 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .vip-card-dp>img{border:none!important;box-shadow:none!important;animation:none!important}
 .vip-card-dp>.vip331-own-frame{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:156%!important;height:156%!important;pointer-events:none;filter:drop-shadow(0 0 14px rgba(232,121,249,.75)) drop-shadow(0 0 26px rgba(255,210,80,.45))}
 .vip-card-dp>.vip331-own-frame>img{width:100%!important;height:100%!important;object-fit:contain;object-position:center;display:block;border:none!important;box-shadow:none!important;animation:none!important}
+
+/* v332 Koni: Owner badge mein bilkul chhoti DP */
+.pf332-owner{display:inline-flex!important;align-items:center;gap:5px}
+.pf332-owner-dp{width:18px;height:18px;min-width:18px;border-radius:50%;object-fit:cover;border:1.5px solid #fff3c4;box-shadow:0 0 6px rgba(255,210,80,.95);flex:0 0 auto;display:block}

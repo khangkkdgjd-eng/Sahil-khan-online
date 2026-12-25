@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=331;
+const BUILD_VERSION=332;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4881,7 +4881,7 @@ async function renderProfile(){
    <span>🎁 ${(me.giftSent||0).toLocaleString('en-IN')} gifted</span>
    <span>🎁 ${(me.giftReceived||0).toLocaleString('en-IN')} received</span>
    <span>💎 ${(me.diamonds||0).toLocaleString('en-IN')} diamonds</span>
-   ${isOwner?'<span class="pill-gold">👑 Owner</span>':''}
+   ${isOwner?`<span class="pill-gold pf332-owner"><img class="pf332-owner-dp" src="${dp}" alt="">Owner</span>`:''}
    ${me.vip?`<span class="pill-gold pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip} FULL</span>`:''}
    ${me.svip?`<span class="pill-ice pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SUPER SVIP${me.svip} FULL</span>`:''}
    <span class="gold-id">ID ${esc(meD.displayId)}</span></p>
@@ -4891,7 +4891,7 @@ async function renderProfile(){
  <section class="card pf320">
   <div class="pf320-head"><span class="pf330-dpwrap"><img class="pf320-dp" src="${dp}" alt=""><button class="pf330-heart" title="Profile likes" aria-label="Profile likes" onclick="openProfileLikes('${me.id}')">❤️<b>${(me.likesCount||0).toLocaleString()}</b></button></span>
    <div class="pf320-id"><b>${esc(meD.name)}</b>
-    <span class="pf320-badges">${isOwner?'<i class="pf320-badge gold">👑 Owner</i>':''}${me.vip?`<i class="pf320-badge vip"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
+    <span class="pf320-badges">${isOwner?`<i class="pf320-badge gold pf332-owner"><img class="pf332-owner-dp" src="${dp}" alt="">Owner</i>`:''}${me.vip?`<i class="pf320-badge vip"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
     <button class="pf320-copy pf328-copy" onclick="copyMyId('${esc(meD.displayId)}')"><span>ID:${esc(meD.displayId)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
    <button class="pf320-like pf330-like" title="Profile likes" onclick="openProfileLikes('${me.id}')">❤️ ${(me.likesCount||0).toLocaleString()}<small>Likes</small></button></div>
   <div class="pf320-counts">
@@ -5112,7 +5112,7 @@ window.openUserProfile=async(id)=>{
   <p class="royal-tag">${u.bio?esc(u.bio):'🎤 Sahil Khan Voice Club member'}</p>
   <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
    <span>Level ${u.level||0} • ${(u.xp||0).toLocaleString()} XP</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
-   ${u.role==='owner'?'<span class="pill-gold">👑 Owner</span>':''}
+   ${u.role==='owner'?`<span class="pill-gold pf332-owner"><img class="pf332-owner-dp" src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="">Owner</span>`:''}
    ${room&&roomRoleOfId(u.id)==='super'?'<span class="pill-gold">⭐ Super Admin</span>':room&&roomRoleOfId(u.id)==='admin'?'<span class="pill-gold">🛡️ Admin</span>':''}
    ${u.vip?`<span class="pill-gold pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${u.vip}</span>`:''}
    ${u.svip?`<span class="pill-ice pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${u.svip}</span>`:''}
