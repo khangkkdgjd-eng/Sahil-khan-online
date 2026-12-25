@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=354; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=355; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1579,9 +1579,12 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
       if(_mb){if(now()-(_mb.seenAt||0)>5*60*1000){_mb.seenAt=now();save();}else _mb.seenAt=now();}}} /* away:true = minimize/WhatsApp, seat grace mein rehta hai */
    repairCpVisibility();
    const cpPend=(db.cpRequests||[]).filter(r=>r.toId===u.id&&r.status==='pending');
+   /* v355 Koni: room invite notification — latest unread invite heartbeat ke saath, taake upar message bar par foran show ho */
+   const _invites=(db.privateMessages||[]).filter(m=>m.type==='room-invite'&&m.toId===u.id&&!m.readAt);
+   const _inv=_invites.length?_invites[_invites.length-1]:null;const _invFrom=_inv?userById(_inv.fromId):null;
    const _kRoom=b.roomId?roomById(clean(b.roomId,40)):null;
    return send(res,200,{ok:true,online:isOnline(u),inRoom:_kRoom?(_kRoom.members||[]).some(m=>m.userId===u.id):undefined,seat:_kRoom?(((_kRoom.seats||[]).find(x=>x.userId===u.id)||{}).n||null):undefined,unread:(db.privateMessages||[]).filter(m=>m.toId===u.id&&!m.readAt).length,
-    cpPending:cpPend.length,cpLatest:cpPend.length?cpRequestView(cpPend[cpPend.length-1]):null,cpIncoming:cpPend.map(cpRequestView),cpState:cpStateFor(u)});}
+    inviteUnread:_invites.length,inviteLatest:_inv?{id:_inv.id,roomId:_inv.roomId,roomName:_inv.roomName||'Room',fromId:_inv.fromId,fromName:_inv.fromName||(_invFrom?_invFrom.name:'Member'),fromDisplayId:_inv.fromDisplayId||(_invFrom?_invFrom.displayId:''),at:_inv.at}:null,cpPending:cpPend.length,cpLatest:cpPend.length?cpRequestView(cpPend[cpPend.length-1]):null,cpIncoming:cpPend.map(cpRequestView),cpState:cpStateFor(u)});}
   if(p==='/api/rtc/config'&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
    const iceServers=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun.relay.metered.ca:80']}];
    if(process.env.TURN_URL)iceServers.push({urls:process.env.TURN_URL.split(',').map(x=>x.trim()).filter(Boolean),
@@ -1889,15 +1892,17 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     const t=userById(clean(b.userId,40));
     if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
     if(t.blocked||u.blocked)return send(res,403,{error:'Blocked by Owner'});
+    /* v355 Koni: Owner 1111 ke liye invite ki KOI limit nahi — kitni bhi baar, har baar invite jayegi (follow/dup/already-in-room rok nahi) */
+    const _isOwner=u.role==='owner'||u.displayId==='1111';
     const rel=relationOf(u,t);
-    if(!rel.friend&&!rel.following&&!rel.follower)
+    if(!_isOwner&&!rel.friend&&!rel.following&&!rel.follower)
      return send(res,403,{error:'Pehle follow karein — phir room share hoga'});
-    if(room.members.some(m=>m.userId===t.id))
+    if(!_isOwner&&room.members.some(m=>m.userId===t.id))
      return send(res,200,{ok:true,already:true,message:'Woh pehle se room mein hai'});
-    const dup=(db.privateMessages||[]).find(m=>m.type==='room-invite'&&m.fromId===u.id&&m.toId===t.id&&m.roomId===room.id&&now()-m.at<60000);
+    const dup=_isOwner?null:(db.privateMessages||[]).find(m=>m.type==='room-invite'&&m.fromId===u.id&&m.toId===t.id&&m.roomId===room.id&&now()-m.at<60000);
     if(dup)return send(res,200,{ok:true,duplicate:true,message:'Invite bhej diya hai'});
     const msg={id:id(),cid:null,fromId:u.id,toId:t.id,type:'room-invite',at:now(),readAt:null,
-     roomId:room.id,roomName:room.name,roomOwnerName:room.ownerName||'',
+     roomId:room.id,roomName:room.name,roomOwnerName:room.ownerName||'',fromName:u.name,fromDisplayId:u.displayId,
      text:'🏠 Mere room mein aao — '+room.name};
     db.privateMessages=db.privateMessages||[];db.privateMessages.push(msg);
     if(db.privateMessages.length>5000)db.privateMessages=db.privateMessages.slice(-5000);
