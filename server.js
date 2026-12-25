@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=371; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=372; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1170,7 +1170,25 @@ const gameBalance=(userId,fallback)=>{const u=userById(userId);
  return u?(u.role==='owner'?'∞':u.coins):(fallback!=null?fallback:null);};
 const withBalance=x=>({...x,balance:gameBalance(x.userId,x.balance)});
 function pickWeighted(g){const opts=GAMES[g].options;let weights=opts.map(o=>1/o[2]);
- if(g==='greedy'||g==='fruit'){
+ if(g==='supercar'||g==='football'){
+  /* v372 Koni: wheel par likha x hi pura milega (x2/x5/.../x100,
+     decimal scaling khatam). Panel Winning % ab chance ghumata hai:
+     % zyada = bade x zyada aayenge, % kam = chhote x zyada, bade x
+     kam (Owner saving). Saath mix: pichhla result dobara kam, jo
+     kuch rounds se nahi aaya uska chance thoda zyada — aage-peeche
+     chalta rahega, koi ek x samajh kar loss nahi karayega. Result
+     round shuru hote hi locked (Anti-Cheat ON), bets dekh kar
+     kabhi nahi badalta. */
+  const wp=Math.min(100,Math.max(10,gameControl(g).winPercent||80));
+  const sh=Math.max(-0.5,Math.min(0.25,(wp-80)/120));
+  weights=opts.map(o=>(1/o[2])*Math.pow(o[2]/10,sh));
+  const recent=(db.gameHistory||[]).filter(h=>h.game===g&&h.result&&h.result.key).slice(0,12).map(h=>h.result.key);
+  opts.forEach((o,i)=>{
+   if(recent[0]===o[0]&&recent[1]===o[0])weights[i]*=0.15;
+   else if(recent[0]===o[0])weights[i]*=0.5;
+   if(recent.length>=8&&!recent.slice(0,8).includes(o[0]))weights[i]*=1.3;
+  });}
+ else if(g==='greedy'||g==='fruit'){
   /* v366 Koni: sirf Apple hi jeet raha tha — purana formula exponent ko
      max par dhakel kar Apple ~99% kar deta tha. Ab MIX winning:
      Apple sab se zyada, phir Banana, Lemon, Watermelon, BAR sab se kam
@@ -1213,8 +1231,9 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
     is liye Greedy par scaling khatam (Supercar/Football waisay hi). */
  const fruitTileIdx=g==='greedy'?(r.secretFruitTile!=null?r.secretFruitTile:r.secretTile):null;
  const tile=g==='greedy'?GREEDY_TILES[fruitTileIdx]:null;
- const eff=g==='greedy'?win[2]*(tile&&tile[1]?2:1):g==='fruit'?win[2]
-  :effectiveMult(g,win[2],r.control.winPercent);
+ /* v372 Koni: Supercar/Football bhi bilkul likha hua x pura —
+    x100 par jeet = bet x100, decimal kata hua hisaab khatam. */
+ const eff=g==='greedy'?win[2]*(tile&&tile[1]?2:1):win[2];
  /* v190 Koni: TEENO games mein same tabdeeli — result stage itna
     lamba ke SLOW smooth ghoomna (Greedy Lucky par chhota 2 baar /
     bada 3 baar extra, wheel 7.2s) + centre result pure 7 second
@@ -1300,7 +1319,7 @@ function roundView(g,viewer){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r
  const ctl=r.control||gameControl(g);
  return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,serverNow:now(),lockAt:r.endsAt-(ctl.lockSeconds||1)*1000,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,barMaxBet:g==='greedy'?Math.min(60000,ctl.barMaxBet||60000):undefined,maxWin:g==='greedy'?Math.min(600000,ctl.maxWin||600000):undefined,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,winnerShowSeconds:ctl.winnerShowSeconds||7,luckyChancePercent:ctl.luckyChancePercent,bigLuckyPercent:ctl.bigLuckyPercent,smallLuckySpins:ctl.smallLuckySpins,bigLuckySpins:ctl.bigLuckySpins,x2ChancePercent:ctl.x2ChancePercent,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
- options:GAMES[g].options.map(o=>{const m=(g==='greedy'||g==='fruit')?o[2]:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
+ options:GAMES[g].options.map(o=>({key:o[0],label:o[1],mult:o[2],baseMult:o[2]})), /* v372: likha x = milne wala x, sab games */
  startedAt:r.startedAt||null,endsAt:r.endsAt,totalBet:r.bets.reduce((a,b)=>a+(+b.amount||0),0),walletCoins:viewer?(viewer.coins!=null?viewer.coins:gameBalance(viewer.id)):null /* v367 Koni: Owner ka bhi asal Total Amount number dikhe, sirf ∞ nahi */,myBetTotal:viewer?r.bets.filter(b=>b.userId===viewer.id).reduce((a,b)=>a+(+b.amount||0),0):0,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
  bets:r.bets.map(b=>({userId:b.userId,name:b.name,displayId:b.displayId||'',picture:b.picture||'',role:b.role||'member',level:b.level||0,vip:b.vip||0,svip:b.svip||0,equipped:b.equipped||{},customDp:!!b.customDp,choice:b.choice,amount:b.amount,balance:gameBalance(b.userId,b.balance),at:b.at||null})),
  history:db.gameHistory.filter(h=>h.game===g).slice(0,10).map(h=>({...h,payouts:(h.payouts||[]).map(withBalance),winners:(h.winners||[]).map(withBalance),allWinners:(h.allWinners||h.winners||[]).map(withBalance)})),
