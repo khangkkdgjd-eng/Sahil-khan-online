@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=329; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=332; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1477,9 +1477,17 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    save();return send(res,200,{user:pub(u),target:pub(t),relation:relationOf(u,t)});}
   if(p==='/api/profile/like'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const t=db.users.find(x=>x.id===b.userId);if(!t||t.id===u.id)return send(res,404,{error:'Member not found'});
-   t.profileLikes=t.profileLikes||[];const i=t.profileLikes.indexOf(u.id);
-   if(i>=0)t.profileLikes.splice(i,1);else t.profileLikes.push(u.id);
-   save();return send(res,200,{liked:i<0,likesCount:t.profileLikes.length,target:pub(t)});} /* v320 profile Like */
+   t.profileLikes=t.profileLikes||[];t.profileLikeAt=t.profileLikeAt||{};const i=t.profileLikes.indexOf(u.id);
+   if(i>=0){t.profileLikes.splice(i,1);delete t.profileLikeAt[u.id];}else{t.profileLikes.push(u.id);t.profileLikeAt[u.id]=now();}
+   save();return send(res,200,{liked:i<0,likedByMe:i<0,likesCount:t.profileLikes.length,target:pub(t)});} /* v330 profile Like + time */
+  const ulm=/^\/api\/users\/([^/]+)\/likes$/.exec(p);
+  if(ulm&&req.method==='GET'){if(!u)return send(res,401,{error:'Login required'});
+   const t=userById(decodeURIComponent(ulm[1]))||userByDisplay(decodeURIComponent(ulm[1]));
+   if(!t)return send(res,404,{error:'Member not found'});
+   const likers=(t.profileLikes||[]).map(id=>db.users.find(x=>x.id===id)).filter(Boolean)
+    .map(x=>({...pub(x),likedAt:(t.profileLikeAt||{})[x.id]||0}))
+    .sort((a,b)=>(b.likedAt||0)-(a.likedAt||0));
+   return send(res,200,{user:pub(t),likesCount:likers.length,likedByMe:(t.profileLikes||[]).includes(u.id),isMe:t.id===u.id,likers});} /* v330 who liked list */
   const upm=/^\/api\/users\/([^/]+)\/profile$/.exec(p);
   if(upm&&req.method==='GET'){const key=decodeURIComponent(upm[1]);
    const t=userById(key)||userByDisplay(key);
@@ -1487,7 +1495,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    if(u&&u.id!==t.id){t.visitors=t.visitors||[];if(!t.visitors.includes(u.id)){t.visitors.push(u.id);save();}} /* v320 real Visitors */
    const gifts=db.gifts.filter(g=>g.toId===t.id||g.fromId===t.id);
    const gwTotals={recCoins:gifts.filter(g=>g.toId===t.id).reduce((a,g)=>a+(g.cost||0),0),sentCoins:gifts.filter(g=>g.fromId===t.id).reduce((a,g)=>a+(g.cost||0),0),recCount:gifts.filter(g=>g.toId===t.id).length,sentCount:gifts.filter(g=>g.fromId===t.id).length};
-   return send(res,200,{user:pub(t),isMe:!!(u&&u.id===t.id),
+   return send(res,200,{user:pub(t),isMe:!!(u&&u.id===t.id),likedByMe:!!(u&&(t.profileLikes||[]).includes(u.id)),
     gifts:gifts.slice(-200).reverse().map(giftView),gwTotals,giftTotalTypes:GIFTS.length,
     relation:u&&u.id!==t.id?relationOf(u,t):null,
     cpRel:u&&u.id!==t.id?{isPartner:!!(cpBondOf(u.id)&&cpPartnerId(cpBondOf(u.id),u.id)===t.id),
