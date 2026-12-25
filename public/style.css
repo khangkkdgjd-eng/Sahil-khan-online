@@ -7803,3 +7803,7 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 
 /* v344 Tribe sirf profile par — room seat/chat mein kabhi nahi (guard) */
 .seat .tribe337-seat,.tribe337-chat{display:none!important}
+
+/* v345 Tribe entry/chat welcome mein shining, mic seat par nahi */
+.tribe345-welcome,.tribe345-entry{align-self:flex-start;margin-top:3px;max-width:100%}
+.fx-entry-txt .tribe345-entry{font-size:10px}
