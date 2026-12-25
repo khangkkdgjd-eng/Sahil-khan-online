@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=341; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=342; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -92,12 +92,15 @@ function agoraRtcToken(channel,uid,expireSec){
  const signature=hmac(signing,info);
  const content=Buffer.concat([str(signature),info]);
  return '007'+zlib.deflateSync(content).toString('base64');}
-/* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder. */
-const maskedSettings=()=>{const ls=db.settings.loginSecrets||{};return{...db.settings,loginSecrets:{google:ls.google?'saved':'',x:ls.x?'saved':'',facebook:ls.facebook?'saved':'',agora:ls.agora?'saved':''}};};
 /* v162 direct login: sirf configured yes/no public hai, secret kabhi nahi */
 const _trim=v=>String(v||'').trim();
 const loginKeysPublic=()=>{const lk=db.settings.loginKeys||{};return{facebook:_trim(process.env.FACEBOOK_APP_ID)||_trim(lk.facebook),google:_trim(process.env.GOOGLE_CLIENT_ID)||_trim(lk.google),x:_trim(process.env.X_CLIENT_ID)||_trim(lk.x)};};
 const loginConfigured=()=>{const lk=db.settings.loginKeys||{},ls=db.settings.loginSecrets||{};return{google:!!((_trim(process.env.GOOGLE_CLIENT_ID)||_trim(lk.google))&&(_trim(process.env.GOOGLE_CLIENT_SECRET)||_trim(ls.google)||_trim(lk.googleSecret))),x:!!((_trim(process.env.X_CLIENT_ID)||_trim(lk.x))&&(_trim(process.env.X_CLIENT_SECRET)||_trim(ls.x))),facebook:!!((_trim(process.env.FACEBOOK_APP_ID)||_trim(lk.facebook))&&(_trim(process.env.FACEBOOK_APP_SECRET)||_trim(ls.facebook)))};};
+/* Owner ko secrets kabhi wapas nahi bhejte — sirf 'saved' placeholder.
+   v342: server env (Render) par set secret bhi 'saved' gina jayega, warna
+   Owner Panel Google/Facebook OFF dikhata tha jabke login asal mein ON tha.
+   loginKeys env se merge karke bhejte hain taake Facebook App ID khaali na dikhe. */
+const maskedSettings=()=>{const ls=db.settings.loginSecrets||{},lk=db.settings.loginKeys||{};return{...db.settings,loginKeys:loginKeysPublic(),loginConfigured:loginConfigured(),loginSecrets:{google:(_trim(process.env.GOOGLE_CLIENT_SECRET)||ls.google||lk.googleSecret)?'saved':'',x:(_trim(process.env.X_CLIENT_SECRET)||ls.x)?'saved':'',facebook:(_trim(process.env.FACEBOOK_APP_SECRET)||ls.facebook)?'saved':'',agora:(_trim(process.env.AGORA_APP_CERTIFICATE)||ls.agora)?'saved':''}};};
 /* v129 data/perf (Koni: data ek hi server par, Android/iPhone sab smooth):
    - save() debounce 700ms + max-wait 3s (lagatar activity mein save kabhi
      starve nahi hoga) aur ASYNC atomic write (tmp+fsync+rename) — poori
@@ -2474,7 +2477,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     gameHistory:db.gameHistory.slice(0,30),moderation:db.users.filter(x=>x.roomBanPermanent||(x.roomMuteUntil||0)>now()||(x.modStrikes||0)>0||(x.reportStrikes||0)>0).map(x=>({id:x.id,displayId:x.displayId,name:x.name,roomMuteUntil:x.roomMuteUntil||0,roomBanPermanent:!!x.roomBanPermanent,modStrikes:x.modStrikes||0,reportStrikes:x.reportStrikes||0})),devices:(db.devices||[]).map(deviceView).sort((a,b)=>(b.banned-a.banned)||(b.lastAt-a.lastAt)),audit:(db.audit||[]).slice(0,30),celebrity:db.celebrity||[],exchangeRequests:(db.exchangeRequests||[]).slice(-50).reverse()});}
    const b=req.method==='POST'?await readBody(req):{};
    if(p==='/api/owner/settings'){const inc=b.settings||{};const prevSecrets={...(db.settings.loginSecrets||{})},prevKeys={...(db.settings.loginKeys||{})};
-    db.settings=Object.assign(db.settings,inc);
+    db.settings=Object.assign(db.settings,inc);delete db.settings.loginConfigured; /* v342: ye sirf display status hai, save nahi hota */
     /* Secrets: khaali ya 'saved' placeholder aaye to purana secret hi rahega;
        naya likha ho tabhi badlega. Catalog mein secrets kabhi nahi jaate. */
     const incSecrets=inc.loginSecrets||{};db.settings.loginSecrets={google:prevSecrets.google||'',x:prevSecrets.x||'',facebook:prevSecrets.facebook||'',agora:prevSecrets.agora||''};
