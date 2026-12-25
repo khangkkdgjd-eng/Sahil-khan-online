@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=377;
+const BUILD_VERSION=378;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1137,11 +1137,7 @@ function showRoseFly(opts,sub){
     {transform:`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(1) rotate(0deg)`,opacity:1}],
     {duration:1350,delay:i*170,easing:'cubic-bezier(.25,.8,.35,1)',fill:'forwards'});
    anim.onfinish=land;setTimeout(()=>{if(!el.classList.contains('landed'))land();},1350+i*170+350);}}
- if(from&&to){const pill=document.createElement('div');pill.className='rose-fly-names';
-  pill.innerHTML=`<b>${esc(from)}</b><em>➜</em><b>${esc(to)}</b>${qty>1?`<u>×${qty}</u>`:''}`;
-  pill.style.left=end.x+'px';pill.style.top=(end.y+52)+'px';document.body.appendChild(pill);
-  setTimeout(()=>pill.classList.add('in'),reduced?60:1250);
-  setTimeout(()=>{pill.classList.add('out');setTimeout(()=>pill.remove(),450);},reduced?2100:3350);}}
+ /* v378 Koni: Rose par bhi naam pill khatam, screen saaf */}
 /* v173 real club jaisi gifting: gift/entry ek-ek karke queue mein —
    doosra gift pehle wale ko beech mein kaat-ta nahi, uske baad aata hai.
    Free Rose chhota hai, queue se bahar foran udta hai. */
@@ -1178,7 +1174,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  let fxFrom=(opts&&opts.from)||'',fxTo=(opts&&opts.to)||'',fxQty=(opts&&opts.qty)||0;
  if(!fxFrom&&!isEntry){const m=String(sub||'').match(/^(.+?)\s*→\s*(.+?)(?:\s*×(\d+))?$/);if(m){fxFrom=m[1];fxTo=m[2];fxQty=+m[3]||fxQty;}}
  const _fxDp=(pic,name)=>pic?`<img class="fx-names-dp" src="${esc(pic)}" alt="" loading="eager" fetchpriority="high" decoding="sync">`:`<span class="fx-names-dp fx-names-dp-fb">${esc(String(name||'?').slice(0,1))}</span>`;
- const fxNames=fxFrom&&fxTo?`<span class="fx-names fx-gift-banner"><span class="fx-gb-row">${_fxDp(opts&&opts.fromPicture,fxFrom)}<b>${esc(fxFrom)}</b><em>➜</em>${_fxDp(opts&&opts.toPicture,fxTo)}<b>${esc(fxTo)}</b>${fxQty>1?`<u>×${fxQty}</u>`:''}</span><small class="fx-gb-txt">${esc(fxFrom)} sent ${esc(title)} to ${esc(fxTo)}</small></span>`:''; /* v247 Koni: send karte DP turant show */ 
+ const fxNames=''; /* v378 Koni: gift ke neeche bada naam/sender box khatam, bilkul full screen — sirf chhota Skip/progress */
  const giftBoxIntro=(!isEntry&&fxFrom&&fxTo)?`<div class="fx-giftbox-intro" aria-hidden="true"><span class="fx-gb-glow"></span><div class="giftbox fx-giftbox"><i class="gb-spark s1"></i><i class="gb-spark s2"></i><i class="gb-spark s3"></i><span class="gb-lid"></span><span class="gb-body"></span><span class="gb-ribbon"></span><span class="gb-bow"></span></div></div>`:''; /* v289 Koni: gift send par shining gift box khulta hai, phir gift full screen */
  const _efx=(opts&&opts.itemId&&ENTRY_FX_BY_ID[opts.itemId])||null;
  const entryWho=isEntry?((opts&&opts.entryName)||String(sub||'').replace(/ entered the room.*$/,'').trim()):'';
@@ -1196,7 +1192,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    <div class="svga-fx-host"></div>
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
    <div class="fx-banner">
-    ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
+    ${entryCard}
     <button type="button" class="fx-sound fx-sound-btn" hidden>🔊 Tap for sound</button>
     <span class="fx-progress"><i style="animation-duration:0ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
   e.hidden=false;e._armed=1;e._closing=0;e.classList.remove('fx-out');
@@ -1327,7 +1323,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  if(_staticGift){
   e.innerHTML=`<div class="fx-stage fx-premium fx-static-stage${isEntry?' fx-vip-entry':''}"><img class="fx-static-img" src="${assetUrl(_staticGift.img)}?v=254" alt="">
    <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
-   <div class="fx-banner">${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
+   <div class="fx-banner">${entryCard}
    <span class="fx-progress"><i style="animation-duration:${isEntry?6000:8000}ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
   e.hidden=false;e._closing=0;e.classList.remove('fx-out');document.body.classList.add('fx-open');
   if(_staticGift.audio)playGiftAudioFile(_staticGift.audio,null); /* v242 CP voice direct loud, ting-ding khatam */
@@ -1338,10 +1334,10 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
-  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=377" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
-  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}${opts&&opts.cp&&opts.cpLevel?`<div class="fx-cp-heart">${cpHeartSvg(opts.cpLevel,110)}<b>CP Lv${opts.cpLevel}${opts.cpLevel>=10?' MAX':''}</b></div>`:''}
+  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=378" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
   <div class="fx-banner">
-   ${entryCard||`<b>${esc(title)}</b>`}${fxNames||(entryCard?'':`<span class="fx-sub">${esc(sub)}</span>`)}
+   ${entryCard}
    <button type="button" class="fx-sound fx-sound-btn" hidden>🔊 Tap for sound</button>
    <span class="fx-progress"><i style="animation-duration:0ms"></i></span><button class="fx-skip">Skip</button></div></div>`;
  e.hidden=false;e._armed=0;e._closing=0;e.classList.remove('fx-out');const v=e.querySelector('video');
@@ -1363,7 +1359,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=377&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=378&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -2237,9 +2233,7 @@ function connectRoomEvents(id){
  _ev.addEventListener('clearchat',e=>{_touch();const c=$('chat');if(c)c.innerHTML='';window._lastChatAt=Date.now();}); /* v183 brush clear sab ki screen se */
  _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
- _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data);const b=$('gift-banner');
-  if(b&&String(g.gift).trim().toLowerCase()==='rose'){b.hidden=false;b.innerHTML=`${avatarHtml({name:g.fromName,picture:g.fromPicture,role:g.fromRole,vip:g.fromVip,svip:g.fromSvip,equipped:g.fromEquipped,customDp:g.fromCustomDp},'avatar mini-av')}${art(g.gift,'gift')}<span><b>${esc(g.fromName)}</b> sent <b>${esc(g.gift)}</b> ×${g.qty} to <b>${esc(g.toName)}</b></span>`;
-  setTimeout(()=>b.hidden=true,4500);}showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{eventId:g.id||'',giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,fromPicture:g.fromPicture||'',toPicture:g.toPicture||'',qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
+ _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data); /* v378 Koni: gift naam banner sab gifts par khatam, screen bilkul full/clean */showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{eventId:g.id||'',giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,fromPicture:g.fromPicture||'',toPicture:g.toPicture||'',qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
  _ev.addEventListener('party',e=>{_touch();const d=JSON.parse(e.data);toast(d.text);});
  _ev.addEventListener('entry',e=>{_touch();const d=JSON.parse(e.data);showFx(d.item,d.name+' entered the room',0,{eventId:d.id||'',entryKey:(d.roomId||room.id)+':'+(d.userId||d.displayId||d.name),itemId:d.itemId,color:d.color,entryName:d.name,entryPicture:d.picture,entryCustomDp:d.customDp,entryDisplayId:d.displayId,entryRole:d.role,entryVip:d.vip,entrySvip:d.svip,entryEquipped:d.equipped,entryTribe:d.tribe});});
  _ev.onerror=()=>{if(events!==_ev||!room||room.id!==id)return;
@@ -2397,7 +2391,6 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     ${onlineTopHtml(room)}
     <!-- v151: Share three-dot menu mein, Admins Settings/Options mein — upar jagah saaf -->
   </div>
-  <div id="gift-banner" class="banner" hidden></div>
   ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}${room.yt&&room.yt.videoId?`<div class="yt-ctl"><div class="yt-ctl-top"><span class="yt-ctl-title" id="yt-ctl-title">${esc(room.yt.title||'YouTube Video')}</span><button class="yt-ctl-set" onclick="ytVolPanel(true)" aria-label="Volume setting" title="Volume setting">🎚</button><button class="yt-ctl-close" onclick="ytCloseVideo()">Close</button></div><div class="yt-ctl-mid"><button class="yt-seek10" onclick="ytSeekBy(-10)" aria-label="10 second peeche">↺<b>10</b></button><button class="yt-ctl-play" id="yt-ctl-play" onclick="ytPlayToggle()" aria-label="Pause / Play">❚❚</button><button class="yt-seek10" onclick="ytSeekBy(10)" aria-label="10 second aage"><b>10</b>↻</button></div><div class="yt-ctl-bot"><button class="yt-ctl-search" onclick="document.getElementById('yt-input')&&document.getElementById('yt-input').focus()" aria-label="Search">🔍</button><span id="yt-cur">00:00</span><input id="yt-seek" type="range" min="0" max="1000" value="0" onpointerdown="window._ytSeekDrag=1" oninput="ytSeekInput(this.value)" onchange="ytSeekCommit(this.value)" aria-label="Video seek"><span id="yt-dur">00:00</span></div><div class="yt-vol-panel" id="yt-vol-panel" hidden><button class="yt-vol-ok" onclick="ytVolPanel(false)">OK</button><p>Only the volume can be adjusted</p><div class="yt-vol-row"><span>🔈</span><input id="yt-vol2" type="range" min="0" max="100" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><span>🔊</span></div></div></div>`:''}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
     <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>

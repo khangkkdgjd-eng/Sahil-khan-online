@@ -8298,3 +8298,10 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
  .games-wrap .lucky-frame .lf-historyrow{display:none}
  .games-wrap:has(.lucky-frame) .hero p{display:none}
 }
+
+/* v378 Koni: gift bilkul full screen — neeche bada naam banner khatam (app.js),
+   shade halki taaki video poora dikhe, sirf chhota Skip + patli progress */
+.fx-shade{background:linear-gradient(180deg,rgba(10,2,24,.10),transparent 22%,transparent 78%,rgba(10,2,24,.28) 100%);box-shadow:none}
+.fx-banner{bottom:calc(12px + env(safe-area-inset-bottom));gap:4px;padding:0 14px}
+.fx-progress{width:min(46vw,220px);height:3px;opacity:.85}
+.fx-skip{padding:4px 16px;font-size:12px;opacity:.9}
