@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=332;
+const BUILD_VERSION=334;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -833,7 +833,7 @@ function vipFrameArt(kind,lv,color){return svgaFrameHtml(vipBadgeFrame(lv),true)
 /* v331 VIP page: sirf usi level ka apna shining frame — VIP7 par sirf
    anim-vip7-neon-music-frame, koi equipped/Mall/SVIP frame nahi, centre lock. */
 function ownVipFrameArt(lv){const L=Math.max(1,Math.min(7,lv)),b=VIP_BADGE_FRAMES[L];
- return `<span class="vip-frame-real premium-frame vfr-working pf-12 svga-frame-wrap vip331-own-frame" data-vip-frame="${L}" aria-hidden="true"><img class="svga-frame-thumb anim-frame-img" src="${assetUrl('assets/frames/anim-'+b.slug+'.webp')}?v=331" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i></span>`;}
+ return `<span class="vip-frame-real premium-frame vfr-working pf-12 svga-frame-wrap vip331-own-frame" data-vip-frame="${L}" aria-hidden="true"><img class="svga-frame-thumb anim-frame-img" src="${assetUrl('assets/frames/anim-'+b.slug+'.webp')}?v=333" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i></span>`;}
 function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(u);
  const fc=fr?` worn-frame${fr.bought?' bought-frame':''}${fr.kind?' vip-frame-live':''}" style="--fc:${fr.color}" title="${esc(fr.name)}`:'';
  const deco=fr?((fr.img||fr.svga)?svgaFrameHtml(fr,true):fr.bought?`<span class="${frameWrapCls(fr)}${fr.premium?' pf-'+fr.premium:''}" aria-hidden="true"><img src="https://sahil-khan-assets.pages.dev/assets/frames/frame-mall-${esc(fr.id)}.webp?v=254" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}<i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
@@ -4889,7 +4889,7 @@ async function renderProfile(){
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
  <section class="card pf320">
-  <div class="pf320-head"><span class="pf330-dpwrap"><img class="pf320-dp" src="${dp}" alt=""><button class="pf330-heart" title="Profile likes" aria-label="Profile likes" onclick="openProfileLikes('${me.id}')">❤️<b>${(me.likesCount||0).toLocaleString()}</b></button></span>
+  <div class="pf320-head"><span class="pf330-dpwrap"><img class="pf320-dp" src="${dp}" alt=""><button class="pf330-heart" title="Profile likes" aria-label="Profile likes" onclick="openProfileLikes('${me.id}')">❤️</button></span>
    <div class="pf320-id"><b>${esc(meD.name)}</b>
     <span class="pf320-badges">${isOwner?`<i class="pf320-badge gold pf332-owner"><img class="pf332-owner-dp" src="${dp}" alt="">Owner</i>`:''}${me.vip?`<i class="pf320-badge vip"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
     <button class="pf320-copy pf328-copy" onclick="copyMyId('${esc(meD.displayId)}')"><span>ID:${esc(meD.displayId)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
@@ -5107,7 +5107,7 @@ window.openUserProfile=async(id)=>{
   sheet(`<div class="user-profile">
   ${_upfx&&_upfx.img?`<div class="profile-cover user-profile-cover" style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(/${_upfx.img}?v=254);background-size:cover;background-position:center;min-height:150px"></div>`:photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</div>`
    :'<div class="profile-cover profile-cover-empty user-profile-cover">🖼️ No profile photos yet</div>'}
-  <div class="user-profile-dp"><span class="dp-wrap pf330-dpwrap2">${cpDpBackdrop(u.cp,150)}${avatarHtml(u,'avatar user-profile-av')}<button class="pf330-heart pf330-heart-lg${d.likedByMe?' on':''}" title="Like / kis kis ne like kiya" aria-label="Profile likes" onclick="openProfileLikes('${u.id}')">❤️<b>${(u.likesCount||0).toLocaleString()}</b></button><button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
+  <div class="user-profile-dp"><span class="dp-wrap pf330-dpwrap2">${cpDpBackdrop(u.cp,150)}${avatarHtml(u,'avatar user-profile-av')}<button class="pf330-heart pf330-heart-lg${d.likedByMe?' on':''}" title="Like / kis kis ne like kiya" aria-label="Profile likes" onclick="openProfileLikes('${u.id}')">❤️</button><button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
   <h2 class="royal-name">${esc(u.name)}</h2>
   <p class="royal-tag">${u.bio?esc(u.bio):'🎤 Sahil Khan Voice Club member'}</p>
   <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
@@ -5125,7 +5125,6 @@ window.openUserProfile=async(id)=>{
    <span><b>${u.visitorsCount||0}</b><small>Visitors</small></span></div>
   <div class="row pf320-actions">
    <button class="gold" onclick="likeProfile('${u.id}')">${d.likedByMe?'❤️ Liked ✓':'❤️ Like'} • ${(u.likesCount||0).toLocaleString()}</button>
-   <button onclick="openProfileLikes('${u.id}')">❤️ ${(u.likesCount||0).toLocaleString()} Likes</button>
    <button class="${iFollow?'':'gold'}" onclick="followFromProfile('${u.id}')">${iFollow?'Following ✓':'➕ Follow'}</button>
    <button onclick="copyMyId('${esc(u.displayId||'')}')">ID:${esc(u.displayId||'')} ⧉</button></div>
   ${u.cp&&u.cp.partner?cpCardHtml({cp:u.cp},false,u):''}
