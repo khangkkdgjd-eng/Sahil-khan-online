@@ -7792,3 +7792,14 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .tribe341-owner{box-shadow:0 0 20px rgba(232,121,249,1),0 0 42px rgba(245,158,11,.9),inset 0 1px 0 #fff,inset 0 -10px 16px rgba(46,16,101,.55)}
 .user-profile .tribe341-under{width:min(94%,460px);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.tribe341-under,.tribe341-under::after{animation:none}}
+
+
+/* v343 Koni: room seat Tribe badge chhota, naam ke neeche seat ke andar fit — left/bahar overflow nahi */
+.seat{min-width:0}
+.seat .tribe337-seat{display:flex;width:100%;max-width:100%;min-width:0;margin:2px auto 0;padding:2px 5px 2px 4px;gap:3px;font-size:8px;line-height:1.1;letter-spacing:0;justify-content:center;overflow:hidden}
+.seat .tribe337-seat svg{width:9px;height:9px;flex:0 0 auto}
+.seat .tribe337-seat b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .tribe337-seat .tribe339-lv{flex:0 0 auto;padding:0 4px;font-size:7.5px;line-height:1.25}
+
+/* v344 Tribe sirf profile par — room seat/chat mein kabhi nahi (guard) */
+.seat .tribe337-seat,.tribe337-chat{display:none!important}
