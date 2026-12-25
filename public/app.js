@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=357;
+const BUILD_VERSION=358;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4244,11 +4244,15 @@ const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
 function gameTopBar(){return `<div class="greedy-top">
  <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${coins()}</span></b></div>
  <div class="g-top-box g-betbox"><small>🎯 Bet Coins</small><b class="g-pill g-big" id="g-betting">0</b></div></div>`;}
+/* v358 Koni: sab Greedy games mein aakhri 4 second RED counting —
+   bet band honay se pehle bhi, aur winning profile ke baad next bet
+   se pehle bhi 4,3,2,1 saaf nazar aaye, phir next bet khule. */
+function redCountdownHtml(){return `<div id="g-red-countdown" class="g-red-countdown" hidden aria-live="assertive" aria-label="Countdown"><small id="g-red-count-label">Next bet</small><b id="g-red-count-num">4</b></div>`;}
 function greedyBoard(){return `<div class="greedy-frame greedy-lion">
  <div class="gl-top"><span class="gl-round" id="g-round">round:—</span><span class="gl-ac">🛡 Anti-Cheat ON</span><button class="gl-icon" onclick="greedySoundToggle(this)" aria-label="Sound">♪</button><button class="gl-icon" onclick="greedyHelp()" aria-label="Help">?</button></div>
  <div class="gl-wheel">${TILES.map(([k],i)=>{const it=GREEDY_ITEMS[k];return `<button class="tile gl-cabin" id="tile-${i}" data-key="${k}" onclick="stageBet('${k}')" aria-label="Bet on ${k} x${it.m}" style="left:${it.x}%;top:${it.y}%">${it.hot?'<small class="gl-hot">HOT</small>':''}<span class="gl-food">${it.e}</span><span class="gl-house"><i></i><i></i><i></i></span><b class="gl-mult">x${it.m}</b><small class="gl-amt" data-amt="${k}">0</small></button>`}).join('')}
  <div class="gl-centre"><img src="https://sahil-khan-assets.pages.dev/assets/gifts/golden-lion.webp" alt="Lion"><div class="gl-clock" id="g-clock">35</div></div>
- <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div></div>
+ <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}</div>
  <div class="gl-sides"><span>🥗 salad</span><span>pizza 🍕</span></div>
  <div class="gl-score"><button class="gl-myhist" onclick="openRanking()">🏆 Ranking ›</button><button class="gl-myhist" onclick="openParticipation()">📒 MyHistory ›</button></div>
  <div class="gl-result-row"><span>result</span><div class="history-strip" id="g-history"></div></div>
@@ -4262,7 +4266,7 @@ function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','lu
  <div class="gl-top"><span class="gl-round" id="g-round">round:—</span><span class="gl-ac">🛡 Anti-Cheat ON</span><button class="gl-icon" onclick="greedySoundToggle(this)" aria-label="Sound">♪</button><button class="gl-icon" onclick="fruitHelp()" aria-label="Help">?</button></div>
  <div class="fw-wrap"><div class="fw-pointer"></div><div class="fw-wheel" id="fw-wheel">${segs.map((k,i)=>`<span class="fw-seg fw-${k}" style="transform:rotate(${i*30}deg)"><i>${FRUIT_ITEMS[k].e}</i></span>`).join('')}</div>
  <div class="fw-hub"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div>
- <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div></div>
+ <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}</div>
  <div class="gl-score"><button class="gl-myhist" onclick="openRanking()">🏆 Ranking ›</button><button class="gl-myhist" onclick="openParticipation()">📒 MyHistory ›</button></div>
  <div class="gl-result-row"><span>result</span><div class="history-strip" id="g-history"></div></div>
  <div class="fw-bets">${Object.keys(FRUIT_ITEMS).map(k=>`<button class="fw-bet fw-bet-${k}" data-key="${k}" onclick="stageBet('${k}')"><span class="fw-bet-e">${FRUIT_ITEMS[k].e}</span><b>x${FRUIT_ITEMS[k].m}</b><small>Total <span data-total="${k}">0</span></small><small>My bet <span data-amt="${k}">0</span></small></button>`).join('')}</div>
@@ -4392,7 +4396,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div class="wheel-shine"></div><div class="wheel-labels" id="g-wheel-labels">${labels}</div>
  <div class="wheel-rim">${lights}</div>
  <div class="wheel-hub"><img loading="lazy" decoding="async" class="wheel-center-img" src="https://sahil-khan-assets.pages.dev/assets/${g==='football'?'football':'supercar'}-center.webp" alt="">
- <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div><div id="g-centre-result" class="greedy-centre-result wheel-centre-result" hidden aria-live="polite"></div></div>
+ <div class="hub-timer"><div id="g-clock">30</div><small id="g-stage">Select stage</small></div></div><div id="g-centre-result" class="greedy-centre-result wheel-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}</div>
  <div id="g-result"></div><div id="g-live-dps" class="live-dps" hidden></div>${g==='football'?'<div class="wheel-opts" id="g-opts"></div>':''}<div id="g-chips"></div>
  ${g==='supercar'?`<div class="greedy-bottombar">
   <button class="gb-btn" onclick="supercarHelp()" aria-label="Help" title="Help">?</button>
@@ -4612,19 +4616,35 @@ async function renderGames(){const g=game||'greedy';game=g;
  }catch(e){}finally{_loadBusy=false;if(_loadAgain){_loadAgain=false;setTimeout(load,300);}}}
  window.loadGame=load;load();clearInterval(gameTimer);
  gameTimer=setInterval(()=>{if(view!=='games')return;ticks++;
-  if(data){const msLeft=Math.max(0,data.endsAt-Date.now());
+  if(data){const serverNowMs=Date.now()+(gState.serverOffset||0);
+   const msLeft=Math.max(0,data.endsAt-serverNowMs);
    const left=Math.max(0,Math.ceil(msLeft/1000));
-   const remain=data.nextAt?Math.max(0,Math.ceil((data.nextAt-Date.now())/1000)):left;
+   const remainMs=data.nextAt?Math.max(0,data.nextAt-serverNowMs):msLeft;
+   const remain=Math.max(0,Math.ceil(remainMs/1000));
+   /* v358: RED 4-second counting, sab games (Greedy/Fruit/Supercar/Football).
+      1) Bet band honay se pehle aakhri 4s: 4,3,2,1.
+      2) Winning profile/result ke baad next round se pehle aakhri 4s:
+         4,3,2,1, phir next bet khul jati hai (server nextAt par). */
+   let redSec=0,redLabel='';
+   if(data.result&&data.nextAt&&remainMs>0&&remainMs<=4000){redSec=remain;redLabel='Next bet';}
+   else if(!data.result&&gState.phase==='select'&&msLeft>0&&msLeft<=4000){redSec=left;redLabel='Bet closing';}
+   const rc=$('g-red-countdown');
+   if(rc){rc.hidden=!redSec;
+    if(redSec){const rn=$('g-red-count-num'),rl=$('g-red-count-label');
+     if(rl&&rl.textContent!==redLabel)rl.textContent=redLabel;
+     if(rn&&rn.textContent!==String(redSec)){rn.textContent=String(redSec);
+      rc.classList.remove('g-red-pop');void rc.offsetWidth;rc.classList.add('g-red-pop');
+      if(redLabel==='Next bet')gameSnd('count',redSec);}}}
    const c=$('g-clock');if(c){const _ct=(g==='greedy'||g==='fruit')?(gState.phase==='luck'?'00':String(gState.phase==='result'?remain:left).padStart(2,'0')):String(g==='supercar'?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
-    c.classList.toggle('clock-final',!data.result&&left<=5);
+    c.classList.toggle('clock-final',redSec>0);
     const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
-   if(!data.result&&left<=5&&left>0&&gState.lastTick!==left){gState.lastTick=left;gameSnd('count',left);}
+   if(!data.result&&left<=4&&left>0&&gState.lastTick!==left){gState.lastTick=left;gameSnd('count',left);}
    const s=$('g-stage');if(s){const _st=(g==='greedy'||g==='fruit'||g==='supercar')
     ?(data.control&&!data.control.open&&!data.result?'Band hai':gState.phase==='luck'?(gState.luckLabel||'Luck stage'):gState.phase==='result'?'Result stage':'Select stage')
     :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
    const gr=$('gr-remaining');if(gr&&gr.textContent!==remain+'s')gr.textContent=remain+'s';
-   const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=5&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
-  if(ticks%2===0)load();},1000);} /* v168 lag: game tick 200ms->500ms, server poll wahi 2s */
+   const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=4&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
+  if(ticks%8===0)load();},250);} /* v358: red counting smooth 250ms paint, server poll wahi 2s */
 window.renderGames=renderGames;
 window.playMini=async(name)=>{const amt=await askSheet({title:name,icon:'coin',label:'Bet coins (min 10)',value:'100',type:'number',inputmode:'numeric',okText:'Play'});if(!amt)return;if(+amt<10)return toast('Minimum bet is 10 coins');
  try{const d=await post('/api/minigame',{game:name,amount:+amt});me=d.user;

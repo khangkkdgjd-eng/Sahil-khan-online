@@ -7893,3 +7893,27 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
  font-size:min(12px,11.5cqw)!important;line-height:1.25;gap:2px}
 .gcr-pod.rank-1 .gcr-pod-coins,.gr-pod.rank-1 .gr-pod-coins,.podium-card.rank-1 .podium-coins{font-size:min(13px,12cqw)!important}
 .gcr-pod-name,.gr-pod>b,.podium-card>b{overflow:hidden!important;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* v358 Koni: sab Greedy games mein RED 4-second counting.
+   Bet closing se pehle aur winning profile ke baad next bet se pehle,
+   board ke upar-centre mein bada laal 4,3,2,1 — profile/coins ke upar
+   saaf dikhe, tap block na kare, frame se bahar na nikle. */
+.g-red-countdown{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:30;
+ pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-width:96px;max-width:calc(100% - 16px);box-sizing:border-box;padding:3px 16px 5px;
+ border-radius:999px;color:#fff;text-align:center;
+ background:radial-gradient(120% 160% at 50% 0%,#ff6b6b,#dc2626 52%,#7f1d1d 100%);
+ border:2.5px solid #fff;box-shadow:0 8px 22px rgba(127,29,29,.65),0 0 24px rgba(239,68,68,.9),inset 0 1px 0 rgba(255,255,255,.65)}
+.g-red-countdown[hidden]{display:none!important}
+.g-red-countdown small{display:block;font-size:10px;line-height:1.1;font-weight:1000;
+ letter-spacing:1.6px;text-transform:uppercase;color:#fee2e2;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.g-red-countdown b{display:block;font-size:38px;line-height:1;font-weight:1000;color:#fff;
+ font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #7f1d1d,0 0 16px rgba(255,255,255,.75)}
+.g-red-countdown.g-red-pop{animation:gRedPop358 .45s ease-out}
+@keyframes gRedPop358{0%{transform:translateX(-50%) scale(1.22)}100%{transform:translateX(-50%) scale(1)}}
+.greedy-compact .g-red-countdown{min-width:82px;padding:2px 12px 4px;top:4px}
+.greedy-compact .g-red-countdown b{font-size:30px}
+.greedy-compact .g-red-countdown small{font-size:9px}
+#g-clock.clock-final,.gl-clock.clock-final{color:#dc2626!important;text-shadow:0 0 14px rgba(220,38,38,.85)}
+@media(prefers-reduced-motion:reduce){.g-red-countdown.g-red-pop{animation:none}}
