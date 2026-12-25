@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=360;
+const BUILD_VERSION=361;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4395,15 +4395,13 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
 function greedyResultSheet(d){const pays=d.payouts||[];
  const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
- const w=d.winners||[];const byRank=r=>w.find(x=>x.rank===r);
- const pod=r=>{const x=byRank(r);return `<div class="gr-pod rank-${r}">${x?`${avatarHtml(x,'avatar gr-pod-av')}<b>${esc(x.name)}</b><span class="gr-pod-coins">${Number(x.pay).toLocaleString()}</span>`:'<span class="gr-pod-empty">—</span>'}<i class="gr-pedestal">${r}</i></div>`;};
+ /* v361 Koni: winner profile (1st/2nd/3rd) sirf EK baar — centre
+    podium mein. Result sheet mein dobara podium nahi aayega. */
  return `<div class="gr-head"><span class="gr-remaining">Remaining <b id="gr-remaining">—</b></span>
   <span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
  <div class="gr-result-fruit">${greedyItemHtml(d.result.key,'gl-result-item')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}${d.result.lucky?`<small class="gr-lucky-badge">${d.result.luckyKind==='big'?'Big Lucky!':d.result.luckyKind==='small'?'Small Lucky!':'Lucky!'}</small>`:''}</div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
- <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>
- <h3 class="gr-biggest">The biggest winner of the round</h3>
- <div class="gr-podium">${pod(2)}${pod(1)}${pod(3)}</div>`;}
+ <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>`;}
 const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100];
 const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','gifts/supercar-beauty','gifts/wild-speed','entry/blue-supercar','entry/red-supercar','themes/fire-supercar'],
  football:['wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center','wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center']};
@@ -4446,16 +4444,12 @@ window.supercarList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(
 function supercarResultSheet(d){const pays=d.payouts||[];
  const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
- const w=d.winners||[];const byRank=r=>w.find(x=>x.rank===r);
- const pod=r=>{const x=byRank(r);return `<div class="gr-pod rank-${r}">${x?`${avatarHtml(x,'avatar gr-pod-av')}<b>${esc(x.name)}</b><span class="gr-pod-coins">${Number(x.pay).toLocaleString()}</span>`:'<span class="gr-pod-empty">—</span>'}<i class="gr-pedestal">${r}</i></div>`;};
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
  return `<div class="gr-head"><span class="gr-remaining">Remaining <b id="gr-remaining">—</b></span>
   <span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
  <div class="gr-result-car">${wheelImg('supercar',idx,'gr-car-img')}<b class="gr-car-mult">x${d.result.baseMult||d.result.mult}</b></div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
  <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>
- <h3 class="gr-biggest">The biggest winner of the round</h3>
- <div class="gr-podium">${pod(2)}${pod(1)}${pod(3)}</div>
  <p class="anticheat-ok">🛡 Anti-Cheat ON • Result verified ✓</p>`;}
 function setWheelAngle(deg){gState.wheelAngle=deg;
  const w=$('g-wheel'),l=$('g-wheel-labels');if(!w)return;
@@ -4551,7 +4545,15 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(litIdx===gState.light&&tileEls[litIdx]&&tileEls[litIdx].classList.contains('lit'))return;
   if(tileEls[litIdx])tileEls[litIdx].classList.remove('lit');
   litIdx=gState.light;if(tileEls[litIdx])tileEls[litIdx].classList.add('lit');}
- function showResultSheet(d,quiet){gState.phase='result';gState.resultUntil=Date.now()+7000;gState.holdUntil=gState.resultUntil;const sh=$('g-result-sheet');
+ const winnerShowMs=d=>Math.min(15,Math.max(3,+(d.control&&d.control.winnerShowSeconds)||7))*1000;
+ function showResultSheet(d,quiet){
+  /* v361 Koni: winner profile har round mein sirf EK baar upar aaye —
+     centre podium ek dafa, phir history/reconnect se dobara nahi. */
+  const _wk=g+':'+((d.result&&d.result.roundNo)||d.roundNo||(d.result&&d.result.at)||'');
+  window._winnerShownRounds=window._winnerShownRounds||new Set();
+  if(window._winnerShownRounds.has(_wk)){if(gState.phase==='luck')gState.phase='result';return;}
+  window._winnerShownRounds.add(_wk);
+  gState.phase='result';gState.resultUntil=Date.now()+winnerShowMs(d);gState.holdUntil=gState.resultUntil;const sh=$('g-result-sheet');
   if(!quiet){const pays=d.payouts||[];const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
    const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
    if(myBet)gameSnd(myPay?'win':'lose');}
@@ -4563,7 +4565,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(cr){clearTimeout(window._greedyCentreTimer);
    cr.innerHTML=(g==='greedy'||g==='fruit')?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
    cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
-   window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},7000);}}
+   window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},winnerShowMs(d));}}
  /* v189 Koni: light Lucky par aaye to wahan ruk kar phir ghoome —
     Small Lucky 2 baar, Big Lucky 3 baar — phir jeet wale fruit tile
     par ruke. Normal result waisa hi ek spin.
@@ -4587,11 +4589,14 @@ async function renderGames(){const g=game||'greedy';game=g;
    const spins=d.result.luckySpins||(target===6?3:2);
    const fruitTile=d.result.fruitTileIndex!=null?d.result.fruitTileIndex:Math.max(0,TILES.findIndex(t=>t[0]===d.result.key&&!t[1]));
    const firstSteps=16+offsetTo(target);
-   gState.luckLabel=(spins===3?'Big Lucky':'Small Lucky')+' — '+spins+'x spin';
-   run(firstSteps,3800+(firstSteps-16)*50,()=>{gState.light=target;paintLight();tickSnd(true);
+   gState.luckLabel=(d.result.luckyKind==='big'?'Big Lucky':'Small Lucky')+' — '+spins+'x spin';
+   /* v361 Koni: KUL spin ginna hai — Lucky tak pehla spin, phir
+      chhota Lucky kul 2, bada Lucky kul 3 spin par fruit tile. */
+   run(firstSteps,3400+(firstSteps-16)*50,()=>{gState.light=target;paintLight();tickSnd(true);
     setTimeout(()=>{if(view!=='games'||game!=='greedy'||gState.spinToken!==token)return;gameSnd('spin');
-     const extraSteps=spins*16+offsetTo(fruitTile);
-     run(extraSteps,spins*2600+(extraSteps-spins*16)*50,()=>finish(fruitTile));},800);});
+     const extraRounds=Math.max(0,spins-1);
+     const extraSteps=extraRounds*16+offsetTo(fruitTile);
+     run(extraSteps,extraRounds*2800+(extraSteps-extraRounds*16)*50,()=>finish(fruitTile));},800);});
   }else{gState.luckLabel='';const steps=32+offsetTo(target);
    run(steps,6200+(steps-32)*50,()=>finish(target));}}
  let _loadBusy=false,_loadAgain=false;
@@ -4620,14 +4625,14 @@ async function renderGames(){const g=game||'greedy';game=g;
   $('g-history').innerHTML=d.history.slice(0,10).map((h,hi)=>
    `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
   if(!d.result&&!_holding&&(d.history||[]).length){const _h=d.history[0];
-   if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
+   if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&!(window._winnerShownRounds&&window._winnerShownRounds.has(g+':'+_h.result.roundNo))&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
     gState.resultShown='hist'+_h.result.roundNo;showResultSheet(_h);}}
   if(d.result&&gState.resultShown!==rk){gState.resultShown=rk;
    if(g==='greedy'){const target=d.result.tileIndex!=null?d.result.tileIndex:Math.max(0,TILES.findIndex(t=>t[0]===d.result.key&&!t[1]));
     if(Date.now()-(d.result.at||0)>3000){gState.light=d.result.fruitTileIndex!=null?d.result.fruitTileIndex:target;paintLight();showResultSheet(d,Date.now()-(d.result.at||0)>9000);}
     else spinGreedyTo(target,d);}
    else if(g==='fruit'){const idx=['watermelon','luck77','plum'].indexOf(d.result.key);
-    const finish=()=>{if(view!=='games')return;showResultSheet(d,Date.now()-(d.result.at||0)>9000);gState.podiumUntil=Date.now()+7000;};
+    const finish=()=>{if(view!=='games')return;showResultSheet(d,Date.now()-(d.result.at||0)>9000);gState.podiumUntil=Date.now()+winnerShowMs(d);};
     const w=$('fw-wheel');
     if(w&&Date.now()-(d.result.at||0)<=3000){gState.phase='luck';gameSnd('spin');
      w.style.transition='transform 7s cubic-bezier(.12,.8,.08,1)';
@@ -4636,7 +4641,7 @@ async function renderGames(){const g=game||'greedy';game=g;
    else{const i=d.options.findIndex(o=>o.key===d.result.key);
     const finish=()=>{if(view!=='games')return;
      showResultSheet(d,Date.now()-(d.result.at||0)>9000);
-     gState.podiumUntil=Date.now()+7000;
+     gState.podiumUntil=Date.now()+winnerShowMs(d);
      gameVoice(g,d.result.label+' wins, times '+d.result.mult+'!');};
     if(Date.now()-(d.result.at||0)>3000){if(i>=0)setWheelAngle(-(i*36+18));finish();}
     else{gState.phase='luck';if(i>=0)spinWheelTo(i,finish);else finish();}}}
@@ -5534,7 +5539,15 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
   <p class="hint">👑 Owner saving: <b><span id="o-g-${k}-save">${100-(c.winPercent!=null?c.winPercent:80)}</span>%</b></p>
   <div class="row"><label class="gc-label">Round time (seconds)<input id="o-g-${k}-round" type="number" min="10" max="180" value="${c.roundSeconds||30}"></label>
   <label class="gc-label">Result show (seconds)<input id="o-g-${k}-result" type="number" min="3" max="20" value="${c.resultSeconds||5}"></label></div>
-  <div class="row"><label class="gc-label">Bet lock — last seconds<input id="o-g-${k}-lock" type="number" min="1" max="10" value="${c.lockSeconds||1}"></label>
+  <div class="row"><label class="gc-label">Winner profile show (seconds)<input id="o-g-${k}-winner" type="number" min="3" max="15" value="${c.winnerShowSeconds||7}"></label>
+  <label class="gc-label">Bet lock — last seconds<input id="o-g-${k}-lock" type="number" min="1" max="10" value="${c.lockSeconds||1}"></label></div>
+  ${k==='greedy'?`<p class="hint">🍀 <b>Lucky Fruits winning control (Owner):</b> Lucky kitni baar aaye, bada/chhota Lucky, kul spin aur x2 tile — sab yahan se set hoga, next round se apply.</p>
+  <div class="row"><label class="gc-label">Lucky chance % (0–50)<input id="o-g-greedy-lucky" type="number" min="0" max="50" value="${c.luckyChancePercent!=null?c.luckyChancePercent:8}"></label>
+  <label class="gc-label">Big Lucky % (0–100)<input id="o-g-greedy-big" type="number" min="0" max="100" value="${c.bigLuckyPercent!=null?c.bigLuckyPercent:50}"></label>
+  <label class="gc-label">x2 tile chance % (0–100)<input id="o-g-greedy-x2" type="number" min="0" max="100" value="${c.x2ChancePercent!=null?c.x2ChancePercent:15}"></label></div>
+  <div class="row"><label class="gc-label">Small Lucky kul spin (2–5)<input id="o-g-greedy-smallspin" type="number" min="2" max="5" value="${c.smallLuckySpins||2}"></label>
+  <label class="gc-label">Big Lucky kul spin (3–6)<input id="o-g-greedy-bigspin" type="number" min="3" max="6" value="${c.bigLuckySpins||3}"></label></div>`:''}
+  <div class="row">
   <label class="gc-label">Daily start (Pakistan)<input id="o-g-${k}-start" type="time" value="${c.startTime||'00:00'}"></label>
   <label class="gc-label">Daily end (Pakistan)<input id="o-g-${k}-end" type="time" value="${c.endTime||'00:00'}"></label></div>
   <p class="hint">Start aur End same rakho (00:00–00:00) to game 24 ghante ON rahega.</p></div>`;}).join('')}
@@ -5606,7 +5619,7 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||'',agora:$('o-agora-cert').value.trim()||(s.loginSecrets||{}).agora||''};
  s.agoraAppId=$('o-agora-id').value.trim()||s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7';
  s.games={greedy:$('o-g-greedy-on').checked,fruit:$('o-g-fruit-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
-  controls:Object.fromEntries(['greedy','fruit','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
+  controls:Object.fromEntries(['greedy','fruit','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,winnerShowSeconds:+$('o-g-'+k+'-winner').value||7,...(k==='greedy'?{luckyChancePercent:+$('o-g-greedy-lucky').value,bigLuckyPercent:+$('o-g-greedy-big').value,x2ChancePercent:+$('o-g-greedy-x2').value,smallLuckySpins:+$('o-g-greedy-smallspin').value||2,bigLuckySpins:+$('o-g-greedy-bigspin').value||3}:{}),startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
  toast('Settings saved — applied in the app!');closeSheet();render();}catch(e){toast(e.message)}};
 window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{roomId:id},window._oh);toast(action==='delete'?'Room deleted':'Room featured');openOwner();}catch(e){toast(e.message)}};
