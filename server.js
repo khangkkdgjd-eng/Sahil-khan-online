@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=361; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=362; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -20,7 +20,7 @@ let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],e
   diamond:{enabled:false,ratio:1,min:100,target:100000,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},loginKeys:{facebook:'',google:'728172840219-nodk2tuq93quff38jqjcg2va2l261lnk.apps.googleusercontent.com',x:'VlQyYlZSVlIybkhwUjVkbnRtQWg6MTpjaQ'},loginSecrets:{google:'',x:'',facebook:'',agora:''},agoraAppId:'c3f800baf0394c39b2cfb403c6ff93c7',
  targets:{dailyGift:10000,weeklyGift:100000,host:500000,admin:2000000,game:50000},
  maintenance:false,featuredRoom:'',giftPrices:{},mallPrices:{},
- games:{greedy:true,fruit:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,winnerShowSeconds:7,luckyChancePercent:8,bigLuckyPercent:50,smallLuckySpins:2,bigLuckySpins:3,x2ChancePercent:15,startTime:'00:00',endTime:'00:00'},fruit:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
+ games:{greedy:true,fruit:true,supercar:true,football:true,minBet:10,maxBet:1000000,controls:{greedy:{winPercent:80,roundSeconds:35,resultSeconds:5,lockSeconds:1,winnerShowSeconds:7,luckyChancePercent:8,bigLuckyPercent:50,smallLuckySpins:2,bigLuckySpins:3,x2ChancePercent:15,startTime:'00:00',endTime:'00:00'},fruit:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,winnerShowSeconds:15,startTime:'00:00',endTime:'00:00'},supercar:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'},football:{winPercent:80,roundSeconds:30,resultSeconds:5,lockSeconds:1,startTime:'00:00',endTime:'00:00'}}},
  vipDaily:[0,150,500,2000,5000,10000,15000,20000]},audit:[],devices:[],celebrity:[],tribes:[],relationships:[],posts:[],cpBonds:[],cpRequests:[]};
 try{const d=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));const defKeys=db.settings.loginKeys;db=Object.assign(db,d);db.settings=Object.assign(db.settings,d.settings||{});db.settings.loginKeys=Object.assign({},defKeys,(d.settings||{}).loginKeys||{});if(!db.settings.loginKeys.google)db.settings.loginKeys.google=defKeys.google;if(!db.settings.loginKeys.x)db.settings.loginKeys.x=defKeys.x;db.settings.loginSecrets=Object.assign({google:'',x:'',facebook:'',agora:''},db.settings.loginSecrets||{});db.audit=db.audit||[];db.devices=db.devices||[];db.celebrity=db.celebrity||[];db.tribes=db.tribes||[];db.relationships=db.relationships||[];db.posts=db.posts||[];db.cpBonds=db.cpBonds||[];db.cpRequests=db.cpRequests||[];db.privateMessages=db.privateMessages||[];db.exchangeRequests=db.exchangeRequests||[];db.settings.diamond=Object.assign({enabled:false,ratio:1,min:100,targets:[{diamonds:25000,amount:0},{diamonds:50000,amount:0}]},db.settings.diamond||{});if(!Array.isArray(db.settings.diamond.targets)||!db.settings.diamond.targets.length)db.settings.diamond.targets=[{diamonds:25000,amount:0},{diamonds:50000,amount:0}];}catch(_){}
 const GAME_KEYS=['greedy','fruit','supercar','football'];
@@ -32,7 +32,8 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
   c.roundSeconds=Math.round(clampNum(c.roundSeconds,10,180,k==='greedy'?35:30));
   c.resultSeconds=Math.round(clampNum(c.resultSeconds,3,20,5));
   c.lockSeconds=Math.round(clampNum(c.lockSeconds,1,10,1));
-  c.winnerShowSeconds=Math.round(clampNum(c.winnerShowSeconds,3,15,7));
+  c.winnerShowSeconds=Math.round(clampNum(c.winnerShowSeconds,3,15,k==='fruit'?15:7));
+  if(k==='fruit'&&!g.fruitWinner15Version){c.winnerShowSeconds=15;g.fruitWinner15Version=362;}
   if(k==='greedy'){c.luckyChancePercent=Math.round(clampNum(c.luckyChancePercent,0,50,8));
    c.bigLuckyPercent=Math.round(clampNum(c.bigLuckyPercent,0,100,50));
    c.smallLuckySpins=Math.round(clampNum(c.smallLuckySpins,2,5,2));
@@ -1194,7 +1195,7 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
     lamba ke SLOW smooth ghoomna (Greedy Lucky par chhota 2 baar /
     bada 3 baar extra, wheel 7.2s) + centre result pure 7 second
     dikh sake; Owner ka resultSeconds isse bada ho to wahi chalega. */
- const minResultSec=(g==='greedy'?17:16)+Math.max(0,(r.control.winnerShowSeconds||7)-7);
+ const minResultSec=g==='fruit'?7+(r.control.winnerShowSeconds||15):(g==='greedy'?17:16)+Math.max(0,(r.control.winnerShowSeconds||7)-7);
  r.nextAt=now()+Math.max(r.control.resultSeconds+4,minResultSec)*1000;
  r.result={key:win[0],label:win[1],mult:eff,baseMult:win[2],roundNo:r.roundNo||null,
   tileIndex:g==='greedy'?r.secretTile:null,tileKey:tile?tile[0]:null,x2:!!(tile&&tile[1]),lucky:!!r.secretLucky,
