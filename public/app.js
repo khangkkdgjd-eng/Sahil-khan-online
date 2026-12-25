@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=336;
+const BUILD_VERSION=341;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -846,7 +846,30 @@ function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
 function lvBadge(u0){const u=displayUser(u0)||{};return `<span class="badge lv-badge" title="Level">Lv${u.level||0}</span> `;}
-function badges(u0){const u=displayUser(u0)||{};return `${lvBadge(u)}${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.coOwner||u.displayId==='1003'?'<span class="badge coowner-badge">💎 CO-OWNER</span> ':''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}${cpBadge(u.cp)}`;}
+
+/* v337 Tribe shining agency badge: design purchase wali Tribe ke har
+   member par chamakta badge — pehchan kis agency ka banda hai.
+   Owner = khususi Sahil Royal colour. */
+const TRIBE_DESIGN_FALLBACK={'sahil-royal':{name:'Sahil Royal',colors:['#2e1065','#a21caf','#f59e0b'],glow:'rgba(232,121,249,.95)',text:'#fff7cc'},
+'royal-gold':{name:'Royal Gold',colors:['#92400e','#f59e0b','#fff7cc'],glow:'rgba(255,190,0,.95)',text:'#451a03'},
+'emerald-shine':{name:'Emerald Shine',colors:['#064e3b','#10b981','#a7f3d0'],glow:'rgba(52,211,153,.95)',text:'#ecfdf5'},
+'sapphire-shine':{name:'Sapphire Shine',colors:['#172554','#2563eb','#7dd3fc'],glow:'rgba(56,189,248,.95)',text:'#eff6ff'},
+'ruby-shine':{name:'Ruby Shine',colors:['#4c0519','#e11d48','#fda4af'],glow:'rgba(251,113,133,.95)',text:'#fff1f2'},
+'violet-shine':{name:'Violet Shine',colors:['#3b0764','#7c3aed','#e9d5ff'],glow:'rgba(167,139,250,.95)',text:'#faf5ff'},
+'rose-diamond':{name:'Rose Diamond',colors:['#500724','#ec4899','#fbcfe8'],glow:'rgba(244,114,182,.95)',text:'#fdf2f8'}};
+function tribeDesignOf(t){if(!t)return null;return t.design||TRIBE_DESIGN_FALLBACK[t.designKey]||null;}
+function tribeVars(d){const cs=(d&&d.colors)||['#3b0764','#7c3aed','#f59e0b'];
+ return `--t1:${cs[0]};--t2:${cs[1]||cs[0]};--t3:${cs[2]||cs[1]||cs[0]};--tg:${(d&&d.glow)||'rgba(255,190,0,.9)'};--tt:${(d&&d.text)||'#fff'}`;}
+const TRIBE_SHIELD='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3zm0 3.2L6.5 7.3V11c0 3.9 2.4 7.3 5.5 8.7 3.1-1.4 5.5-4.8 5.5-8.7V7.3L12 5.2z"/><path d="M12 7l1.6 3.2 3.5.5-2.5 2.5.6 3.5L12 15l-3.2 1.7.6-3.5-2.5-2.5 3.5-.5L12 7z"/></svg>';
+function tribeBadgeHtml(u0,cls){const u=displayUser(u0)||{};const t=u.tribe||(u.role==='owner'?{name:'Sahil Khan Tribe',designKey:'sahil-royal',ownerSpecial:true,level:100,levelMax:100,levelFull:true}:null);
+ const d=tribeDesignOf(t);if(!t||!d)return'';
+ return `<span class="tribe337-badge${t.ownerSpecial?' tribe337-owner':''}${cls?' '+cls:''}" style="${tribeVars(d)}" title="Tribe / Agency: ${esc(t.name)} • ${esc(d.name||'')} • Tribe Lv${t.level||1}/${t.levelMax||100}${t.levelFull?' MAX':''}">${TRIBE_SHIELD}<b>${esc(t.name)}</b><em class="tribe339-lv${t.levelFull?' tribe340-max':''}">Lv${t.level||1}${t.levelFull?' MAX':'/'+(t.levelMax||100)}</em></span>`;}
+/* v341 har bande ki profile ke neeche uski Tribe pehchan: wahi design
+   colour jo Tribe par laga hai, pretty shining strip mein. */
+function tribeProfileStrip(u0){const u=displayUser(u0)||{};const t=u.tribe||(u.role==='owner'?{name:'Sahil Khan Tribe',designKey:'sahil-royal',ownerSpecial:true,level:100,levelMax:100,levelFull:true}:null);
+ const d=tribeDesignOf(t);if(!t||!d)return'';
+ return `<button type="button" class="tribe341-under${t.ownerSpecial?' tribe341-owner':''}" style="${tribeVars(d)}" onclick="openTribe()" title="Tribe / Agency pehchan: ${esc(t.name)}"><span class="tribe341-label">TRIBE / AGENCY</span>${tribeBadgeHtml(u,'tribe341-badge')}<span class="tribe341-design">${esc(d.name||'Shining Design')}</span></button>`;}
+function badges(u0){const u=displayUser(u0)||{};return `${lvBadge(u)}${u.role==='owner'?`<span class="badge owner-badge">${icon('crown','ic sm')} OWNER</span> `:''}${u.coOwner||u.displayId==='1003'?'<span class="badge coowner-badge">💎 CO-OWNER</span> ':''}${u.vip?`<span class="badge">VIP${u.vip}</span> `:''}${u.svip?`<span class="badge">SVIP${u.svip}</span>`:''}${tribeBadgeHtml(u)}${cpBadge(u.cp)}`;}
 
 /* ===== CP (Couple Partner) — dil level ke saath evolve hota hai (Koni) =====
    Lv1 chhota pink dil -> Lv3 red shining -> Lv5 gold kinari ->
@@ -2240,7 +2263,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
  const _lockBadge=s.locked?`<span class="seat-lock-badge" title="Mic ${s.n} LOCKED" aria-label="Mic ${s.n} locked">${icon('lock','ic sm')}</span>`:'';
  return `<div class="seat seat-style-${_ss} ${_pack?'seat-pack':''} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${_mtHtml}${s.userId?avatarHtml(m,'avatar seat-av'):s.locked?'<span class="seat-crown-lock">'+icon('crown','seat-crown-ic')+icon('lock','seat-ic')+'</span>':icon('mic','seat-ic')}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':'muted'}${s.ownerMuted?' owner-muted':''}" title="${s.mic?'Mic ON — unmute':'Mic MUTE'}" aria-label="${s.mic?'Mic on':'Mic muted'}">${icon('mic','ic sm')}<i class="seat-mic-slash" aria-hidden="true"></i></span>`:''}${_lockBadge}</div>
- <div class="seat-name">${m?esc(m.name)+(s.userId===room.ownerId?' <span class="seat-host-tag">Host</span>':'')+((m.coOwner||m.displayId==='1003')?' <span class="seat-coowner-tag">💎 Co-Owner</span>':'')+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n+' <span class="seat-state '+(s.locked?'is-locked':'is-open')+'">'+(s.locked?'Locked':'Open')+'</span>'}</div>
+ <div class="seat-name">${m?esc(m.name)+(s.userId===room.ownerId?' <span class="seat-host-tag">Host</span>':'')+((m.coOwner||m.displayId==='1003')?' <span class="seat-coowner-tag">💎 Co-Owner</span>':'')+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n+' <span class="seat-state '+(s.locked?'is-locked':'is-open')+'">'+(s.locked?'Locked':'Open')+'</span>'}</div>${m?tribeBadgeHtml(m,'tribe337-seat'):''}
  </div>`;}
 /* v145 mic seats 2-20: zyada seats = chhoti saaf grid (style.css
    seats-d1/d2/d3), theme peeche dikhta rahe, naam simple ek line. */
@@ -3489,7 +3512,7 @@ function addChat(m){if(m.type!=='welcome'&&chatFilter==='My'&&me&&m.name!==me.na
  const _bub=m.equipped&&m.equipped['Chat Bubbles']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Chat Bubbles']):null;
  const _micE=m.micEmoji&&m.sticker;
  if(m.type==='welcome'){d.innerHTML=`<span class="chat-welcome-ic">👋</span>${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')}<span class="chat-welcome-txt"><b>Welcome ${esc((m.welcome&&m.welcome.guest)||m.name)}${m.welcome&&m.welcome.own?' to your room':' to '+esc((m.welcome&&m.welcome.host)||'')+"'s room"}!</b><small>Please respect the room and everyone here — no misbehave, no abuse. Stay together like a family ❤️</small></span>`;}
- else d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${cpBadge(m.cp)}: ${_micE?(()=>{const _ae=animEmojiOf(m.sticker);return _ae?`<span class="mic-emoji-chat">${_ae[1]} ${esc(_ae[2])} → <b>${esc(m.toName||'')}</b></span>`:`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`;})():m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id&&m.role!=='owner'&&String(m.displayId)!=='1111'?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
+ else d.innerHTML=`${avatarHtml({name:m.name,role:m.role,picture:m.picture,equipped:m.equipped,vip:m.vip,svip:m.svip},'avatar chat-av')} <b>${m.role==='owner'?icon('crown','ic sm gold-ic')+' ':''}${esc(m.name)}</b> <span class="gold-id">${esc(m.displayId)}</span> ${m.roomRole==='super'?'<span class="badge room-role-badge super">⭐ Super</span>':m.roomRole==='admin'?'<span class="badge room-role-badge admin">🛡️ Admin</span>':''} ${lvBadge(m)}${tribeBadgeHtml(m,'tribe337-chat')}${cpBadge(m.cp)}: ${_micE?(()=>{const _ae=animEmojiOf(m.sticker);return _ae?`<span class="mic-emoji-chat">${_ae[1]} ${esc(_ae[2])} → <b>${esc(m.toName||'')}</b></span>`:`<span class="mic-emoji-chat"><span class="chat-cat">${catStickerSvg(m.sticker)}</span> ${esc(m.sticker)} → <b>${esc(m.toName||'')}</b></span>`;})():m.sticker?icon('paw','ic sm')+' '+(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt))):(_bub?`<span class="chat-bubble-live" style="--bc:${_bub.color}" title="${esc(m.name)} • ${esc(_bub.name)}"><i class="chat-bubble-motif">${BUBBLE_ICON[_bub.name]||'✨'}</i>${esc(txt)}</span>`:(isEmojiOnly(txt)?`<span class="chat-emoji-big">${esc(txt)}</span>`:esc(txt)))}${m.type==='image'&&m.data?`<span class="chat-img-wrap"><img loading="lazy" decoding="async" class="chat-img" src="${m.data}" alt="Room photo"></span>`:''}${m.pending?' <span class="chat-state">…</span>':''}${m.id&&me&&m.userId!==me.id&&m.role!=='owner'&&String(m.displayId)!=='1111'?` <button class="chat-report" title="Report — doosri app / gaali / promo" onclick="reportRoomMsg('${m.id}')">🚩</button>`:''}`;
  if(m.sticker&&m.seat&&(!m.at||Date.now()-m.at<12000))showSeatEmoji(m);
  const _near=window._chatStick||chatNearBottom(c,240),_own=m.pending||(me&&m.userId===me.id);
  c.appendChild(d);while(c.children.length>40)c.firstChild.remove(); /* v252 lag: chat DOM 60->40 */
@@ -3660,7 +3683,7 @@ window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, the
  const sel=(room.members||[]).find(m=>m.userId===giftTo);
  const list=(()=>{let l=giftTab==='💞 CP'?cat.gifts.filter(g=>g.cat==='CP').sort((a,b)=>((b.sound?1:0)-(a.sound?1:0))||((b.price||0)-(a.price||0))):cat.gifts.filter(g=>g.cat===giftTab);
   if(giftTab==='Recently Used'){const r=JSON.parse(localStorage.getItem('sk_recent_gifts')||'[]');l=r.map(id=>cat.gifts.find(g=>g.id===id)).filter(Boolean);}
-  if(giftTab==='Bag')l=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id));return dedupeGifts(l);})();
+  if(giftTab==='Bag')l=cat.gifts.filter(g=>(me.inventory||[]).includes(g.id)||((me.tribeGiftCredits||{})[g.id]>0));return dedupeGifts(l);})();
  const selGift=list.find(g=>g.id===giftSel);
  sheet(`<div class="gift-sheet${keep?'':' gift-sheet-in'}">
  <div class="gift-sheet-handle"></div>
@@ -3672,7 +3695,7 @@ window.openGifts=(keep,presetTo)=>{if(!room)return toast('Join a room first, the
  </div>
  <div class="gift-ids">${giftIdCardsHtml()}</div>
  <div class="chips gift-tabs">${cats.map(c=>`<button class="chipbtn ${giftTab===c?'on':''}" onclick="setGiftTab('${c}')">${c}</button>`).join('')}</div>
- <div class="gift-grid-wrap"><div class="grid gift-grid">${list.map(g=>`<button class="item ${giftSel===g.id?'on':''}" data-gid="${g.id}" onclick="pickGift('${g.id}',${g.price||0},'${esc(g.name).replace(/'/g,"\\'")}')">${art(g.name,g.cat,g.id)}<span class="item-name">${esc(g.name)}</span><span class="price">${g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>'}</div>
+ <div class="gift-grid-wrap"><div class="grid gift-grid">${list.map(g=>`<button class="item ${giftSel===g.id?'on':''}" data-gid="${g.id}" onclick="pickGift('${g.id}',${g.price||0},'${esc(g.name).replace(/'/g,"\\'")}')">${art(g.name,g.cat,g.id)}<span class="item-name">${esc(g.name)}</span><span class="price">${((me.tribeGiftCredits||{})[g.id]>0)?'FREE ×'+me.tribeGiftCredits[g.id]+' Tribe':g.price?coinIc()+' '+g.price.toLocaleString():'FREE'}</span></button>`).join('')||'<p class="hint">Nothing here yet</p>'}</div>
  <button class="gift-celeb" onclick="makeCelebrity()">✨ Create my Celebrity gift (2000 coins)</button></div>
  <div class="gift-sheet-foot">
   <div class="gift-qty-row"><span>Qty</span>${[1,5,10,50,99].map(q=>`<button class="gift-qty-btn ${giftQty===q?'on':''}" data-q="${q}" onclick="pickGiftQty(${q})">×${q}</button>`).join('')}</div>
@@ -4818,7 +4841,7 @@ window.openProfileOptions=()=>{
  ${row('💎 SVIP Center',me.svip?'SVIP'+me.svip+' active':'SVIP lein',"openVip('svip')")}
  ${row('🛍️ Mall','Frames, cars, bubbles, effects',"openMall()")}
  ${row('🎁 Prop / Bag','Khareedi hui cheezein',"mallBag=true;openMall()")}
- ${row('⛺ Tribe','Apni tribe','openTribe()')}
+ ${row('🛡️ Tribe','Shining agency badge','openTribe()')}
  ${row('⭐ Level / Points','Lv'+me.level+' • '+(me.points||0).toLocaleString()+' pts','openPoints()')}
  ${row('✅ Task Reward','Daily golds lein',"claimDaily('task')")}
  ${row('👑 Title',me.title||'Title equip karein','openTitle()')}
@@ -4863,7 +4886,7 @@ async function renderProfile(){
   ...gifts.slice(0,6).map(g=>g.fromId===me.id?`You sent ${esc(g.gift)} to ${esc(g.toName)} (${Number(g.cost).toLocaleString()} coins) — tap gift below for full detail`:`${esc(g.fromName)} sent you ${esc(g.gift)} (${Number(g.cost).toLocaleString()} coins) — tap gift below for full detail`),
   'Your daily bonus is ready in the Wallet.'];
  const iconRow=[['Tribe','openTribe()','tent'],['Mall',"openMall()",'bag'],['Prop',"mallBag=true;openMall()",'gift'],['Level',"openVip()",'star'],['Points',"openPoints()",'coin']]
-  .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'⛺':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
+  .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'<span class="tribe337-icon">'+TRIBE_SHIELD+'</span>':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
  <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?assetUrl(_pfx.img)+'?v=254':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:cover;background-position:center"`:''}>
@@ -4884,7 +4907,7 @@ async function renderProfile(){
    ${isOwner?`<span class="pill-gold pf332-owner"><img class="pf332-owner-dp" src="${dp}" alt="">Owner</span>`:''}
    ${me.vip?`<span class="pill-gold pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip} FULL</span>`:''}
    ${me.svip?`<span class="pill-ice pf328-pill"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SUPER SVIP${me.svip} FULL</span>`:''}
-   <span class="gold-id">ID ${esc(meD.displayId)}</span></p>
+   ${tribeBadgeHtml(me)}<span class="gold-id">ID ${esc(meD.displayId)}</span></p>
   ${vipStrip(me,true)}
   <p class="profile-social"><span><b>${me.followersCount||0}</b> Followers</span><span><b>${me.followingCount||0}</b> Following</span><span><b>${me.friendsCount||0}</b> Friends</span></p>
  </section>
@@ -4894,6 +4917,7 @@ async function renderProfile(){
     <span class="pf320-badges">${isOwner?`<i class="pf320-badge gold pf332-owner"><img class="pf332-owner-dp" src="${dp}" alt="">Owner</i>`:''}${me.vip?`<i class="pf320-badge vip"><img class="pf328-badge-logo" src="${assetUrl('assets/vip7-royal-emblem.webp')}?v=328" alt="">VIP${me.vip}</i>`:''}${me.svip?`<i class="pf320-badge svip"><img class="pf328-badge-logo" src="${assetUrl('assets/svip8-ice-dragon-crest.webp')}?v=328" alt="">SVIP${me.svip}</i>`:''}<i class="pf320-badge lv">Lv${me.level}</i><i class="pf320-badge dia">💎 ${(me.diamonds||0).toLocaleString()}</i></span>
     <button class="pf320-copy pf328-copy" onclick="copyMyId('${esc(meD.displayId)}')"><span>ID:${esc(meD.displayId)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button><button class="pf335-like" title="Profile likes" onclick="openProfileLikes('${me.id}')">❤️ ${(me.likesCount||0).toLocaleString()} Likes</button></div>
 </div>
+  ${tribeProfileStrip(me)}
   <div class="pf320-counts">
    <span><b>${me.followingCount||0}</b><small>Following</small></span>
    <span><b>${me.friendsCount||0}</b><small>Friends</small></span>
@@ -5109,6 +5133,7 @@ window.openUserProfile=async(id)=>{
    :'<div class="profile-cover profile-cover-empty user-profile-cover">🖼️ No profile photos yet</div>'}
   <div class="user-profile-dp"><span class="dp-wrap pf330-dpwrap2">${cpDpBackdrop(u.cp,150)}${avatarHtml(u,'avatar user-profile-av')}<button class="pf330-heart pf330-heart-lg${d.likedByMe?' on':''}" title="Like / kis kis ne like kiya" aria-label="Profile likes" onclick="openProfileLikes('${u.id}')">❤️</button><button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
   <h2 class="royal-name pf336-nameplate pf336-nameplate-center"><b>${esc(u.name)}</b></h2>
+  ${tribeProfileStrip(u)}
   <p class="royal-tag">${u.bio?esc(u.bio):'🎤 Sahil Khan Voice Club member'}</p>
   <p class="royal-pills"><span>${flagEmoji(u.country||'Pakistan')} ${esc(u.country||'Pakistan')}</span>
    <span>Level ${u.level||0} • ${(u.xp||0).toLocaleString()} XP</span><span class="gold-id">ID ${esc(u.displayId||'')}</span>
@@ -5183,11 +5208,74 @@ window.sendDirectGift=async(gid)=>{_skUnlockAudio();try{const d=await post('/api
  if(d.gift)showFx(d.gift.gift,d.gift.fromName+' → '+d.gift.toName,9000,{eventId:(d.gift&&d.gift.id)||'',from:d.gift.fromName,to:d.gift.toName,fromId:d.gift.fromId,toId:d.gift.toId,fromPicture:d.gift.fromPicture||'',toPicture:d.gift.toPicture||'',qty:d.gift.qty,cp:!!(d.cp&&d.cp.cpGift),cpLevel:d.cp&&d.cp.partner?d.cp.level:0});if(view==='room')renderRoom(true);else render();}
  catch(e){toast(e.message)}};
 
+/* v337 Tribe: shining design purchase = agency pehchan. Design Tribe
+   par lagta hai, har member ke profile/seat/chat par wahi shining
+   badge chamakta hai. Owner ke liye khususi Sahil Royal colour. */
+window._tribeDesign='';
 window.openTribe=async()=>{let d;try{d=await api('/api/tribe');}catch(e){return toast(e.message);}
- sheet(`<h2>Tribe</h2>${d.tribes.map(t=>`<p>${esc(t.name)} • ${t.members.length} members <button class="small gold" onclick="joinTribe('${t.id}')">Join</button></p>`).join('')||'<p class="hint">No tribes yet</p>'}
- <input id="tribe-name" placeholder="New tribe name"><button class="gold" style="width:100%" onclick="createTribe()">Create Tribe</button>`);};
-window.createTribe=async()=>{if(!$('tribe-name').value.trim())return toast('Write a tribe name');try{await post('/api/tribe',{name:$('tribe-name').value});toast('Tribe created');openTribe();}catch(e){toast(e.message)}};
-window.joinTribe=async(id)=>{try{await post('/api/tribe',{action:'join',id});toast('Joined tribe');openTribe();}catch(e){toast(e.message)}};
+ const tribes=d.tribes||[],designs=d.designs||[];
+ const myOwned=tribes.find(t=>t.isOwner)||null;
+ const mine=tribes.find(t=>t.active)||tribes.find(t=>t.mine)||null;
+ const isOwner=me&&me.role==='owner';
+ if(isOwner)window._tribeDesign='sahil-royal';
+ else if(!window._tribeDesign||window._tribeDesign==='sahil-royal')window._tribeDesign=(myOwned&&myOwned.designKey)||'royal-gold';
+ const sel=window._tribeDesign;
+ const designCard=ds=>{const locked=ds.exclusive==='owner'&&!isOwner;
+  const owned=myOwned&&(myOwned.ownedDesigns||[]).includes(ds.key);
+  const active=myOwned&&myOwned.designKey===ds.key;
+  const btn=locked?'<small>Owner only</small>'
+   :active?'<small>Active ✓</small>'
+   :myOwned?`<button class="small gold" onclick="buyTribeDesign('${myOwned.id}','${ds.key}')">${owned?'Apply':coinIc()+' '+Number(ds.price).toLocaleString()+' Buy & Apply'}</button>`
+   :`<button class="small ${sel===ds.key?'gold':''}" onclick="pickTribeDesign('${ds.key}')">${sel===ds.key?'Selected ✓':coinIc()+' '+Number(ds.price).toLocaleString()}</button>`;
+  return `<div class="tribe337-design${active||(!myOwned&&sel===ds.key)?' sel':''}${ds.exclusive?' owner-design':''}" style="${tribeVars(ds)}">
+   <span class="tribe337-badge tribe337-preview">${TRIBE_SHIELD}<b>${esc(myOwned?myOwned.name:(isOwner?'Sahil Khan Tribe':'Your Tribe'))}</b><em class="tribe339-lv${(myOwned?myOwned.levelFull:isOwner)?' tribe340-max':''}">Lv${myOwned?(myOwned.level||1):(isOwner?100:1)}${(myOwned?myOwned.levelFull:isOwner)?' MAX':'/'+(myOwned?(myOwned.levelMax||100):100)}</em></span>
+   <b>${esc(ds.name)}${ds.exclusive?' 👑':''}</b>${btn}</div>`;};
+ const tribeRow=t=>{const dsgn=tribeDesignOf(t);
+  return `<div class="tribe337-row" ${dsgn?`style="${tribeVars(dsgn)}"`:''}>
+   <span class="tribe337-row-txt">${t.design?tribeBadgeHtml({tribe:t}):`<b>${esc(t.name)}</b>`}
+   <small>${esc(t.ownerName||'')} ki agency • ${t.memberCount} members • Lv${t.level||1}/${t.levelMax||100}${t.levelFull?' MAX':''}${t.design?' • '+esc(t.design.name):' • design nahi laga'}</small></span>
+   ${t.active?'<span class="profile-menu-pill">My Tribe ✓</span>'
+     :t.mine?`<button class="small gold" onclick="equipTribe('${t.id}')">Lagayein</button>`
+     :`<button class="small gold" onclick="joinTribe('${t.id}')">Join</button>`}
+   ${t.mine&&!t.isOwner?`<button class="small" onclick="leaveTribe('${t.id}')">Leave</button>`:''}</div>`;};
+ const levelBox=t=>{if(!t)return'';const lv=t.level||1;
+  return `<div class="tribe339-level"><div class="tribe339-level-head"><b>⭐ Tribe Level ${lv} / ${t.levelMax||100}${t.levelFull?' MAX — FULL':''}</b><span>${t.xp||0}${t.levelFull?'':' / '+(t.nextXp||0)} XP</span></div>
+  <div class="tribe339-bar"><i style="width:${t.progress||0}%"></i></div>
+  <small>Sab Tribe Level Lv1 se shuru hoti hai, MAX Level Lv100 hai. Owner ki Tribe Lv100 MAX FULL hai. Naya member join/sign-up = +20 XP, roz member check-in = +5 XP, agency host check-in = +10 XP. Members badhenge, Tribe level badhega.</small>
+  ${t.mine?`<button class="small gold" onclick="tribeCheckin('${t.id}')">Roz ka Tribe Check-in</button>`:''}
+  <div class="tribe339-rewards">${(t.rewards||[]).map(r=>`<div class="tribe339-reward${r.unlocked?' unlocked':''}${r.claimed?' claimed':''}">
+   <b>Lv${r.level}</b><span>🎁 ${esc(r.giftName)} ×${r.giftQty} FREE</span><span>✨ ${esc(r.entryName)} FREE Entry</span>
+   ${r.claimed?'<small>Claimed ✓ Bag + Entry lag gaya</small>':r.unlocked&&t.mine?`<button class="small gold" onclick="claimTribeReward('${t.id}',${r.level})">Claim Free</button>`:`<small>${r.unlocked?'Join karke claim karein':'Lv'+r.level+' par khulega'}</small>`}
+  </div>`).join('')}</div></div>`;};
+ sheet(`<h2>🛡️ Tribe — Shining Agency Badge</h2>
+ <p class="hint">Shining design purchase karke apni Tribe / agency par lagayein — phir aapke har member ke profile, mic seat aur chat par wahi shining badge chamkega. Saaf pehchan hogi kis agency ka banda hai.</p>
+ ${mine?`<div class="tribe337-mine">${tribeBadgeHtml({tribe:mine},'tribe337-big')}<small>${mine.isOwner?'Aapki agency':'Aap is Tribe ke member hain'} • ${mine.memberCount} members • Tribe Lv${mine.level||1}/${mine.levelMax||100}${mine.levelFull?' MAX FULL':''}</small></div>`
+  :isOwner?`<div class="tribe337-mine">${tribeBadgeHtml(me,'tribe337-big')}<small>Owner ki khususi Sahil Royal colour — apni Tribe banayein, har member par yahi chamkega</small></div>`:''}
+ ${levelBox(mine||(isOwner?{level:100,levelMax:100,levelFull:true,xp:241100,nextXp:241100,progress:100,rewards:[],mine:false}:null))}
+ <h3 class="shine">${myOwned?'Design purchase karke lagayein':'Pehle shining design chunein'}</h3>
+ <div class="tribe337-grid">${designs.map(designCard).join('')}</div>
+ ${myOwned?'':`<input id="tribe-name" placeholder="New Tribe / agency name" maxlength="60">
+ <button class="gold" style="width:100%" onclick="createTribe()">Create Tribe + Shining Design</button>
+ <p class="hint">Design ek dafa purchase hota hai, phir hamesha aapki Tribe ka rehta hai. Coins design ke hisaab se katega${isOwner?' — Owner ke liye Sahil Royal bilkul free':''}.</p>`}
+ <h3 class="shine">Sab Tribes</h3>
+ ${tribes.map(tribeRow).join('')||'<p class="hint">No tribes yet — pehli Tribe aap banayein</p>'}`);};
+window.pickTribeDesign=(k)=>{window._tribeDesign=k;openTribe();};
+window.createTribe=async()=>{const name=$('tribe-name')&&$('tribe-name').value.trim();
+ if(!name)return toast('Tribe ka naam likhein');
+ try{const d=await post('/api/tribe',{name,design:window._tribeDesign});
+  if(d.user)me=d.user;toast('Tribe ban gayi — shining badge lag gaya ✓');openTribe();}catch(e){toast(e.message)}};
+window.buyTribeDesign=async(id,design)=>{try{const d=await post('/api/tribe',{action:'design',id,design});
+ if(d.user)me=d.user;toast('Shining design lag gaya — har member par chamkega ✓');openTribe();}catch(e){toast(e.message)}};
+window.joinTribe=async(id)=>{try{const d=await post('/api/tribe',{action:'join',id});
+ if(d.user)me=d.user;toast('Joined tribe — shining badge aap par bhi lag gaya ✓');openTribe();}catch(e){toast(e.message)}};
+window.equipTribe=async(id)=>{try{const d=await post('/api/tribe',{action:'equip',id});
+ if(d.user)me=d.user;toast('Tribe badge lag gaya ✓');openTribe();}catch(e){toast(e.message)}};
+window.tribeCheckin=async(id)=>{try{const d=await post('/api/tribe',{action:'checkin',id});
+ if(d.user)me=d.user;toast(d.already?'Aaj ka Tribe check-in ho chuka hai ✓':'Tribe check-in ✓ +'+d.xpAdded+' XP — level badh raha hai ⭐');openTribe();}catch(e){toast(e.message)}};
+window.claimTribeReward=async(id,level)=>{try{const d=await post('/api/tribe',{action:'claim',id,level});
+ if(d.user)me=d.user;toast('Tribe Lv'+level+' reward mil gaya 🎁 Free gift Bag mein, free entry lag gayi ✨');openTribe();}catch(e){toast(e.message)}};
+window.leaveTribe=async(id)=>{try{const d=await post('/api/tribe',{action:'leave',id});
+ if(d.user)me=d.user;toast('Tribe chhod di');openTribe();}catch(e){toast(e.message)}};
 window.openRelationship=async()=>{
  const [cpD,relD]=await Promise.all([api('/api/cp/mine').catch(()=>({cp:null,incoming:[],outgoing:[]})),
   api('/api/relationship/mine').catch(()=>({relationships:[]}))]);

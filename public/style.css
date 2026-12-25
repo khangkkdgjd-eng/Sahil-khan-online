@@ -7714,3 +7714,81 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 @keyframes pf336Sweep{0%{left:-55%}55%,100%{left:125%}}
 @keyframes pf336Sparkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
 @media(prefers-reduced-motion:reduce){.pf336-nameplate,.pf336-nameplate::before,.pf336-nameplate::after{animation:none}}
+
+
+/* v337 Tribe shining agency badge + design purchase; Owner khususi Sahil Royal */
+.tribe337-badge{position:relative;display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 11px 4px 7px;border-radius:999px;overflow:hidden;isolation:isolate;vertical-align:middle;
+ background:linear-gradient(110deg,var(--t1),var(--t2) 42%,#ffffff 50%,var(--t2) 58%,var(--t3) 82%,var(--t1));background-size:230% 100%;
+ border:1.5px solid var(--t3);color:var(--tt);font-size:11.5px;font-weight:1000;line-height:1.15;letter-spacing:.2px;white-space:nowrap;
+ text-shadow:0 1px 3px rgba(0,0,0,.45);box-shadow:0 0 12px var(--tg),0 0 24px var(--tg),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -6px 10px rgba(0,0,0,.25);
+ animation:tribe337Flow 2.6s linear infinite,tribe337Pulse 1.9s ease-in-out infinite}
+.tribe337-badge::after{content:'';position:absolute;top:-30%;bottom:-30%;left:-55%;width:36%;z-index:1;pointer-events:none;
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:tribe337Sweep 2.2s ease-in-out infinite}
+.tribe337-badge svg{position:relative;z-index:2;width:16px;height:16px;flex:none;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.tribe337-badge b{position:relative;z-index:2;overflow:hidden;text-overflow:ellipsis}
+.tribe337-owner{border-width:2px;box-shadow:0 0 16px rgba(232,121,249,1),0 0 34px rgba(245,158,11,.85),inset 0 1px 0 #fff,inset 0 -7px 12px rgba(46,16,101,.55)}
+.tribe337-seat{display:flex;width:fit-content;max-width:96%;margin:2px auto 0;padding:2.5px 8px 2.5px 5px;font-size:9px}
+.tribe337-seat svg{width:11px;height:11px}
+.tribe337-chat{font-size:10px;padding:2.5px 8px 2.5px 5px}
+.tribe337-chat svg{width:12px;height:12px}
+.tribe337-profile{font-size:12px}
+.tribe337-big{font-size:16px;padding:8px 18px 8px 12px}
+.tribe337-big svg{width:24px;height:24px}
+.tribe337-icon{display:inline-flex;color:#f0abfc;filter:drop-shadow(0 0 7px rgba(232,121,249,.95))}
+.tribe337-icon svg{width:26px;height:26px}
+.tribe337-mine{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 14px;text-align:center}
+.tribe337-mine small{color:#fde68a;font-weight:800}
+.tribe337-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.tribe337-design{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px 12px;border-radius:18px;text-align:center;color:#fff;
+ background:linear-gradient(150deg,var(--t1),rgba(10,5,30,.92) 72%);border:1.5px solid var(--t3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.tribe337-design.sel{box-shadow:0 0 16px var(--tg),0 0 30px var(--tg),inset 0 1px 0 rgba(255,255,255,.8)}
+.tribe337-design.owner-design{grid-column:1/-1;background:linear-gradient(120deg,#2e1065,#701a75 45%,#92400e 110%)}
+.tribe337-design small{color:#fde68a;font-weight:900}
+.tribe337-preview{pointer-events:none}
+.tribe337-row{display:flex;align-items:center;gap:9px;padding:10px 11px;margin:8px 0;border-radius:16px;
+ background:linear-gradient(110deg,rgba(30,10,60,.92),rgba(59,7,100,.75));border:1.5px solid var(--t3,rgba(255,215,0,.45))}
+.tribe337-row-txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.tribe337-row-txt small{color:#e9d5ff;font-weight:700}
+@keyframes tribe337Flow{to{background-position:-230% 0}}
+@keyframes tribe337Pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+@keyframes tribe337Sweep{0%,45%{left:-55%}82%,100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.tribe337-badge,.tribe337-badge::after{animation:none}}
+
+
+/* v339 Tribe level + free gift/entry rewards */
+.tribe339-lv{position:relative;z-index:2;font-style:normal;font-size:.82em;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.75);color:#fff7cc}
+.tribe339-level{margin:12px 0;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(145deg,rgba(46,16,101,.96),rgba(112,26,117,.88) 55%,rgba(146,64,14,.92));border:1.5px solid #fbbf24;box-shadow:0 0 18px rgba(232,121,249,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+.tribe339-level-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#fff7cc}
+.tribe339-level-head b{font-size:17px;text-shadow:0 0 10px rgba(251,191,36,.9)}
+.tribe339-level small{display:block;margin-top:8px;color:#fde68a;font-weight:700;line-height:1.45}
+.tribe339-level>button{margin-top:10px}
+.tribe339-bar{height:12px;margin-top:10px;border-radius:999px;overflow:hidden;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.55)}
+.tribe339-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#fff7cc,#e879f9,#f59e0b);background-size:200% 100%;box-shadow:0 0 14px #fbbf24;animation:tribe339Flow 1.8s linear infinite}
+.tribe339-rewards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tribe339-reward{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.28);opacity:.68}
+.tribe339-reward.unlocked{opacity:1;border-color:#fbbf24;box-shadow:0 0 12px rgba(251,191,36,.55)}
+.tribe339-reward.claimed{border-color:#34d399;box-shadow:0 0 12px rgba(52,211,153,.5)}
+.tribe339-reward b{color:#fff7cc}.tribe339-reward span{font-size:12px;font-weight:800;line-height:1.35}
+.tribe339-reward small{margin-top:2px}
+@keyframes tribe339Flow{to{background-position:-200% 0}}
+@media(max-width:420px){.tribe339-rewards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tribe339-bar i{animation:none}}
+
+/* v340 Tribe MAX Lv100: sab Lv1 se, Owner Lv100 MAX shining */
+.tribe340-max{background:linear-gradient(110deg,#f59e0b,#fff7cc,#e879f9)!important;color:#451a03!important;border-color:#fff!important;box-shadow:0 0 10px rgba(245,158,11,.95),0 0 18px rgba(232,121,249,.8);font-weight:1000}
+
+/* v341 Tribe pehchan har profile ke neeche — Tribe ka wahi colour, shining */
+.tribe341-under{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:100%;margin:12px auto 4px;padding:10px 12px;border-radius:18px;overflow:hidden;isolation:isolate;cursor:pointer;
+ background:linear-gradient(110deg,var(--t1),var(--t2) 45%,#ffffff 50%,var(--t2) 55%,var(--t3) 85%,var(--t1));background-size:230% 100%;
+ border:2px solid var(--t3);color:var(--tt);box-shadow:0 0 16px var(--tg),0 0 32px var(--tg),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -10px 16px rgba(0,0,0,.28);
+ animation:tribe337Flow 2.8s linear infinite,tribe337Pulse 2s ease-in-out infinite}
+.tribe341-under::after{content:'';position:absolute;top:-35%;bottom:-35%;left:-55%;width:34%;z-index:1;pointer-events:none;
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:tribe337Sweep 2.4s ease-in-out infinite}
+.tribe341-under:active{transform:scale(.985)}
+.tribe341-label{position:relative;z-index:2;font-size:10px;font-weight:1000;letter-spacing:1.6px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tribe341-badge{font-size:14px;padding:6px 15px 6px 10px}
+.tribe341-badge svg{width:20px;height:20px}
+.tribe341-design{position:relative;z-index:2;font-size:11px;font-weight:1000;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.8);color:#fff7cc;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tribe341-owner{box-shadow:0 0 20px rgba(232,121,249,1),0 0 42px rgba(245,158,11,.9),inset 0 1px 0 #fff,inset 0 -10px 16px rgba(46,16,101,.55)}
+.user-profile .tribe341-under{width:min(94%,460px);margin-top:10px}
+@media(prefers-reduced-motion:reduce){.tribe341-under,.tribe341-under::after{animation:none}}
