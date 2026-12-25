@@ -8142,3 +8142,20 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
  .greedy-compact .fruit-frame .fw-wrap{--fw:min(46vw,185px,19dvh)}
  .greedy-compact .wheel-frame .wheel-wrap{width:min(48vw,198px,21dvh)!important}
 }
+
+/* v367 Koni: Total Amount (wallet) ek side, My Bet Total doosri side —
+   dono POORE number dikhen, cut/ellipsis na ho. Owner ka asal total
+   amount number aayega, sirf ∞ nahi. */
+.lf-topbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 8px;align-items:center}
+.lf-topbar .lf-top-label:nth-child(1){grid-row:1;grid-column:1}
+.lf-topbar .lf-top-box:nth-child(2){grid-row:2;grid-column:1}
+.lf-topbar .lf-top-label:nth-child(3){grid-row:1;grid-column:2}
+.lf-topbar .lf-top-box:nth-child(4){grid-row:2;grid-column:2}
+.lf-top-label{font-size:11px;font-weight:1000;letter-spacing:.3px;text-transform:uppercase}
+.lf-top-box{justify-content:center;padding:4px 6px;font-size:clamp(13px,4.4vw,17px)}
+.lf-top-box b{flex:0 1 auto;overflow:visible;text-overflow:clip;white-space:nowrap;letter-spacing:-.3px}
+.lf-chev{display:none}
+.g-pill.g-big{font-size:clamp(14px,4.6vw,20px);padding:6px 4px;letter-spacing:-.3px}
+.g-pill.g-big #g-balance,.g-pill.g-big#g-betting{white-space:nowrap;overflow:visible;text-overflow:clip}
+.greedy-compact .lf-top-box{font-size:clamp(12px,4vw,15px);padding:3px 4px}
+.greedy-compact .lf-top-label{font-size:9.5px}

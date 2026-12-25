@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=366;
+const BUILD_VERSION=367;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4247,6 +4247,7 @@ window.wheelTap=ev=>{if(game!=='supercar')return;
  const idx=Math.floor((((ang-(gState.wheelAngle||0))%360)+360)%360/36);
  stageBet('x'+WHEEL_MULT[idx]);};
 const fmtAmt=v=>{v=+v||0;if(v<100000)return v.toLocaleString();const u=[[1e9,'B'],[1e6,'M'],[1e3,'K']];for(const[d,t]of u)if(v>=d)return (v/d).toFixed(v/d>=100?0:1).replace(/\.0$/,'')+t;return ''+v};
+const gameCoins=()=>{const v=gState.walletCoins;return (v!=null&&v!=='\u221e')?Number(v).toLocaleString():coins();};
 function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);
   const _fv=fmtAmt(v);if(e.textContent!==_fv){e.textContent=_fv;e.title=v.toLocaleString();}e.classList.toggle('has',v>0);});
  document.querySelectorAll('.tile[data-key],.lf-pad[data-key],.gv-pad[data-key],.wheel-label[data-key],.wheel-opt').forEach(e=>e.classList.toggle('selected',e.dataset.key===gState.selected));
@@ -4256,10 +4257,10 @@ function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const
  const _own=(gState.confirmed||0)+stagedTotal();const _ownFmt=fmtAmt(_own);
  const b=$('g-betting');if(b&&b.textContent!==_ownFmt){b.textContent=_ownFmt;b.title=_own.toLocaleString();}
  const mb=$('g-mybet');if(mb&&mb.textContent!==_ownFmt){mb.textContent=_ownFmt;mb.title=_own.toLocaleString();}
- const bal=$('g-balance');if(bal&&bal.textContent!==coins())bal.textContent=coins();}
+ const bal=$('g-balance');const _gc=gameCoins();if(bal&&bal.textContent!==_gc){bal.textContent=_gc;bal.title=_gc;}}
 const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
 function gameTopBar(){return `<div class="greedy-top">
- <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${coins()}</span></b></div>
+ <div class="g-top-box g-total"><small>🪙 Total Coins</small><b class="g-pill g-big">${coinIc()} <span id="g-balance">${gameCoins()}</span></b></div>
  <div class="g-top-box g-betbox"><small>🎯 My Bet Total</small><b class="g-pill g-big" id="g-betting">0</b></div></div>`;}
 /* v358 Koni: sab Greedy games mein aakhri 4 second RED counting —
    bet band honay se pehle bhi, aur winning profile ke baad next bet
@@ -4273,7 +4274,7 @@ function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
   <button class="lf-pad" data-key="${k}" onclick="stageBet('${k}')" aria-label="Bet ${k} x${GREEDY_ITEMS[k].m}">${fruitHtml(k,'lf-pad-fruit',true)}</button>
   <span class="lf-pad-amt" data-amt="${k}">0</span></span>`).join('');
  return `<div class="greedy-frame lucky-frame">
- <div class="lf-topbar"><span class="lf-top-label">Total Coins</span><span class="lf-top-box">${coinIc()} <b id="g-balance">${coins()}</b><i class="lf-chev">&gt;&gt;</i></span>
+ <div class="lf-topbar"><span class="lf-top-label">Total Coins</span><span class="lf-top-box">${coinIc()} <b id="g-balance">${gameCoins()}</b><i class="lf-chev">&gt;&gt;</i></span>
  <span class="lf-top-label">My Bet Total</span><span class="lf-top-box">${coinIc()} <b id="g-betting">0</b></span></div>
  <div class="lf-board">${tileHtml}
   <div class="lf-centre"><div class="lf-title">Lucky Fruits</div>
@@ -4547,7 +4548,7 @@ function miniScoreboardHtml(d,g){const rows=[];
   <span class="mini-sb-amt ${x.net>=0?'win':'loss'}"><b>${x.net>=0?'Win +'+Number(x.pay).toLocaleString():'Loss −'+Number(x.bet).toLocaleString()}</b><small>${x.net>=0?'Bet '+Number(x.bet).toLocaleString()+' • Net +'+Number(x.net).toLocaleString():'Net −'+Number(-x.net).toLocaleString()}</small></span>
   <span class="mini-sb-when">${pkDate(x.at)}<small>${pkTime(x.at)} PKT</small></span></div>`).join('');}
 async function renderGames(){const g=game||'greedy';game=g;
- gState={chip:100,staged:{},confirmed:0,totalBet:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:g==='supercar'?'x2':g==='fruit'?'watermelon':'apple',myBets:{},phase:'select',betting:false,betQueue:[],pending:{},lastBet:null,luckLabel:'',endsAt:0,lockAt:0,serverOffset:0,resultUntil:0,holdUntil:0};
+ gState={walletCoins:gState.walletCoins,chip:100,staged:{},confirmed:0,totalBet:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:g==='supercar'?'x2':g==='fruit'?'watermelon':'apple',myBets:{},phase:'select',betting:false,betQueue:[],pending:{},lastBet:null,luckLabel:'',endsAt:0,lockAt:0,serverOffset:0,resultUntil:0,holdUntil:0};
  const inRoomSheet=window._roomKept&&room; /* v187: teeno games room mein Greedy jaisi chhoti sheet */
  if(inRoomSheet){/* v97: game room ke andar lower sheet — seat/voice chalta rehta hai */
   renderRoom(true);
@@ -4642,9 +4643,10 @@ async function renderGames(){const g=game||'greedy';game=g;
    /* v316: pending optimistic bet poll se peeche na hate (flicker/lag feel khatam) */
    Object.keys(gState.pending||{}).forEach(k=>{if(gState.pending[k]>0)gState.myBets[k]=Math.max(gState.myBets[k]||0,_prev[k]||0);});
    gState.confirmed=Object.values(gState.myBets).reduce((a,b)=>a+b,0);}
-  if(me&&d.walletCoins!=null){const _pend=Object.values(gState.pending||{}).reduce((a,x)=>a+x,0);
-   me.coins=d.walletCoins==='∞'?'∞':Math.max(0,(+d.walletCoins||0)-_pend);}
-  const _bal=coins();if($('g-balance')&&$('g-balance').textContent!==_bal)$('g-balance').textContent=_bal;
+  if(me&&d.walletCoins!=null){gState.walletCoins=d.walletCoins;
+   if(me.role!=='owner'){const _pend=Object.values(gState.pending||{}).reduce((a,x)=>a+x,0);
+   me.coins=d.walletCoins==='∞'?'∞':Math.max(0,(+d.walletCoins||0)-_pend);}}
+  const _bal=gameCoins();if($('g-balance')&&$('g-balance').textContent!==_bal)$('g-balance').textContent=_bal;
   const opts=d.options;
   if(g==='football'&&$('g-opts')&&!$('g-opts').children.length)$('g-opts').innerHTML=opts.map(o=>
    `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
