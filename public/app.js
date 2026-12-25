@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=362;
+const BUILD_VERSION=363;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4276,13 +4276,15 @@ function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
   <div id="g-centre-result" class="greedy-centre-result" hidden aria-live="polite"></div>${redCountdownHtml()}
  </div>
  <div class="lf-pads">${pads}</div>
- <div class="lf-chipbet"><div id="g-chips"></div><button class="lf-bet" id="g-bet-confirm" onclick="confirmGreedyBet()"><span>🪙 Bet</span></button></div>
+ <div class="lf-chipbet"><div id="g-chips"></div></div>
+ <div class="lf-betrow"><button class="lf-bet" id="g-bet-confirm" onclick="confirmGreedyBet()"><span>🪙 Bet</span></button></div>
+ <div class="lf-historyrow"><span class="lf-history-label">latest</span><div class="history-strip lf-history" id="g-history"></div></div>
  <div class="lf-bottombar">
   <button class="lf-bb-btn" onclick="greedyHelp()" aria-label="Help">?</button>
   <button class="lf-bb-btn" onclick="openRanking()" aria-label="Ranking">🏅</button>
-  <div class="history-strip lf-history" id="g-history"></div>
+  <button class="lf-bb-btn lf-cup" onclick="openWinnersCup()" aria-label="Winners cup">🏆</button>
   <button class="lf-bb-btn" onclick="openParticipation()" aria-label="My history">☰</button>
-  <button class="lf-bb-btn" onclick="openRanking()" aria-label="Winners">🏆</button>
+  <button class="lf-bb-btn" onclick="greedyList()" aria-label="My bets">📋</button>
  </div>
  <div id="g-live-dps" class="live-dps" hidden></div><div id="g-result" hidden></div><span id="g-round" hidden>round:—</span>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
@@ -4347,6 +4349,27 @@ function participationHtml(){const d=window._gData,rows=(d&&d.participation)||[]
   <small>🛡 #${esc(r.commit)} ${r.verified?'Verified ✓':''}</small></span>
   <span class="rk-coins ${r.net>=0?'part-win':'part-loss'}">${r.net>=0?'+':''}${Number(r.net).toLocaleString()}<small>Bet ${Number(r.bet).toLocaleString()}</small></span>
  </div>`).join(''):'<p class="rk-empty">No data</p>'}</div></div>`;}
+/* v363 Koni: cup bilkul centre, click par 1st/2nd/3rd winner,
+   kis ne kitni winning ki — poori detail sheet (server scoreboard). */
+function winnersCupHtml(){const d=window._gData||{};const sb=(d.scoreboard||[])[0];
+ const medal=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r;
+ if(!sb)return `<div class="rk-pop"><div class="rk-crown">🏆</div><div class="rk-title">Winners</div><p class="rk-empty">Abhi koi round finish nahi hua — pehle winners yahan 1st / 2nd / 3rd ke saath aayenge.</p></div>`;
+ const wins=sb.winners||[];
+ const row=x=>`<div class="rk-row cup-row rank-${x.rank}">
+  <span class="rk-rank">${medal(x.rank)}</span>${avatarHtml(x,'avatar rk-av')}
+  <span class="rk-who"><b>${esc(x.name)}</b><small>ID: ${esc(x.displayId||'—')} • ${x.rank===1?'1st':x.rank===2?'2nd':x.rank===3?'3rd':x.rank+'th'} position</small>
+  <small>Bet ${Number(x.bet||0).toLocaleString()} • Net ${x.net>=0?'+':''}${Number(x.net||0).toLocaleString()} • 🪙 Total ${fmtBal(x.balance)}</small></span>
+  <span class="rk-coins part-win">+${Number(x.pay||0).toLocaleString()}<small>coins won</small></span></div>`;
+ const week=((d.ranking||{}).thisWeek||{}).top||[];
+ return `<div class="rk-pop" id="cup-pop"><div class="rk-crown">🏆</div>
+ <div class="rk-title">Winners</div>
+ <p class="rk-sub">${esc(sb.result?sb.result.label:'')} x${sb.result?sb.result.mult:''} • Round ${String(sb.result&&sb.result.roundNo||'—').padStart(4,'0')} • ${esc(sb.datePk||'')} ${esc(sb.timePk||'')} PKT<br>
+ Players ${sb.players||0} • Total Bet ${Number(sb.totalBet||0).toLocaleString()} • Total Win ${Number(sb.totalPay||0).toLocaleString()} coins</p>
+ <div class="rk-list">${wins.length?wins.map(row).join(''):'<p class="rk-empty">Is round mein koi winner nahi tha.</p>'}</div>
+ ${week.length?`<h3 class="cup-week">🏅 This Week Top Winners</h3><div class="rk-list">${week.slice(0,10).map(x=>row({...x,pay:x.coins,bet:x.bet,net:(x.coins||0)-(x.bet||0)}))}</div>`:''}
+ </div>`;}
+window.openWinnersCup=async()=>{sheet(winnersCupHtml());
+ try{const d=await api('/api/games/'+(game||'greedy'));if(d){window._gData=d;const el=$('cup-pop');if(el)el.outerHTML=winnersCupHtml();else sheet(winnersCupHtml());}}catch(e){}};
 window.openParticipation=()=>{sheet(participationHtml());
  clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
   const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
