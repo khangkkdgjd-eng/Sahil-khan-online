@@ -8075,3 +8075,8 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .greedy-compact .lf-historyrow{padding:4px 8px}
 .cup-row.rank-1{outline:2px solid #f59e0b;background:linear-gradient(180deg,#fff7cc,#fde68a)}
 .cup-week{text-align:center;color:#92400e;margin:12px 0 6px}
+
+/* v364 Koni: sab Greedy top bar — left Total Coins, right My Bet Total */
+.lf-topbar{gap:5px}.lf-top-label{font-size:11px;line-height:1.05;text-align:center}
+.greedy-top .g-top-box small{white-space:nowrap}
+@media(max-width:380px){.lf-top-label{font-size:9.5px}.lf-top-box{font-size:13px;padding:4px 5px}}
