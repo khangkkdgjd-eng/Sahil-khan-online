@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=351; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=352; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1123,7 +1123,12 @@ const GREEDY_TILES=[['strawberry',0],['chicken',0],['octopus',0],['fish',0],['me
 const greedyLuckyKind=()=>null;
 function greedyFruitTile(winKey){return Math.max(0,GREEDY_TILES.findIndex(x=>x[0]===winKey));}
 function greedyPickTile(winKey){const tileIndex=greedyFruitTile(winKey);return{tileIndex,lucky:false,luckyKind:null,luckySpins:0,fruitTileIndex:tileIndex};}
-let rounds={};
+/* v352 Koni: Greedy bet gayab / winner nahi — active round (bets samet)
+   disk par persist hai. Server restart/deploy/upgrade par bet nahi
+   gayab hogi, round wahi chalega aur winner settle hokar dikhega. */
+let rounds=(db.gameRounds&&typeof db.gameRounds==='object'&&!Array.isArray(db.gameRounds))?db.gameRounds:{};
+db.gameRounds=rounds;
+const syncRounds=()=>{db.gameRounds=rounds;};
 const gameControl=g=>{normalizeGameSettings();return{...db.settings.games.controls[g]};};
 const baseRtp=g=>100/GAMES[g].options.reduce((a,o)=>a+1/o[2],0);
 const effectiveMult=(g,mult,winPercent)=>Math.round(mult*(winPercent/baseRtp(g))*100)/100;
@@ -1153,7 +1158,9 @@ function newRound(g){const control=gameControl(g),win=pickWeighted(g);
   secretTile:pick?pick.tileIndex:null,secretLucky:pick?pick.lucky:false,
   secretLuckyKind:pick?pick.luckyKind:null,secretLuckySpins:pick?pick.luckySpins:0,
   secretFruitTile:pick?pick.fruitTileIndex:null,salt:crypto.randomBytes(16).toString('hex'),control};
- rounds[g].commit=gameHash(rounds[g]);return rounds[g];}
+ rounds[g].commit=gameHash(rounds[g]);syncRounds();save();
+ const _r=rounds[g];setTimeout(()=>{if(rounds[g]===_r&&!_r.result)settle(g);},Math.max(0,_r.endsAt-now()));
+ return rounds[g];}
 function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g].options.find(o=>o[0]===r.secretKey);
  /* v213 Koni screenshot hisaab: Greedy payout BILKUL tile par likha
     multiplier — Apple x3, Banana x6, Lemon x8, Watermelon x12, BAR x30
@@ -1188,8 +1195,16 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
  r.losers=Object.values(agg).filter(x=>x.pay===0).sort((a,b)=>b.bet-a.bet);
  db.gameHistory.unshift({roundId:r.id,game:g,commit:r.commit,result:r.result,payouts:r.payouts,winners:r.winners,allWinners:r.allWinners,
   startedAt:r.startedAt||null,endsAt:r.endsAt,at:now(),winPercent:r.control.winPercent,totalBet:r.payouts.reduce((a,x)=>a+x.amount,0),totalPay:r.payouts.reduce((a,x)=>a+x.pay,0),players:Object.keys(agg).length});
- db.gameHistory=db.gameHistory.slice(0,300);save();
+ db.gameHistory=db.gameHistory.slice(0,300);syncRounds();saveNow();
  setTimeout(()=>newRound(g),Math.max(0,r.nextAt-now()));return r;}
+/* v352: restart ke baad purane round ke timer dobara lagao — result
+   wala round nextAt par naya round, bina-result wala endsAt par settle
+   (bets/winner dono mehfooz, payout sirf ek dafa kyunke settle r.result
+   check karta hai). */
+for(const _g of GAME_KEYS){const _r=rounds[_g];if(!_r||typeof _r!=='object'){delete rounds[_g];continue;}
+ if(_r.result){if(_r.nextAt&&_r.nextAt>now())setTimeout(()=>{if(rounds[_g]===_r)newRound(_g);},_r.nextAt-now());else delete rounds[_g];}
+ else if(_r.endsAt)setTimeout(()=>{if(rounds[_g]===_r&&!_r.result)settle(_g);},Math.max(0,_r.endsAt-now()));}
+syncRounds();
 const pkFmt=(ts,opts)=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',...opts}).format(new Date(ts));}catch(_){return '';}};
 function scoreboardFor(g){return db.gameHistory.filter(h=>h.game===g).slice(0,30).map(h=>{
   let wins=h.allWinners;
@@ -1238,7 +1253,7 @@ function participationRecord(g,viewer){
  return out.slice(0,30);}
 function roundView(g,viewer){let r=rounds[g]||newRound(g);if(!r.result&&now()>=r.endsAt)r=settle(g);
  const ctl=r.control||gameControl(g);
- return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
+ return{game:g,roundId:r.id,roundNo:r.roundNo||null,nextAt:r.nextAt||null,serverNow:now(),lockAt:r.endsAt-(ctl.lockSeconds||1)*1000,antiCheat:{on:true,commit:r.commit,verified:r.result?!!r.result.verified:null},name:GAMES[g].name,
  control:{winPercent:ctl.winPercent,ownerSavingPercent:100-ctl.winPercent,roundSeconds:ctl.roundSeconds,resultSeconds:ctl.resultSeconds,lockSeconds:ctl.lockSeconds,startTime:ctl.startTime,endTime:ctl.endTime,open:gameOpen(ctl)},
  options:GAMES[g].options.map(o=>{const m=(g==='greedy'||g==='fruit')?o[2]:effectiveMult(g,o[2],ctl.winPercent);return{key:o[0],label:o[1],mult:m,baseMult:o[2]};}),
  startedAt:r.startedAt||null,endsAt:r.endsAt,result:r.result,payouts:(r.payouts||[]).map(withBalance),winners:(r.winners||[]).map(withBalance),allWinners:(r.allWinners||r.winners||[]).map(withBalance),losers:(r.losers||[]).map(withBalance),
@@ -2251,7 +2266,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const cid=clean(b.cid,80);if(cid&&r.bets.some(x=>x.userId===u.id&&x.cid===cid))return send(res,200,{ok:true,duplicate:true,user:pub(u),round:roundView(g,u)});
    if(!freeAll(u)&&u.coins<amount)return send(res,402,{error:'Not enough coins'});
    if(!freeAll(u))u.coins-=amount;
-   levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,balance:u.role==='owner'?'∞':u.coins,at:now()});save();
+   levels(u);r.bets.push({id:id(),cid:cid||null,userId:u.id,name:u.name,displayId:u.displayId,picture:u.picture||'',role:u.role,level:u.level||0,vip:u.vip||0,svip:u.svip||0,equipped:u.equipped||{},customDp:!!u.customDp,choice:b.choice,amount,balance:u.role==='owner'?'∞':u.coins,at:now()});syncRounds();saveNow();
    return send(res,200,{ok:true,user:pub(u),round:roundView(g,u)});}
   if(p==='/api/minigame'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
    const amount=Math.min(100000,Math.max(10,Math.floor(Number(b.amount)||100)));
