@@ -8094,3 +8094,51 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .greedy-compact .lf-bb-btn{height:38px}
 .greedy-compact .lf-cup{width:40px;height:40px;font-size:21px}
 .g-red-countdown{display:none!important}
+
+
+/* v366 Koni: ROOM ke andar bet buttons (chips + Bet + cup) poore
+   nazar aayein — pehle board bada honay se chips/Bet sheet ke neeche
+   cut ho jate thay. Room sheet mein board/pads compact, history strip
+   room mein band, taake seats upar + poora game ek screen mein fit ho. */
+.greedy-sheet.greedy-compact{max-height:74dvh;padding:4px 6px calc(5px + env(safe-area-inset-bottom))}
+.greedy-compact .room-game-tabs .rgt,.greedy-compact .room-game-tabs .rgt-back{padding:5px 0!important}
+.greedy-compact .lf-topbar{padding:4px 6px}
+.greedy-compact .lf-top-label{font-size:10px}
+.greedy-compact .lf-top-box{font-size:12.5px;padding:2px 6px}
+.greedy-compact .lf-board{height:min(27dvh,238px);aspect-ratio:auto;margin:5px;padding:6px;gap:3px}
+.greedy-compact .lf-centre{gap:3px;padding:4px}
+.greedy-compact .lf-title{font-size:clamp(17px,5.2vw,23px)}
+.greedy-compact .lf-stage{font-size:11.5px}
+.greedy-compact .lf-clockbox{padding:1px 10px 2px;border-width:3px}
+.greedy-compact .lf-clockbox #g-clock{font-size:clamp(22px,6.8vw,30px)}
+.greedy-compact .lf-pads{gap:4px;padding:0 7px 5px}
+.greedy-compact .lf-pad-mult{font-size:13px;line-height:1.15}
+.greedy-compact .lf-pad{aspect-ratio:1.45;padding:2px}
+.greedy-compact .lf-pad-amt{font-size:11px;line-height:1.35}
+.greedy-compact .lf-betrow{padding:5px 8px 1px}
+.greedy-compact .lf-bet{width:min(36%,132px);height:32px;font-size:14.5px}
+.greedy-compact .lf-chipbet{padding:4px 8px 6px}
+.greedy-compact .lucky-frame .chip{height:34px;font-size:11.5px}
+.greedy-compact .lf-historyrow{display:none}
+.greedy-compact .lf-bottombar{padding:4px 8px calc(5px + env(safe-area-inset-bottom))}
+.greedy-compact .lf-bb-btn{height:34px;max-width:44px;font-size:16px}
+.greedy-compact .lf-cup{width:36px;height:36px;max-width:36px;font-size:19px}
+/* Fruit / Supercar / Football bhi room mein chips+Bet poore dikhen */
+.greedy-compact .fruit-frame .fw-wrap{--fw:min(50vw,205px,21dvh)}
+.greedy-compact .fruit-frame .fw-hub{width:58px;height:58px}
+.greedy-compact .fruit-frame .gl-score{margin-top:3px}
+.greedy-compact .fruit-frame .gl-result-row{margin-top:2px}
+.greedy-compact .fruit-frame .fw-bets{margin-top:3px}
+.greedy-compact .fruit-frame .fw-bet{padding:3px 2px}
+.greedy-compact .fruit-frame .fw-bet-e{font-size:19px}
+.greedy-compact .fruit-frame .chip,.greedy-compact .wheel-frame .chip{height:34px}
+.greedy-compact .fruit-frame .gl-bottom{margin-top:4px}
+.greedy-compact .wheel-frame .wheel-wrap{width:min(52vw,218px,23dvh)!important;margin-inline:auto}
+.greedy-compact .wheel-frame .wheel-opts{margin-top:3px}
+.greedy-compact .wheel-frame .betbtn{height:34px}
+@media(max-height:700px){
+ .greedy-sheet.greedy-compact{max-height:78dvh}
+ .greedy-compact .lf-board{height:min(24dvh,210px)}
+ .greedy-compact .fruit-frame .fw-wrap{--fw:min(46vw,185px,19dvh)}
+ .greedy-compact .wheel-frame .wheel-wrap{width:min(48vw,198px,21dvh)!important}
+}
