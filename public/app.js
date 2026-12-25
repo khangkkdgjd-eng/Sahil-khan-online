@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=354;
+const BUILD_VERSION=355;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1945,7 +1945,7 @@ window.partyVote=async()=>{const q=await askSheet({title:'Vote',icon:'spark',lab
 /* v144 room share: doston (follow/friends) ki list, tap = PM room invite.
    Seat/mic chhode baghair sheet room ke upar khulti hai. Copy/native share
    neeche chhote button mein bhi hai. */
-window.shareRoom=async()=>{if(!room)return;const rid=room.id,rname=room.name;
+window.shareRoom=async()=>{if(!room)return;askNotifPermission();const rid=room.id,rname=room.name;
  sheet(`<div class="share-sheet"><div class="opt-head"><span class="opt-head-logo">💌</span>
   <div><h2>Share Room</h2><p>${esc(rname)} — dost ko tap karke invite bhejein</p></div></div>
   <div class="dm-search share-search"><span>🔍</span>
@@ -1966,19 +1966,22 @@ function shareListHtml(people){
   <p>Messages mein member ko Follow karein, phir yahin se room share hoga. Ya neeche Copy Link se bhejein.</p></div>`;
  return people.map(p=>{const u=displayUser(p.user),r=p.relation||{};
   const inRoom=room&&(room.members||[]).some(m=>m.userId===u.id);
+  const _ownerMe=me&&(me.role==='owner'||me.displayId==='1111'); /* v355 Owner invite unlimited */
   const tag=r.friend?'Friend ✓':r.follower?'Followed you':'Following';
   return `<div class="share-row">${dmAvatar(u,'avatar dm-av')}
    <span class="share-row-main"><b>${esc(u.name)}</b>
     <small class="${u.online?'dm-online-txt':'dm-offline-txt'}">${u.online?'● Online':'○ Offline'} • ID ${esc(u.displayId||'')} • ${tag}</small></span>
-   <button class="share-send ${inRoom?'done':''}" id="share-btn-${u.id}" ${inRoom?'disabled':''}
-    onclick="shareToFriend('${u.id}',this)">${inRoom?'In Room ✓':'Invite 💌'}</button></div>`;}).join('');}
+   <button class="share-send ${inRoom&&!_ownerMe?'done':''}" id="share-btn-${u.id}" ${inRoom&&!_ownerMe?'disabled':''}
+    onclick="shareToFriend('${u.id}',this)">${inRoom&&!_ownerMe?'In Room ✓':'Invite 💌'}</button></div>`;}).join('');}
 window.shareFilter=q=>{const el=$('share-list');if(!el)return;const t=String(q||'').trim().toLowerCase();
  const list=(window._sharePeople||[]).filter(p=>!t||String(p.user.name||'').toLowerCase().includes(t)||String(p.user.displayId||'').includes(t));
  el.innerHTML=shareListHtml(list);};
 window.shareToFriend=async(uid,btn)=>{if(!window._shareRoomId)return;
  if(btn){btn.disabled=true;btn.textContent='Bhej raha…';}
  try{const d=await post(`/api/rooms/${window._shareRoomId}/share`,{userId:uid});
-  if(btn){btn.textContent=d.already?'In Room ✓':'Sent ✓';btn.classList.add('done');}
+  if(btn){const _o=me&&(me.role==='owner'||me.displayId==='1111');
+   if(_o){btn.disabled=false;btn.textContent='Invite 💌';btn.classList.remove('done');} /* v355 Owner dobara bhi bhej sakta hai */
+   else{btn.textContent=d.already?'In Room ✓':'Sent ✓';btn.classList.add('done');}}
   toast(d.message||'Room invite bhej diya 💌');}
  catch(e){if(btn){btn.disabled=false;btn.textContent='Invite 💌';}toast(e.message);}};
 window.shareCopyLink=async()=>{if(!room)return;
@@ -5629,13 +5632,27 @@ let dmTimer=null,dmPollBusy=false,dmSearch='',dmGiftTab='Recommend',dmGiftQty=1,
 let presenceTimer=null,dmRec=null;
 function dmBadgeHtml(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);return `<span id="dm-nav-badge" class="dm-nav-badge" ${total?'':'hidden'}>${total>99?'99+':total}</span>`;}
 function updateDmBadge(){const total=Math.max(dmUnread||0,(cpIncoming||[]).length);const b=$('dm-nav-badge');if(b){b.hidden=!total;b.textContent=total>99?'99+':total;}}
+/* v355 Koni: invite aate hi upar message bar par notification — sender + room + Join button. Phone notification bhi (permission ho to). */
+function showInviteNotification(inv){try{
+ const old=document.querySelector('.invite-notif');if(old)old.remove();
+ const bar=document.createElement('div');bar.className='invite-notif';bar.setAttribute('role','alert');
+ bar.innerHTML=`<span class="invite-notif-ic">💌</span><span class="invite-notif-txt"><b>${esc(inv.fromName||'Member')} ne invite bheja hai</b><small>🏠 ${esc(inv.roomName||'Room')} — tap Join karke room mein aao</small></span><button class="invite-notif-join">Join 🎤</button><button class="invite-notif-x" aria-label="Close">✕</button>`;
+ document.body.appendChild(bar);
+ bar.querySelector('.invite-notif-join').onclick=()=>{bar.remove();joinRoom(inv.roomId);};
+ bar.querySelector('.invite-notif-x').onclick=()=>bar.remove();
+ setTimeout(()=>{if(bar.isConnected)bar.remove();},15000);
+ try{if('Notification' in window&&Notification.permission==='granted')new Notification('💌 Room Invite — Sahil Khan',{body:(inv.fromName||'Member')+': '+ (inv.roomName||'Room')+' mein aao'});}catch(_){}
+ try{navigator.vibrate&&navigator.vibrate(120);}catch(_){}
+}catch(_){}}
+window.askNotifPermission=()=>{try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(_){}};
 async function dmHeartbeat(){if(!me||(document.hidden&&!room&&!window._keptRoomId))return;try{const d=await post('/api/presence',{away:!!document.hidden,roomId:window._keptRoomId||(room&&room.id)||undefined});dmUnread=d.unread||0;
  if(d.inRoom===false&&window._keptRoomId){window._keptRoomId=null;window._roomKept=false;try{localStorage.removeItem('sk_kept_room');localStorage.removeItem('sk_my_seat');}catch(_){}if(events)events.close();room=null;if(view==='room'){view='home';render();}toast('📶 Offline ho gaye thay — ID room se nikal gayi hai, dobara room join karein');} /* v283 Koni: offline = ID room se bahar, khud wapas nahi */
  cpIncoming=d.cpIncoming||(d.cpState&&d.cpState.incoming)||cpIncoming;updateDmBadge();
  if(cpIncoming.length&&view==='home'&&!room&&!document.querySelector('.cp-banner'))renderHome();
+ if(d.inviteLatest&&window._inviteSeenId!==d.inviteLatest.id){window._inviteSeenId=d.inviteLatest.id;showInviteNotification(d.inviteLatest);}
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
   toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Chat (PM) mein Accept karein');}}catch(_){}}
-function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room||window._keptRoomId)dmHeartbeat();},20000); /* v183: Keep/background mein bhi heartbeat, 20s */
+function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room||window._keptRoomId)dmHeartbeat();},10000); /* v355 invite notification jaldi mile */ /* v183: Keep/background mein bhi heartbeat, 20s */
  if(!window._onlineHook){window._onlineHook=true;window.addEventListener('online',()=>{dmHeartbeat();if(window._keptRoomId&&(!events||events.readyState===2))connectRoomEvents(window._keptRoomId);});}}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
 /* ===== Grace period: minimize = foran leave/offline NAHI (Koni) =====
