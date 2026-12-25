@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=365; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=366; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1161,11 +1161,26 @@ const gameBalance=(userId,fallback)=>{const u=userById(userId);
  return u?(u.role==='owner'?'∞':u.coins):(fallback!=null?fallback:null);};
 const withBalance=x=>({...x,balance:gameBalance(x.userId,x.balance)});
 function pickWeighted(g){const opts=GAMES[g].options;let weights=opts.map(o=>1/o[2]);
- if(g==='greedy'||g==='fruit'){const target=gameControl(g).winPercent/100;
-  const rtp=k=>{const w=opts.map(o=>Math.pow(o[2],-k)),t=w.reduce((a,b)=>a+b,0),q=opts.map(o=>1/o[2]),qt=q.reduce((a,b)=>a+b,0);
-   return opts.reduce((a,o,i)=>a+(q[i]/qt)*(w[i]/t)*o[2],0);};
-  let lo=-2,hi=8;for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(rtp(mid)>target)lo=mid;else hi=mid;}
-  weights=opts.map(o=>Math.pow(o[2],-(lo+hi)/2));}
+ if(g==='greedy'||g==='fruit'){
+  /* v366 Koni: sirf Apple hi jeet raha tha — purana formula exponent ko
+     max par dhakel kar Apple ~99% kar deta tha. Ab MIX winning:
+     Apple sab se zyada, phir Banana, Lemon, Watermelon, BAR sab se kam
+     — lekin har fruit aage-peeche aata rahega. Owner winPercent zyada
+     = bade multiplier zyada, kam = chhote fruit zyada. Result round
+     shuru hote hi server par locked (Anti-Cheat ON, commit hash) aur
+     current bets dekh kar kabhi nahi badalta — mix sirf pichhle
+     results se banta hai, taake ek hi fruit baar-baar na aaye. */
+  const wp=Math.min(100,Math.max(10,gameControl(g).winPercent||80));
+  const k=1.42-0.0065*wp;
+  weights=opts.map(o=>Math.pow(o[2],-k));
+  const recent=(db.gameHistory||[]).filter(h=>h.game===g&&h.result&&h.result.key).slice(0,14).map(h=>h.result.key);
+  opts.forEach((o,i)=>{
+   if(recent[0]===o[0]&&recent[1]===o[0])weights[i]*=0.12;
+   else if(recent[0]===o[0])weights[i]*=0.45;
+   if(recent.slice(0,6).filter(x=>x===o[0]).length>=3)weights[i]*=0.5;
+   if(recent.length>=8&&!recent.slice(0,8).includes(o[0]))weights[i]*=1.35;
+   if(recent.length>=14&&!recent.includes(o[0]))weights[i]*=1.25;
+  });}
  const total=weights.reduce((a,b)=>a+b,0);
  let x=(crypto.randomInt(1000000000)/1000000000)*total;
  for(let i=0;i<opts.length;i++){x-=weights[i];if(x<0)return opts[i];}return opts[opts.length-1];}
