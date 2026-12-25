@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=336; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=341; /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -500,9 +500,106 @@ function micThemeOwned(u,k){const t=MIC_THEMES.find(x=>x.key===k);if(!t)return f
  return !micThemePrice(k)||(u&&(freeAll(u)||(u.inventory||[]).includes('mic-'+k)));}
 function micThemesOwned(u){return MIC_THEMES.filter(t=>micThemeOwned(u,t.key)).map(t=>t.key);}
 function micThemeOf(u){return u&&MIC_THEMES.some(t=>t.key===u.micTheme)&&micThemeOwned(u,u.micTheme)?u.micTheme:'';} /* v202: 5 pyari seat types, banda khud change kare, har room mein wahi; locked premium bina unlock kabhi nahi dikhegi */
+
+/* v337 Tribe shining agency identity (Koni): jo Tribe/agency design
+   purchase karega, uske har member par shining Tribe badge chamkega —
+   profile, mic seat, chat, leaderboard — saaf pehchan kis agency ka
+   banda hai. Owner 1111 ke liye khususi Sahil Royal colour (deep
+   purple + magenta + gold), sirf Owner ki Tribe ke liye, koi aur
+   purchase nahi kar sakta. Prices starting hain, Owner Panel
+   settings.tribeDesignPrices se badal sakte hain. */
+const TRIBE_DESIGNS=[
+ {key:'sahil-royal',name:'Sahil Royal',price:0,exclusive:'owner',colors:['#2e1065','#a21caf','#f59e0b'],glow:'rgba(232,121,249,.95)',text:'#fff7cc'},
+ {key:'royal-gold',name:'Royal Gold',price:5000,colors:['#92400e','#f59e0b','#fff7cc'],glow:'rgba(255,190,0,.95)',text:'#451a03'},
+ {key:'emerald-shine',name:'Emerald Shine',price:8000,colors:['#064e3b','#10b981','#a7f3d0'],glow:'rgba(52,211,153,.95)',text:'#ecfdf5'},
+ {key:'sapphire-shine',name:'Sapphire Shine',price:10000,colors:['#172554','#2563eb','#7dd3fc'],glow:'rgba(56,189,248,.95)',text:'#eff6ff'},
+ {key:'ruby-shine',name:'Ruby Shine',price:12000,colors:['#4c0519','#e11d48','#fda4af'],glow:'rgba(251,113,133,.95)',text:'#fff1f2'},
+ {key:'violet-shine',name:'Violet Shine',price:15000,colors:['#3b0764','#7c3aed','#e9d5ff'],glow:'rgba(167,139,250,.95)',text:'#faf5ff'},
+ {key:'rose-diamond',name:'Rose Diamond',price:20000,colors:['#500724','#ec4899','#fbcfe8'],glow:'rgba(244,114,182,.95)',text:'#fdf2f8'}];
+function tribeDesignPrice(k){const d=TRIBE_DESIGNS.find(x=>x.key===k);if(!d)return 0;
+ const o=(db.settings&&db.settings.tribeDesignPrices)||{};
+ const v=o[k]!=null?parseInt(o[k],10):d.price;
+ return Number.isFinite(v)&&v>=0?v:d.price;}
+function tribeDesignView(k){const d=TRIBE_DESIGNS.find(x=>x.key===k);if(!d)return null;
+ return{key:d.key,name:d.name,price:tribeDesignPrice(k),exclusive:d.exclusive||'',colors:d.colors,glow:d.glow,text:d.text};}
+function tribeDesignsView(){return TRIBE_DESIGNS.map(d=>tribeDesignView(d.key));}
+function tribeOwnerIsAppOwner(tr){const o=tr&&userById(tr.ownerId);return !!(o&&(o.role==='owner'||o.displayId==='1111'));}
+function tribeDesignKey(tr){if(!tr)return '';
+ if(tribeOwnerIsAppOwner(tr))return 'sahil-royal'; /* Owner ki Tribe hamesha khususi colour */
+ return TRIBE_DESIGNS.some(d=>d.key===tr.design&&!d.exclusive)?tr.design:'';}
+
+/* v338/v339 Tribe level + rewards (Koni): har Tribe Lv1 se shuru.
+   Members join/sign-up aur roz ke member check-in se XP badhta hai;
+   host/agency owner ka daily check-in zyada XP deta hai. Har level par
+   pyara FREE gift (Bag credit, bhejne par coins nahi) + FREE entry
+   reward milta hai. v340 (Koni): sab Tribe Lv1 se shuru, MAX level
+   Lv100 show hoga; Owner ki Tribe hamesha Lv100 MAX FULL. */
+const TRIBE_LEVEL_XP=[0,30,80,160,300,500,800,1200,1800,2600];
+const TRIBE_LEVEL_MAX=100;
+function xpForTribeLevel(lv){lv=Math.max(1,Math.min(TRIBE_LEVEL_MAX,Math.floor(lv)||1));
+ if(lv<=TRIBE_LEVEL_XP.length)return TRIBE_LEVEL_XP[lv-1];
+ const n=lv-10;return 2600+n*400+n*n*25;}
+const TRIBE_REWARDS=[
+ {level:1,giftId:'gift-rose-bouquet',giftQty:1,entryId:'entry-crystal-carriage'},
+ {level:2,giftId:'gift-lovebirds',giftQty:1,entryId:'entry-royal-swan'},
+ {level:3,giftId:'gift-crystal-heart-lock',giftQty:1,entryId:'entry-unicorn'},
+ {level:4,giftId:'gift-starlight-swan',giftQty:1,entryId:'entry-golden-deer'},
+ {level:5,giftId:'gift-crystal-castle',giftQty:1,entryId:'entry-pegasus-wings'},
+ {level:6,giftId:'gift-diamond-swan',giftQty:1,entryId:'entry-celestial-cloud'},
+ {level:7,giftId:'gift-celestial-crown',giftQty:1,entryId:'entry-royal-crown'},
+ {level:8,giftId:'gift-golden-phoenix',giftQty:1,entryId:'entry-thunder-tiger'},
+ {level:9,giftId:'gift-aurora-dragon-heart',giftQty:1,entryId:'entry-twin-dragon'},
+ {level:10,giftId:'gift-golden-throne',giftQty:1,entryId:'svga-flaming-supercar'}];
+function tribeXp(tr){if(!tr)return 0;if(tribeOwnerIsAppOwner(tr))return xpForTribeLevel(TRIBE_LEVEL_MAX);
+ return Math.max(0,Math.floor(Number(tr.xp)||0),Math.max(0,((tr.members||[]).length-1)*20));}
+function tribeLevel(tr){if(tribeOwnerIsAppOwner(tr))return TRIBE_LEVEL_MAX;const xp=tribeXp(tr);let lv=1;for(let i=2;i<=TRIBE_LEVEL_MAX;i++){if(xp>=xpForTribeLevel(i))lv=i;else break;}return lv;}
+function tribeRewardView(r,viewer,tr){const gift=(typeof GIFTS!=='undefined'?GIFTS:[]).find(g=>g.id===r.giftId);
+ const entry=(typeof MALL!=='undefined'?MALL:[]).find(x=>x.id===r.entryId);
+ const claimed=!!(viewer&&tr&&(viewer.tribeRewardsClaimed||[]).includes(tr.id+':'+r.level));
+ return{level:r.level,giftId:r.giftId,giftName:gift?gift.name:r.giftId,giftQty:r.giftQty,
+  entryId:r.entryId,entryName:entry?entry.name:r.entryId,claimed,
+  unlocked:tribeLevel(tr)>=r.level};}
+function tribeLevelView(tr,viewer){const xp=tribeXp(tr),level=tribeLevel(tr);
+ const nextXp=xpForTribeLevel(Math.min(TRIBE_LEVEL_MAX,level+1));
+ const curXp=xpForTribeLevel(level);
+ return{level,levelStart:1,levelMax:TRIBE_LEVEL_MAX,xp,nextXp,levelFull:level>=TRIBE_LEVEL_MAX,
+  progress:level>=TRIBE_LEVEL_MAX?100:Math.max(0,Math.min(100,Math.round((xp-curXp)*100/Math.max(1,nextXp-curXp)))),
+  rewards:TRIBE_REWARDS.map(r=>tribeRewardView(r,viewer,tr))};}
+function tribeAddXp(tr,amount){if(!tr||tribeOwnerIsAppOwner(tr))return tribeLevel(tr);
+ tr.xp=tribeXp(tr)+Math.max(0,Math.floor(amount)||0);return tribeLevel(tr);}
+function tribeGiftFreeQty(u,giftId,qty){const credits=(u&&u.tribeGiftCredits)||{};
+ return Math.max(0,Math.min(qty,Math.floor(Number(credits[giftId])||0)));}
+function tribeConsumeGiftCredits(u,giftId,qty){if(!qty)return;u.tribeGiftCredits=u.tribeGiftCredits||{};
+ u.tribeGiftCredits[giftId]=Math.max(0,(Math.floor(Number(u.tribeGiftCredits[giftId])||0)-qty));
+ if(!u.tribeGiftCredits[giftId])delete u.tribeGiftCredits[giftId];}
+function tribeView(tr,viewer){if(!tr)return null;const dk=tribeDesignKey(tr);
+ return{id:tr.id,name:tr.name,ownerId:tr.ownerId,ownerName:tr.ownerName,
+  members:tr.members||[],memberCount:(tr.members||[]).length,at:tr.at||0,
+  designKey:dk,design:dk?tribeDesignView(dk):null,...tribeLevelView(tr,viewer),
+  ownedDesigns:tr.ownedDesigns||[],ownerSpecial:dk==='sahil-royal',
+  mine:!!(viewer&&(tr.members||[]).includes(viewer.id)),
+  isOwner:!!(viewer&&tr.ownerId===viewer.id),
+  active:!!(viewer&&viewer.tribeId===tr.id)};}
+function tribeOf(u){if(!u)return null;const tribes=db.tribes||[];
+ if(u.role==='owner'||u.displayId==='1111'){
+  const own=tribes.find(t=>t.ownerId===u.id);
+  if(own)return own;
+  /* Owner ki pehchan hamesha: apni Tribe banane se pehle bhi khususi
+     Sahil Royal badge profile/seat par chamkega. */
+  return{id:'',name:'Sahil Khan Tribe',ownerId:u.id,ownerName:u.name,members:[u.id],design:'sahil-royal',virtual:true};}
+ if(u.tribeId){const act=tribes.find(t=>t.id===u.tribeId&&(t.members||[]).includes(u.id));if(act)return act;}
+ return tribes.find(t=>(t.members||[]).includes(u.id))||null;}
+function tribeBadgeOf(u){const tr=tribeOf(u);if(!tr)return null;const dk=tribeDesignKey(tr);
+ if(!dk)return{id:tr.id,name:tr.name,ownerId:tr.ownerId,ownerName:tr.ownerName,memberCount:(tr.members||[]).length,designKey:'',design:null,ownerSpecial:false,level:tribeLevel(tr),levelMax:TRIBE_LEVEL_MAX,levelFull:tribeLevel(tr)>=TRIBE_LEVEL_MAX};
+ return{id:tr.id,name:tr.name,ownerId:tr.ownerId,ownerName:tr.ownerName,
+  memberCount:(tr.members||[]).length,designKey:dk,design:tribeDesignView(dk),
+  ownerSpecial:dk==='sahil-royal',level:tribeLevel(tr),levelMax:TRIBE_LEVEL_MAX,levelFull:tribeLevel(tr)>=TRIBE_LEVEL_MAX};}
+function broadcastTribeRooms(tr){const ids=new Set((tr&&tr.members)||[]);
+ for(const r of db.rooms||[])if((r.members||[]).some(m=>ids.has(m.userId)))
+  try{broadcast(r.id,'room',roomView(r));}catch(_){}}
 function pub(u){if(!u)return null;levels(u);const _fc=followerCounts();return{id:u.id,displayId:u.displayId,name:u.name,coins:u.role==='owner'?'∞':u.coins,
  diamonds:u.diamonds||0,role:u.role,coOwner:isCoOwner(u),vip:u.vip,svip:u.svip,level:u.level,guest:!!u.guest,points:u.points||0,vipUntil:u.vipUntil||0,vipBought:u.vipBought||0,vipGrant:u.vipGrant||null,svipGrant:u.svipGrant||null,
- picture:u.picture||'',seatStyle:seatStyleOf(u),seatStylesOwned:seatStylesOwned(u),seatStylePrices:seatStylePrices(),micTheme:micThemeOf(u),micThemesOwned:micThemesOwned(u),micThemePrices:micThemePrices(),inventory:u.inventory||[],equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id),visitorsCount:(u.visitors||[]).length,likesCount:(u.profileLikes||[]).length};}
+ picture:u.picture||'',seatStyle:seatStyleOf(u),seatStylesOwned:seatStylesOwned(u),seatStylePrices:seatStylePrices(),micTheme:micThemeOf(u),micThemesOwned:micThemesOwned(u),micThemePrices:micThemePrices(),inventory:u.inventory||[],tribeGiftCredits:u.tribeGiftCredits||{},equipped:u.equipped||{},following:u.following||[],online:isOnline(u),away:isAwayId(u.id),lastSeen:presence.get(u.id)||u.lastSeen||0,followersCount:_fc.get(u.id)||0,followingCount:(u.following||[]).length,friendsCount:(()=>{const fi=followIndex(),fol=fi.followers.get(u.id);if(!fol)return 0;let n=0;for(const id of (u.following||[]))if(fol.has(id))n++;return n;})(),blocked:!!u.blocked,roomMuteUntil:u.roomMuteUntil||0,roomBanPermanent:!!u.roomBanPermanent,modStrikes:u.modStrikes||0,country:u.country||'Pakistan',silver:u.silver||0,title:u.title||'',xp:u.xp||0,levelMax:LEVEL_MAX,levelXp:xpForLevel(u.level),nextLevelXp:u.level>=LEVEL_MAX?xpForLevel(LEVEL_MAX):xpForLevel(u.level+1),provider:u.provider||'',giftSent:u.giftSent||0,giftReceived:u.giftReceived||0,lastDaily:u.lastDaily||0,customDp:!!u.customDp,bio:u.bio||'',profilePhotos:(u.profilePhotos||[]).slice(0,3),profileBg:u.profileBg||'royal',ownedBgs:u.ownedBgs||['royal'],customThemeUntil:u.customThemeUntil||0,cp:cpViewFor(u.id),tribe:tribeBadgeOf(u),visitorsCount:(u.visitors||[]).length,likesCount:(u.profileLikes||[]).length};}
 /* v132 lite user: inbox/leaderboard/chat-head ke liye sirf dikhne wali
    cheezein. Poora pub() profilePhotos (3x data-URL), inventory, following
    waghera bhejta tha — 80 bandon par payload MBs mein chala jata tha. */
@@ -524,7 +621,7 @@ function pubLite(u){if(!u)return null;levels(u);
  return{id:u.id,displayId:u.displayId,name:u.name,picture:dpUrl(u),customDp:!!u.customDp,
   role:u.role,coOwner:isCoOwner(u),vip:u.vip||0,svip:u.svip||0,level:u.level||0,points:u.points||0,
   equipped:u.equipped||{},seatStyle:seatStyleOf(u),micTheme:micThemeOf(u),online:isOnline(u),away:isAwayId(u.id),
-  lastSeen:presence.get(u.id)||u.lastSeen||0,cp:cpLite(u.id)};}
+  lastSeen:presence.get(u.id)||u.lastSeen||0,cp:cpLite(u.id),tribe:tribeBadgeOf(u)};}
 function giftView(g){const from=userById(g.fromId),to=userById(g.toId);
  const cat=(typeof GIFTS!=='undefined'?GIFTS:[]).find(x=>x.name===g.gift);
  return{...g,giftId:g.giftId||(cat?cat.id:''),source:g.roomId?'room':'moments',
@@ -947,7 +1044,7 @@ function roomView(r){applyAllMicLock(r);const _pr=pruneRoomMembers(r),_hs=ensure
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const members=(r.members||[]).map(m=>{const u=userById(m.userId);
   const roomRole=r.ownerId===m.userId?'owner':(u&&isCoOwner(u)?'coowner':(((r.admins||{})[m.userId])||null));
-  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,coOwner:isCoOwner(u),name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,giftSent:u.giftSent||0,xp:u.xp||0,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},seatStyle:seatStyleOf(u),micTheme:micThemeOf(u),cp:cpLite(u.id),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
+  if(!u)return{...m,roomRole,online:false};levels(u);return{...m,roomRole,coOwner:isCoOwner(u),name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,level:u.level,giftSent:u.giftSent||0,xp:u.xp||0,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},seatStyle:seatStyleOf(u),micTheme:micThemeOf(u),cp:cpLite(u.id),tribe:tribeBadgeOf(u),online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null,audience:!seatOf[u.id],lastSeen:presence.get(u.id)||u.lastSeen||0};});
  const onlineMembers=members.filter(m=>m.online);
  /* v247 Koni: jo offline ho wo room mein NA dikhe, offline hi dikhe.
     Seat data delete nahi hota — wapas online aaye to wahi seat wapas. */
@@ -966,7 +1063,7 @@ function roomView(r){applyAllMicLock(r);const _pr=pruneRoomMembers(r),_hs=ensure
   ((b.level||0)-(a.level||0))||((b.giftSent||0)-(a.giftSent||0))||
   ((b.xp||0)-(a.xp||0))||((b.online?1:0)-(a.online?1:0))||
   String(a.displayId).localeCompare(String(b.displayId),undefined,{numeric:true})
- ).map((m,i)=>({userId:m.userId,name:m.name,displayId:m.displayId,role:m.role,coOwner:!!m.coOwner,roomRole:m.roomRole,vip:m.vip||0,svip:m.svip||0,level:m.level||0,giftSent:m.giftSent||0,picture:m.picture,customDp:!!m.customDp,equipped:m.equipped||{},online:!!m.online,away:!!m.away,seat:m.seat||null,rankNo:i+1}));
+ ).map((m,i)=>({userId:m.userId,name:m.name,displayId:m.displayId,role:m.role,coOwner:!!m.coOwner,roomRole:m.roomRole,vip:m.vip||0,svip:m.svip||0,level:m.level||0,giftSent:m.giftSent||0,picture:m.picture,customDp:!!m.customDp,equipped:m.equipped||{},tribe:m.tribe||null,online:!!m.online,away:!!m.away,seat:m.seat||null,rankNo:i+1}));
  return{id:r.id,name:r.name,type:r.type,country:r.country,ownerId:r.ownerId,ownerName:r.ownerName,
  memberCount:visMembers.length,insideCount:visMembers.length,onlineCount:onlineMembers.length,awayCount:visMembers.filter(m=>m.away).length,admins:r.admins||{},ownerLevel:(()=>{const o=userById(r.ownerId);return o?(levels(o),o.level):0;})(),ownerRole:(()=>{const o=userById(r.ownerId);return o?o.role:'member';})(),ownerVip:(()=>{const o=userById(r.ownerId);return o?o.vip||0:0;})(),ownerSvip:(()=>{const o=userById(r.ownerId);return o?o.svip||0:0;})(),ownerDisplayId:(()=>{const o=userById(r.ownerId);return o?o.displayId:'';})(),ownerPicture:(()=>{const o=userById(r.ownerId);return o?(o.role==='owner'&&!(o.customDp&&o.picture)?'/assets/sahil-logo.jpg':dpUrl(o)):'';})(),ownerCustomDp:(()=>{const o=userById(r.ownerId);return !!(o&&o.customDp);})(),ownerSeatStyle:seatStyleOf(userById(r.ownerId)),ownerMicTheme:micThemeOf(userById(r.ownerId)),
  seatedCount:new Set(visSeats.filter(s=>s.userId).map(s=>s.userId)).size,audienceCount:visMembers.filter(m=>m.audience).length,micOnCount:visSeats.filter(s=>s.userId&&s.mic).length,
@@ -980,7 +1077,7 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
  const seatOf={};for(const st of r.seats||[])if(st.userId&&seatOf[st.userId]==null)seatOf[st.userId]=st.n;
  const all=(r.members||[]).map(m=>{const u=userById(m.userId);if(!u)return null;levels(u);
   return{userId:m.userId,name:u.name,displayId:u.displayId,role:u.role,vip:u.vip,svip:u.svip,
-   level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},
+   level:u.level,picture:dpUrl(u),customDp:!!u.customDp,equipped:u.equipped||{},tribe:tribeBadgeOf(u),
    online:isOnline(u),away:isAwayId(u.id),seat:seatOf[u.id]||null};}).filter(Boolean);
  const online=all.filter(m=>m.online); /* v247 offline room card par bhi nahi */
  const preview=online.slice(0,8);
@@ -1557,10 +1654,10 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      if(c)gift={id:b.giftId,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'};}
     if(!gift)return send(res,400,{error:'Unknown gift'});
     if(db.settings.giftPrices&&db.settings.giftPrices[gift.id]!=null)gift={...gift,price:db.settings.giftPrices[gift.id]};
-    const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
+    const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),freeQty=tribeGiftFreeQty(u,gift.id,qty),cost=gift.price*(qty-freeQty);
     if(!freeAll(u)&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
     levels(u);levels(t);const lvBefore=u.level; /* receiver freeze pehle — uska level nahi badhega */
-    if(!freeAll(u))u.coins-=cost;u.giftSent=(u.giftSent||0)+cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+    if(!freeAll(u))u.coins-=cost;tribeConsumeGiftCredits(u,gift.id,freeQty);u.giftSent=(u.giftSent||0)+cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
     giftLevelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
     t.giftReceived=(t.giftReceived||0)+cost;t.diamonds=(t.diamonds||0)+cost;levels(t);
     const dmRoom=creditRoomFor(u,b.roomId);if(dmRoom)dmRoom.giftTotal=roomHeat(dmRoom)+cost;
@@ -2000,7 +2097,7 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
     if(cid){const dup=db.messages.find(m=>m.cid===cid&&m.roomId===room.id&&m.userId===u.id);
      if(dup)return send(res,200,{message:dup});}
     const msg={id:id(),cid:cid||null,roomId:room.id,userId:u.id,name:u.name,displayId:u.displayId,role:u.role,roomRole:roomRoleOf(room,u),picture:u.picture||'',equipped:u.equipped||{},vip:u.vip,svip:u.svip,level:(levels(u),u.level),text,
-     cp:cpLite(u.id),sticker:stickerVal,micEmoji:micEmoji||null,type:isImage?'image':'text',data:imageData,
+     cp:cpLite(u.id),tribe:tribeBadgeOf(u),sticker:stickerVal,micEmoji:micEmoji||null,type:isImage?'image':'text',data:imageData,
      toUserId:isSticker&&target?target.id:null,toName:isSticker&&target?target.name:null,
      seat:isSticker?(targetSeat?targetSeat.n:null):((room.seats.find(s=>s.userId===u.id)||{}).n||null),at:now()};
     db.messages.push(msg);if(db.messages.length>5000)db.messages=db.messages.slice(-5000);
@@ -2041,11 +2138,11 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
      if(c)gift={id:b.giftId,name:c.name+' ('+c.displayId+')',price:c.price||2000,emoji:'🎁',cat:'Celebrity'};}
     if(!gift)return send(res,400,{error:'Unknown gift'});
     if(db.settings.giftPrices&&db.settings.giftPrices[gift.id]!=null)gift={...gift,price:db.settings.giftPrices[gift.id]};
-    const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
+    const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),freeQty=tribeGiftFreeQty(u,gift.id,qty),cost=gift.price*(qty-freeQty);
     if(!freeAll(u)&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
     const recv=db.users.find(x=>x.id===b.toUserId)||db.users.find(x=>x.id===room.ownerId);
     levels(u);if(recv)levels(recv);const lvBefore=u.level; /* receiver freeze pehle */
-    if(!freeAll(u))u.coins-=cost;u.giftSent=(u.giftSent||0)+cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+    if(!freeAll(u))u.coins-=cost;tribeConsumeGiftCredits(u,gift.id,freeQty);u.giftSent=(u.giftSent||0)+cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
     const levelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
     if(recv){recv.giftReceived=(recv.giftReceived||0)+cost;if(recv.id!==u.id)recv.diamonds=(recv.diamonds||0)+cost;levels(recv);}
     room.giftTotal=roomHeat(room)+cost;
@@ -2064,10 +2161,10 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const recv=db.users.find(x=>x.id===b.toUserId);
    if(!recv)return send(res,404,{error:'Member not found'});
    if(recv.id===u.id)return send(res,400,{error:'Apne aap ko gift nahi bhej sakte'});
-   const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),cost=gift.price*qty;
+   const qty=Math.min(99,Math.max(1,parseInt(b.qty,10)||1)),freeQty=tribeGiftFreeQty(u,gift.id,qty),cost=gift.price*(qty-freeQty);
    if(!freeAll(u)&&u.coins<cost)return send(res,402,{error:'Not enough coins — recharge in Wallet'});
    levels(u);levels(recv);const lvBefore=u.level; /* receiver freeze pehle — level sirf sender ka */
-   if(!freeAll(u))u.coins-=cost;u.giftSent=(u.giftSent||0)+cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
+   if(!freeAll(u))u.coins-=cost;tribeConsumeGiftCredits(u,gift.id,freeQty);u.giftSent=(u.giftSent||0)+cost;u.xp=(u.xp||0)+cost;u.points=(u.points||0)+cost;levels(u);
    const levelUp=u.level>lvBefore?{from:lvBefore,to:u.level}:null;
    recv.giftReceived=(recv.giftReceived||0)+cost;recv.diamonds=(recv.diamonds||0)+cost;levels(recv);
    const creditRoom=creditRoomFor(u,b.roomId);if(creditRoom)creditRoom.giftTotal=roomHeat(creditRoom)+cost;
@@ -2246,12 +2343,79 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const r={id:id(),fromId:u.id,fromName:u.name,toId:t.id,toName:t.name,kind:clean(b.kind,40)||'CP Rings',status:'pending',points:0,at:now()};
    db.relationships.push(r);save();return send(res,200,{relationship:r});}
   if(p==='/api/relationship/mine')return send(res,200,{relationships:u?(db.relationships||[]).filter(r=>r.fromId===u.id||r.toId===u.id):[]});
-  if(p==='/api/tribe'&&req.method==='GET')return send(res,200,{tribes:db.tribes||[]});
+  if(p==='/api/tribe'&&req.method==='GET'){const viewer=currentUser(req);
+   return send(res,200,{tribes:(db.tribes||[]).map(t=>tribeView(t,viewer)),
+    designs:tribeDesignsView(),mine:viewer?tribeBadgeOf(viewer):null});}
   if(p==='/api/tribe'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req);
-   if(b.action==='join'){const tr=(db.tribes||[]).find(x=>x.id===b.id);if(!tr)return send(res,404,{error:'No tribe'});
-    if(!tr.members.includes(u.id))tr.members.push(u.id);save();return send(res,200,{tribe:tr});}
-   const tr={id:id(),name:clean(b.name,60)||u.name+' Tribe',ownerId:u.id,ownerName:u.name,members:[u.id],at:now()};
-   db.tribes.push(tr);save();return send(res,200,{tribe:tr});}
+   db.tribes=db.tribes||[];
+   const buyDesign=(tr,key)=>{ /* design purchase: coins sirf ek dafa, phir hamesha owned */
+    const d=TRIBE_DESIGNS.find(x=>x.key===key);
+    if(!d)return{error:'Design nahi mila',code:404};
+    if(d.exclusive==='owner'&&u.role!=='owner')return{error:'Sahil Royal sirf Owner ki khususi Tribe colour hai',code:403};
+    if(u.role==='owner'&&key!=='sahil-royal')return{error:'Owner ki Tribe par sirf khususi Sahil Royal colour lagega',code:403};
+    tr.ownedDesigns=tr.ownedDesigns||[];
+    const price=tribeDesignPrice(key);let charged=0;
+    if(!tr.ownedDesigns.includes(key)&&price>0&&!freeAll(u)){
+     if((u.coins||0)<price)return{error:'Coins kam hain — '+d.name+' design ke liye '+price.toLocaleString()+' coins chahiye, Wallet se recharge karein',code:402};
+     u.coins-=price;charged=price;}
+    if(!tr.ownedDesigns.includes(key))tr.ownedDesigns.push(key);
+    tr.design=key;return{price:charged};};
+   if(b.action==='join'){const tr=db.tribes.find(x=>x.id===b.id);if(!tr)return send(res,404,{error:'No tribe'});
+    tr.members=tr.members||[];const wasMember=tr.members.includes(u.id);if(!wasMember){tr.members.push(u.id);tribeAddXp(tr,20);}
+    u.tribeId=tr.id;saveNow();broadcastTribeRooms(tr);
+    return send(res,200,{tribe:tribeView(tr,u),user:pub(u)});}
+   if(b.action==='checkin'){const tr=db.tribes.find(x=>x.id===b.id);
+    if(!tr||!(tr.members||[]).includes(u.id))return send(res,404,{error:'Pehle Tribe join karein'});
+    const day=new Date(now()+5*3600e3).toISOString().slice(0,10); /* Pakistan din */
+    tr.checkins=tr.checkins||{};
+    if(tr.checkins[u.id]===day)return send(res,200,{tribe:tribeView(tr,u),user:pub(u),already:true,xpAdded:0});
+    tr.checkins[u.id]=day;const xpAdded=tr.ownerId===u.id?10:5;tribeAddXp(tr,xpAdded);
+    saveNow();broadcastTribeRooms(tr);
+    return send(res,200,{tribe:tribeView(tr,u),user:pub(u),already:false,xpAdded});}
+   if(b.action==='claim'){const tr=db.tribes.find(x=>x.id===b.id);
+    if(!tr||!(tr.members||[]).includes(u.id))return send(res,404,{error:'Pehle Tribe join karein'});
+    const lv=parseInt(b.level,10),r=TRIBE_REWARDS.find(x=>x.level===lv);
+    if(!r)return send(res,400,{error:'Reward level sahi chunein'});
+    if(tribeLevel(tr)<lv)return send(res,403,{error:'Tribe abhi Lv'+tribeLevel(tr)+' hai — Lv'+lv+' par ye reward khulega'});
+    u.tribeRewardsClaimed=u.tribeRewardsClaimed||[];
+    const claimKey=tr.id+':'+lv;
+    if(u.tribeRewardsClaimed.includes(claimKey))return send(res,409,{error:'Ye level reward pehle claim ho chuka hai'});
+    u.tribeRewardsClaimed.push(claimKey);
+    u.tribeGiftCredits=u.tribeGiftCredits||{};
+    u.tribeGiftCredits[r.giftId]=(Math.floor(Number(u.tribeGiftCredits[r.giftId])||0)+r.giftQty);
+    u.inventory=u.inventory||[];if(!u.inventory.includes(r.entryId))u.inventory.push(r.entryId);
+    u.equipped=u.equipped||{};u.equipped.Car=r.entryId;
+    saveNow();broadcastTribeRooms(tr);
+    return send(res,200,{tribe:tribeView(tr,u),user:pub(u),reward:tribeRewardView(r,u,tr)});}
+   if(b.action==='leave'){const tr=db.tribes.find(x=>x.id===b.id);if(!tr)return send(res,404,{error:'No tribe'});
+    if(tr.ownerId===u.id)return send(res,403,{error:'Agency Owner apni Tribe nahi chhod sakta'});
+    tr.members=(tr.members||[]).filter(x=>x!==u.id);
+    if(u.tribeId===tr.id)u.tribeId='';saveNow();broadcastTribeRooms(tr);
+    return send(res,200,{tribe:tribeView(tr,u),user:pub(u)});}
+   if(b.action==='equip'){const tr=db.tribes.find(x=>x.id===b.id);
+    if(!tr||!(tr.members||[]).includes(u.id))return send(res,404,{error:'Pehle Tribe join karein'});
+    u.tribeId=tr.id;saveNow();broadcastTribeRooms(tr);
+    return send(res,200,{tribe:tribeView(tr,u),user:pub(u)});}
+   if(b.action==='design'){const tr=db.tribes.find(x=>x.id===b.id);
+    if(!tr)return send(res,404,{error:'No tribe'});
+    if(tr.ownerId!==u.id)return send(res,403,{error:'Sirf Tribe / agency Owner design purchase karke laga sakta hai'});
+    const r=buyDesign(tr,String(b.design||''));
+    if(r.error)return send(res,r.code||400,{error:r.error});
+    u.tribeId=tr.id;saveNow();broadcastTribeRooms(tr);
+    db.audit=db.audit||[];db.audit.unshift({action:'tribe-design '+tr.design+' tribe '+tr.name+' ID '+u.displayId+' '+(freeAll(u)?'FREE':r.price+' coins'),at:now(),kind:'tribe',to:u.displayId});
+    return send(res,200,{tribe:tribeView(tr,u),user:pub(u),price:r.price});}
+   /* create: design saath purchase ho to pehle coins check, phir Tribe banti hai */
+   const wantDesign=u.role==='owner'?'sahil-royal':String(b.design||'');
+   if(wantDesign){const d=TRIBE_DESIGNS.find(x=>x.key===wantDesign);
+    if(!d||(d.exclusive&&u.role!=='owner'))return send(res,400,{error:'Sahi shining design chunein'});
+    const price=tribeDesignPrice(wantDesign);
+    if(price>0&&!freeAll(u)&&(u.coins||0)<price)
+     return send(res,402,{error:'Coins kam hain — '+d.name+' design ke liye '+price.toLocaleString()+' coins chahiye, Wallet se recharge karein'});}
+   const tr={id:id(),name:clean(b.name,60)||u.name+' Tribe',ownerId:u.id,ownerName:u.name,members:[u.id],design:'',ownedDesigns:[],xp:0,checkins:{},at:now()};
+   let paid=0;
+   if(wantDesign){const r=buyDesign(tr,wantDesign);if(r.error)return send(res,r.code||400,{error:r.error});paid=r.price;}
+   db.tribes.push(tr);u.tribeId=tr.id;saveNow();broadcastTribeRooms(tr);
+   return send(res,200,{tribe:tribeView(tr,u),user:pub(u),price:paid});}
   if(p==='/api/report'&&req.method==='POST'){if(!u)return send(res,401,{error:'Login required'});const b=await readBody(req,14e6);
    if(b.__tooBig)return send(res,413,{error:'Proof too big — photos compress karo, video 30 second / chhoti rakho'});
    /* v102 Report ID with proof: 3 photos + 30s video + voice + reason.
