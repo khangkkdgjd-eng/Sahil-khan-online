@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=421;
+const BUILD_VERSION=422;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -2141,15 +2141,11 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
  const wrap=document.createElement('div');wrap.className='room-menu-backdrop';
  wrap.setAttribute('style','display:flex!important;visibility:visible!important;opacity:1!important;animation:none!important');
  wrap.onclick=()=>{if(Date.now()-window._roomMenuAt<600)return;closeRoomMenu();};
- wrap.innerHTML=`<div class="room-menu" style="opacity:1!important;transform:none!important;animation:none!important;visibility:visible!important" onclick="event.stopPropagation()">
+ /* v422 Khan: three-dot ke baad SIRF 4 cheezein — Share / Keep / Exit bade peele button + Lag Fix, baaki kachra hata diya */
+ wrap.innerHTML=`<div class="room-menu room-menu-4" style="opacity:1!important;transform:none!important;animation:none!important;visibility:visible!important" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
-  <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep Room</b></button>
-  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
-  <button class="room-menu-item" onclick="closeRoomMenu();openRoomModes()"><span class="room-menu-circle">🔄</span><b>Room Mode</b></button>
-  <button class="room-menu-item" onclick="closeRoomMenu();openSeatStyles()"><span class="room-menu-circle">🪑</span><b>Seat Style</b></button>
-  <button class="room-menu-item" onclick="closeRoomMenu();openMicThemes()"><span class="room-menu-circle">🎤</span><b>Mic Theme</b></button>
-  <button class="room-menu-item" onclick="closeRoomMenu();toggleMicEmojiPanel(null)"><span class="room-menu-circle">😊</span><b>Stickers</b></button>
-  <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
+  <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep</b></button>
+  <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Exit</b></button>
   <button class="room-menu-item lagfix-menu-item${lagFixOn()?' on':''}" onclick="closeRoomMenu();toggleLagFix()"><span class="room-menu-circle">⚡</span><b>${lagFixOn()?'Lag Fix ON':'Lag Fix'}</b></button>
  </div>`;
  document.body.appendChild(wrap);};
