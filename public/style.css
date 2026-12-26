@@ -8518,3 +8518,10 @@ body.sk-lagfix .moment-card:after,body.sk-lagfix .home-celebration:after,
 body.sk-lagfix .royal-name,body.sk-lagfix .celebration-card b{animation-play-state:paused!important}
 body.sk-lagfix .vip-frame-real,body.sk-lagfix .vip-frame-real img{will-change:auto!important;filter:none!important}
 body.sk-lagfix .seat-fx-ring.speaking,body.sk-lagfix .speaking-live{animation-play-state:running!important}
+
+/* v404 freeze fix: Lag Fix ON par decorative animation sab pause
+   (gift fx, speaking glow, spinner chalte rahenge) + heavy shadow halka */
+body.sk-lagfix *:not(.fx-overlay):not(.fx-stage):not(.fx-svga-stage):not(.fx-static-stage):not(.fx-progress):not(.speaking-live):not(.sk-spin){animation-play-state:paused!important}
+body.sk-lagfix .fx-overlay *,body.sk-lagfix .speaking-live,body.sk-lagfix .seat-fx-ring.speaking,body.sk-lagfix .sk-spin{animation-play-state:running!important}
+body.sk-lagfix *{will-change:auto!important}
+@media (max-width:640px){body.sk-lagfix .card,body.sk-lagfix .home-golden,body.sk-lagfix .home-pastel{box-shadow:0 2px 8px rgba(0,0,0,.35)!important}}
