@@ -8451,3 +8451,16 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .frame-remove-btn2:active{transform:scale(.97)}
 .frame-remove-btn2:disabled{opacity:.4;box-shadow:none;cursor:default}
 .profile-frame-row{max-width:340px;margin:10px auto 2px}
+
+/* ===== v389 CODE LAG ONLY (look/feature/size/centre bilkul same) =====
+   Mobile par backdrop blur GPU ka sab se mehenga kaam hai — radius
+   6/8px se 3/4px, frosted look waisa hi, sirf halka. Long lists
+   (mall/gift/chat/home) par content-visibility pehle se hai; DM
+   messages + list rows yahan add. will-change (19, frame shine)
+   frozen look ki wajah se nahi chheda. */
+@media (max-width:480px){
+ .sheet,.modal,.glass,.topbar,.bottom-nav,.room-toolbar,.fx-sub,.fx-close,.fx-entry-card,.fx-skip,.fx-premium .fx-banner{backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+ .fx-names{backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
+}
+.dm-messages>*{content-visibility:auto;contain-intrinsic-size:auto 44px}
+.dm-list>*{content-visibility:auto;contain-intrinsic-size:auto 64px}
