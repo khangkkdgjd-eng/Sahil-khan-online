@@ -8992,3 +8992,23 @@ body.sk-lagfix .lucky-frame .lf-tile,body.sk-lagfix .lucky-frame .lf-pad,body.sk
 .greedy-compact .lucky-frame .lf-pads{padding-inline:7%}
 .greedy-compact .lucky-frame .lf-clockbox{width:clamp(76px,21vw,92px)}
 body.sk-lagfix .lucky-frame .lf-lucky:after{filter:none}
+
+/* v427 Khan screenshot: Balance ka lamba number (1,000,090) Batting
+   label ke upar ghus raha tha + x30 BAR pad upar-neeche cut tha.
+   Topbar grid: Balance box zyada chauda, Batting box chhota, number
+   box ke andar hi rahega (ellipsis safety), label kabhi overlap nahi.
+   BAR plaque ka font chhota + plaque poori height, teeno BAR saaf. */
+.lucky-frame .lf-topbar{display:grid!important;grid-template-columns:auto minmax(0,1.5fr) auto minmax(0,.55fr);align-items:center;gap:6px}
+.lucky-frame .lf-top-label{font-size:12.5px;white-space:nowrap}
+.lucky-frame .lf-top-box{min-width:0;overflow:hidden;font-size:clamp(12px,3.8vw,15px);padding-inline:7px}
+.lucky-frame .lf-top-box b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lucky-frame .lf-top-box .coin-ic,.lucky-frame .lf-top-box svg{flex:none}
+.lucky-frame .lf-chev{flex:none;margin-left:2px;font-size:11px}
+.greedy-compact .lucky-frame .lf-topbar{gap:5px}
+.greedy-compact .lucky-frame .lf-top-label{font-size:11.5px}
+.greedy-compact .lucky-frame .lf-top-box{font-size:clamp(11.5px,3.6vw,14px);padding-inline:6px}
+@media(max-width:380px){.lucky-frame .lf-top-label{font-size:11px}.lucky-frame .lf-chev{display:none}}
+.lf-bar-plaque{width:80%;height:92%}
+.lf-bar-plaque b{font-size:clamp(8px,2.5vw,12px);line-height:1.08}
+.lf-bar-pad{width:76%;height:92%}
+.lf-bar-pad b{font-size:clamp(6.5px,2vw,9.5px);line-height:1.05}
