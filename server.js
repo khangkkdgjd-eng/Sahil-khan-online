@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=389; /* v389 code lag only: preconnect, mall frame lazy, dead fx-preload band, img decoding, mobile backdrop halka — look/feature/Greedy/gift bilkul same */ /* v388 double-frame fix: frame laga ho to seat design/mic theme/ring band, sirf wahi frame + Wear/Remove buttons */ /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=390; /* v390 VIP send sirf Owner 1111 — doosre ko VIP gift/send server par 403, self purchase/renew same */ /* v389 code lag only: preconnect, mall frame lazy, dead fx-preload band, img decoding, mobile backdrop halka — look/feature/Greedy/gift bilkul same */ /* v388 double-frame fix: frame laga ho to seat design/mic theme/ring band, sirf wahi frame + Wear/Remove buttons */ /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -1839,6 +1839,11 @@ if(p==='/api/leaderboard'){const top=[...db.users].sort((a,b)=>(b.points||0)-(a.
    const lv=parseInt(b.level,10)||0;if(lv<1||lv>7)return send(res,400,{error:'VIP level 1-7'});
    let target=u;if(b.toDisplayId||b.toUserId){target=db.users.find(x=>x.id===b.toUserId||x.displayId===String(b.toDisplayId||''));
     if(!target)return send(res,404,{error:'Member not found — ID check karein'});}
+   /* v390 (Koni order): VIP doosre member ko SEND sirf Owner ID 1111 kar sakta
+      hai — bada level/ID ya guest bhi nahi. Apne liye purchase/renew sab ke
+      liye pehle jaisa hi hai. Server enforce hai, client button chhupana kaafi nahi. */
+   if(target.id!==u.id&&!(u.role==='owner'&&String(u.displayId)==='1111'))
+    return send(res,403,{error:'VIP send sirf Owner (ID 1111) kar sakta hai — aap apne liye VIP purchase kar sakte hain'});
    levels(target);
    if(target.vipGrant&&target.vipGrant.permanent&&grantLevel(target.vipGrant,7)>=lv)
     return send(res,409,{error:'VIP'+lv+' pehle se permanent active hai — purchase ki zaroorat nahi'});
