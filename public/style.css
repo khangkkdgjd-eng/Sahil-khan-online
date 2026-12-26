@@ -8631,3 +8631,12 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 .room-stage .pro-trophy{top:52px!important;z-index:5}
 .room-menu-backdrop{display:flex!important;visibility:visible!important;opacity:1!important;z-index:2147482000!important;pointer-events:auto!important}
 .room-menu{position:relative;z-index:1;pointer-events:auto!important}
+
+/* v415 three-dot asal wajah (Khan video): tap par screen dim hoti thi,
+   menu nahi dikhta tha. Lag Fix ON (mobile auto) sab animation pause
+   karta hai aur .room-menu ki podiumPop animation opacity:0 se shuru
+   hoti hai — pause matlab menu hamesha invisible, sirf backdrop dim.
+   Ab menu/backdrop par koi pop animation nahi, hamesha saaf visible. */
+.room-menu,.room-menu-backdrop{animation:none!important;opacity:1!important;transform:none!important;visibility:visible!important}
+body.sk-lagfix .room-menu,body.sk-lagfix .room-menu-backdrop,body.sk-lagfix .room-menu *{animation-play-state:running!important}
+.room-menu-item,.room-menu-circle{opacity:1!important;visibility:visible!important}

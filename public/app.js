@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=414;
+const BUILD_VERSION=415;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -2147,7 +2147,7 @@ window.openRoomMenu=(ev)=>{try{if(ev){ev.preventDefault&&ev.preventDefault();ev.
  const old=document.querySelector('.room-menu-backdrop');
  if(old){old.remove();window._roomMenuOpenedAt=now;return;}
  window._roomMenuOpenedAt=now;
- document.body.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="roomMenuBackdropTap(event)"><div class="room-menu" onclick="event.stopPropagation()">
+ document.body.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="roomMenuBackdropTap(event)"><div class="room-menu" style="opacity:1!important;transform:none!important;visibility:visible!important;animation:none!important" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
   <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep Room</b></button>
   <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
