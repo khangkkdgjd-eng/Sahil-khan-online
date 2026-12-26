@@ -8547,3 +8547,11 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
  body.sk-lagfix .card,body.sk-lagfix .room-stage{box-shadow:none!important}
  body.sk-lagfix .treasure-box{animation:none!important}
 }
+
+/* v406 tap fix: invisible overlay taps na khaye */
+.room-bg,.room-bg-shade,.toast,.rose-fly,.rose-fly-names{pointer-events:none!important}
+#fx-overlay{pointer-events:none!important}
+#fx-overlay .fx-skip,#fx-overlay .fx-close,#fx-overlay .fx-sound-btn{pointer-events:auto!important}
+#sheet[hidden],.greedy-sheet-backdrop:empty{display:none!important}
+.room-toolbar,.room-chatbar,.bottomnav{position:relative;z-index:50;pointer-events:auto}
+.room-toolbar button,.room-chatbar button,.room-chatbar input,.bottomnav button{touch-action:manipulation;pointer-events:auto}
