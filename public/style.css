@@ -8611,3 +8611,8 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 .frame-preview:has(>.frame-preview-av>.vfr-big-vip7phoenix)>.frame-preview-av{width:28%!important;height:28%!important}
 .frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-vip7phoenix)>.frame-sheet-av{width:28%!important;height:28%!important}
 .pro-host-av>.vip-frame-real.vfr-big-vip7phoenix{width:150%!important;height:150%!important}
+
+/* v412 three-dot fix: button sab se upar bada tap, menu body par render se nahi udega */
+.pro-dots{position:absolute;right:6px;top:2px;z-index:65;width:52px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+.room-menu-backdrop{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;pointer-events:auto}
+.room-menu{flex-wrap:wrap;justify-content:center;max-width:100vw}
