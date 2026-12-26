@@ -8368,3 +8368,31 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 @media(max-width:380px){
  .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-ceo,.seat-av>.vip-frame-real.vfr-big-ceo{width:215%!important;height:215%!important}
  .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-official,.seat-av>.vip-frame-real.vfr-big-official{width:225%!important;height:225%!important}}
+
+/* ===== v386 COUNTRY MANAGER frame (Koni approved "Good") =====
+   Hole ~36% width — big-frame scale: profile/host/VIP-card/preview
+   270%, mic-seat + chhoti jagah 230% (padosi seats nazar aayen,
+   CEO/OFFICIAL v384 seat rule jaisa), small screen seat 220%.
+   Centre wahi left/top 50% translate system. Baaki frames waisay hi. */
+.vip-frame-real.vfr-big-country{width:270%!important;height:270%!important}
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-country,.seat-av>.vip-frame-real.vfr-big-country,
+.user-profile-av>.vip-frame-real.vfr-big-country,.royal-dp>.vip-frame-real.vfr-big-country,
+.profile-wrap .royal-dp>.vip-frame-real.vfr-big-country,.pro-host-av>.vip-frame-real.vfr-big-country,
+.yt-room .pro-host-av>.vip-frame-real.vfr-big-country,.vip-card-dp>.vip-frame-real.vfr-big-country,
+.chat-av>.vip-frame-real.vfr-big-country,.mini-av>.vip-frame-real.vfr-big-country,
+.chat-head .vip-frame-real.vfr-big-country,.dm-row .vip-frame-real.vfr-big-country,
+.stack-av>.vip-frame-real.vfr-big-country,.ranked-img>.vip-frame-real.vfr-big-country,
+.vip-frame-mini>.vip-frame-real.vfr-big-country{width:270%!important;height:270%!important}
+/* mic seat + chhoti jagah: 230% taaki daayen-baayen seats dikhen */
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-country,.seat-av>.vip-frame-real.vfr-big-country,
+.chat-av>.vip-frame-real.vfr-big-country,.mini-av>.vip-frame-real.vfr-big-country,
+.chat-head .vip-frame-real.vfr-big-country,.dm-row .vip-frame-real.vfr-big-country,
+.stack-av>.vip-frame-real.vfr-big-country,.ranked-img>.vip-frame-real.vfr-big-country,
+.vip-frame-mini>.vip-frame-real.vfr-big-country{width:230%!important;height:230%!important}
+@media(max-width:380px){
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-country,.seat-av>.vip-frame-real.vfr-big-country{width:220%!important;height:220%!important}}
+/* Mall detail + frame sheet preview: DP chhoti centre, frame poora dikhe */
+.frame-preview:has(>.frame-preview-av>.vfr-big-country)>.frame-preview-av{width:31%!important;height:31%!important}
+.frame-preview-av>.vip-frame-real.vfr-big-country{width:270%!important;height:270%!important}
+.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-country)>.frame-sheet-av{width:31%!important;height:31%!important}
+.frame-sheet-av>.vip-frame-real.vfr-big-country{width:270%!important;height:270%!important}
