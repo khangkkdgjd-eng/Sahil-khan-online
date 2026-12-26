@@ -8602,3 +8602,12 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 .room-menu-item.lagfix-menu-item .room-menu-circle{background:radial-gradient(circle at 35% 28%,#fef9c3,#facc15 60%,#a16207);border-color:#fde68a;color:#422006}
 .room-menu-item.lagfix-menu-item.on .room-menu-circle{background:radial-gradient(circle at 35% 28%,#bbf7d0,#22c55e 60%,#15803d);border-color:#86efac;color:#052e16;box-shadow:0 0 18px rgba(34,197,94,.8),0 8px 20px rgba(0,0,0,.5)}
 .room-menu-item.lagfix-menu-item b{font-size:11px}
+
+/* v410 VIP7 Phoenix frame: hole ~27% centre exact, DP chhota, cheel munh poora.
+   Profile/preview 300%, seat/chhoti 255%, small seat 245%, host contained 150%. */
+.vip-frame-real.vfr-big-vip7phoenix{width:300%!important;height:300%!important}
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-vip7phoenix,.seat-av>.vip-frame-real.vfr-big-vip7phoenix,.chat-av>.vip-frame-real.vfr-big-vip7phoenix,.mini-av>.vip-frame-real.vfr-big-vip7phoenix,.chat-head .vip-frame-real.vfr-big-vip7phoenix,.dm-row .vip-frame-real.vfr-big-vip7phoenix,.stack-av>.vip-frame-real.vfr-big-vip7phoenix,.ranked-img>.vip-frame-real.vfr-big-vip7phoenix,.vip-frame-mini>.vip-frame-real.vfr-big-vip7phoenix{width:255%!important;height:255%!important}
+@media(max-width:480px){.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-vip7phoenix,.seat-av>.vip-frame-real.vfr-big-vip7phoenix{width:245%!important;height:245%!important}}
+.frame-preview:has(>.frame-preview-av>.vfr-big-vip7phoenix)>.frame-preview-av{width:28%!important;height:28%!important}
+.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-vip7phoenix)>.frame-sheet-av{width:28%!important;height:28%!important}
+.pro-host-av>.vip-frame-real.vfr-big-vip7phoenix{width:150%!important;height:150%!important}
