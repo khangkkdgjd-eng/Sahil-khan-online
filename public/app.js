@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=401;
+const BUILD_VERSION=402;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -136,7 +136,7 @@ async function checkApkUpdate(){try{
  const ov=document.createElement('div');
  ov.id='skUpdSheet';
  ov.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(10,4,24,.72);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;touch-action:manipulation';
- ov.innerHTML='<div style="position:relative;z-index:1;width:min(440px,94vw);background:linear-gradient(160deg,#2a1450,#160a30);border:1px solid #d4af37;border-radius:22px;padding:22px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:auto"><img src="/assets/logo.png?v=401" style="width:76px;height:76px;border-radius:18px;pointer-events:none"><h3 style="margin:12px 0 6px;font-size:21px">✨ New Update Available</h3><p style="margin:0 0 16px;opacity:.85">Baaz v'+d.apkVersion+' aa gaya hai — nayi DP aur tez app.</p><button type="button" id="skUpdNow" style="display:block;width:100%;min-height:62px;background:linear-gradient(90deg,#d4af37,#f6d365);color:#241300;font-weight:900;font-size:19px;padding:16px;border:0;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.45)">⬇ Update Now</button><button type="button" id="skUpdPage" style="display:none;width:100%;min-height:52px;margin-top:10px;background:rgba(212,175,55,.14);border:1px solid #d4af37;color:#f6d365;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Download page kholein</button><button type="button" id="skUpdLater" style="display:block;width:100%;min-height:52px;margin-top:6px;background:none;border:0;color:#cfc4ee;padding:14px 18px;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Later</button></div>';
+ ov.innerHTML='<div style="position:relative;z-index:1;width:min(440px,94vw);background:linear-gradient(160deg,#2a1450,#160a30);border:1px solid #d4af37;border-radius:22px;padding:22px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:auto"><img src="/assets/logo.png?v=402" style="width:76px;height:76px;border-radius:18px;pointer-events:none"><h3 style="margin:12px 0 6px;font-size:21px">✨ New Update Available</h3><p style="margin:0 0 16px;opacity:.85">Baaz v'+d.apkVersion+' aa gaya hai — nayi DP aur tez app.</p><button type="button" id="skUpdNow" style="display:block;width:100%;min-height:62px;background:linear-gradient(90deg,#d4af37,#f6d365);color:#241300;font-weight:900;font-size:19px;padding:16px;border:0;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.45)">⬇ Update Now</button><button type="button" id="skUpdPage" style="display:none;width:100%;min-height:52px;margin-top:10px;background:rgba(212,175,55,.14);border:1px solid #d4af37;color:#f6d365;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Download page kholein</button><button type="button" id="skUpdLater" style="display:block;width:100%;min-height:52px;margin-top:6px;background:none;border:0;color:#cfc4ee;padding:14px 18px;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Later</button></div>';
  document.body.appendChild(ov);
  const nowBtn=ov.querySelector('#skUpdNow'),pageBtn=ov.querySelector('#skUpdPage'),laterBtn=ov.querySelector('#skUpdLater');
  const closeSheet=()=>{_apkSheetOpen=false;try{ov.remove();}catch(_){}};
@@ -291,7 +291,7 @@ async function sigTick(){
   if(r.ok)_sig.ping=performance.now()-t0;else _sig.ping=null;
  }catch(_){_sig.ping=null;}
  _sigBusy=false;sigPaint();}
-setInterval(()=>{if(!document.hidden)sigTick();},15000); /* v168 lag: ping 6s->15s */
+setInterval(()=>{if(!document.hidden)sigTick();},30000); /* v402 lag */ /* v168 lag: ping 6s->15s */
 window.addEventListener('online',()=>{_sig.ping=null;sigTick();});
 window.addEventListener('offline',()=>{_sig.ping=null;sigPaint();});
 try{const _c=navigator.connection;if(_c&&_c.addEventListener)_c.addEventListener('change',sigTick);}catch(_){}
@@ -385,7 +385,8 @@ window.askOk=()=>{const i=$('ask-input');const v=i?i.value:true;
  const r=_askResolve;_askResolve=null;$('sheet').hidden=true;if(r)r(v);};
 window.askCancel=()=>{const r=_askResolve;_askResolve=null;$('sheet').hidden=true;if(r)r(null);};
 
-const OWNER_DP='https://sahil-khan-assets.pages.dev/assets/logo.png?v=401'; /* v394 cartoon app DP */
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('sk-hidden',document.hidden);}); /* v402 lag: background mein decorative animation band */
+const OWNER_DP='https://sahil-khan-assets.pages.dev/assets/logo.png?v=402'; /* v394 cartoon app DP */
 const ICONS={
 search:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21',
 crown:'M3 18h18M4 18l-1-9 5 4 4-7 4 7 5-4-1 9z',
@@ -1390,7 +1391,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
-  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=401" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=402" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
   <div class="fx-banner">
    ${entryCard}
@@ -1415,7 +1416,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=401&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=402&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -2062,7 +2063,7 @@ window.keepRoom=()=>{closeRoomMenu();if(room){window._keptRoomId=room.id;try{loc
 window.returnRoom=()=>{clearInterval(gameTimer);window._roomKept=false;view='room';renderRoom(true);};
 
 async function render(){syncBackBtn();const a=$('app');
- if(!me){a.innerHTML=`<div class="wrap">${header()}<img loading="lazy" decoding="async" class="splash-img" src="https://sahil-khan-assets.pages.dev/assets/sahil-splash.jpg?v=401" alt="Baaz"><section class="card"><h2>Welcome</h2>
+ if(!me){a.innerHTML=`<div class="wrap">${header()}<img loading="lazy" decoding="async" class="splash-img" src="https://sahil-khan-assets.pages.dev/assets/sahil-splash.jpg?v=402" alt="Baaz"><section class="card"><h2>Welcome</h2>
   <input id="name" placeholder="Your name" autocomplete="name"><input id="email" type="email" placeholder="Email (for account)" autocomplete="email" inputmode="email">
   <span class="pw-wrap"><input id="password" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth('login')"><button type="button" class="pw-eye" onclick="togglePw('password',this)" aria-label="Show password" title="Show password">👁️</button></span>
   <select id="country">${(cat.countries||['Pakistan']).map(c=>`<option>${c}</option>`).join('')}</select>
@@ -2195,7 +2196,7 @@ async function renderHome(){let rooms;
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="_homeSearch(this.value)">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=401" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=402" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
   <input id="room-name" placeholder="Room name">
@@ -2205,7 +2206,7 @@ async function renderHome(){let rooms;
 ${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
-   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=401'):roomCover(r)}" alt=""></button>
+   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=402'):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
    <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
@@ -2237,7 +2238,7 @@ ${createForm}`;
    ${mallRow}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
-   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=401" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
+   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=402" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
    <b>#1 ${esc(charmName)}</b></span></button>
    <div class="home-list-tabs">${['Joined','Favorites'].map(x=>`<button class="${roomFilter.list===x?'on':''}" onclick="roomFilter.list='${x}';renderHome()">${x}</button>`).join('')}</div>
    <section class="home-pastel-list">${list.length?list.map(pastel).join(''):empty(roomFilter.list==='Favorites'?'🤍 No favorite room yet — tap 🤍 on a room':'🏠 No room yet')}</section>
@@ -2283,7 +2284,7 @@ function connectRoomEvents(id){
  _ev.addEventListener('room',e=>{_touch();const prev=room;room=JSON.parse(e.data);const _ids=r=>(r.members||[]).map(m=>m.userId).sort().join(',');const _myMic=r=>{const x=(r.seats||[]).find(z=>z.userId===me.id);return x?(x.n+':'+(x.mic?1:0)):'-';};if(!prev||_ids(prev)!==_ids(room)||_myMic(prev)!==_myMic(room))syncRtc();if(view!=='room')return;const sameCore=prev&&prev.id===room.id&&prev.type===room.type&&prev.name===room.name&&((prev.yt&&prev.yt.videoId)||'')===((room.yt&&room.yt.videoId)||'');if(sameCore&&patchRoomDom()){patchThemeDom();patchRoomMeta();if(prev.yt&&room.yt&&!!prev.yt.playing!==!!room.yt.playing)ytCmd(room.yt.playing?'playVideo':'pauseVideo');}else renderRoom(true);});
  _ev.addEventListener('chat',e=>addChat(JSON.parse(e.data)));
  _ev.addEventListener('welcome',e=>{_touch();try{const d=JSON.parse(e.data);if(me&&d.userId!==me.id&&view==='room')toast('👋 Welcome '+(d.welcome&&d.welcome.guest||d.name)+' to '+((d.welcome&&d.welcome.host)||'the room')+"'s room — respect the room, family ki tarah raho ❤️");}catch(_){}}); /* v204 welcome notification online sab ko */
- _ev.addEventListener('clearchat',e=>{_touch();const c=$('chat');if(c)c.innerHTML='';window._lastChatAt=Date.now();}); /* v183 brush clear sab ki screen se */
+ _ev.addEventListener('clearchat',e=>{_touch();const c=$('chat');if(c)c.innerHTML='';window._chatClearedAt=Date.now();window._lastChatAt=window._chatClearedAt;}); /* v183 brush clear sab ki screen se */
  _ev.addEventListener('held',e=>{_touch();try{const d=JSON.parse(e.data);const el=document.querySelector(`[data-cid="${d.messageId}"]`);if(el)el.remove();}catch(_){}});
  _ev.onopen=async()=>{if(events!==_ev)return;_touch();window._eventsRetry=0;syncRtc();if(myMicOn()){ensureMic().then(()=>{syncRtc();startRelayCapture();}).catch(()=>{});}try{const {messages}=await api(`/api/rooms/${id}/messages?since=${window._lastChatAt||0}`);messages.forEach(addChat);}catch(_){}};
  _ev.addEventListener('gift',e=>{_touch();const g=JSON.parse(e.data); /* v378 Koni: gift naam banner sab gifts par khatam, screen bilkul full/clean */showFx(g.gift,g.fromName+' → '+g.toName+' ×'+g.qty,g.gift.startsWith('Pyara Song')?30000:g.cost>=100000?30000:g.cost>=20000?25000:g.cost>=5000?20000:g.cost>=1000?15000:8000,{eventId:g.id||'',giftId:g.giftId||'',from:g.fromName,to:g.toName,fromId:g.fromId,toId:g.toId,fromPicture:g.fromPicture||'',toPicture:g.toPicture||'',qty:g.qty,cp:!!(g.cp&&g.cp.cpGift),cpLevel:g.cp&&g.cp.partner?g.cp.level:0});if(g.cp&&g.cp.partner&&g.cp.levelUp)toast('💞 CP Level Up! Lv'+g.cp.levelUp.from+' → Lv'+g.cp.levelUp.to+' — '+g.fromName+' 💞 '+g.toName);});
@@ -2413,7 +2414,7 @@ function onlineTopHtml(r){
   <span class="top-online-count"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg><b id="room-online-num">${n}</b></span></button>`;}
 function renderRoom(keepChat){preloadFx(); /* v120: burst render throttle — pehla foran, 120ms ke andar wale ek frame mein */
  const t=Date.now();
- if(t-_rrLast>=120&&!_rrQueued){_rrLast=t;_renderRoomNow(keepChat);return;}
+ if(t-_rrLast>=180&&!_rrQueued) /* v402 lag render throttle */{_rrLast=t;_renderRoomNow(keepChat);return;}
  if(keepChat)_rrKeep=true;if(_rrQueued)return;_rrQueued=true;
  requestAnimationFrame(()=>{_rrQueued=false;_rrLast=Date.now();const k=_rrKeep;_rrKeep=false;_renderRoomNow(k);});}
 function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepChat&&$('chat')?$('chat').innerHTML:'';
@@ -2997,7 +2998,7 @@ function startRtcLevels(){if(rtcLevelTimer)return;
    const seat=room.seats.find(s=>s.userId===pid);
    const el=seat&&document.querySelector(`[data-seat="${seat.n}"]`);if(!el)continue;
    el.classList.toggle('speaking-live',!!(seat.mic&&analyserLevel(e.analyser)>.14));}
- },700);} /* v252 lag: speaking-level 500ms->700ms, glow waisa hi */
+ },900);} /* v402 lag: speaking-level 500ms->700ms, glow waisa hi */
 async function rtcMakeOffer(pid,e,restart){if(!e.pc||e.makingOffer||e.pc.signalingState!=='stable')return;
  e.makingOffer=true;try{const offer=await e.pc.createOffer(restart?{iceRestart:true}:undefined);
   offer.sdp=tuneOpusSdp(offer.sdp);await e.pc.setLocalDescription(offer);
@@ -3170,7 +3171,7 @@ function startVoiceWatchdog(){if(_voiceWatchdog)return;
    const seat=room.seats.find(s=>s.userId===pid);
    if(seat&&seat.mic&&cs==='connected'&&t-(e.inboundAt||e.createdAt||t)>12000&&t-(e.helloAt||0)>12000){
     e.helloAt=t;rtcSignal(pid,'hello',null);}}
- }catch(_){}},2000);}
+ }catch(_){}},3000);} /* v402 lag watchdog 2s->3s */
 /* ===== Server-relay voice fallback (halki + clear, slow-net friendly) =====
    WebRTC direct na jude to voice server se (HTTPS POST + SSE) jati hai.
    Pehle 16kHz mu-law = 128kbps+base64 tha — slow net par atak-atak kar aati
@@ -3555,7 +3556,7 @@ function dmPillPaint(){const b=$('dm-new-pill');if(!b)return;
  b.hidden=!window._dmPillN;
  b.textContent='⬇ '+(window._dmPillN>1?window._dmPillN+' new messages':'New message');}
 window.dmPillTap=()=>{window._dmPillN=0;dmPillPaint();chatScrollBottom($('dm-messages'),true);};
-function addChat(m){if(m.type!=='welcome'&&chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
+function addChat(m){if(window._chatClearedAt&&m.at&&m.at<=window._chatClearedAt&&!m.pending)return; /* v402 clear ke baad purani race messages wapas nahi */ if(m.type!=='welcome'&&chatFilter==='My'&&me&&m.name!==me.name&&!m.pending)return;const c=$('chat');if(!c)return;
  if(m.at)window._lastChatAt=Math.max(window._lastChatAt||0,m.at);
  const key=m.cid||m.id;
  if(key){const ex=c.querySelector(`[data-cid="${key}"]`);if(ex){ex.classList.remove('chat-pending','chat-failed');const st=ex.querySelector('.chat-state');if(st)st.remove();
@@ -3582,10 +3583,11 @@ async function deliverChat(cid,text){try{const d=await api(`/api/rooms/${room.id
    const st=el.querySelector('.chat-state');if(st)st.textContent=' ⚠ tap to retry';
    el.onclick=()=>{el.classList.remove('chat-failed');el.classList.add('chat-pending');const s2=el.querySelector('.chat-state');if(s2)s2.textContent=' …';deliverChat(cid,text);};}
   toast('Message nahi gaya — message par tap karke dobara bhejein');}}
-window.clearRoomChat=async()=>{if(!room)return;const c=$('chat');
+window.clearRoomChat=async()=>{if(!room)return; /* v402: c pehle pakda tha — sheet ke dauraan renderRoom chat badal deta tha, clear detached node par hota tha, asal chat reh jati thi. Ab har dafa live $('chat') + clearedAt guard taake purani messages race se wapas na aayein */
+ const wipe=()=>{const c=$('chat');if(c)c.innerHTML='';window._chatClearedAt=Date.now();window._lastChatAt=window._chatClearedAt;};
  if(myRoomRank()>=1){const ok=await askSheet({title:'Chat clear karein?',hint:'Room ki saari chat sab ke liye clear ho jayegi.',noField:true,okText:'Clear Chat'});if(!ok)return;
-  try{await post(`/api/rooms/${room.id}/clearchat`,{});if(c)c.innerHTML='';window._lastChatAt=Date.now();toast('Chat clear ho gayi 🧹');}catch(e){toast(e.message)}}
- else{if(c)c.innerHTML='';window._lastChatAt=Date.now();toast('Chat clear ho gayi — sirf aapki screen 🧹');}};
+  wipe();try{await postRetry(`/api/rooms/${room.id}/clearchat`,{});wipe();toast('Chat clear ho gayi 🧹');}catch(e){toast(e.message)}}
+ else{wipe();toast('Chat clear ho gayi — sirf aapki screen 🧹');}};
 window.sendChat=async()=>{if(!room)return;const inp=$('chat-input');const v=inp.value.trim();if(!v)return;closeEmojiPanel();inp.value='';inp.focus();
  const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  window._pendingChats[cid]=v;
@@ -3665,7 +3667,7 @@ function ytCtlTick(){try{if(!_ytPlayer||!_ytPlayerReady)return;
  if(ti&&(!room.yt||!room.yt.title)){const vd=_ytPlayer.getVideoData?_ytPlayer.getVideoData():null;
   if(vd&&vd.title)ti.textContent=vd.title;}
  }catch(_){}}
-setInterval(()=>{if($('yt-seek'))ytCtlTick();},700);
+setInterval(()=>{if(!document.hidden&&$('yt-seek'))ytCtlTick();},1000); /* v402 lag */
 window.ytPlayToggle=()=>{try{const st=_ytPlayer&&_ytPlayerReady&&_ytPlayer.getPlayerState?_ytPlayer.getPlayerState():-1;
  if(st===1)ytCmd('pauseVideo');else ytCmd('playVideo');setTimeout(ytCtlTick,250);}catch(_){}};
 window.ytSeekBy=sec=>{try{if(_ytPlayer&&_ytPlayerReady&&_ytPlayer.getCurrentTime){
@@ -5068,7 +5070,7 @@ async function renderProfile(){
   .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'<span class="tribe337-icon">'+TRIBE_SHIELD+'</span>':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
- <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}${_pfx&&(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?' has-vip-parda':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?assetUrl(_pfx.img)+'?v=401':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'100% auto':'cover'};background-repeat:no-repeat;background-position:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'center top':'center'}"`:''}>
+ <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}${_pfx&&(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?' has-vip-parda':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?assetUrl(_pfx.img)+'?v=402':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'100% auto':'cover'};background-repeat:no-repeat;background-position:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'center top':'center'}"`:''}>
   ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Tap to set your DP, name and bio ›</button>`:''}
@@ -5309,7 +5311,7 @@ window.openUserProfile=async(id)=>{
   const friend=d.relation&&d.relation.friend;
   const _upfx=(u.equipped&&u.equipped['Profile Effects']&&cat.mall)?cat.mall.find(x=>x.id===u.equipped['Profile Effects']):null;
   sheet(`<div class="user-profile">
-  ${_upfx&&_upfx.img?`<div class="profile-cover user-profile-cover" style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${assetUrl(_upfx.img)}?v=401);background-size:cover;background-repeat:no-repeat;background-position:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'center top':'center'};min-height:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'230px':'150px'}"></div>`:photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</div>`
+  ${_upfx&&_upfx.img?`<div class="profile-cover user-profile-cover" style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${assetUrl(_upfx.img)}?v=402);background-size:cover;background-repeat:no-repeat;background-position:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'center top':'center'};min-height:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'230px':'150px'}"></div>`:photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</div>`
    :'<div class="profile-cover profile-cover-empty user-profile-cover">🖼️ No profile photos yet</div>'}
   <div class="user-profile-dp"><span class="dp-wrap pf330-dpwrap2">${cpDpBackdrop(u.cp,150)}${avatarHtml(u,'avatar user-profile-av')}<button class="pf330-heart pf330-heart-lg${d.likedByMe?' on':''}" title="Like / kis kis ne like kiya" aria-label="Profile likes" onclick="openProfileLikes('${u.id}')">❤️</button><button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
   <h2 class="royal-name pf336-nameplate pf336-nameplate-center"><b>${esc(u.name)}</b></h2>
@@ -5811,7 +5813,7 @@ async function dmHeartbeat(){if(!me||(document.hidden&&!room&&!window._keptRoomI
  if(d.inviteLatest&&window._inviteSeenId!==d.inviteLatest.id){window._inviteSeenId=d.inviteLatest.id;showInviteNotification(d.inviteLatest);}
  if(d.cpLatest&&window._cpSeenReq!==d.cpLatest.id){window._cpSeenReq=d.cpLatest.id;
   toast('💞 '+d.cpLatest.from.name+' ne CP proposal bheja hai — Chat (PM) mein Accept karein');}}catch(_){}}
-function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room||window._keptRoomId)dmHeartbeat();},10000); /* v355 invite notification jaldi mile */ /* v183: Keep/background mein bhi heartbeat, 20s */
+function startPresence(){if(!me)return;dmHeartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{if(!document.hidden||room||window._keptRoomId)dmHeartbeat();},15000); /* v402 lag 10s->15s */ /* v355 invite notification jaldi mile */ /* v183: Keep/background mein bhi heartbeat, 20s */
  if(!window._onlineHook){window._onlineHook=true;window.addEventListener('online',()=>{dmHeartbeat();if(window._keptRoomId&&(!events||events.readyState===2))connectRoomEvents(window._keptRoomId);});}}
 function stopPresence(){clearInterval(presenceTimer);presenceTimer=null;clearInterval(dmTimer);dmTimer=null;}
 /* ===== Grace period: minimize = foran leave/offline NAHI (Koni) =====
@@ -6208,7 +6210,7 @@ window.copyInvite=()=>{const i=$('invite-link');const done=()=>toast('Invitation
  else{i.select();toast('Long-press the link to copy');}};
 window.roomCoverInfo=()=>sheet(`<h2>${icon('star','ic gold-ic')} Room Cover</h2>
  <p class="hint">Choose your room cover — it shows outside your room.</p>
- <div class="grid">${[['My DP','https://sahil-khan-assets.pages.dev/assets/logo.png?v=401'],['Party','https://sahil-khan-assets.pages.dev/assets/cover-party.webp'],['Singing','https://sahil-khan-assets.pages.dev/assets/cover-singing.webp'],['Game','https://sahil-khan-assets.pages.dev/assets/cover-game.webp'],['Poetry','https://sahil-khan-assets.pages.dev/assets/cover-poetry.webp'],['Palace','https://sahil-khan-assets.pages.dev/assets/palace-bg.webp']]
+ <div class="grid">${[['My DP','https://sahil-khan-assets.pages.dev/assets/logo.png?v=402'],['Party','https://sahil-khan-assets.pages.dev/assets/cover-party.webp'],['Singing','https://sahil-khan-assets.pages.dev/assets/cover-singing.webp'],['Game','https://sahil-khan-assets.pages.dev/assets/cover-game.webp'],['Poetry','https://sahil-khan-assets.pages.dev/assets/cover-poetry.webp'],['Palace','https://sahil-khan-assets.pages.dev/assets/palace-bg.webp']]
  .map(c=>`<button class="item" onclick="pickRoomCover('${c[1]}','${c[0]}')"><img loading="lazy" decoding="async" class="theme-thumb" src="${c[1]}" alt=""><span class="item-name">${c[0]}</span></button>`).join('')}</div>`);
 window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toast('Room cover set: '+name);closeSheet();if(view==='home')renderHome();};
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});

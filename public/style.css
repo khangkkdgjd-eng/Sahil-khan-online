@@ -8495,3 +8495,8 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 /* Room top: host naam centre, ID/heat ek line mein saaf */
 .pro-host-id{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pro-trophy b{white-space:nowrap}
+
+/* v402 lag: mobile blur band (look same, GPU halka), chat rows offscreen skip, hidden tab animation pause */
+@media (max-width:480px){.sheet,.modal,.glass,.topbar,.bottom-nav,.room-toolbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+.chat>*{content-visibility:auto;contain-intrinsic-size:auto 40px}
+body.sk-hidden .sk-logo i,body.sk-hidden .pro-host-shine{animation-play-state:paused!important}
