@@ -8349,3 +8349,22 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .vip-frame-real.vfr-big .vfr-shine{display:none!important}
 /* bada ornament padosi seat ke neeche na dabe */
 .seat-av:has(>.vfr-big){z-index:6}
+
+/* ===== v384 Koni screenshot: OFFICIAL frame mic seat par bohat bada,
+   daayen-baayen seats nazar nahi aatay — sirf mic-seat + chhoti
+   jaghon par size chhota (CEO 225%, OFFICIAL 235%), padosi seats
+   nazar aayen, DP centre, ornament phir bhi bada shining.
+   Profile/host/VIP-card/preview par bada size (295/310) waisa hi. */
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-ceo,.seat-av>.vip-frame-real.vfr-big-ceo,
+.chat-av>.vip-frame-real.vfr-big-ceo,.mini-av>.vip-frame-real.vfr-big-ceo,
+.chat-head .vip-frame-real.vfr-big-ceo,.dm-row .vip-frame-real.vfr-big-ceo,
+.stack-av>.vip-frame-real.vfr-big-ceo,.ranked-img>.vip-frame-real.vfr-big-ceo,
+.vip-frame-mini>.vip-frame-real.vfr-big-ceo{width:225%!important;height:225%!important}
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-official,.seat-av>.vip-frame-real.vfr-big-official,
+.chat-av>.vip-frame-real.vfr-big-official,.mini-av>.vip-frame-real.vfr-big-official,
+.chat-head .vip-frame-real.vfr-big-official,.dm-row .vip-frame-real.vfr-big-official,
+.stack-av>.vip-frame-real.vfr-big-official,.ranked-img>.vip-frame-real.vfr-big-official,
+.vip-frame-mini>.vip-frame-real.vfr-big-official{width:235%!important;height:235%!important}
+@media(max-width:380px){
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-ceo,.seat-av>.vip-frame-real.vfr-big-ceo{width:215%!important;height:215%!important}
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-official,.seat-av>.vip-frame-real.vfr-big-official{width:225%!important;height:225%!important}}
