@@ -8396,3 +8396,31 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .frame-preview-av>.vip-frame-real.vfr-big-country{width:270%!important;height:270%!important}
 .frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-country)>.frame-sheet-av{width:31%!important;height:31%!important}
 .frame-sheet-av>.vip-frame-real.vfr-big-country{width:270%!important;height:270%!important}
+
+/* ===== v387 ADMIN + TOP AGENCY frames (Koni direct upload) =====
+   ADMIN hole ~31%: profile 300%, seat/chhoti 230%, small 220%.
+   TOP AGENCY hole ~40%: profile 250%, seat/chhoti 230%, small 220%.
+   Centre wahi left/top 50% translate. Baaki frames waisay hi. */
+.vip-frame-real.vfr-big-admin{width:300%!important;height:300%!important}
+.vip-frame-real.vfr-big-topagency{width:250%!important;height:250%!important}
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-admin,.seat-av>.vip-frame-real.vfr-big-admin,
+.chat-av>.vip-frame-real.vfr-big-admin,.mini-av>.vip-frame-real.vfr-big-admin,
+.chat-head .vip-frame-real.vfr-big-admin,.dm-row .vip-frame-real.vfr-big-admin,
+.stack-av>.vip-frame-real.vfr-big-admin,.ranked-img>.vip-frame-real.vfr-big-admin,
+.vip-frame-mini>.vip-frame-real.vfr-big-admin,
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-topagency,.seat-av>.vip-frame-real.vfr-big-topagency,
+.chat-av>.vip-frame-real.vfr-big-topagency,.mini-av>.vip-frame-real.vfr-big-topagency,
+.chat-head .vip-frame-real.vfr-big-topagency,.dm-row .vip-frame-real.vfr-big-topagency,
+.stack-av>.vip-frame-real.vfr-big-topagency,.ranked-img>.vip-frame-real.vfr-big-topagency,
+.vip-frame-mini>.vip-frame-real.vfr-big-topagency{width:230%!important;height:230%!important}
+@media(max-width:380px){
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-admin,.seat-av>.vip-frame-real.vfr-big-admin,
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-topagency,.seat-av>.vip-frame-real.vfr-big-topagency{width:220%!important;height:220%!important}}
+.frame-preview:has(>.frame-preview-av>.vfr-big-admin)>.frame-preview-av{width:29%!important;height:29%!important}
+.frame-preview-av>.vip-frame-real.vfr-big-admin{width:300%!important;height:300%!important}
+.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-admin)>.frame-sheet-av{width:29%!important;height:29%!important}
+.frame-sheet-av>.vip-frame-real.vfr-big-admin{width:300%!important;height:300%!important}
+.frame-preview:has(>.frame-preview-av>.vfr-big-topagency)>.frame-preview-av{width:35%!important;height:35%!important}
+.frame-preview-av>.vip-frame-real.vfr-big-topagency{width:250%!important;height:250%!important}
+.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-topagency)>.frame-sheet-av{width:35%!important;height:35%!important}
+.frame-sheet-av>.vip-frame-real.vfr-big-topagency{width:250%!important;height:250%!important}
