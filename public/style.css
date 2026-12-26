@@ -8624,3 +8624,10 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 .frame-preview:has(>.frame-preview-av>.vfr-big-welcome2027)>.frame-preview-av,.frame-preview:has(>.frame-preview-av>.vfr-big-happy2027)>.frame-preview-av{width:28%!important;height:28%!important}
 .frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-welcome2027)>.frame-sheet-av,.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-happy2027)>.frame-sheet-av{width:28%!important;height:28%!important}
 .pro-host-av>.vip-frame-real.vfr-big-welcome2027,.pro-host-av>.vip-frame-real.vfr-big-happy2027{width:150%!important;height:150%!important}
+
+/* v414 three-dot robust: button sab overlays se upar, bada tap, trophy overlap nahi */
+.room-stage .pro-room-top{z-index:70}
+.room-stage .pro-dots,.yt-room .pro-dots{position:absolute!important;right:4px!important;top:2px!important;z-index:2147482100!important;width:56px!important;height:48px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;border-radius:999px;background:rgba(0,0,0,.58)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important;font-size:20px;letter-spacing:2px;line-height:1;pointer-events:auto!important;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.room-stage .pro-trophy{top:52px!important;z-index:5}
+.room-menu-backdrop{display:flex!important;visibility:visible!important;opacity:1!important;z-index:2147482000!important;pointer-events:auto!important}
+.room-menu{position:relative;z-index:1;pointer-events:auto!important}

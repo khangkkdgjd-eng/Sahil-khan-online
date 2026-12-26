@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=413;
+const BUILD_VERSION=414;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -2134,8 +2134,20 @@ window.shareNative=async()=>{if(!room)return;
  const txt='Join my Baaz room: '+room.name+' '+location.origin;
  try{if(navigator.share){await navigator.share({title:'Baaz — '+room.name,text:txt,url:location.origin});return;}}catch(_){}
  shareCopyLink();};
-window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop');if(old){old.remove();return;}
- document.body.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="closeRoomMenu()"><div class="room-menu" onclick="event.stopPropagation()">
+/* v414 Khan: three-dot abhi bhi kaam nahi — robust fix.
+   Wajah ke shak: (1) menu khulte hi wahi tap backdrop par click ban kar
+   menu band kar deta tha, (2) inline onclick kabhi overlay/render se miss,
+   (3) trophy/host frame tap area overlap. Ab: capture-phase document
+   handler (inline miss ho tab bhi chalega), khulne ke 600ms tak backdrop
+   tap ignore, double-fire guard, menu body par sab se upar. */
+window._roomMenuOpenedAt=0;
+window.openRoomMenu=(ev)=>{try{if(ev){ev.preventDefault&&ev.preventDefault();ev.stopPropagation&&ev.stopPropagation();}}catch(_){}
+ const now=Date.now();
+ if(now-(window._roomMenuOpenedAt||0)<600)return; /* ek hi tap do baar na chale */
+ const old=document.querySelector('.room-menu-backdrop');
+ if(old){old.remove();window._roomMenuOpenedAt=now;return;}
+ window._roomMenuOpenedAt=now;
+ document.body.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="roomMenuBackdropTap(event)"><div class="room-menu" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
   <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep Room</b></button>
   <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
@@ -2146,7 +2158,19 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
   <button class="room-menu-item lagfix-menu-item${lagFixOn()?' on':''}" data-lagfix-btn onclick="closeRoomMenu();toggleLagFix()"><span class="room-menu-circle">⚡</span><b data-lagfix-label>${lagFixLabel()}</b></button>
  </div></div>`);};
-window.closeRoomMenu=()=>{const o=document.querySelector('.room-menu-backdrop');if(o)o.remove();};
+window.roomMenuBackdropTap=(ev)=>{try{if(ev){ev.preventDefault&&ev.preventDefault();ev.stopPropagation&&ev.stopPropagation();}}catch(_){}
+ if(Date.now()-(window._roomMenuOpenedAt||0)<600)return; /* khulne wala tap hi band na kare */
+ closeRoomMenu();};
+window.closeRoomMenu=()=>{document.querySelectorAll('.room-menu-backdrop').forEach(o=>o.remove());};
+/* Capture handler: render se button badal jaye / inline miss ho, tab bhi
+   .pro-dots tap pakda jayega. Inline onclick bhi hai — 600ms guard se
+   ek tap par menu khul-band nahi hoga. */
+document.addEventListener('click',e=>{try{
+ const b=e.target&&e.target.closest?e.target.closest('.pro-dots'):null;
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ openRoomMenu(e);
+}catch(_){}},true);
 window.roomMenuShare=async()=>{closeRoomMenu();await shareRoom();};
 window.keepRoom=()=>{closeRoomMenu();if(room){window._keptRoomId=room.id;try{localStorage.setItem('sk_kept_room',room.id);}catch(_){}}window._roomKept=true;view='home';render();toast('🎤 Keep Room — aapki ID mic par room mein hi hai, left nahi hui. Room Exit karne par hi ID niklegi');}; /* v283 Koni */
 window.returnRoom=()=>{clearInterval(gameTimer);window._roomKept=false;view='room';renderRoom(true);};
@@ -2546,7 +2570,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     </button>
     <button class="pro-trophy${room.type==='youtube'?' yt-top-pill':''}" onclick="openTopGifters()" aria-label="Top gifters ${(room.giftTotal||0).toLocaleString()}">${room.type==='youtube'?'<span class="yt-top-q">?</span><b>TOP</b>':icon('trophy','ic')+'<b id="room-trophy-count">'+fmtTrophy(room.giftTotal)+'</b>'}</button>
     <!-- v409 Lag Fix room top/seats se hata, three-dot menu mein -->
-    <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
+    <button class="pro-dots" onclick="openRoomMenu(event)" aria-label="Room menu">•••</button>
   </div>
   <div class="pro-room-sub">
     ${room.type==='youtube'?'<button class="yt-miss-pill" onclick="openRoomMembers()" title="Room members"><span class="yt-miss-ic">◐</span> MISS</button>':''}
