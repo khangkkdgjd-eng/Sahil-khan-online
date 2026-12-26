@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=416;
+const BUILD_VERSION=417;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -5742,15 +5742,16 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
  <p class="hint">Room voice Agora server se jayegi (kam net par bhi clear). App ID neeche hai; Agora Console se <b>App Certificate</b> copy karke yahan daalo aur Save karo — voice khud Agora par on ho jayegi. Certificate khaali ho to purani voice chalti rahegi.</p>
  <input id="o-agora-id" placeholder="Agora App ID" value="${esc(s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7')}">
  <input id="o-agora-cert" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).agora==='saved'?'Agora App Certificate — saved hai (khaali chhodo, wahi rahega)':'Agora App Certificate'}">
- <h3 class="shine">🎮 Games Control — Winning % + Timing (Owner)</h3>
- <p class="hint">Winning % = players ko average kitna % wapas milega. Baaki % Owner saving. Misal: Winning 80% rakho to Owner saving 20%. Result round shuru hote hi lock ho jata hai (Anti-Cheat), setting next round se apply hogi — khaali round par foran.</p>
+ <h3 class="shine">🎮 5 Games Control — Room + Greedy / Fruit / Supercar / Football (Owner)</h3>
+ <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. 80% = abhi wali perfect setting. Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
  ${[['greedy','🍎 Lucky Fruits'],['fruit','🍉 Greedy Fruit'],['supercar','🏎️ Supercar'],['football','⚽ Bounty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
   return `<div class="game-control"><label class="setrow"><b>${label}</b> <span>ON <input type="checkbox" id="o-g-${k}-on" style="width:auto" ${(s.games||{})[k]!==false?'checked':''}></span></label>
-  <p class="hint">Ab tak: Bet ${Number(st.totalBet||0).toLocaleString()} • Win diya ${Number(st.totalPay||0).toLocaleString()} • Owner saved <b>${Number(st.ownerSaved||0).toLocaleString()}</b> • Actual winning ${st.actualWinPercent||0}% (${st.rounds||0} rounds)</p>
-  <label class="gc-label">🎯 Winning % — players ko kitna % winning dena hai (10–100)
-   <input id="o-g-${k}-win-range" type="range" min="10" max="100" step="1" value="${c.winPercent!=null?c.winPercent:80}" oninput="document.getElementById('o-g-${k}-win').value=this.value;document.getElementById('o-g-${k}-save').textContent=Math.max(0,100-(+this.value||0))">
-   <input id="o-g-${k}-win" type="number" min="10" max="100" value="${c.winPercent!=null?c.winPercent:80}" oninput="document.getElementById('o-g-${k}-win-range').value=this.value;document.getElementById('o-g-${k}-save').textContent=Math.max(0,100-(+this.value||0))"></label>
-  <p class="hint">👑 Owner saving: <b><span id="o-g-${k}-save">${100-(c.winPercent!=null?c.winPercent:80)}</span>%</b> — Winning % kam = Owner saving zyada, Winning % zyada = players ko zyada winning. Har game ka percent alag set hota hai, next round se apply.</p>
+  <p class="hint">Ab tak: Bet ${Number(st.totalBet||0).toLocaleString()} • Win diya ${Number(st.totalPay||0).toLocaleString()} • Owner saved <b>${Number(st.ownerSaved||0).toLocaleString()}</b> • Actual winning ${st.actualWinPercent||0}% (${st.rounds||0} rounds)<br>🛡 Anti-Cheat <b>ON</b> • Abhi chal raha round Winning <b>${st.liveWinPercent!=null?st.liveWinPercent:(c.winPercent!=null?c.winPercent:80)}%</b> • Save ke baad next round <b>${c.winPercent!=null?c.winPercent:80}%</b></p>
+  <label class="gc-label">🎯 ${label} Winning % (10–100) — slider ghumao ya number likho
+   <input id="o-g-${k}-win-range" type="range" min="10" max="100" step="1" value="${c.winPercent!=null?c.winPercent:80}" oninput="gcWinInput('${k}',this.value)">
+   <input id="o-g-${k}-win" type="number" min="10" max="100" value="${c.winPercent!=null?c.winPercent:80}" oninput="gcWinInput('${k}',this.value)"></label>
+  <div class="row"><button type="button" class="small" onclick="gcWinInput('${k}',30)">Kam 30%</button><button type="button" class="small" onclick="gcWinInput('${k}',50)">50%</button><button type="button" class="small gold" onclick="gcWinInput('${k}',80)">Normal 80%</button><button type="button" class="small" onclick="gcWinInput('${k}',100)">Zyada 100%</button></div>
+  <p class="hint">👑 Owner saving: <b><span id="o-g-${k}-save">${100-(c.winPercent!=null?c.winPercent:80)}</span>%</b> • <span id="o-g-${k}-effect">${gcEffectText(c.winPercent!=null?c.winPercent:80)}</span> Neeche <b>Save Games Control</b> dabane par next round se apply.</p>
   <div class="row"><label class="gc-label">Round time (seconds)<input id="o-g-${k}-round" type="number" min="10" max="180" value="${c.roundSeconds||30}"></label>
   <label class="gc-label">Result show (seconds)<input id="o-g-${k}-result" type="number" min="3" max="20" value="${c.resultSeconds||5}"></label></div>
   <div class="row"><label class="gc-label">Winner profile show (seconds)<input id="o-g-${k}-winner" type="number" min="3" max="15" value="${c.winnerShowSeconds||7}"></label>
@@ -5770,7 +5771,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
   <p class="hint">Start aur End same rakho (00:00–00:00) to game 24 ghante ON rahega.</p></div>`;}).join('')}
  <p class="hint">Bet limits — min / max coins:</p>
  <div class="row"><input id="o-g-min" type="number" value="${(s.games||{}).minBet||10}"><input id="o-g-max" type="number" value="${(s.games||{}).maxBet||1000000}"></div>
- <button class="gold" style="width:100%" onclick="saveOwner()">Save all settings — apply in the app</button>
+ <button class="gold" style="width:100%" onclick="saveOwner()">💾 Save Games Control — next round se apply</button>
  <h3 class="shine">Rooms (feature / delete)</h3>${d.rooms.map(r=>`<p class="hint">${esc(r.name)} • ${esc(r.type)} • ${r.giftTotal.toLocaleString()}
   <button class="small" onclick="ownerRoom('${r.id}','feature')">Feature</button>
   <button class="small" onclick="ownerRoom('${r.id}','delete')">Delete</button></p>`).join('')||'<p class="hint">None</p>'}
@@ -5822,6 +5823,8 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
    :`<button class="small" onclick="resolveReport('${r.id}')">Resolve</button>`):''}
  </div>`).join('')||'<p class="hint">None</p>'}`);
  }catch(e){localStorage.removeItem('sk_owner');toast(e.message);}};
+window.gcEffectText=v=>{v=Math.min(100,Math.max(10,+v||80));return v<50?'Winning kam hai — chhote result zyada aayenge, bade result kam.':v<80?'Winning normal se kam hai — chhote result thode zyada, bade thode kam.':v===80?'Normal perfect setting hai — mix winning aayegi.':'Winning zyada hai — bade result zyada aayenge, winning zyada milegi.';};
+window.gcWinInput=(k,v)=>{v=Math.min(100,Math.max(10,Math.round(+v||80)));const r=$('o-g-'+k+'-win-range'),n=$('o-g-'+k+'-win'),sv=$('o-g-'+k+'-save'),ef=$('o-g-'+k+'-effect');if(r)r.value=v;if(n)n.value=v;if(sv)sv.textContent=100-v;if(ef)ef.textContent=gcEffectText(v);};
 window.saveOwner=async()=>{const s=window._osettings;
  s.announcement=$('o-ann').value;s.banner=$('o-banner').value;
  s.coinPacks=s.coinPacks.map((p,i)=>({...p,coins:+$('pk-c'+i).value,price:+$('pk-p'+i).value,bonus:+$('pk-b'+i).value}));
