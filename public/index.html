@@ -1,65 +1,48 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
-<meta name="theme-color" content="#1e0538">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Sahil Khan">
-<meta name="format-detection" content="telephone=no">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sahil Khan — Voice Club</title>
-<link rel="preconnect" href="https://sahil-khan-assets.pages.dev" crossorigin><link rel="dns-prefetch" href="https://sahil-khan-assets.pages.dev">
+<meta name="description" content="Sahil Khan — Online Voice Club • Greedy Room">
+<meta name="theme-color" content="#160a30">
+<link rel="preconnect" href="https://sahil-khan-assets.pages.dev" crossorigin>
+<link rel="dns-prefetch" href="https://sahil-khan-assets.pages.dev">
 <link rel="icon" href="https://sahil-khan-assets.pages.dev/assets/logo.png"><link rel="apple-touch-icon" href="https://sahil-khan-assets.pages.dev/assets/logo.png">
-<link rel="stylesheet" href="/style.css?v=392" onerror="this.onerror=null;this.href='/style.css?v=392&r='+Date.now()">
+<link rel="stylesheet" href="/style.css?v=394" onerror="this.onerror=null;this.href='/style.css?v=394&r='+Date.now()">
 <style>
-/* v170 BLACK SCREEN FIX: splash FIXED overlay, sab se upar (!important)
-   — style.css/app.js slow, fail ya cache-poison ho, kaali khaali
-   screen kabhi nahi. Logo + naam + spinner hamesha dikhega, 8s par
-   Retry button, 16s par khud cache-bust reload (max 2 dafa). */
-html,body{margin:0;min-height:100%;background:linear-gradient(165deg,#2a0a4a,#6d28a8 35%,#b45309 75%,#1a1033)!important;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.sk-splash{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(165deg,#2a0a4a,#6d28a8 35%,#b45309 75%,#1a1033)!important;color:#fff!important;visibility:visible!important;opacity:1!important}
-.sk-splash img{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid #ffd700;box-shadow:0 0 28px rgba(255,180,0,.65)}
-.sk-splash h1{margin:16px 0 4px;font-size:32px;color:#ffe27a}
-.sk-splash p{margin:4px 0;color:#fde68a}
-.sk-spin{width:38px;height:38px;margin:22px auto 6px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#ffd700;animation:skspin .8s linear infinite}
-@keyframes skspin{to{transform:rotate(360deg)}}
-.sk-splash button{width:min(340px,90vw);padding:14px;margin-top:18px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px}
-</style></head>
+html,body{margin:0;padding:0;background:#160a30;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.sk-splash{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 30%,#3b1a6e 0%,#160a30 70%)}
+.sk-logo{position:relative;width:132px;height:132px}
+.sk-logo img{width:132px;height:132px;border-radius:30px;display:block;animation:skGlow 2.2s ease-in-out infinite}
+.sk-logo i{position:absolute;font-style:normal;color:#ffe27a;animation:skTwinkle 1.6s ease-in-out infinite}
+.sk-logo .s1{top:-8px;left:-14px;font-size:20px}
+.sk-logo .s2{bottom:-4px;right:-16px;font-size:16px;animation-delay:.8s}
+@keyframes skGlow{0%,100%{box-shadow:0 0 24px rgba(255,210,80,.45)}50%{box-shadow:0 0 52px rgba(255,210,80,.85)}}
+@keyframes skTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.sk-name{margin:0;font-size:clamp(34px,9vw,52px);font-weight:900;letter-spacing:3px;background:linear-gradient(100deg,#b8860b,#ffe27a 40%,#fff6c9 50%,#ffe27a 60%,#b8860b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:skShine 2.6s linear infinite}
+@keyframes skShine{to{background-position:-200% 0}}
+.sk-tag{margin:0;padding:8px 18px;border:1px solid #d4af37;border-radius:999px;color:#ffe9a8;font-weight:700;font-size:15px;background:rgba(212,175,55,.12)}
+.sk-load{margin:0;color:#cfc4ee;font-size:14px}
+.sk-spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,226,122,.25);border-top-color:#ffe27a;animation:skSpin .8s linear infinite}
+@keyframes skSpin{to{transform:rotate(360deg)}}
+</style>
+</head>
 <body>
-<div id="app"><div class="sk-splash" id="sk-splash">
-<img src="https://sahil-khan-assets.pages.dev/assets/logo.png" alt="Sahil Khan" fetchpriority="high" decoding="async">
-<h1>Sahil Khan</h1><p>Voice Club</p>
-<div class="sk-spin" aria-hidden="true"></div>
-<p id="sk-splash-msg">Loading… thoda wait karein</p>
-<button id="sk-retry" style="display:none" onclick="window.__skReload()">↻ Dobara try karein</button>
-</div></div>
-<div id="sheet" hidden></div>
-<p id="toast" class="toast" hidden></p>
+<div id="app">
+ <div class="sk-splash">
+  <div class="sk-logo"><img src="https://sahil-khan-assets.pages.dev/assets/logo.png" alt="Sahil Khan" fetchpriority="high" decoding="async"><i class="s1">✦</i><i class="s2">✦</i></div>
+  <h1 class="sk-name">SAHIL KHAN</h1>
+  <p class="sk-tag">Online Voice Club • Greedy Room</p>
+  <div class="sk-spin" aria-hidden="true"></div>
+  <p class="sk-load">Loading… thoda wait karein</p>
+ </div>
+</div>
 <script>
-/* v170 watchdog: boot na ho to 8s par Retry button, 16s par khud
-   cache-bust reload (session mein max 2 — loop nahi, phir splash par
-   Retry button khada rahega). Black screen par atka kabhi nahi. */
-window.__skReload=function(){try{location.replace(location.pathname+'?skr='+Date.now());}catch(e){location.reload();}};
-function __skRetries(){try{return parseInt(sessionStorage.getItem('sk_boot_retries')||'0',10)||0;}catch(e){return 0;}}
-setTimeout(function(){if(window.__skBooted)return;
- var m=document.getElementById('sk-splash-msg');
- if(m)m.textContent='Load slow hai — internet check karke dobara try karein.';
- var b=document.getElementById('sk-retry');if(b)b.style.display='block';},8000);
-setTimeout(function(){if(window.__skBooted)return;
- if(__skRetries()<2){try{sessionStorage.setItem('sk_boot_retries',String(__skRetries()+1));}catch(e){}
-  window.__skReload();}},16000);
-/* app.js load fail (net/cache) — cache-bust karke 2 dafa dobara lao,
-   phir splash par saaf Retry. */
-window.__skAppTries=0;
-window.__skAppFail=function(){
- if(window.__skBooted)return;
- if(window.__skAppTries<2){window.__skAppTries++;
-  var s=document.createElement('script');
-  s.src='/app.js?v=392&r='+Date.now();s.onerror=window.__skAppFail;
-  document.body.appendChild(s);return;}
- var m=document.getElementById('sk-splash-msg');
- if(m)m.textContent='App load nahi hui — internet check karke dobara try karein.';
- var b=document.getElementById('sk-retry');if(b)b.style.display='block';};
+window.__skAppFail=function(){var s=document.createElement('script');
+ s.src='/app.js?v=394&r='+Date.now();s.onerror=function(){var a=document.getElementById('app');if(a)a.innerHTML='<div style="max-width:520px;margin:12vh auto;padding:24px;text-align:center;color:#fff;font-family:system-ui,sans-serif"><div style="font-size:52px">📶</div><h2>Sahil Khan load nahi hua</h2><p style="color:#e9d5ff">Internet slow hai ya app update ho rahi hai. Dobara try karein.</p><button onclick="location.reload()" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px">↻ Dobara try karein</button></div>';};
+ document.body.appendChild(s);};
 </script>
-<script src="/app.js?v=392" onerror="window.__skAppFail&&window.__skAppFail()"></script>
-</body></html>
+<script src="/app.js?v=394" onerror="window.__skAppFail&&window.__skAppFail()"></script>
+</body>
+</html>
