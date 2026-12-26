@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=395;
+const BUILD_VERSION=398;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1357,7 +1357,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
-  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=395" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=398" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
   <div class="fx-banner">
    ${entryCard}
@@ -1382,7 +1382,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=395&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=398&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -2113,8 +2113,8 @@ window.openRoomMembers=()=>{if(!room)return;
    ${roomRoleBadge(m.userId)||''}
    <span class="rm-where ${sn?'on-mic':''}">${sn?'🎤 Mic '+sn:'👀 Audience'}</span></div>`;}).join('');
  sheet(`<div class="opt-head"><span class="opt-head-logo">👥</span><div><h2>Room Members</h2>
-  <p>${o.online} online • ${o.total} inside${o.total>o.online?' (away seated samet)':''}</p></div></div>
-  ${rows||'<p class="hint center">Room abhi khaali hai</p>'}`);};
+  <p>${o.online} online • ${o.total} inside</p></div></div>
+  ${rows||'<p class="hint center">Room is empty</p>'}`);};
 function onlineInsideHtml(r,compact){const o=roomOnline(r);const list=distinctMembers({members:r.onlineMembers||(r.members||[]).filter(m=>m.online)}).slice(0,5);
  const stack=list.length?`<span class="member-stack">${list.map(m=>`<span class="member-stack-av" title="${esc(m.name)} — Online">${avatarHtml(m,'avatar stack-av')}<i class="presence-dot online"></i></span>`).join('')}${o.online>list.length?`<span class="member-stack-more">+${o.online-list.length}</span>`:''}</span>`:'';
  return `<span class="online-inside ${compact?'compact':''}"><span class="online-dot-live"></span><b>${o.online} online</b><span>inside${o.total!==o.online?' • '+o.total+' members':''}</span>${stack}</span>`;}
@@ -2124,7 +2124,7 @@ function cpBannerHtml(){if(!cpIncoming||!cpIncoming.length)return'';
  return cpIncoming.map(r=>`<section class="cp-banner" onclick="openPrivateChat('${r.from.id}')" role="button" tabindex="0">
   ${cpHeartSvg(5,54)}${avatarHtml(r.from,'avatar cp-banner-av')}
   <span class="cp-banner-txt"><b>💞 CP Proposal — ${esc(r.from.name)}</b>
-  <small>ID ${esc(r.from.displayId)} • Lv${r.from.level||0} — aapko CP partner banana chahta hai. Tap karein, PM mein Accept karein</small></span>
+  <small>ID ${esc(r.from.displayId)} • Lv${r.from.level||0} — wants you as CP partner</small></span>
   <button class="gold cp-banner-btn" onclick="event.stopPropagation();openPrivateChat('${r.from.id}')">Accept 💞</button></section>`).join('');}
 window.resendCp=async(id)=>{try{await post('/api/cp/resend',{id});
  toast('💞 Proposal dobara bhej diya — partner ko PM + Home banner par show hoga');
@@ -2135,9 +2135,9 @@ async function renderHome(){let rooms;
  try{rooms=(await api('/api/rooms')).rooms||[];window._roomsCache=rooms;}
  catch(e){if(window._roomsCache)rooms=window._roomsCache;
   else{$('app').innerHTML=`<div class="wrap">${header()}
-   <section class="card center"><div style="font-size:44px">📶</div><h2>Rooms load nahi hue</h2>
-   <p class="hint">${esc(e.message||'Network slow hai')} — internet check karke dobara try karein.</p>
-   <button class="gold" style="width:100%" onclick="renderHome()">↻ Dobara try karein</button></section></div>${nav()}`;return;}}
+   <section class="card center"><div style="font-size:44px">📶</div><h2>Rooms could not load</h2>
+   <p class="hint">Check your internet and try again.</p>
+   <button class="gold" style="width:100%" onclick="renderHome()">↻ Try Again</button></section></div>${nav()}`;return;}}
  const s=cat.settings;
  roomFilter.type=roomFilter.type||'All';roomFilter.list=roomFilter.list||'Joined';
  const meD=displayUser(me),isOwner=meD.role==='owner';
@@ -2165,13 +2165,11 @@ async function renderHome(){let rooms;
   <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
-  <p class="hint">Ek hi simple room. Family, Sweet, Couple, YouTube ya Greedy — sab room ke andar Settings se hoga.</p>
   <input id="room-name" placeholder="Room name">
   <div class="row"><input id="room-country" value="${esc(me.country||'Pakistan')}"><button class="gold" onclick="createRoom()">Confirm — Create Room</button></div></section>`:'';
- const createBtn=myRoom?`<button class="home-create-btn" onclick="joinRoom('${myRoom.id}')">🏠 Open My Room</button>
-  <p class="home-create-note">Ek hi room hai — Sweet, Family, YouTube sab mode isi room ke andar Settings se badlo.</p>`
+ const createBtn=myRoom?`<button class="home-create-btn" onclick="joinRoom('${myRoom.id}')">🏠 Open My Room</button>`
  :`<button class="home-create-btn" onclick="roomFilter.create=!roomFilter.create;renderHome()">＋ Create My Room</button>
-  <p class="home-create-note">Your room cover photo (DP) shows outside. The room with the most gifting comes on top 👑</p>${createForm}`;
+${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
    <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png'):roomCover(r)}" alt=""></button>
@@ -2192,7 +2190,7 @@ async function renderHome(){let rooms;
   <p class="home-golden-name"><span>${esc(r.name)}${r.ownerId===me.id?' · Your room':''}</span><b>🔥${Number((r.memberCount!=null?r.memberCount:(r.members||[]).length)+(r.giftTotal||0)).toLocaleString('en-IN')}</b></p>
   <p class="home-online-row">${onlineInsideHtml(r,true)}</p>
   ${(r.giftTotal||0)>0?`<p class="home-gifted">🎁 ${Number(r.giftTotal).toLocaleString('en-IN')} coins gifted</p>`:''}</div>`;};
- const empty=label=>`<section class="card home-empty"><h3>${label}</h3><p class="hint">Only real rooms made by real members show here — be the first.</p>
+ const empty=label=>`<section class="card home-empty"><h3>${label}</h3>
   <button class="gold" onclick="roomFilter.create=true;renderHome()">Create My Room</button></section>`;
  let body='';
  if(homeTab==='Me'){
@@ -2222,13 +2220,12 @@ async function renderHome(){let rooms;
    <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
    <button class="country-more" onclick="roomFilter.allCountries=!roomFilter.allCountries;renderHome()" aria-label="All countries">${roomFilter.allCountries?'▴':'▾'}</button></div>
    ${roomFilter.allCountries?`<div class="home-all-countries">${(cat.countries||[]).map(c=>`<button class="${roomFilter.country===c?'on':''}" onclick="setRoomFilter('country','${esc(c)}')">${flag(c)} ${esc(c)}</button>`).join('')}</div>`:''}
-   ${myRoom?`<button class="myroom-saved" onclick="joinRoom('${myRoom.id}')">🏠 <span><b>My Room — ${esc(myRoom.name)}</b><small>Saved hai ✓ — dobara banana nahi padega, tap karke seedha andar jao</small></span><b>›</b></button>`:''}
    ${createBtn}
    <section class="home-live">${live.length?`<div class="home-golden-grid">${live.map(golden).join('')}</div>`:empty(`${flag(roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country)} No ${roomFilter.country==='Hot'?(me.country||'Pakistan'):roomFilter.country} room yet`)}
    ${mallRow}
-   <p class="home-live-note">Only real rooms made by real members show here. Your rooms, cover photo, chat, gifts and coins are saved on the server. People from every country can join 🌍</p></section>`;
+</section>`;
  }
- $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Keep Room hai — <b>${esc(room.name)}</b> mein wapas jayein ›</button>`:''}${palace}${cpBannerHtml()}${body}</div>${nav()}`;
+ $('app').innerHTML=`<div class="wrap home-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Kept Room — return to <b>${esc(room.name)}</b> ›</button>`:''}${palace}${cpBannerHtml()}${body}</div>${nav()}`;
  if(roomFilter.search&&roomFilter._searchFocus){const i=document.querySelector('.home-search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}}
  return live.length;}
 
@@ -2419,22 +2416,22 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
     ${onlineTopHtml(room)}
     <!-- v151: Share three-dot menu mein, Admins Settings/Options mein — upar jagah saaf -->
   </div>
-  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}${room.yt&&room.yt.videoId?`<div class="yt-ctl"><div class="yt-ctl-top"><span class="yt-ctl-title" id="yt-ctl-title">${esc(room.yt.title||'YouTube Video')}</span><button class="yt-ctl-set" onclick="ytVolPanel(true)" aria-label="Volume setting" title="Volume setting">🎚</button><button class="yt-ctl-close" onclick="ytCloseVideo()">Close</button></div><div class="yt-ctl-mid"><button class="yt-seek10" onclick="ytSeekBy(-10)" aria-label="10 second peeche">↺<b>10</b></button><button class="yt-ctl-play" id="yt-ctl-play" onclick="ytPlayToggle()" aria-label="Pause / Play">❚❚</button><button class="yt-seek10" onclick="ytSeekBy(10)" aria-label="10 second aage"><b>10</b>↻</button></div><div class="yt-ctl-bot"><button class="yt-ctl-search" onclick="document.getElementById('yt-input')&&document.getElementById('yt-input').focus()" aria-label="Search">🔍</button><span id="yt-cur">00:00</span><input id="yt-seek" type="range" min="0" max="1000" value="0" onpointerdown="window._ytSeekDrag=1" oninput="ytSeekInput(this.value)" onchange="ytSeekCommit(this.value)" aria-label="Video seek"><span id="yt-dur">00:00</span></div><div class="yt-vol-panel" id="yt-vol-panel" hidden><button class="yt-vol-ok" onclick="ytVolPanel(false)">OK</button><p>Only the volume can be adjusted</p><div class="yt-vol-row"><span>🔈</span><input id="yt-vol2" type="range" min="0" max="100" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><span>🔊</span></div></div></div>`:''}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
+  ${room.type==='youtube'?`<div class="yt-box"><div class="yt-screen">${room.yt&&room.yt.videoId?`<iframe id="yt-frame" data-video="${esc(room.yt.videoId)}" class="yt" src="https://www.youtube-nocookie.com/embed/${esc(room.yt.videoId)}?autoplay=${room.yt.playing?1:0}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="ytFrameReady()"></iframe>`:`<div class="yt-empty"><span class="yt-cam">${icon('camera','ic')}</span></div>`}${room.yt&&room.yt.videoId?`<div class="yt-ctl"><div class="yt-ctl-top"><span class="yt-ctl-title" id="yt-ctl-title">${esc(room.yt.title||'YouTube Video')}</span><button class="yt-ctl-set" onclick="ytVolPanel(true)" aria-label="Volume setting" title="Volume setting">🎚</button><button class="yt-ctl-close" onclick="ytCloseVideo()">Close</button></div><div class="yt-ctl-mid"><button class="yt-seek10" onclick="ytSeekBy(-10)" aria-label="Back 10 seconds">↺<b>10</b></button><button class="yt-ctl-play" id="yt-ctl-play" onclick="ytPlayToggle()" aria-label="Pause / Play">❚❚</button><button class="yt-seek10" onclick="ytSeekBy(10)" aria-label="Forward 10 seconds"><b>10</b>↻</button></div><div class="yt-ctl-bot"><button class="yt-ctl-search" onclick="document.getElementById('yt-input')&&document.getElementById('yt-input').focus()" aria-label="Search">🔍</button><span id="yt-cur">00:00</span><input id="yt-seek" type="range" min="0" max="1000" value="0" onpointerdown="window._ytSeekDrag=1" oninput="ytSeekInput(this.value)" onchange="ytSeekCommit(this.value)" aria-label="Video seek"><span id="yt-dur">00:00</span></div><div class="yt-vol-panel" id="yt-vol-panel" hidden><button class="yt-vol-ok" onclick="ytVolPanel(false)">OK</button><p>Only the volume can be adjusted</p><div class="yt-vol-row"><span>🔈</span><input id="yt-vol2" type="range" min="0" max="100" value="${window._ytVol}" oninput="ytVolume(this.value)" aria-label="YouTube volume"><span>🔊</span></div></div></div>`:''}</div><div class="yt-under"><div class="yt-searchbar">${icon('search','ic sm')}<input id="yt-input" placeholder="${myRoomRank()>=2?'Search video in YouTube':'Owner / Super only'}" value="${esc(window._ytQ||'')}" ${myRoomRank()>=2?'':'disabled'} onkeydown="if(event.key==='Enter')ytSearch()"><button onclick="ytSearch()" ${myRoomRank()>=2?'':'disabled'} aria-label="Search YouTube">Search</button></div><div class="yt-volume" title="YouTube volume"><button class="yt-vol-btn" onclick="ytMuteToggle()" aria-label="YouTube volume mute">🔊</button><input id="yt-vol" type="range" min="0" max="100" step="1" value="${window._ytVol}" onpointerdown="window._ytVolDrag=Date.now()" ontouchstart="window._ytVolDrag=Date.now()" oninput="window._ytVolDrag=Date.now();ytVolume(this.value)" onchange="ytVolume(this.value);window._ytVolDrag=Date.now()" aria-label="YouTube volume"><b id="yt-vol-num">${window._ytVol}%</b></div></div>
    <div id="yt-results" class="yt-results">${window._ytResults||''}</div></div>`:''}
     <div class="seats-wrap ${esc(room.type||'chat')}-seats-wrap">${room.type==='sweet'?'<span class="sweet-heart" aria-hidden="true"><img loading="lazy" decoding="async" class="sweet-wing wl" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-left.webp?v=95" alt=""><img loading="lazy" decoding="async" class="sweet-wing wr" src="https://sahil-khan-assets.pages.dev/assets/cp-wing-right.webp?v=95" alt=""><svg viewBox="0 0 200 185" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="swh" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#fff1f2" stop-opacity=".95"/><stop offset=".45" stop-color="#f9a8d4" stop-opacity=".88"/><stop offset="1" stop-color="#be185d" stop-opacity=".92"/></radialGradient></defs><path d="M100 172 C72 140 14 104 14 58 C14 26 38 8 64 8 C84 8 97 20 100 34 C103 20 116 8 136 8 C162 8 186 26 186 58 C186 104 128 140 100 172Z" fill="url(#swh)" stroke="#ffe4e6" stroke-width="2.5"/><path d="M38 44 Q64 22 92 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg><i></i></span>':room.type==='family'?'<span class="family-majlis" aria-hidden="true"><i></i></span>':''}<div class="seats ${seatsDensityClass(room.seats.length)}" id="seats" data-seat-count="${room.seats.length}">${seatsHtml()}</div><div id="cp-hearts">${cpHeartsHtml()}</div></div>
-  <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}${room.type==='youtube'&&f==='All'?' ▾':''}</button>`).join('')}${room.type==='youtube'?'<button class="chipbtn yt-tab-brush" onclick="clearRoomChat()" title="Clear chat" aria-label="Clear chat">🗑</button><span class="yt-tab-spacer"></span><button class="chipbtn yt-tab-expand" onclick="chatExpandTap()" title="Chat bada karein" aria-label="Expand chat">⌃⌃</button>':''}</div>
-  ${room.type==='youtube'?`<div class="yt-notice-card"><button class="yt-notice" onclick="editNotice()" title="Room notice"><span class="yt-notice-label">Notice:</span> <span>${esc(room.notice||'Welcome to Sahil Khan — respect the room and each other, stay like a family ❤️')}</span></button><button class="yt-mode-btn" onclick="openRoomModes()" title="Room Mode — YouTube band karke Chat / Family room lao" aria-label="Room Mode">🔄 Room Mode</button></div>`:''}
+  <div class="chips demo-chat-tabs">${['All','My','Radio'].map(f=>`<button class="chipbtn ${chatFilter===f?'on':''}" onclick="chatFilter='${f}';renderRoom(true)">${f}${room.type==='youtube'&&f==='All'?' ▾':''}</button>`).join('')}${room.type==='youtube'?'<button class="chipbtn yt-tab-brush" onclick="clearRoomChat()" title="Clear chat" aria-label="Clear chat">🗑</button><span class="yt-tab-spacer"></span><button class="chipbtn yt-tab-expand" onclick="chatExpandTap()" title="Expand chat" aria-label="Expand chat">⌃⌃</button>':''}</div>
+  ${room.type==='youtube'?`<div class="yt-notice-card"><button class="yt-notice" onclick="editNotice()" title="Room notice"><span class="yt-notice-label">Notice:</span> <span>${esc(room.notice||'Welcome to Sahil Khan — respect the room and each other, stay like a family ❤️')}</span></button><button class="yt-mode-btn" onclick="openRoomModes()" title="Room Mode" aria-label="Room Mode">🔄 Room Mode</button></div>`:''}
   <div id="chat" class="chat" onscroll="_chatOnScroll(this)">${old}</div><button id="chat-new-pill" class="chat-new-pill" hidden onclick="chatPillTap()"></button>
-  <div class="room-chatbar"><label class="dock-photo" title="Photo bhejein">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><button class="chat-brush" onclick="clearRoomChat()" title="Clear chat" aria-label="Clear chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l6 6-4.5 4.5H12L10.5 12z"/><path d="M12 13.5L6.8 19a2.3 2.3 0 0 1-3.3 0l-.7-.7a2.3 2.3 0 0 1 0-3.3L8 9.8"/><path d="M4 21h16"/></svg><span>Clear</span></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="chatFocusScroll()" oninput="chatTypingScroll()" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
+  <div class="room-chatbar"><label class="dock-photo" title="Send photo">📷<input type="file" accept="image/*" hidden onchange="roomImagePicked(this)"></label><button class="chat-brush" onclick="clearRoomChat()" title="Clear chat" aria-label="Clear chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l6 6-4.5 4.5H12L10.5 12z"/><path d="M12 13.5L6.8 19a2.3 2.3 0 0 1-3.3 0l-.7-.7a2.3 2.3 0 0 1 0-3.3L8 9.8"/><path d="M4 21h16"/></svg><span>Clear</span></button><input id="chat-input" placeholder="Type a message…" maxlength="500" onfocus="chatFocusScroll()" oninput="chatTypingScroll()" onkeydown="if(event.key==='Enter')sendChat()"><button class="dock-send" onclick="sendChat()" aria-label="Send">➤</button></div>
   <div class="room-toolbar">
    <button class="tb-btn" onclick="document.getElementById('chat-input')?.focus()" aria-label="Chat" title="Chat">${icon('bubble','ic')}</button>
    <button class="tb-btn tb-mail" onclick="go('messages')" aria-label="Messages" title="Messages"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>${dmBadgeHtml()}</button>
    <button class="tb-btn" onclick="openRoomOptions()" aria-label="Options" title="Options"><span class="tb-grid"><i></i><i></i><i></i><i></i></span></button>
    <button class="tb-btn tb-mic ${mySeat&&mySeat.mic?'on':'muted'}${mySeat&&mySeat.ownerMuted?' owner-muted':''}" onclick="toggleMic()" aria-label="${mySeat&&mySeat.mic?'Mute mic':'Unmute mic'}" title="${mySeat&&mySeat.mic?'Mic ON — tap to mute':'Mic MUTE — tap to unmute'}">${icon('mic','ic')}<span class="tb-slash" aria-hidden="true"></span></button>
-   ${room.type==='youtube'?'':`<button class="tb-btn tb-speaker ${roomSpeakerOff?'off':'on'}" onclick="toggleRoomSpeaker()" aria-label="${roomSpeakerOff?'Speaker on karein':'Speaker off — room ki awaz band'}" aria-pressed="${roomSpeakerOff}" title="Speaker ${roomSpeakerOff?'off — tap to on':'on — tap to off'}">${icon('speaker','ic')}<span class="tb-slash" aria-hidden="true"></span></button>`}
+   ${room.type==='youtube'?'':`<button class="tb-btn tb-speaker ${roomSpeakerOff?'off':'on'}" onclick="toggleRoomSpeaker()" aria-label="${roomSpeakerOff?'Speaker on':'Speaker off'}" aria-pressed="${roomSpeakerOff}" title="Speaker ${roomSpeakerOff?'off — tap to on':'on — tap to off'}">${icon('speaker','ic')}<span class="tb-slash" aria-hidden="true"></span></button>`}
    <button class="tb-btn tb-sticker" onclick="toggleMicEmojiPanel(event)" aria-label="Stickers" title="Stickers"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></button>
    <button class="tb-btn tb-voice" onclick="openEntertainment()" aria-label="Voice and sound settings" title="Voice / Sound"><span class="tb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-   <button class="tb-btn tb-gift" onclick="openGifts()" aria-label="Gift — room ki saari IDs" title="Gift">${icon('gift','ic')}</button>
+   <button class="tb-btn tb-gift" onclick="openGifts()" aria-label="Gift" title="Gift">${icon('gift','ic')}</button>
    ${room.type==='youtube'?'':`<button class="treasure-box treasure-dock" onclick="openEvents()" title="Events — Treasure Box" aria-label="Events — Treasure Box ${treasure}%"><span class="treasure-chest" aria-hidden="true"><i class="gb-bow gb-bow-l"></i><i class="gb-bow gb-bow-r"></i><i class="gb-shine"></i></span><span class="treasure-pct">${treasure}%</span></button>`}
   </div> <!-- v248 gift box neeche toolbar mein balance; v255 YouTube mein photo jaisa right-neeche floating -->
   ${room.type==='youtube'?`<button class="treasure-box yt-giftbox" onclick="openEvents()" title="Events — Treasure Box" aria-label="Events — Treasure Box ${treasure}%"><span class="treasure-chest" aria-hidden="true"><i class="gb-bow gb-bow-l"></i><i class="gb-bow gb-bow-r"></i><i class="gb-shine"></i></span><span class="treasure-pct">${treasure}%</span></button>`:''}
@@ -5038,16 +5035,16 @@ async function renderProfile(){
   .map(x=>`<button class="profile-icon-btn" onclick="${x[1]}"><span>${x[0]==='Tribe'?'<span class="tribe337-icon">'+TRIBE_SHIELD+'</span>':icon(x[2],'ic')}</span><small>${x[0]}</small></button>`).join('');
  const menuRow=(label,btn,fn,ic)=>`<button class="profile-menu-row" onclick="${fn}"><span class="profile-menu-ic">${icon(ic,'ic')}</span><b>${label}</b><span class="profile-menu-pill">${btn}</span><span class="vip-chev">›</span></button>`;
  $('app').innerHTML=`<div class="wrap profile-wrap">
- <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}${_pfx&&(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?' has-vip-parda':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?assetUrl(_pfx.img)+'?v=395':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'100% auto':'cover'};background-repeat:no-repeat;background-position:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'center top':'center'}"`:''}>
+ <section class="card center royal-profile profile-bg-${esc(me.profileBg||'royal')}${_pfx?' has-profile-fx':''}${_pfx&&(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?' has-vip-parda':''}"${_pfx?` style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${_pfx.img?assetUrl(_pfx.img)+'?v=398':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[_pfx.id]||'gifts/palace')+'.webp'});background-size:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'100% auto':'cover'};background-repeat:no-repeat;background-position:${(_pfx.id==='pbg-svip8-dragon-throne'||_pfx.id==='pbg-vip7-phoenix')?'center top':'center'}"`:''}>
   ${(me.profilePhotos||[]).length?`<button class="profile-cover" onclick="openEditProfile('photos')" title="Tap to change your 3 profile photos">${me.profilePhotos.slice(0,3).map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</button>`
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
-  ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
+  ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Tap to set your DP, name and bio ›</button>`:''}
   <div class="cp-dp-wrap">${cpDpBackdrop(cpD&&cpD.cp,190)}<button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
    <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}">${_fr?'':'<i></i>'}${_fr&&_fr.img?svgaFrameHtml(_fr,true):''}${_fr?'':'<span class="frame-spark f1"></span><span class="frame-spark f2"></span>'}<span class="dp-cam">📷</span></button></div>
   <div class="frame-wear-row profile-frame-row"><button class="frame-wear-btn" onclick="openFrameSheet('profile')">🖼️ Wear Frame</button><button class="frame-remove-btn2" ${_fr?'':'disabled'} onclick="removeFrame('profile')">✕ Remove</button></div>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
-  <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
+  <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Add your bio — tap Edit Profile'}</p>
   <p class="royal-pills"><span>${flagEmoji(me.country||'Pakistan')} ${esc(me.country||'Pakistan')}</span>
    <span>Level ${me.level} • ${(me.xp||0).toLocaleString()} XP</span>
    <span>${isOwner?'Unlimited coins':coinIc()+' '+coins()+' coins'}</span>
@@ -5130,7 +5127,7 @@ window.postMoment=async()=>{const el=$('moment-text');const text=(el&&el.value||
 window.likeMoment=async(id)=>{try{await post('/api/moments/like',{id});renderProfile();}catch(e){toast(e.message)}};
 window.openPoints=()=>sheet(`<h2>${icon('coin','ic gold-ic')} Points</h2>
  <p class="big center">${(me.points||0).toLocaleString()} pts</p>
- <p class="hint center">Level Lv${me.level} • ${(me.xp||0).toLocaleString()} XP • VIP${me.vip} • SVIP${me.svip}<br>Recharge + gifting se points badhte hain.</p>
+ <p class="hint center">Level Lv${me.level} • ${(me.xp||0).toLocaleString()} XP • VIP${me.vip} • SVIP${me.svip}</p>
  <button class="gold" style="width:100%" onclick="openVip()">VIP / SVIP Center</button>
  <button style="width:100%;margin-top:8px" onclick="closeSheet();go('wallet')">Recharge</button>`);
 window.openMedals=async()=>{const mom=await api('/api/moments').catch(()=>({posts:[]}));
@@ -5279,7 +5276,7 @@ window.openUserProfile=async(id)=>{
   const friend=d.relation&&d.relation.friend;
   const _upfx=(u.equipped&&u.equipped['Profile Effects']&&cat.mall)?cat.mall.find(x=>x.id===u.equipped['Profile Effects']):null;
   sheet(`<div class="user-profile">
-  ${_upfx&&_upfx.img?`<div class="profile-cover user-profile-cover" style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${assetUrl(_upfx.img)}?v=395);background-size:cover;background-repeat:no-repeat;background-position:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'center top':'center'};min-height:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'230px':'150px'}"></div>`:photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</div>`
+  ${_upfx&&_upfx.img?`<div class="profile-cover user-profile-cover" style="background-image:linear-gradient(rgba(10,5,30,.04),rgba(10,5,30,.20)),url(${assetUrl(_upfx.img)}?v=398);background-size:cover;background-repeat:no-repeat;background-position:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'center top':'center'};min-height:${(_upfx.id==='pbg-svip8-dragon-throne'||_upfx.id==='pbg-vip7-phoenix')?'230px':'150px'}"></div>`:photos.length?`<div class="profile-cover user-profile-cover">${photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="">`).join('')}</div>`
    :'<div class="profile-cover profile-cover-empty user-profile-cover">🖼️ No profile photos yet</div>'}
   <div class="user-profile-dp"><span class="dp-wrap pf330-dpwrap2">${cpDpBackdrop(u.cp,150)}${avatarHtml(u,'avatar user-profile-av')}<button class="pf330-heart pf330-heart-lg${d.likedByMe?' on':''}" title="Like / kis kis ne like kiya" aria-label="Profile likes" onclick="openProfileLikes('${u.id}')">❤️</button><button class="dp-dots" title="More" aria-label="More options" onclick="profileDotsMenu('${u.id}','${esc(u.name).replace(/'/g,"\\'")}','${u.displayId||''}')">•••</button></span></div>
   <h2 class="royal-name pf336-nameplate pf336-nameplate-center"><b>${esc(u.name)}</b></h2>
