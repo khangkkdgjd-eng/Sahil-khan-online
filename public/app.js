@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=418;
+const BUILD_VERSION=419;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -5743,7 +5743,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
  <input id="o-agora-id" placeholder="Agora App ID" value="${esc(s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7')}">
  <input id="o-agora-cert" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).agora==='saved'?'Agora App Certificate — saved hai (khaali chhodo, wahi rahega)':'Agora App Certificate'}">
  <h3 class="shine">🎮 5 Games Control — Room + Greedy / Fruit / Supercar / Football (Owner)</h3>
- <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. <b>50% = Khan ki setting — 50% unka, 50% hamara.</b> Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
+ <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. <b>50% = Khan ki setting — 50% unka, 50% hamara, bade result rare.</b> Bada result aane ke baad agle rounds mein bade result aur kam ho jate hain, taake bar-bar bade na marein. Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
  ${[['greedy','🍎 Lucky Fruits'],['fruit','🍉 Greedy Fruit'],['supercar','🏎️ Supercar'],['football','⚽ Bounty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
   return `<div class="game-control"><label class="setrow"><b>${label}</b> <span>ON <input type="checkbox" id="o-g-${k}-on" style="width:auto" ${(s.games||{})[k]!==false?'checked':''}></span></label>
   <p class="hint">Ab tak: Bet ${Number(st.totalBet||0).toLocaleString()} • Win diya ${Number(st.totalPay||0).toLocaleString()} • Owner saved <b>${Number(st.ownerSaved||0).toLocaleString()}</b> • Actual winning ${st.actualWinPercent||0}% (${st.rounds||0} rounds)<br>🛡 Anti-Cheat <b>ON</b> • Abhi chal raha round Winning <b>${st.liveWinPercent!=null?st.liveWinPercent:(c.winPercent!=null?c.winPercent:50)}%</b> • Save ke baad next round <b>${c.winPercent!=null?c.winPercent:50}%</b></p>
