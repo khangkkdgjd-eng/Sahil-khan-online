@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=429;
+const BUILD_VERSION=430;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4356,7 +4356,7 @@ const FRUIT_ITEMS={watermelon:{e:'🍉',m:2},luck77:{e:'77',m:8},plum:{e:'🍑',
    Bet, aur neeche ?/medal/latest/list/trophy wali patti. Koi apni
    taraf se fake cheez nahi jodi — fruit tasveerein app ki apni
    real fruit images hain, cartoon emoji nahi. */
-const GREEDY_ITEMS={bar:{m:30},watermelon:{m:12},lemon:{m:8},banana:{m:6},apple:{m:2}}; /* v426 Khan order Apple x2 (screenshot x3 se conflict, Khan ka x2 final), board par wahi number */
+const GREEDY_ITEMS={bar:{m:30},watermelon:{m:12},lemon:{m:8},banana:{m:6},apple:{m:3}}; /* v430 Khan: ye BADA tile/pad multiplier hai — bada Apple x3; chhota x2 tile har fruit par sirf x2 */
 const BET_ORDER=Object.keys(GREEDY_ITEMS);
 /* ring clockwise top-left se, video jaisa: apple lemonx2 BAR lemon apple /
    applex2 Lucky banana / apple watermelonx2 watermelon banana apple /
@@ -4547,7 +4547,7 @@ window.openParticipation=()=>{sheet(participationHtml());
  clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
   const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
   const h=participationHtml();if(el._h!==h){el.outerHTML=h;const n=$('part-pop');if(n)n._h=h;}},4000);}; /* v252 lag */
-window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x30, Watermelon x12, Lemon x8, Banana x6, Apple x2. Sirf BAR par bet zyada se zyada 60,000 coins — baaki sab pads par jitni chaaho bet allow hai. Ek round mein winning zyada se zyada 6,00,000 coins milegi. x2 wale tile par ruke to double (cap 6,00,000 tak). Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega.<br><br><b>Payout:</b> BAR x30. Bada Watermelon x12, chhota Watermelon x2. Bada Lemon x8, chhota Lemon x2. Bada Banana x6, chhota Banana x2. Bada Apple x3, chhota Apple x2.<br><b>Lucky:</b> chhota Lucky aaye to kul 2 spin, bada Lucky aaye to kul 3 spin — final fruit tile ke hisaab se payout milega.<br><br>Sirf BAR par bet zyada se zyada 60,000 coins — baaki sab pads par jitni chaaho bet allow hai. Ek round mein winning zyada se zyada 6,00,000 coins milegi. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.fruitHelp=()=>sheet(`<h2>🍉 Greedy Fruit</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), neeche Watermelon / 77 / Plum par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir wheel ghoomega aur result centre mein aayega. Watermelon x2, 77 x8, Plum x2. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
@@ -4564,7 +4564,7 @@ function greedyCentreResult(d){const pays=d.payouts||[];
  return centrePodiumHtml(d,myBet,myPay,
   `<small class="gcr-kicker">${d.result.lucky?((d.result.luckyKind==='big'?'Big Lucky':d.result.luckyKind==='small'?'Small Lucky':'Lucky')+' Result'):'Winning Result'}</small>
  <div class="gcr-top"><div class="gcr-fruit">${greedyItemHtml(d.result.key,'gl-centre-item')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}</div>
- <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.baseMult||d.result.mult}${d.result.x2?' ×2 = x'+d.result.mult:''}</span></b></div>`);}
+ <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);} /* v430: chhota tile sirf x2, bada pad wala — result par asal payout multiplier hi dikhe */
 /* v190 Koni: TEENO games mein same tabdeeli — jeet ka result bilkul
    centre mein pure 7 second, 1st/2nd/3rd profile + jeete coins.
    Greedy ka centre podium hi Supercar/Football mein bhi chalega. */
@@ -4577,7 +4577,7 @@ function centrePodiumHtml(d,myBet,myPay,topHtml){
  const _byChoice={};_mine.forEach(x=>{_byChoice[x.choice]=(_byChoice[x.choice]||0)+(x.amount||0);});
  const _betLine=Object.entries(_byChoice).map(([k,v])=>esc(k)+' '+Number(v).toLocaleString()).join(' • ');
  /* v423 Khan hisaab saaf: jeet wali bet x likha multiplier = won coins
-    (Apple 30,000 x2 = +60,000), saath total bet aur net bhi — kata
+    (bada Apple 30,000 x3 = +90,000; chhota Apple x2 = +60,000), saath total bet aur net bhi — kata
     hua 'Your bet: apple 30,000 • water…' wala confusion khatam. */
  const _winBet=_mine.filter(x=>x.choice===d.result.key).reduce((a,x)=>a+(x.amount||0),0);
  const _mult=Number(d.result.mult||0),_rawWin=_winBet*_mult,_net=myPay-myBet;
