@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=427;
+const BUILD_VERSION=428;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4459,7 +4459,7 @@ function greedyBoard(){const tileHtml=TILES.map(([k,x2],i)=>{
   <button class="lf-bb-btn" onclick="greedyList()" aria-label="My bets">☰</button>
   <button class="lf-bb-btn lf-cup" onclick="openWinnersCup()" aria-label="Winners cup">🏆</button>
  </div>
- <div id="g-live-dps" class="live-dps" hidden></div><div id="g-result" hidden></div><span id="g-round" hidden>round:—</span>
+ <!-- v428 Khan: last 3 second bettors profile neeche se hata di, Greedy size chhota na ho --><div id="g-result" hidden></div><span id="g-round" hidden>round:—</span>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
 
 function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','luck77','plum'][i%3]);
