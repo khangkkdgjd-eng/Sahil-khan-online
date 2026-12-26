@@ -8464,3 +8464,21 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 }
 .dm-messages>*{content-visibility:auto;contain-intrinsic-size:auto 44px}
 .dm-list>*{content-visibility:auto;contain-intrinsic-size:auto 64px}
+
+/* ===== v391 VIP parda DP ke peeche poora nazar aaye (Koni screenshot:
+   parda bilkul nazar nahi aa raha tha, frame buttons dhak raha tha) ===== */
+.profile-wrap .royal-profile.has-vip-parda{position:relative;background-color:#160a2e}
+.profile-wrap .royal-profile.has-vip-parda .profile-cover{margin-top:196px;position:relative;z-index:2}
+.profile-wrap .royal-profile.has-vip-parda .cp-dp-wrap{margin-top:-118px;position:relative;z-index:3}
+.profile-wrap .royal-profile.has-vip-parda .frame-wear-row,
+.profile-wrap .royal-profile.has-vip-parda .profile-options-btn,
+.profile-wrap .royal-profile.has-vip-parda .royal-name,
+.profile-wrap .royal-profile.has-vip-parda .royal-tag,
+.profile-wrap .royal-profile.has-vip-parda .royal-pills{position:relative;z-index:4}
+@media(max-width:420px){.profile-wrap .royal-profile.has-vip-parda .profile-cover{margin-top:172px}
+ .profile-wrap .royal-profile.has-vip-parda .cp-dp-wrap{margin-top:-104px}}
+/* profile par big frame chhota (270-300% -> 215%) taake Wear/Remove/Options
+   buttons saaf dikhen; mic seat 230% waisa hi */
+.royal-dp>.vip-frame-real.vfr-big,.user-profile-av>.vip-frame-real.vfr-big,
+.vip-card-dp>.vip-frame-real.vfr-big{width:215%!important;height:215%!important}
+.profile-wrap .royal-profile.has-vip-parda .frame-wear-row{margin-top:62px}
