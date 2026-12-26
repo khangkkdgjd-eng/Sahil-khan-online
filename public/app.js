@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=415;
+const BUILD_VERSION=416;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -2134,20 +2134,14 @@ window.shareNative=async()=>{if(!room)return;
  const txt='Join my Baaz room: '+room.name+' '+location.origin;
  try{if(navigator.share){await navigator.share({title:'Baaz — '+room.name,text:txt,url:location.origin});return;}}catch(_){}
  shareCopyLink();};
-/* v414 Khan: three-dot abhi bhi kaam nahi — robust fix.
-   Wajah ke shak: (1) menu khulte hi wahi tap backdrop par click ban kar
-   menu band kar deta tha, (2) inline onclick kabhi overlay/render se miss,
-   (3) trophy/host frame tap area overlap. Ab: capture-phase document
-   handler (inline miss ho tab bhi chalega), khulne ke 600ms tak backdrop
-   tap ignore, double-fire guard, menu body par sab se upar. */
-window._roomMenuOpenedAt=0;
-window.openRoomMenu=(ev)=>{try{if(ev){ev.preventDefault&&ev.preventDefault();ev.stopPropagation&&ev.stopPropagation();}}catch(_){}
- const now=Date.now();
- if(now-(window._roomMenuOpenedAt||0)<600)return; /* ek hi tap do baar na chale */
- const old=document.querySelector('.room-menu-backdrop');
- if(old){old.remove();window._roomMenuOpenedAt=now;return;}
- window._roomMenuOpenedAt=now;
- document.body.insertAdjacentHTML('beforeend',`<div class="room-menu-backdrop" onclick="roomMenuBackdropTap(event)"><div class="room-menu" style="opacity:1!important;transform:none!important;visibility:visible!important;animation:none!important" onclick="event.stopPropagation()">
+window._roomMenuAt=0;
+window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop');
+ if(old){if(Date.now()-window._roomMenuAt<600)return;closeRoomMenu();return;}
+ window._roomMenuAt=Date.now();
+ const wrap=document.createElement('div');wrap.className='room-menu-backdrop';
+ wrap.setAttribute('style','display:flex!important;visibility:visible!important;opacity:1!important;animation:none!important');
+ wrap.onclick=()=>{if(Date.now()-window._roomMenuAt<600)return;closeRoomMenu();};
+ wrap.innerHTML=`<div class="room-menu" style="opacity:1!important;transform:none!important;animation:none!important;visibility:visible!important" onclick="event.stopPropagation()">
   <button class="room-menu-item" onclick="roomMenuShare()"><span class="room-menu-circle">${icon('share','ic')}</span><b>Share</b></button>
   <button class="room-menu-item" onclick="keepRoom()"><span class="room-menu-circle">${icon('expand','ic')}</span><b>Keep Room</b></button>
   <button class="room-menu-item exit" onclick="closeRoomMenu();leaveRoom()"><span class="room-menu-circle">${icon('power','ic')}</span><b>Room Exit</b></button>
@@ -2156,21 +2150,14 @@ window.openRoomMenu=(ev)=>{try{if(ev){ev.preventDefault&&ev.preventDefault();ev.
   <button class="room-menu-item" onclick="closeRoomMenu();openMicThemes()"><span class="room-menu-circle">🎤</span><b>Mic Theme</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();toggleMicEmojiPanel(null)"><span class="room-menu-circle">😊</span><b>Stickers</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
-  <button class="room-menu-item lagfix-menu-item${lagFixOn()?' on':''}" data-lagfix-btn onclick="closeRoomMenu();toggleLagFix()"><span class="room-menu-circle">⚡</span><b data-lagfix-label>${lagFixLabel()}</b></button>
- </div></div>`);};
-window.roomMenuBackdropTap=(ev)=>{try{if(ev){ev.preventDefault&&ev.preventDefault();ev.stopPropagation&&ev.stopPropagation();}}catch(_){}
- if(Date.now()-(window._roomMenuOpenedAt||0)<600)return; /* khulne wala tap hi band na kare */
- closeRoomMenu();};
+  <button class="room-menu-item lagfix-menu-item${lagFixOn()?' on':''}" onclick="closeRoomMenu();toggleLagFix()"><span class="room-menu-circle">⚡</span><b>${lagFixOn()?'Lag Fix ON':'Lag Fix'}</b></button>
+ </div>`;
+ document.body.appendChild(wrap);};
 window.closeRoomMenu=()=>{document.querySelectorAll('.room-menu-backdrop').forEach(o=>o.remove());};
-/* Capture handler: render se button badal jaye / inline miss ho, tab bhi
-   .pro-dots tap pakda jayega. Inline onclick bhi hai — 600ms guard se
-   ek tap par menu khul-band nahi hoga. */
-document.addEventListener('click',e=>{try{
- const b=e.target&&e.target.closest?e.target.closest('.pro-dots'):null;
- if(!b)return;
- e.preventDefault();e.stopPropagation();
- openRoomMenu(e);
-}catch(_){}},true);
+/* v414: three-dot capture-phase tap — render se button badle ya inline
+   miss ho, tap phir bhi pakda jaye; 600ms guard double-fire rokta hai */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('.pro-dots'):null;
+ if(b)openRoomMenu();},true);
 window.roomMenuShare=async()=>{closeRoomMenu();await shareRoom();};
 window.keepRoom=()=>{closeRoomMenu();if(room){window._keptRoomId=room.id;try{localStorage.setItem('sk_kept_room',room.id);}catch(_){}}window._roomKept=true;view='home';render();toast('🎤 Keep Room — aapki ID mic par room mein hi hai, left nahi hui. Room Exit karne par hi ID niklegi');}; /* v283 Koni */
 window.returnRoom=()=>{clearInterval(gameTimer);window._roomKept=false;view='room';renderRoom(true);};
@@ -2309,7 +2296,7 @@ async function renderHome(){let rooms;
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="_homeSearch(this.value)">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=410" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=406" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
   <input id="room-name" placeholder="Room name">
@@ -2319,7 +2306,7 @@ async function renderHome(){let rooms;
 ${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
-   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=410'):roomCover(r)}" alt=""></button>
+   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=406'):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
    <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
@@ -2351,7 +2338,7 @@ ${createForm}`;
    ${mallRow}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
-   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=410" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
+   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=406" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
    <b>#1 ${esc(charmName)}</b></span></button>
    <div class="home-list-tabs">${['Joined','Favorites'].map(x=>`<button class="${roomFilter.list===x?'on':''}" onclick="roomFilter.list='${x}';renderHome()">${x}</button>`).join('')}</div>
    <section class="home-pastel-list">${list.length?list.map(pastel).join(''):empty(roomFilter.list==='Favorites'?'🤍 No favorite room yet — tap 🤍 on a room':'🏠 No room yet')}</section>
@@ -2569,8 +2556,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
       ${room.type==='youtube'?'<span class="pro-clapper" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 16l3-8 34 6-2 8z" fill="#e5e7eb"/><path d="M12 9l5 7M22 11l5 7M32 13l5 7" stroke="#111827" stroke-width="4"/><rect x="6" y="22" width="36" height="20" rx="3" fill="#0284c7"/><path d="M12 29h24M12 35h16" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2"/><path d="M35 38a3 3 0 1 1 3-3" fill="none" stroke="#fff" stroke-width="2"/></svg></span>':''}
     </button>
     <button class="pro-trophy${room.type==='youtube'?' yt-top-pill':''}" onclick="openTopGifters()" aria-label="Top gifters ${(room.giftTotal||0).toLocaleString()}">${room.type==='youtube'?'<span class="yt-top-q">?</span><b>TOP</b>':icon('trophy','ic')+'<b id="room-trophy-count">'+fmtTrophy(room.giftTotal)+'</b>'}</button>
-    <!-- v409 Lag Fix room top/seats se hata, three-dot menu mein -->
-    <button class="pro-dots" onclick="openRoomMenu(event)" aria-label="Room menu">•••</button>
+    <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
   </div>
   <div class="pro-room-sub">
     ${room.type==='youtube'?'<button class="yt-miss-pill" onclick="openRoomMembers()" title="Room members"><span class="yt-miss-ic">◐</span> MISS</button>':''}
@@ -2635,57 +2621,60 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
   const yi=$('yt-input');if(yi&&_ytDraft!=null)yi.value=_ytDraft;
   if(_focusId&&$(_focusId)){$(_focusId).focus();try{const e=$(_focusId);e.setSelectionRange(e.value.length,e.value.length);}catch(_){}}}}
 window._seatMenu=null;window._seatInvite=false;
+/* v416 Khan: mic menu bada notepad kachra khatam — chhota stylish
+   icon-button menu. Likha hua nahi: mic ki jagah mic nishan, seat ki
+   jagah seat nishan. Label sirf aria-label/title mein (screen reader). */
+function micMenuIcon(k){
+ const P={
+  seat:'<path d="M7 3v10h11"/><path d="M7 13v8M18 13v8"/><path d="M7 17h11"/><path d="M7 7h6"/>',
+  change:'<path d="M6 4v9h10"/><path d="M6 13v7M16 13v7"/><path d="M6 16.5h10"/><path d="M15 3.5h5M18 1.8 20 3.5 18 5.2"/><path d="M20 9.5h-5M17 7.8 15 9.5l2 1.7"/>',
+  invite:'<circle cx="10" cy="8" r="3.4"/><path d="M4.5 20c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><path d="M18.5 5v6M15.5 8h6"/>',
+  lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13.8v2.6"/><circle cx="12" cy="13.4" r=".6" fill="currentColor"/>',
+  unlock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.1"/><path d="M12 13.8v2.6"/><circle cx="12" cy="13.4" r=".6" fill="currentColor"/>',
+  lockall:'<rect x="7" y="11" width="10" height="8.5" rx="2"/><path d="M9.5 11V8.8a2.5 2.5 0 0 1 5 0V11"/><path d="M12 14.2v2"/><path d="M3.8 8.5v3M20.2 8.5v3"/><circle cx="3.8" cy="15.5" r="1.3"/><circle cx="20.2" cy="15.5" r="1.3"/>',
+  unlockall:'<rect x="7" y="11" width="10" height="8.5" rx="2"/><path d="M9.5 11V8.8a2.5 2.5 0 0 1 4.8-.8"/><path d="M12 14.2v2"/><path d="M3.8 8.5v3M20.2 8.5v3"/><circle cx="3.8" cy="15.5" r="1.3"/><circle cx="20.2" cy="15.5" r="1.3"/>',
+  up:'<rect x="8" y="7" width="5.4" height="9" rx="2.7"/><path d="M5.8 12.5a4.9 4.9 0 0 0 9.8 0"/><path d="M10.7 17.4V21M8 21h5.4"/><path d="M19.5 10V3.5M16.8 6 19.5 3.3 22.2 6"/>',
+  down:'<rect x="8" y="3" width="5.4" height="9" rx="2.7"/><path d="M5.8 8.5a4.9 4.9 0 0 0 9.8 0"/><path d="M10.7 13.4V17M8 17h5.4"/><path d="M19.5 13v6.5M16.8 17l2.7 2.7 2.7-2.7"/>',
+  mic:'<rect x="9.3" y="3" width="5.4" height="10" rx="2.7"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4M8.5 21h7"/>',
+  mute:'<rect x="9.3" y="3" width="5.4" height="10" rx="2.7"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4M8.5 21h7"/><path d="M4 4l16 16"/>',
+  profile:'<circle cx="12" cy="8" r="3.6"/><path d="M5.5 20c.7-3.4 3.3-5.1 6.5-5.1s5.8 1.7 6.5 5.1"/>',
+  kick:'<circle cx="9" cy="8" r="3.2"/><path d="M3.8 20c.6-3.1 2.7-4.7 5.2-4.7 1.4 0 2.7.5 3.6 1.5"/><path d="M16.5 15.5l5 5M21.5 15.5l-5 5"/>',
+  back:'<path d="M14.5 5 8 12l6.5 7"/>'};
+ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.mic}</svg>`;}
 function seatMenuHtml(){const n=window._seatMenu;if(!n||!room)return '';
  const s=room.seats.find(x=>x.n===n);if(!s)return '';
  const occ=s.userId?room.members.find(m=>m.userId===s.userId):null;
- const occName=occ?displayUser(occ).name:(s.name||'');
  if(window._seatInvite){
   const seated=new Set(room.seats.map(x=>x.userId).filter(Boolean));
   const list=room.members.filter(m=>!seated.has(m.userId));
-  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu written-menu${room.type==='youtube'?' yt-mic-invite':''}" onclick="event.stopPropagation()">
-   <div class="seat-menu-title">Invite to mic ${n}</div>
+  return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu icon-menu invite-menu" onclick="event.stopPropagation()">
+   <div class="icon-menu-head"><span class="icon-menu-seat">${micMenuIcon('invite')}</span><b>${n}</b></div>
    <div class="mic-invite-list">${list.map(m=>`<button class="seat-menu-item" onclick="seatInvite('${m.userId}')">${avatarHtml(m,'avatar mic-menu-av')}<span>${esc(displayUser(m).name)}${m.userId===me.id?' (Me)':''} ${lvBadge(m)}</span></button>`).join('')||'<div class="seat-menu-empty">No member below — share room invite</div>'}</div>
-   <button class="seat-menu-item mic-back" onclick="window._seatInvite=false;refreshSeatMenu()">Back</button></div></div>`;}
- /* v133 Koni: khaali mic chhota menu — Change Mic + Invite to mic + Close.
-    v126: seat menu chhota — sirf kaam ke 2-4 option.
-    Sticker/Report/Admin/Lock/Up yahan se hate (Admin = Admins pill/Options,
-    sticker = toolbar, lock = Settings). Khaali seat par aam member tap kare
-    Change Mic tap = seat change/baithna, Invite = member bulana. */
+   <button class="icon-menu-back" aria-label="Back" title="Back" onclick="window._seatInvite=false;refreshSeatMenu()">${micMenuIcon('back')}</button></div></div>`;}
  const myRank=myRoomRank();
  const canModerate=!!occ&&(occ.userId===me.id||me.role==='owner'||(myRank>=1&&roomRankOfId(occ.userId)<myRank));
  const canKick=!!occ&&occ.userId!==me.id&&myRank>=2&&(me.role==='owner'||roomRankOfId(occ.userId)<myRank);
- /* v152 Koni: khaali mic menu mein All Mic Lock + All Mic Unlock bhi
-    (sirf Owner/Admin ko dikhe); locked mic par normal member nahi
-    baith sakta, Owner/Admin baith sakta hai. */
- const emptySeats=room.seats.filter(x=>!x.userId);
- const allEmptyLocked=emptySeats.length>0&&emptySeats.every(x=>x.locked);
  const anyLocked=room.seats.some(x=>x.locked)||!!room.allMicLocked;
- /* v193 Koni correction: YouTube khaali mic par screenshot wale
-    bilkul chaar chhote option, isi tartib mein — paanchwa nahi.
-    1 Take the mic, 2 Lock the mic, 3 Lock all mics, 4 Up mic.
-    Up mic = member ko mic par bulana/invite karna, is liye invite
-    wala kaam bhi zinda hai. Locked halat mein label Unlock ho jata
-    hai taake option ulta kaam na kare. Baaki rooms waisa hi menu. */
  const ytEmptyMic=!occ&&room.type==='youtube';
  const mySeatNow=room.seats.find(x=>x.userId===me.id);
- const takeLabel=s.locked&&myRank<1?'Mic locked 🔒':mySeatNow?'Change mic here':'Take the mic';
+ const takeLabel=s.locked&&myRank<1?'Mic locked':mySeatNow?'Change mic here':'Take the mic';
+ const lockItem=[s.locked?'Unlock the mic':'Lock the mic',"seatMenuDo('lock')",false,s.locked?'unlock':'lock'];
+ const lockAllItem=[anyLocked?'Unlock all mics':'Lock all mics',anyLocked?"seatMenuDo('lockall-unlock')":"seatMenuDo('lockall-lock')",false,anyLocked?'unlockall':'lockall'];
  const items=occ?[
-  ['View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`],
-  ...(canModerate?[[s.mic?'Mute mic':'Unmute mic',"seatMenuDo('mute')"],
-                   ['Down mic',"seatMenuDo('down')"]]:[]),
-  ...(canKick?[['Kick from room',`kickMember('${occ.userId}')`]]:[])]
+  ['View profile',`closeSeatMenu();openUserProfile('${occ.userId}')`,false,'profile'],
+  ...(canModerate?[[s.mic?'Mute mic':'Unmute mic',"seatMenuDo('mute')",false,s.mic?'mute':'mic'],
+                   ['Down mic',"seatMenuDo('down')",false,'down']]:[]),
+  ...(canKick?[['Kick from room',`kickMember('${occ.userId}')`,false,'kick']]:[])]
  :ytEmptyMic?[
-   ['Take the mic',"seatMenuDo('up')"],
-   [s.locked?'Unlock the mic':'Lock the mic',"seatMenuDo('lock')"],
-   [anyLocked?'Unlock all mics':'Lock all mics',anyLocked?"seatMenuDo('lockall-unlock')":"seatMenuDo('lockall-lock')"],
-   ['Up mic','seatInviteOpen()']]
- :[[takeLabel,"seatMenuDo('up')"],['Invite to mic','seatInviteOpen()'],
-   ...(myRank>=1?[[s.locked?'Unlock the mic':'Lock the mic',"seatMenuDo('lock')"],
-                   [anyLocked?'Unlock all mics':'Lock all mics',anyLocked?"seatMenuDo('lockall-unlock')":"seatMenuDo('lockall-lock')"]]:[]),
-   ['Up mic',"seatMenuDo('upmic')"]];
- return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu written-menu${ytEmptyMic?' yt-mic-four':''}" onclick="event.stopPropagation()">
-  ${occ?`<div class="seat-menu-title">Mic ${n}${occName?' • '+esc(occName):''}</div>`:ytEmptyMic?'':`<div class="seat-menu-title">Mic ${n} • ${s.locked?'🔒 Locked':'🔓 Open'}</div>`}
-  ${items.map(([label,fn,dis])=>`<button class="seat-menu-item" ${dis?'disabled':''} onclick="${fn}"><span>${label}</span></button>`).join('')}
+   ['Take the mic',"seatMenuDo('up')",false,'seat'],lockItem,lockAllItem,
+   ['Up mic','seatInviteOpen()',false,'up']]
+ :[[takeLabel,"seatMenuDo('up')",s.locked&&myRank<1,mySeatNow?'change':'seat'],
+   ['Invite to mic','seatInviteOpen()',false,'invite'],
+   ...(myRank>=1?[lockItem,lockAllItem]:[]),
+   ['Up mic',"seatMenuDo('upmic')",false,'up']];
+ return `<div class="seat-menu-backdrop" onclick="closeSeatMenu()"><div class="seat-menu mic-menu icon-menu" onclick="event.stopPropagation()">
+  <div class="icon-menu-head"><span class="icon-menu-seat">${micMenuIcon('seat')}</span><b>${n}</b><span class="icon-menu-state ${s.locked?'locked':'open'}">${micMenuIcon(s.locked?'lock':'unlock')}</span></div>
+  <div class="icon-menu-grid">${items.map(([label,fn,dis,icon])=>`<button class="icon-menu-btn" data-icon="${icon}" ${dis?'disabled':''} aria-label="${label}" title="${label}" onclick="${fn}">${micMenuIcon(icon)}</button>`).join('')}</div>
  </div></div>`;}
 window.closeSeatMenu=()=>{window._seatMenu=null;window._seatInvite=false;refreshSeatMenu();};
 window.seatInviteOpen=async()=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);
@@ -6227,6 +6216,7 @@ window.sendDmText=async()=>{const i=$('dm-input');if(!i||!i.value.trim())return;
  const text=i.value.trim();i.value='';const er=$('dm-emoji-row');if(er)er.hidden=true;dmSendToggle();
  const ok=await postDm({type:'text',text});
  if(!ok){const i2=$('dm-input');if(i2){i2.value=text;dmSendToggle();}}}; /* fail par likha message wapas */
+/* fileToDataUrl upar ek hi jagah (duplicate hata, v416) */
 function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();
  r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
 async function compressImage(file){const url=URL.createObjectURL(file);

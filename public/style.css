@@ -8640,3 +8640,86 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 .room-menu,.room-menu-backdrop{animation:none!important;opacity:1!important;transform:none!important;visibility:visible!important}
 body.sk-lagfix .room-menu,body.sk-lagfix .room-menu-backdrop,body.sk-lagfix .room-menu *{animation-play-state:running!important}
 .room-menu-item,.room-menu-circle{opacity:1!important;visibility:visible!important}
+
+
+/* ===== v416 Khan: mic menu notepad khatam, chhota stylish icon buttons =====
+   Likha hua rows nahi — seat/mic/lock nishan wale gol-chokor button.
+   Lag Fix animation-pause se menu invisible na ho: animation none, opacity 1. */
+.room-stage .seat-menu.mic-menu.icon-menu{width:fit-content!important;max-width:92vw;padding:10px 12px 12px!important;border-radius:20px!important;
+ background:linear-gradient(165deg,rgba(43,22,64,.96),rgba(18,10,30,.96))!important;border:1.5px solid rgba(243,201,75,.85)!important;
+ box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 22px rgba(255,190,0,.35),inset 0 1px 0 rgba(255,255,255,.22)!important;
+ animation:none!important;opacity:1!important;transform:none!important;visibility:visible!important}
+.icon-menu-head{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 9px;color:#ffe9a8}
+.icon-menu-seat{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;
+ background:radial-gradient(circle at 35% 28%,#fff3c4,#f3c94b 58%,#b97e06);color:#4a2c00;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 12px rgba(255,200,0,.55)}
+.icon-menu-seat svg{width:19px;height:19px}
+.icon-menu-head b{font-size:17px;font-weight:900;line-height:1;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.icon-menu-state{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;color:#052e16;background:radial-gradient(circle at 35% 28%,#bbf7d0,#22c55e 62%,#15803d)}
+.icon-menu-state.locked{color:#450a0a;background:radial-gradient(circle at 35% 28%,#fecaca,#ef4444 62%,#b91c1c)}
+.icon-menu-state svg{width:14px;height:14px}
+.icon-menu-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;width:180px;max-width:78vw}
+.icon-menu-btn{width:54px;height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:17px;cursor:pointer;
+ color:#ffe9a8;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+ border:1.5px solid rgba(243,201,75,.65);box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28);
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:none!important;opacity:1!important;visibility:visible!important}
+.icon-menu-btn svg{width:29px;height:29px;pointer-events:none}
+.icon-menu-btn[data-icon="seat"],.icon-menu-btn[data-icon="change"]{color:#3a2400;background:linear-gradient(160deg,#ffe9a8,#f3c94b 60%,#d99a06);border-color:#ffe9a8}
+.icon-menu-btn[data-icon="invite"]{color:#052e16;background:linear-gradient(160deg,#bbf7d0,#4ade80 60%,#16a34a);border-color:#bbf7d0}
+.icon-menu-btn[data-icon="up"],.icon-menu-btn[data-icon="mic"]{color:#082f49;background:linear-gradient(160deg,#bae6fd,#38bdf8 60%,#0284c7);border-color:#bae6fd}
+.icon-menu-btn[data-icon="lock"],.icon-menu-btn[data-icon="lockall"],.icon-menu-btn[data-icon="kick"],.icon-menu-btn[data-icon="mute"]{color:#fff1f2;background:linear-gradient(160deg,#fda4af,#e11d48 62%,#9f1239);border-color:#fda4af}
+.icon-menu-btn[data-icon="unlock"],.icon-menu-btn[data-icon="unlockall"]{color:#052e16;background:linear-gradient(160deg,#d9f99d,#84cc16 62%,#4d7c0f);border-color:#d9f99d}
+.icon-menu-btn:active:not(:disabled){transform:scale(.93);filter:brightness(1.14)}
+.icon-menu-btn:disabled{opacity:.4!important;cursor:default;filter:grayscale(.7)}
+.room-stage .seat-menu.mic-menu.icon-menu.invite-menu{width:min(230px,84vw)!important}
+.icon-menu.invite-menu .mic-invite-list{max-height:46vh;overflow:auto}
+.icon-menu.invite-menu .seat-menu-item{display:flex!important;align-items:center;gap:9px;width:100%;padding:8px 9px;margin:0 0 6px;
+ border-radius:13px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;
+ font-size:13.5px;font-weight:750;text-align:left}
+.icon-menu.invite-menu .seat-menu-empty{color:#e9d5ff}
+.icon-menu-back{width:42px;height:42px;margin:4px auto 0;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;cursor:pointer;
+ color:#3a2400;background:linear-gradient(160deg,#ffe9a8,#f3c94b);border:1.5px solid #ffe9a8;box-shadow:0 5px 14px rgba(0,0,0,.4);touch-action:manipulation}
+.icon-menu-back svg{width:22px;height:22px;pointer-events:none}
+.icon-menu-back:active{transform:scale(.93)}
+body.sk-lagfix .icon-menu,body.sk-lagfix .icon-menu *{animation:none!important;opacity:1;visibility:visible!important}
+
+/* ===== v416 Khan screenshot: Fruit winner podium DP centre + coins full =====
+   Masla: centre podium chhote wheel box (fw-wrap) ke andar band tha,
+   contain:paint use kaat raha tha — card tang, 1st DP centre se hata,
+   naam Sa... aur coins +180,0... kat rahe thay. Bet pads par bhi
+   Total/My bet ki rakam pill mein ellipsis ho rahi thi (80,0...).
+   Fix sirf Fruit: podium poori sheet chaudai mein exact centre,
+   teen barabar column (1st bilkul beech), coins poori rakam, koi kata nahi. */
+.fruit-frame .fw-wrap{contain:none!important;overflow:visible!important}
+.fruit-frame .greedy-centre-result{left:50%!important;top:50%!important;
+ width:min(92vw,340px)!important;max-width:calc(100vw - 16px);box-sizing:border-box;
+ padding:10px 10px 11px!important}
+.fruit-frame .gcr-top{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.fruit-frame .gcr-top .gcr-fruit{width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;margin:0}
+.fruit-frame .gl-centre-item{font-size:36px;line-height:1}
+.fruit-frame .gcr-label{font-size:20px;white-space:nowrap;text-align:left}
+.fruit-frame .gcr-podium{display:grid!important;grid-template-columns:1fr 1.18fr 1fr;
+ align-items:end;justify-content:center;gap:7px;margin-top:10px}
+.fruit-frame .gcr-pod{width:auto!important;min-width:0;box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:center;text-align:center;overflow:visible!important}
+.fruit-frame .gcr-pod-av{margin-inline:auto!important;align-self:center!important;
+ overflow:visible!important;flex:none!important}
+.fruit-frame .gcr-pod.rank-1 .gcr-pod-av{width:52px!important;height:52px!important}
+.fruit-frame .gcr-pod-name{width:100%;text-align:center;font-size:12px}
+.fruit-frame .gcr-pod.rank-1 .gcr-pod-name{font-size:13px}
+.fruit-frame .gcr-pod-coins{width:100%;display:flex;align-items:center;justify-content:center;
+ white-space:nowrap;overflow:visible!important;text-overflow:clip!important;
+ font-size:min(13px,13.5cqw)!important;font-variant-numeric:tabular-nums}
+.fruit-frame .gcr-pod.rank-1 .gcr-pod-coins{font-size:min(14.5px,14cqw)!important}
+.fruit-frame .greedy-centre-result .gcr-win{white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;text-align:center;line-height:1.3}
+/* Bet pads: Total / My bet ki poori rakam, pill mein kata nahi */
+.fruit-frame .fw-bet small{display:flex;align-items:center;justify-content:center;gap:4px;
+ width:100%;white-space:nowrap;overflow:visible;font-variant-numeric:tabular-nums}
+.fruit-frame .fw-bet [data-total],.fruit-frame .fw-bet [data-amt]{
+ min-width:0!important;max-width:none!important;overflow:visible!important;
+ text-overflow:clip!important;text-align:center;padding:0 6px;font-size:11px}
+@media(max-width:380px){
+ .fruit-frame .greedy-centre-result{width:min(94vw,340px)!important;padding:8px 7px 9px!important}
+ .fruit-frame .fw-bet [data-total],.fruit-frame .fw-bet [data-amt]{font-size:10px;padding:0 4px}
+ .fruit-frame .fw-bet small{font-size:9.5px;gap:3px}
+}
