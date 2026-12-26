@@ -8555,3 +8555,12 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 #sheet[hidden],.greedy-sheet-backdrop:empty{display:none!important}
 .room-toolbar,.room-chatbar,.bottomnav{position:relative;z-index:50;pointer-events:auto}
 .room-toolbar button,.room-chatbar button,.room-chatbar input,.bottomnav button{touch-action:manipulation;pointer-events:auto}
+
+/* v407 tap fix asal: fx-overlay :has() rule (specificity zyada) v406
+   pointer-events:none ko hara raha tha — gift/entry stage atke to
+   poori screen taps kha jata tha. Ab :has ke saath bhi none, sirf
+   Skip/Close/sound button dabega. Sheet toolbar (z55) se upar. */
+#fx-overlay:has(.fx-video-stage),#fx-overlay:has(.fx-svga-stage),#fx-overlay:has(.fx-static-stage){pointer-events:none!important}
+#sheet{z-index:70}
+.toast{z-index:80;pointer-events:none!important}
+.seat-menu-backdrop,.room-menu-backdrop{z-index:65}
