@@ -8525,3 +8525,25 @@ body.sk-lagfix *:not(.fx-overlay):not(.fx-stage):not(.fx-svga-stage):not(.fx-sta
 body.sk-lagfix .fx-overlay *,body.sk-lagfix .speaking-live,body.sk-lagfix .seat-fx-ring.speaking,body.sk-lagfix .sk-spin{animation-play-state:running!important}
 body.sk-lagfix *{will-change:auto!important}
 @media (max-width:640px){body.sk-lagfix .card,body.sk-lagfix .home-golden,body.sk-lagfix .home-pastel{box-shadow:0 2px 8px rgba(0,0,0,.35)!important}}
+
+/* ===== v405 room top Lag Fix pill + aggressive light (Koni: hara
+   button nahi dikh raha, lag waisa hi) ===== */
+/* Trophy ke neeche right, hamesha dikhe; ON = hara */
+.lagfix-btn.lagfix-room{position:absolute;right:0;top:102px;z-index:40;margin:0;
+ padding:5px 10px;font-size:11px;line-height:1.2;white-space:nowrap;
+ box-shadow:0 3px 10px rgba(0,0,0,.45)}
+@media(max-width:560px){.lagfix-btn.lagfix-room{top:100px;padding:5px 8px;font-size:10.5px}}
+/* Theme animation/filter band, seat shine/sparkle band (speaking glow same) */
+body.sk-lagfix .room-bg{animation:none!important;filter:none!important;transform:none!important}
+body.sk-lagfix .vfr-shine,body.sk-lagfix .vfr-spark,body.sk-lagfix .frame-spark,
+body.sk-lagfix .frame-spark-live,body.sk-lagfix .frame-gem-live,
+body.sk-lagfix .seat-diamond-sparkles,body.sk-lagfix .gb-shine,
+body.sk-lagfix .pro-trophy::after,body.sk-lagfix .pro-host-shine{display:none!important}
+body.sk-lagfix .seat .face,body.sk-lagfix .seat-av{box-shadow:none!important}
+/* Chat emoji chhota static, drop-shadow band */
+body.sk-lagfix .chat-emoji-big{font-size:20px;filter:none}
+body.sk-lagfix .chat-msg{box-shadow:none!important}
+@media(max-width:820px){
+ body.sk-lagfix .card,body.sk-lagfix .room-stage{box-shadow:none!important}
+ body.sk-lagfix .treasure-box{animation:none!important}
+}
