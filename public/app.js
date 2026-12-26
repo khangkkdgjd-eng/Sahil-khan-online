@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=422;
+const BUILD_VERSION=423;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4589,9 +4589,15 @@ function centrePodiumHtml(d,myBet,myPay,topHtml){
  const _mine=(d.payouts||[]).filter(x=>me&&x.userId===me.id);
  const _byChoice={};_mine.forEach(x=>{_byChoice[x.choice]=(_byChoice[x.choice]||0)+(x.amount||0);});
  const _betLine=Object.entries(_byChoice).map(([k,v])=>esc(k)+' '+Number(v).toLocaleString()).join(' • ');
+ /* v423 Khan hisaab saaf: jeet wali bet x likha multiplier = won coins
+    (Apple 30,000 x3 = +90,000), saath total bet aur net bhi — kata
+    hua 'Your bet: apple 30,000 • water…' wala confusion khatam. */
+ const _winBet=_mine.filter(x=>x.choice===d.result.key).reduce((a,x)=>a+(x.amount||0),0);
+ const _mult=Number(d.result.mult||0),_rawWin=_winBet*_mult,_net=myPay-myBet;
+ const _calc=(_winBet&&_mult)?esc(d.result.label)+' '+_winBet.toLocaleString()+' × x'+_mult+' = +'+_rawWin.toLocaleString()+(_rawWin>myPay?' (max win cap)':''):'';
  return `${topHtml}
  <div class="gcr-podium">${pod(2)}${pod(1)}${pod(3)}</div>
- ${myBet?`<span class="gcr-win">Your bet: ${_betLine}${myPay?' — You won +'+myPay.toLocaleString()+' coins':' — Better luck next round'}${!(d.winners||[]).length?' • No winner on '+esc(d.result.label):''}</span>`:''}`;}
+ ${myBet?`<span class="gcr-win">${myPay?'You won +'+myPay.toLocaleString()+' coins'+(_calc?'<br><small>'+_calc+'</small>':''):'Your bet: '+_betLine+' — Better luck next round'}<br><small>Total bet '+myBet.toLocaleString()+' • Net '+(_net>=0?'+':'−')+Math.abs(_net).toLocaleString()+'</small>${!(d.winners||[]).length?' • No winner on '+esc(d.result.label):''}</span>`:''}`;}
 function wheelCentreResult(d,g){const pays=d.payouts||[];
  const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
  const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);

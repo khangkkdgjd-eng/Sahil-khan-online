@@ -8752,3 +8752,17 @@ body.sk-lagfix .room-menu.room-menu-4,body.sk-lagfix .room-menu-backdrop,body.sk
 @media(max-width:420px){.room-menu.room-menu-4{gap:8px!important;padding:16px 8px!important}
  .room-menu.room-menu-4 .room-menu-item{font-size:14px!important}
  .room-menu.room-menu-4 .room-menu-item.lagfix-menu-item b{font-size:12px!important}}
+
+/* v423 Khan Apple x3 hisaab: won coins ka pura hisaab kata nahi —
+   'You won +90,000 / Apple 30,000 x x3 = +90,000 / Total bet / Net'
+   wrap hokar saaf dikhe; podium par bade frame (Country Manager type)
+   naam aur jeete coins ko na dhakein — frame podium ke andar contained. */
+.greedy-centre-result .gcr-win{display:block;white-space:normal!important;
+ overflow:visible!important;text-overflow:clip!important;line-height:1.3;
+ border-radius:14px;box-sizing:border-box;text-align:center}
+.greedy-centre-result .gcr-win small{font-size:11px;font-weight:900}
+.gcr-pod{overflow:visible!important}
+.gcr-pod-av{position:relative;margin-bottom:12px!important}
+.gcr-pod.rank-1 .gcr-pod-av{margin-bottom:14px!important}
+.gcr-pod-av>.vip-frame-real{width:150%!important;height:150%!important}
+.gcr-pod-name,.gcr-pod-coins{position:relative;z-index:6}
