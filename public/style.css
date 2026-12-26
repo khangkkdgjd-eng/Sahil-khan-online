@@ -8581,3 +8581,24 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 .pro-host-av>.vip-frame-real:not(.vfr-big){width:170%!important;height:170%!important}
 .pro-lv{z-index:5}
 @media(max-width:420px){.pro-host-dp{width:68px!important;height:68px!important;flex-basis:68px!important}.pro-host-av{width:50px!important;height:50px!important}}
+
+
+/* ===== v409 host glitch + Lag Fix three-dot menu (Koni screenshot) =====
+   Glitch: host frame 215% tha, card ke upar bahar nikal kar chhota
+   extra frame lagta tha; ranked/top-online chhote avatar ke frame bhi
+   ID card/seats ke paas ghus rahe thay. Ab host card par sirf EK
+   frame DP ke gird, card ke andar contained; chhote strip avatar
+   plain DP (frame nahi). Lag Fix room top se hata, three-dot mein. */
+.pro-host-card{overflow:hidden!important}
+.pro-host-av>.vip-frame-real.vfr-big,.pro-host-av>.vip-frame-real.vfr-big-ceo,
+.pro-host-av>.vip-frame-real.vfr-big-official,.pro-host-av>.vip-frame-real.vfr-big-country,
+.pro-host-av>.vip-frame-real.vfr-big-admin,.pro-host-av>.vip-frame-real.vfr-big-topagency{width:138%!important;height:138%!important}
+.pro-host-av>.vip-frame-real:not(.vfr-big){width:132%!important;height:132%!important}
+.ranked-av .vip-frame-real,.ranked-av .vfr-working,.ranked-av .frame-gem-live,
+.ranked-av .frame-spark-live,.top-online-av .vip-frame-real,
+.top-online-av .vfr-working,.top-online-av .frame-gem-live,
+.top-online-av .frame-spark-live{display:none!important}
+.lagfix-btn.lagfix-room{display:none!important}
+.room-menu-item.lagfix-menu-item .room-menu-circle{background:radial-gradient(circle at 35% 28%,#fef9c3,#facc15 60%,#a16207);border-color:#fde68a;color:#422006}
+.room-menu-item.lagfix-menu-item.on .room-menu-circle{background:radial-gradient(circle at 35% 28%,#bbf7d0,#22c55e 60%,#15803d);border-color:#86efac;color:#052e16;box-shadow:0 0 18px rgba(34,197,94,.8),0 8px 20px rgba(0,0,0,.5)}
+.room-menu-item.lagfix-menu-item b{font-size:11px}

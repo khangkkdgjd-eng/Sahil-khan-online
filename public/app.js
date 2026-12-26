@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=408;
+const BUILD_VERSION=409;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -207,7 +207,7 @@ async function checkApkUpdate(){try{
  const ov=document.createElement('div');
  ov.id='skUpdSheet';
  ov.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(10,4,24,.72);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;touch-action:manipulation';
- ov.innerHTML='<div style="position:relative;z-index:1;width:min(440px,94vw);background:linear-gradient(160deg,#2a1450,#160a30);border:1px solid #d4af37;border-radius:22px;padding:22px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:auto"><img src="/assets/logo.png?v=408" style="width:76px;height:76px;border-radius:18px;pointer-events:none"><h3 style="margin:12px 0 6px;font-size:21px">✨ New Update Available</h3><p style="margin:0 0 16px;opacity:.85">Baaz v'+d.apkVersion+' aa gaya hai — nayi DP aur tez app.</p><button type="button" id="skUpdNow" style="display:block;width:100%;min-height:62px;background:linear-gradient(90deg,#d4af37,#f6d365);color:#241300;font-weight:900;font-size:19px;padding:16px;border:0;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.45)">⬇ Update Now</button><button type="button" id="skUpdPage" style="display:none;width:100%;min-height:52px;margin-top:10px;background:rgba(212,175,55,.14);border:1px solid #d4af37;color:#f6d365;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Download page kholein</button><button type="button" id="skUpdLater" style="display:block;width:100%;min-height:52px;margin-top:6px;background:none;border:0;color:#cfc4ee;padding:14px 18px;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Later</button></div>';
+ ov.innerHTML='<div style="position:relative;z-index:1;width:min(440px,94vw);background:linear-gradient(160deg,#2a1450,#160a30);border:1px solid #d4af37;border-radius:22px;padding:22px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:auto"><img src="/assets/logo.png?v=409" style="width:76px;height:76px;border-radius:18px;pointer-events:none"><h3 style="margin:12px 0 6px;font-size:21px">✨ New Update Available</h3><p style="margin:0 0 16px;opacity:.85">Baaz v'+d.apkVersion+' aa gaya hai — nayi DP aur tez app.</p><button type="button" id="skUpdNow" style="display:block;width:100%;min-height:62px;background:linear-gradient(90deg,#d4af37,#f6d365);color:#241300;font-weight:900;font-size:19px;padding:16px;border:0;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.45)">⬇ Update Now</button><button type="button" id="skUpdPage" style="display:none;width:100%;min-height:52px;margin-top:10px;background:rgba(212,175,55,.14);border:1px solid #d4af37;color:#f6d365;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Download page kholein</button><button type="button" id="skUpdLater" style="display:block;width:100%;min-height:52px;margin-top:6px;background:none;border:0;color:#cfc4ee;padding:14px 18px;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Later</button></div>';
  ov._shownAt=Date.now();document.body.appendChild(ov);
  const nowBtn=ov.querySelector('#skUpdNow'),pageBtn=ov.querySelector('#skUpdPage'),laterBtn=ov.querySelector('#skUpdLater');
  const closeSheet=()=>{_apkSheetOpen=false;try{ov.remove();}catch(_){}};
@@ -471,7 +471,7 @@ window.askOk=()=>{const i=$('ask-input');const v=i?i.value:true;
 window.askCancel=()=>{const r=_askResolve;_askResolve=null;const _sh=$('sheet');if(_sh)_sh.hidden=true;if(r)r(null);};
 
 document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('sk-hidden',document.hidden);}); /* v402 lag: background mein decorative animation band */
-const OWNER_DP='https://sahil-khan-assets.pages.dev/assets/logo.png?v=408'; /* v394 cartoon app DP */
+const OWNER_DP='https://sahil-khan-assets.pages.dev/assets/logo.png?v=409'; /* v394 cartoon app DP */
 const ICONS={
 search:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21',
 crown:'M3 18h18M4 18l-1-9 5 4 4-7 4 7 5-4-1 9z',
@@ -2145,6 +2145,7 @@ window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop')
   <button class="room-menu-item" onclick="closeRoomMenu();openMicThemes()"><span class="room-menu-circle">🎤</span><b>Mic Theme</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();toggleMicEmojiPanel(null)"><span class="room-menu-circle">😊</span><b>Stickers</b></button>
   <button class="room-menu-item" onclick="closeRoomMenu();openRoomAdmins()"><span class="room-menu-circle">🛡️</span><b>Admins</b></button>
+  <button class="room-menu-item lagfix-menu-item${lagFixOn()?' on':''}" data-lagfix-btn onclick="closeRoomMenu();toggleLagFix()"><span class="room-menu-circle">⚡</span><b data-lagfix-label>${lagFixLabel()}</b></button>
  </div></div>`);};
 window.closeRoomMenu=()=>{const o=document.querySelector('.room-menu-backdrop');if(o)o.remove();};
 window.roomMenuShare=async()=>{closeRoomMenu();await shareRoom();};
@@ -2285,7 +2286,7 @@ async function renderHome(){let rooms;
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="_homeSearch(this.value)">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=408" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=409" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
   <input id="room-name" placeholder="Room name">
@@ -2295,7 +2296,7 @@ async function renderHome(){let rooms;
 ${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
-   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=408'):roomCover(r)}" alt=""></button>
+   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=409'):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
    <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
@@ -2327,7 +2328,7 @@ ${createForm}`;
    ${mallRow}
    <button class="home-charm" onclick="openRanking()" aria-label="Charm ranking"><span class="home-charm-flag">${flag(me.country||'Pakistan')}</span>
    <div><h3>Charm</h3><p>Top charm in ${esc(me.country||'Pakistan')} · gift coins received</p></div>
-   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=408" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
+   <span class="home-charm-top">${charmName==='Sahil Khan'?'<img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=409" alt="Sahil Khan">':`<i>${esc(charmName.charAt(0).toUpperCase())}</i>`}
    <b>#1 ${esc(charmName)}</b></span></button>
    <div class="home-list-tabs">${['Joined','Favorites'].map(x=>`<button class="${roomFilter.list===x?'on':''}" onclick="roomFilter.list='${x}';renderHome()">${x}</button>`).join('')}</div>
    <section class="home-pastel-list">${list.length?list.map(pastel).join(''):empty(roomFilter.list==='Favorites'?'🤍 No favorite room yet — tap 🤍 on a room':'🏠 No room yet')}</section>
@@ -2545,7 +2546,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
       ${room.type==='youtube'?'<span class="pro-clapper" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 16l3-8 34 6-2 8z" fill="#e5e7eb"/><path d="M12 9l5 7M22 11l5 7M32 13l5 7" stroke="#111827" stroke-width="4"/><rect x="6" y="22" width="36" height="20" rx="3" fill="#0284c7"/><path d="M12 29h24M12 35h16" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2"/><path d="M35 38a3 3 0 1 1 3-3" fill="none" stroke="#fff" stroke-width="2"/></svg></span>':''}
     </button>
     <button class="pro-trophy${room.type==='youtube'?' yt-top-pill':''}" onclick="openTopGifters()" aria-label="Top gifters ${(room.giftTotal||0).toLocaleString()}">${room.type==='youtube'?'<span class="yt-top-q">?</span><b>TOP</b>':icon('trophy','ic')+'<b id="room-trophy-count">'+fmtTrophy(room.giftTotal)+'</b>'}</button>
-    ${lagFixBtnHtml('lagfix-room')}
+    <!-- v409 Lag Fix room top/seats se hata, three-dot menu mein -->
     <button class="pro-dots" onclick="openRoomMenu()" aria-label="Room menu">•••</button>
   </div>
   <div class="pro-room-sub">
@@ -6315,7 +6316,7 @@ window.copyInvite=()=>{const i=$('invite-link');const done=()=>toast('Invitation
  else{i.select();toast('Long-press the link to copy');}};
 window.roomCoverInfo=()=>sheet(`<h2>${icon('star','ic gold-ic')} Room Cover</h2>
  <p class="hint">Choose your room cover — it shows outside your room.</p>
- <div class="grid">${[['My DP','https://sahil-khan-assets.pages.dev/assets/logo.png?v=408'],['Party','https://sahil-khan-assets.pages.dev/assets/cover-party.webp'],['Singing','https://sahil-khan-assets.pages.dev/assets/cover-singing.webp'],['Game','https://sahil-khan-assets.pages.dev/assets/cover-game.webp'],['Poetry','https://sahil-khan-assets.pages.dev/assets/cover-poetry.webp'],['Palace','https://sahil-khan-assets.pages.dev/assets/palace-bg.webp']]
+ <div class="grid">${[['My DP','https://sahil-khan-assets.pages.dev/assets/logo.png?v=409'],['Party','https://sahil-khan-assets.pages.dev/assets/cover-party.webp'],['Singing','https://sahil-khan-assets.pages.dev/assets/cover-singing.webp'],['Game','https://sahil-khan-assets.pages.dev/assets/cover-game.webp'],['Poetry','https://sahil-khan-assets.pages.dev/assets/cover-poetry.webp'],['Palace','https://sahil-khan-assets.pages.dev/assets/palace-bg.webp']]
  .map(c=>`<button class="item" onclick="pickRoomCover('${c[1]}','${c[0]}')"><img loading="lazy" decoding="async" class="theme-thumb" src="${c[1]}" alt=""><span class="item-name">${c[0]}</span></button>`).join('')}</div>`);
 window.pickRoomCover=(src,name)=>{localStorage.setItem('sk_room_cover',src);toast('Room cover set: '+name);closeSheet();if(view==='home')renderHome();};
 window.deleteMyRoom=async(id)=>{const ok=await askSheet({title:'Delete Room?',icon:'flag',hint:'This room will be deleted for everyone. This cannot be undone.',noField:true,okText:'Delete Room'});
