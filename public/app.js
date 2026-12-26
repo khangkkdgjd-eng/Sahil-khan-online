@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=423;
+const BUILD_VERSION=424;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1744,31 +1744,13 @@ window.lkLeave=async()=>{if(_lkRoom){try{await _lkRoom.disconnect()}catch(_){}_l
  _lkMicOn=false;lkStatus('Leave ho gaya. Dobara test ke liye Join dabao.');
  const el=document.getElementById('lk-people');if(el)el.innerHTML='';};
 
-window.openRoomOptions=()=>{const mine=room&&room.seats.find(x=>x.userId===me.id);
- const tile=(ic,label,fn,col)=>`<button class="opt-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><span>${label}</span></button>`;
- sheet(`<div class="room-opts"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Ek hi room — sab kuch yahin se</p></div></div>
- <div class="opt-grid">
- ${tile('gift','Gift','openGifts()','#f59e0b')}
- ${tile('game','5 Games',"openRoomGame('greedy')",'#f97316')}
- ${tile('spark','Settings','openRoomSettings()','#facc15')}
- ${tile('home','Room Mode','openRoomModes()','#38bdf8')}
- ${tile('crown','Admins','openRoomAdmins()','#f59e0b')}
- ${tile('guitar','Music','openAudioPlayer()','#db2777')}
- ${tile('palette','Room Theme','openThemes()','#a855f7')}
- ${tile('mic','Mic Theme','openMicThemes()','#f5c542')}
- ${tile('paw','Stickers','openStickers()','#ec4899')}
- ${tile('game','Party','openEntertainment()','#38bdf8')}
- ${tile('bubble','Chat',"closeSheet();setTimeout(()=>document.getElementById('chat-input')?.focus(),60)",'#22c55e')}
- ${tile('flag','Notice','editNotice()','#f97316')}
- ${tile('bag','Mall',"openMall('Frame')",'#fb7185')}
- ${tile('chair','Seat Style','openSeatStyles()','#fb7185')}
- ${tile('ring','Mic Ring',"openMall('Mic Seat Effects')",'#eab308')}
- ${tile('trophy','Events','openEvents()','#ef4444')}
- ${tile('users','Share','shareRoom()','#06b6d4')}
- ${tile('mic',mine&&mine.mic?'Mute':'Unmute','closeSheet();toggleMic()','#10b981')}
- ${tile('mic','LiveKit Test','openLiveKitTest()','#06b6d4')}
- ${tile('lock','Leave Seat','closeSheet();leaveSeat()','#94a3b8')}
- <button class="opt-tile lagfix-tile${lagFixOn()?' on':''}" style="--oc:#22c55e" data-lagfix-btn onclick="toggleLagFix()"><span class="opt-logo">⚡</span><span data-lagfix-label>${lagFixLabel()}</span></button>
+window.openRoomOptions=()=>{
+ const tile=(ic,label,sub,fn,col)=>`<button class="opt-tile store-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><b>${label}</b><small>${sub}</small></button>`;
+ sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Games, Mall aur Deals</p></div></div>
+ <div class="opt-grid store-grid">
+ ${tile('game','5 Games','Greedy • Fruit',"openRoomGame('greedy')",'#f97316')}
+ ${tile('bag','Mall','App Store',"openMall('Frame')",'#fb7185')}
+ ${tile('trophy','Deals','Events','openEvents()','#ef4444')}
  </div></div>`);};
 
 
