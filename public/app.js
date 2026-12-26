@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=420;
+const BUILD_VERSION=421;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4371,14 +4371,14 @@ window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how man
 const FRUIT={apple:'🍎',banana:'🍌',lemon:'🍋',watermelon:'🍉',bar:'BAR',lucky:'Lucky'};
 let fruitUid=0;
 function fruitHtml(key,cls='',eager){return `<span class="fruit3d fruit-${key} ${cls}" aria-hidden="true"><img loading="${eager?'eager':'lazy'}" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/fruits/${key}.webp?v=97" alt="${key}" draggable="false">${key==='lucky'?'<small class="lucky-label">Lucky</small>':''}</span>`;}
-const FRUIT_ITEMS={watermelon:{e:'🍉',m:1.2},luck77:{e:'77',m:3.5},plum:{e:'🍑',m:1.2}}; /* v420 multiplier kam asal 50/50 */
+const FRUIT_ITEMS={watermelon:{e:'🍉',m:2},luck77:{e:'77',m:8},plum:{e:'🍑',m:2}}; /* v421 purane multiplier restore */
 /* v359 Koni video: Greedy = Lucky Fruits, bilkul video wali picture.
    Upar bar Balance/Betting, 5x5 ring, beech Lucky Fruits + stage +
-   laal batti wala timer, neeche x15/x4/x2.5/x1.8/x1.2 gold pads, chips,
+   laal batti wala timer, neeche x30/x12/x8/x6/x3 gold pads, chips,
    Bet, aur neeche ?/medal/latest/list/trophy wali patti. Koi apni
    taraf se fake cheez nahi jodi — fruit tasveerein app ki apni
    real fruit images hain, cartoon emoji nahi. */
-const GREEDY_ITEMS={bar:{m:15},watermelon:{m:4},lemon:{m:2.5},banana:{m:1.8},apple:{m:1.2}}; /* v420 multiplier kam asal 50/50, board par naye number saaf */
+const GREEDY_ITEMS={bar:{m:30},watermelon:{m:12},lemon:{m:8},banana:{m:6},apple:{m:3}}; /* v421 purane multiplier restore, board par wahi number */
 const BET_ORDER=Object.keys(GREEDY_ITEMS);
 /* ring clockwise top-left se, video jaisa: apple lemonx2 BAR lemon apple /
    applex2 Lucky banana / apple watermelonx2 watermelon banana apple /
@@ -4564,8 +4564,8 @@ window.openParticipation=()=>{sheet(participationHtml());
  clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
   const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
   const h=participationHtml();if(el._h!==h){el.outerHTML=h;const n=$('part-pop');if(n)n._h=h;}},4000);}; /* v252 lag */
-window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x15, Watermelon x4, Lemon x2.5, Banana x1.8, Apple x1.2. Sirf BAR par bet zyada se zyada 60,000 coins — baaki sab pads par jitni chaaho bet allow hai. Ek round mein winning zyada se zyada 6,00,000 coins milegi. x2 wale tile par ruke to double (cap 6,00,000 tak). Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
-window.fruitHelp=()=>sheet(`<h2>🍉 Greedy Fruit</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), neeche Watermelon / 77 / Plum par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir wheel ghoomega aur result centre mein aayega. Watermelon x1.2, 77 x3.5, Plum x1.2. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x30, Watermelon x12, Lemon x8, Banana x6, Apple x3. Sirf BAR par bet zyada se zyada 60,000 coins — baaki sab pads par jitni chaaho bet allow hai. Ek round mein winning zyada se zyada 6,00,000 coins milegi. x2 wale tile par ruke to double (cap 6,00,000 tak). Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.fruitHelp=()=>sheet(`<h2>🍉 Greedy Fruit</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), neeche Watermelon / 77 / Plum par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir wheel ghoomega aur result centre mein aayega. Watermelon x2, 77 x8, Plum x2. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
  sheet(`<h2>☰ My Bets — This Round</h2>${mine.length?mine.map(b=>`<p class="hint">${esc(b.choice)} — ${Number(b.amount).toLocaleString()} coins</p>`).join(''):'<p class="hint">Is round mein abhi koi bet nahi lagi.</p>'}
@@ -4615,7 +4615,7 @@ function greedyResultSheet(d){const pays=d.payouts||[];
  <div class="gr-result-fruit">${greedyItemHtml(d.result.key,'gl-result-item')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}${d.result.lucky?`<small class="gr-lucky-badge">${d.result.luckyKind==='big'?'Big Lucky!':d.result.luckyKind==='small'?'Small Lucky!':'Lucky!'}</small>`:''}</div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
  <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>`;}
-const WHEEL_MULT=[1.3,2.4,3.8,7.5,10,15,24,35,50,65]; /* v420 Supercar/Football multiplier kam asal 50/50 */
+const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100]; /* v421 purane Supercar/Football multiplier restore */
 const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','gifts/supercar-beauty','gifts/wild-speed','entry/blue-supercar','entry/red-supercar','themes/fire-supercar'],
  football:['wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center','wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center']};
 function wheelImg(g,i,cls){return `<img class="${cls||''}" src="https://sahil-khan-assets.pages.dev/assets/${WHEEL_IMG[g][i%10]}.webp" alt="" loading="lazy">`;}
@@ -4647,7 +4647,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div>`
  :'<div class="history-strip" id="g-history"></div>'}</div>`;}
 window.supercarHelp=()=>sheet(`<h2>🏎️ Supercar</h2>
- <p class="hint">Chip chunein (100, 500, 1k, 2k, 5k ya 10k — default 100), phir wheel ke <b>car segment par seedha tap = bet lag gayi</b> (x1.3, x2.4, x3.8, x7.5, x10, x15, x24, x35, x50, x65). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
+ <p class="hint">Chip chunein (100, 500, 1k, 2k, 5k ya 10k — default 100), phir wheel ke <b>car segment par seedha tap = bet lag gayi</b> (x2, x5, x8, x18, x20, x30, x50, x66, x88, x100). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
  Wheel slow aur smooth ghum kar upar wale pointer par rukega — wahi result hai, phir jeet ka result wheel ke bilkul centre mein 7 second dikhega (1st/2nd/3rd + jeete coins).
  Result server par pehle se locked hota hai — Anti-Cheat ON 🛡</p>`);
 window.supercarList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
@@ -5743,7 +5743,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
  <input id="o-agora-id" placeholder="Agora App ID" value="${esc(s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7')}">
  <input id="o-agora-cert" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).agora==='saved'?'Agora App Certificate — saved hai (khaali chhodo, wahi rahega)':'Agora App Certificate'}">
  <h3 class="shine">🎮 5 Games Control — Room + Greedy / Fruit / Supercar / Football (Owner)</h3>
- <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. <b>50% = Khan ki setting — 50% unka, 50% hamara, bade result rare.</b> Bada result aane ke baad agle rounds mein bade result aur kam ho jate hain, taake bar-bar bade na marein. Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
+ <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. <b>50% = Khan ki setting — purane bade multiplier waisay hi, magar bade result rare.</b> Winning % kam karne par sakhti se chhote result (Apple/x2 type) zyada aayenge, bade result (BAR, Fruit 77, x88/x100 type) nahi ke barabar aayenge. Bada result aane ke baad agle rounds mein bade result aur kam ho jate hain, taake bar-bar bade na marein. Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
  ${[['greedy','🍎 Lucky Fruits'],['fruit','🍉 Greedy Fruit'],['supercar','🏎️ Supercar'],['football','⚽ Bounty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
   return `<div class="game-control"><label class="setrow"><b>${label}</b> <span>ON <input type="checkbox" id="o-g-${k}-on" style="width:auto" ${(s.games||{})[k]!==false?'checked':''}></span></label>
   <p class="hint">Ab tak: Bet ${Number(st.totalBet||0).toLocaleString()} • Win diya ${Number(st.totalPay||0).toLocaleString()} • Owner saved <b>${Number(st.ownerSaved||0).toLocaleString()}</b> • Actual winning ${st.actualWinPercent||0}% (${st.rounds||0} rounds)<br>🛡 Anti-Cheat <b>ON</b> • Abhi chal raha round Winning <b>${st.liveWinPercent!=null?st.liveWinPercent:(c.winPercent!=null?c.winPercent:50)}%</b> • Save ke baad next round <b>${c.winPercent!=null?c.winPercent:50}%</b></p>
@@ -5762,7 +5762,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
   <label class="gc-label">x2 tile chance % (0–100)<input id="o-g-greedy-x2" type="number" min="0" max="100" value="${c.x2ChancePercent!=null?c.x2ChancePercent:15}"></label></div>
   <div class="row"><label class="gc-label">BAR max bet — sirf BAR pad (zyada se zyada 60,000)<input id="o-g-greedy-barmaxbet" type="number" min="100" max="60000" value="${Math.min(60000,c.barMaxBet!=null?c.barMaxBet:(c.maxBet||60000))}"></label>
   <label class="gc-label">🏆 Max win — ek round mein ek banday ko zyada se zyada (cap 6,00,000)<input id="o-g-greedy-maxwin" type="number" min="1000" max="600000" value="${Math.min(600000,c.maxWin||600000)}"></label></div>
-  <p class="hint">SIRF BAR pad par bet zyada se zyada 60,000 — <b>baaki sab pads (Watermelon/Lemon/Banana/Apple) par jitni bet lagaye allow hai</b>, koi limit nahi. 60,000 bet par BAR x15 aaye tab bhi winning <b>6,00,000 se zyada nahi</b> milegi — ye hard cap hai, panel se sirf kam ho sakta hai.</p>
+  <p class="hint">SIRF BAR pad par bet zyada se zyada 60,000 — <b>baaki sab pads (Watermelon/Lemon/Banana/Apple) par jitni bet lagaye allow hai</b>, koi limit nahi. 60,000 bet par BAR x30 aaye tab bhi winning <b>6,00,000 se zyada nahi</b> milegi — ye hard cap hai, panel se sirf kam ho sakta hai.</p>
   <div class="row"><label class="gc-label">Small Lucky kul spin (2–5)<input id="o-g-greedy-smallspin" type="number" min="2" max="5" value="${c.smallLuckySpins||2}"></label>
   <label class="gc-label">Big Lucky kul spin (3–6)<input id="o-g-greedy-bigspin" type="number" min="3" max="6" value="${c.bigLuckySpins||3}"></label></div>`:''}
   <div class="row">
