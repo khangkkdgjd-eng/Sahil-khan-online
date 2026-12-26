@@ -9012,3 +9012,23 @@ body.sk-lagfix .lucky-frame .lf-lucky:after{filter:none}
 .lf-bar-plaque b{font-size:clamp(8px,2.5vw,12px);line-height:1.08}
 .lf-bar-pad{width:76%;height:92%}
 .lf-bar-pad b{font-size:clamp(6.5px,2vw,9.5px);line-height:1.05}
+
+
+/* ===== v429 Khan: Greedy winning profile BILKUL NEECHE =====
+   Centre/upar podium khatam (JS bhi greedy centre result hide karta
+   hai). Winner 1st/2nd/3rd profile + winning score + hisaab board
+   ke neeche result sheet mein, video ki tarah saaf nazar aaye. */
+.lucky-frame .greedy-result-sheet{position:relative;z-index:2;margin:0;border-radius:0;
+ padding:10px 12px calc(12px + env(safe-area-inset-bottom));text-align:center;color:#fff;
+ background:radial-gradient(120% 110% at 50% 0%,#5b21b6,#3b0764 72%);
+ border-top:2px solid #f5c542;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.lucky-frame .gr-below-winner{width:min(100%,340px);margin:2px auto 0}
+.lucky-frame .gr-below-winner .gcr-top{justify-content:center}
+.lucky-frame .gr-below-winner .gcr-podium{margin-top:10px}
+.lucky-frame .gr-below-winner .gcr-win{margin-top:9px;white-space:normal;overflow:visible;text-overflow:clip}
+.greedy-compact .lucky-frame .greedy-result-sheet{padding:8px 9px calc(9px + env(safe-area-inset-bottom))}
+.greedy-compact .lucky-frame .gr-below-winner{width:min(100%,320px)}
+body.sk-lagfix .lucky-frame .greedy-result-sheet{box-shadow:none}
+.lucky-frame .greedy-result-sheet{flex:none}
+.greedy-sheet.greedy-compact:has(.lucky-frame .greedy-result-sheet:not([hidden])){height:min(88dvh,calc(100dvh - 8px));max-height:min(88dvh,calc(100dvh - 8px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.games-wrap:has(.lucky-frame .greedy-result-sheet:not([hidden])){overflow-y:auto;-webkit-overflow-scrolling:touch}

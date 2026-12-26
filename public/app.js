@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=428;
+const BUILD_VERSION=429;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4594,16 +4594,13 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
  <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${wheelImg(g,idx,'gcr-wheel-img')}</div>
  <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
 
-function greedyResultSheet(d){const pays=d.payouts||[];
- const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
- const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
- /* v361 Koni: winner profile (1st/2nd/3rd) sirf EK baar — centre
-    podium mein. Result sheet mein dobara podium nahi aayega. */
+function greedyResultSheet(d){
+ /* v429 Khan: winning profile/score centre ya upar nahi — video ki
+    tarah Greedy board ke BILKUL NEECHE result sheet mein aayega.
+    Ek hi podium (1st/2nd/3rd DP+naam+coins) + pura hisaab yahin. */
  return `<div class="gr-head"><span class="gr-remaining">Result</span>
   <span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
- <div class="gr-result-fruit">${greedyItemHtml(d.result.key,'gl-result-item')}${d.result.x2?'<small class="x2-badge big">x2</small>':''}${d.result.lucky?`<small class="gr-lucky-badge">${d.result.luckyKind==='big'?'Big Lucky!':d.result.luckyKind==='small'?'Small Lucky!':'Lucky!'}</small>`:''}</div>
- <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
- <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>`;}
+ <div class="gr-below-winner">${greedyCentreResult(d)}</div>`;}
 const WHEEL_MULT=[2,5,8,18,20,30,50,66,88,100]; /* v421 purane Supercar/Football multiplier restore */
 const WHEEL_IMG={supercar:['entry/blue-supercar','entry/red-supercar','entry/pink-car','themes/fire-supercar','themes/blue-supercar','gifts/supercar-beauty','gifts/wild-speed','entry/blue-supercar','entry/red-supercar','themes/fire-supercar'],
  football:['wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center','wheel/football-ball','wheel/football-trophy','wheel/football-boot','wheel/football-stadium','football-center']};
@@ -4764,8 +4761,10 @@ async function renderGames(){const g=game||'greedy';game=g;
   /* v190: teeno games — result bilkul centre, pure 7 second,
      1st/2nd/3rd profile aur jeete coins saaf nazar aayein */
   const cr=$('g-centre-result');
-  if(cr){clearTimeout(window._greedyCentreTimer);
-   cr.innerHTML=(g==='greedy'||g==='fruit')?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
+  if(cr&&g==='greedy'){/* v429 Khan: Greedy winner centre/upar bilkul nahi, sirf neeche sheet */
+   clearTimeout(window._greedyCentreTimer);cr.hidden=true;cr.innerHTML='';cr.classList.remove('gcr-show');}
+  else if(cr){clearTimeout(window._greedyCentreTimer);
+   cr.innerHTML=g==='fruit'?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
    cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
    window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},winnerShowMs(d));}}
  /* v189 Koni: light Lucky par aaye to wahan ruk kar phir ghoome —
