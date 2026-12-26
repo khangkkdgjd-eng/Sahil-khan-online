@@ -12,7 +12,7 @@ const PORT=process.env.PORT||3000,SECRET=process.env.SESSION_SECRET||'dev-secret
 const OWNER_EMAIL=(process.env.OWNER_EMAIL||'').toLowerCase();
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const PUBLIC_DIR=path.join(__dirname,'public');
-const BUILD_VERSION=420; /* v420 Khan approved multiplier kam: Greedy BAR x15/Watermelon x4/Lemon x2.5/Banana x1.8/Apple x1.2, Fruit x1.2/77 x3.5/x1.2, Supercar/Football x1.3-x65 — curve 50% par k=1.20, simulation asal ~50/50 return sab games, board naye number, purana round bet refund-safe */ /* v419 Khan: 50% par bhi winning bahut zyada/bade bet bar-bar — curve MUCH sakht, bade result rare, x2/Lucky bhi Winning% ke square se kam, bade result ke baad agle rounds mein bade aur dabaye (anti-repeat), anti-cheat locked result same */ /* v418 Khan: sab games Winning 50% (50 unka 50 hamara), panel Normal 50, purani saved setting ek dafa 50 migrate, owner baad mein badal sakta hai */ /* v417 Khan: 5 tabs (Room+Greedy/Fruit/Supercar/Football) har game alag Winning% Owner Panel, kam%=chhote result zyada/bade kam, zyada%=bade result zyada, 80% par purani perfect setting same, anti-cheat locked */ /* v416 mic menu icon buttons, notepad khatam */ /* v413 Welcome 2027 + Happy New Year 2027 frames Mall 20000 laalpan approved, seat thumb */ /* v411 Royal Fire Dragon gift delete (Khan image match), naya Happy New Year 2027 gift purane ki jagah Event 10000 */ /* v410 VIP7 Phoenix frame Mall 45000 real movement chamak, seat thumb LagFix */ /* v409 host glitch frame contained + Lag Fix three-dot menu */ /* v408 direct install: bada Install button, auto-download, Baaz.apk naam, Install->Open steps */ /* v407 buttons dead asal fix: index #sheet/#toast wapas + auto-create, fx-overlay :has pointer fix, APK v1.8 */ /* v406 tap fix overlay watchdog */ /* v405 room LagFix pill + aggressive light mobile, force ON once */ /* v404 freeze fix: observer batch/idle, LagFix mobile default ON, update check defer */ /* v403 Lag Fix booster: home+room button, cache saaf, Light Mode, slow device auto-on */ /* v402 lag halka + chat clear fix */ /* v401 app naam Baaz: APK label Baaz v1.7, Sahil Khan app-name hata */ /* v400 Update Now button fix: bada button, seedha /apk download, toast, sheet beech mein */ /* v399 Baaz eagle logo: cartoon DP hata, har jagah Baaz logo + APK v1.6 */ /* v398 maintenance polish: home/profile/room helper kachra saaf, Discover tab fit, halki gold shine; Greedy/approved look untouched */ /* v397 Open My Room ke neeche note hata, home saaf real */ /* v396 My Room saved orange card hata diya, Open My Room button same */ /* v395 splash: SAHIL KHAN hata, Online Voice Club Greedy Room shining bada */ /* v394 Owner personal DP hata di: har jagah cartoon app DP logo.png */ /* v393 splash: SAHIL KHAN shining + Online Voice Club Greedy Room tagline */ /* v392 auto-update: /api/app-version + APK update sheet, DP khud */ /* v391 VIP parda visible: Owner+Muskan default SVIP8 parda equip, profile frame chhota buttons saaf */ /* v390 VIP send sirf Owner 1111 — doosre ko VIP gift/send server par 403, self purchase/renew same */ /* v389 code lag only: preconnect, mall frame lazy, dead fx-preload band, img decoding, mobile backdrop halka — look/feature/Greedy/gift bilkul same */ /* v388 double-frame fix: frame laga ho to seat design/mic theme/ring band, sirf wahi frame + Wear/Remove buttons */ /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
+const BUILD_VERSION=421; /* v421 Khan: purane multiplier restore sab games; Anti-Cheat panel Winning kam = sakhti se chhote 2x/Apple type result, bade BAR/77/88x type bahut kam; default 50 */ /* v420 Khan approved multiplier kam: Greedy BAR x15/Watermelon x4/Lemon x2.5/Banana x1.8/Apple x1.2, Fruit x1.2/77 x3.5/x1.2, Supercar/Football x1.3-x65 — curve 50% par k=1.20, simulation asal ~50/50 return sab games, board naye number, purana round bet refund-safe */ /* v419 Khan: 50% par bhi winning bahut zyada/bade bet bar-bar — curve MUCH sakht, bade result rare, x2/Lucky bhi Winning% ke square se kam, bade result ke baad agle rounds mein bade aur dabaye (anti-repeat), anti-cheat locked result same */ /* v418 Khan: sab games Winning 50% (50 unka 50 hamara), panel Normal 50, purani saved setting ek dafa 50 migrate, owner baad mein badal sakta hai */ /* v417 Khan: 5 tabs (Room+Greedy/Fruit/Supercar/Football) har game alag Winning% Owner Panel, kam%=chhote result zyada/bade kam, zyada%=bade result zyada, 80% par purani perfect setting same, anti-cheat locked */ /* v416 mic menu icon buttons, notepad khatam */ /* v413 Welcome 2027 + Happy New Year 2027 frames Mall 20000 laalpan approved, seat thumb */ /* v411 Royal Fire Dragon gift delete (Khan image match), naya Happy New Year 2027 gift purane ki jagah Event 10000 */ /* v410 VIP7 Phoenix frame Mall 45000 real movement chamak, seat thumb LagFix */ /* v409 host glitch frame contained + Lag Fix three-dot menu */ /* v408 direct install: bada Install button, auto-download, Baaz.apk naam, Install->Open steps */ /* v407 buttons dead asal fix: index #sheet/#toast wapas + auto-create, fx-overlay :has pointer fix, APK v1.8 */ /* v406 tap fix overlay watchdog */ /* v405 room LagFix pill + aggressive light mobile, force ON once */ /* v404 freeze fix: observer batch/idle, LagFix mobile default ON, update check defer */ /* v403 Lag Fix booster: home+room button, cache saaf, Light Mode, slow device auto-on */ /* v402 lag halka + chat clear fix */ /* v401 app naam Baaz: APK label Baaz v1.7, Sahil Khan app-name hata */ /* v400 Update Now button fix: bada button, seedha /apk download, toast, sheet beech mein */ /* v399 Baaz eagle logo: cartoon DP hata, har jagah Baaz logo + APK v1.6 */ /* v398 maintenance polish: home/profile/room helper kachra saaf, Discover tab fit, halki gold shine; Greedy/approved look untouched */ /* v397 Open My Room ke neeche note hata, home saaf real */ /* v396 My Room saved orange card hata diya, Open My Room button same */ /* v395 splash: SAHIL KHAN hata, Online Voice Club Greedy Room shining bada */ /* v394 Owner personal DP hata di: har jagah cartoon app DP logo.png */ /* v393 splash: SAHIL KHAN shining + Online Voice Club Greedy Room tagline */ /* v392 auto-update: /api/app-version + APK update sheet, DP khud */ /* v391 VIP parda visible: Owner+Muskan default SVIP8 parda equip, profile frame chhota buttons saaf */ /* v390 VIP send sirf Owner 1111 — doosre ko VIP gift/send server par 403, self purchase/renew same */ /* v389 code lag only: preconnect, mall frame lazy, dead fx-preload band, img decoding, mobile backdrop halka — look/feature/Greedy/gift bilkul same */ /* v388 double-frame fix: frame laga ho to seat design/mic theme/ring band, sirf wahi frame + Wear/Remove buttons */ /* v111 auto-update: har release par ye + index cache + client BUILD_VERSION ek saath badhao */
 let db={users:[],rooms:[],messages:[],privateMessages:[],gifts:[],recharges:[],exchangeRequests:[],reports:[],gameHistory:[],seq:1000,ownerPin:null,
  settings:{announcement:'Welcome to Sahil Khan Voice Club 👑',banner:'Sahil Khan Celebration 🎉',
   coinPacks:[{id:'p1',coins:1000,price:100,bonus:0},{id:'p2',coins:5500,price:500,bonus:500},{id:'p3',coins:12000,price:1000,bonus:2000},{id:'p4',coins:25000,price:2500,bonus:5000},{id:'p5',coins:40000,price:4000,bonus:10000},{id:'p6',coins:65000,price:6500,bonus:15000},{id:'p7',coins:100000,price:10000,bonus:25000},{id:'p8',coins:150000,price:15000,bonus:40000},{id:'p9',coins:250000,price:25000,bonus:75000},{id:'p10',coins:500000,price:50000,bonus:150000},{id:'p11',coins:1000000,price:100000,bonus:350000},{id:'p12',coins:2000000,price:200000,bonus:800000}],coinPacksVersion:116,
@@ -47,7 +47,7 @@ function normalizeGameSettings(){const g=db.settings.games=db.settings.games||{}
       kam ho sakti hai, 60,000 se zyada nahi. Purana maxBet migrate. */
    c.barMaxBet=Math.round(clampNum(c.barMaxBet!=null?c.barMaxBet:c.maxBet,100,60000,60000));delete c.maxBet;
    /* v369 Koni: ek banday ki ek round ki kul winning zyada se zyada
-      6,00,000 — 60,000 bet par BAR x15 aaye tab bhi 6 lakh hi milega,
+      6,00,000 — 60,000 bet par BAR x30 aaye tab bhi 6 lakh hi milega,
       is se upar kabhi nahi. Owner panel se kam kar sakta hai, zyada nahi. */
    c.maxWin=Math.round(clampNum(c.maxWin,1000,600000,600000));}
   if(c.lockSeconds>=c.roundSeconds)c.lockSeconds=Math.max(1,c.roundSeconds-1);
@@ -1144,11 +1144,12 @@ function roomCardView(r,meId){if(pruneRoomMembers(r))save();
   ownerPicture:o?(dpUrl(o)):'',
   ownerCustomDp:false};}
 // ---- games (server decides result; bets locked before result) ----
-/* v420 Khan: multiplier kam, asal 50/50 — 50% setting par simulation return Greedy ~51%, Fruit ~53%, Supercar/Football ~50% (har pad ~41-58%, koi pad 100% se upar nahi) */
-const GAMES={greedy:{name:'Lucky Fruits',options:[['bar','BAR',15],['watermelon','Watermelon',4],['lemon','Lemon',2.5],['banana','Banana',1.8],['apple','Apple',1.2]]},
- supercar:{name:'Supercar',options:[1.3,2.4,3.8,7.5,10,15,24,35,50,65].map(m=>['x'+m,'🏎️ x'+m,m])},
- football:{name:'Bounty Football',options:[1.3,2.4,3.8,7.5,10,15,24,35,50,65].map(m=>['x'+m,'⚽ x'+m,m])},
- fruit:{name:'Greedy Fruit',options:[['watermelon','🍉 Watermelon',1.2],['luck77','77',3.5],['plum','🍑 Plum',1.2]]}};
+/* v421 Khan: purane multiplier wapas sab games — winning kam nahi dikhegi,
+   control chance par sakht hai: panel Winning kam = chhote result, bade rare */
+const GAMES={greedy:{name:'Lucky Fruits',options:[['bar','BAR',30],['watermelon','Watermelon',12],['lemon','Lemon',8],['banana','Banana',6],['apple','Apple',3]]},
+ supercar:{name:'Supercar',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'🏎️ x'+m,m])},
+ football:{name:'Bounty Football',options:[2,5,8,18,20,30,50,66,88,100].map(m=>['x'+m,'⚽ x'+m,m])},
+ fruit:{name:'Greedy Fruit',options:[['watermelon','🍉 Watermelon',2],['luck77','77',8],['plum','🍑 Plum',2]]}};
 /* v97 Greedy ring — clockwise from top-left, same layout as client TILES.
    Row1: apple lemonx2 BAR lemon apple | right: applex2 Lucky banana |
    bottom R->L: apple watermelonx2 watermelon banana apple |
@@ -1187,6 +1188,11 @@ const gameHash=(r)=>crypto.createHash('sha256').update(r.id+':'+r.secretKey+':'+
 const gameBalance=(userId,fallback)=>{const u=userById(userId);
  return u?(u.role==='owner'?'∞':u.coins):(fallback!=null?fallback:null);};
 const withBalance=x=>({...x,balance:gameBalance(x.userId,x.balance)});
+function winningCurveK(g,wp){const base=(g==='supercar'||g==='football')?1.45:1.70;
+ /* v421 sakht Anti-Cheat control: 50 default par bade rare; 50 se kam par
+    slope tez (30% par BAR/77/88x type result aur dab jate hain, chhote
+    Apple/x2 type zyada), 50 se zyada par bade dheere-dheere wapas badhte hain. */
+ return Math.max(0.80,Math.min(3.20,base+(50-wp)*(wp<50?0.030:0.012)));}
 function pickWeighted(g){const opts=GAMES[g].options;let weights=opts.map(o=>1/o[2]);
  if(g==='supercar'||g==='football'){
   /* v372 Koni: wheel par likha x hi pura milega (x1.3/x2.4/.../x65,
@@ -1198,14 +1204,9 @@ function pickWeighted(g){const opts=GAMES[g].options;let weights=opts.map(o=>1/o
      round shuru hote hi locked (Anti-Cheat ON), bets dekh kar
      kabhi nahi badalta. */
   const wp=Math.min(100,Math.max(10,gameControl(g).winPercent||50));
-  const k2=Math.max(0.35,Math.min(2.2,1.2+(50-wp)*0.015)); /* v420 multiplier kam ke saath curve: 50% par k=1.20 asal ~50% return, 30% par k=1.50 return ~38%, 80/100% par bade x zyada return zyada */
+  const k2=winningCurveK(g,wp); /* v421: 50% par x88/x100 ~0.5% kul, 30% par ~0.06% — winning kam to sirf chhote x2/x5 type zyada */
   weights=opts.map(o=>Math.pow(o[2],-k2));
-  const recent=(db.gameHistory||[]).filter(h=>h.game===g&&h.result&&h.result.key).slice(0,12).map(h=>h.result.key);
-  opts.forEach((o,i)=>{
-   if(recent[0]===o[0]&&recent[1]===o[0])weights[i]*=0.15;
-   else if(recent[0]===o[0])weights[i]*=0.5;
-   if(recent.length>=8&&!recent.slice(0,8).includes(o[0]))weights[i]*=1.3;
-  });}
+  /* v421 sakhti: repeat/drought mix adjustments hata diye — woh chhote result dabaa kar bade x ko wapas upar le aate thay. Ab sirf Winning% curve + neeche anti-repeat big suppression. */}
  else if(g==='greedy'||g==='fruit'){
   /* v366 Koni: sirf Apple hi jeet raha tha — purana formula exponent ko
      max par dhakel kar Apple ~99% kar deta tha. Ab MIX winning:
@@ -1216,24 +1217,17 @@ function pickWeighted(g){const opts=GAMES[g].options;let weights=opts.map(o=>1/o
      current bets dekh kar kabhi nahi badalta — mix sirf pichhle
      results se banta hai, taake ek hi fruit baar-baar na aaye. */
   const wp=Math.min(100,Math.max(10,gameControl(g).winPercent||50));
-  const k=Math.max(0.35,Math.min(2.2,1.2+(50-wp)*0.015)); /* v420 multiplier kam ke saath curve: 50% par k=1.20 asal ~50/50 (BAR ~3.1%, Watermelon ~11.7%, Apple ~36%), 30% par k=1.50 bade aur kam, 80/100% par bade zyada */
+  const k=winningCurveK(g,wp); /* v421: 50% Greedy BAR ~1.2%, Watermelon ~5.9%, Apple ~62%; Fruit 77 ~4.5%. 30% par BAR ~0.4%, 77 ~2% */
   weights=opts.map(o=>Math.pow(o[2],-k));
-  const recent=(db.gameHistory||[]).filter(h=>h.game===g&&h.result&&h.result.key).slice(0,14).map(h=>h.result.key);
-  opts.forEach((o,i)=>{
-   if(recent[0]===o[0]&&recent[1]===o[0])weights[i]*=0.12;
-   else if(recent[0]===o[0])weights[i]*=0.45;
-   if(recent.slice(0,6).filter(x=>x===o[0]).length>=3)weights[i]*=0.5;
-   if(recent.length>=8&&!recent.slice(0,8).includes(o[0]))weights[i]*=1.35;
-   if(recent.length>=14&&!recent.includes(o[0]))weights[i]*=1.25;
-  });}
+  /* v421 sakhti: repeat/drought mix hata — Apple/x2 dabne se BAR/77 upar aata tha. Sirf curve + anti-repeat. */}
  /* v419 bade result bar-bar nahi: pichhle 2 rounds mein bada result
     (Greedy Watermelon/BAR, Fruit 77, Car/Football x24+) aaya ho to agle round
     bade options ka weight aur 75% dab jata hai — result phir bhi
     round shuru hote hi locked (Anti-Cheat), bets dekh kar nahi badalta. */
- {const _bigMult=g==='fruit'?3.5:(g==='greedy'?4:24); /* v420 naye multiplier ke hisaab se bada result */
+ {const _bigMult=g==='fruit'?8:(g==='greedy'?12:30); /* v421 purane multiplier: bada = Greedy Watermelon/BAR, Fruit 77, Car/Football x30+ (88x samet) */
   const _recentBig=(db.gameHistory||[]).filter(h=>h.game===g&&h.result&&h.result.key).slice(0,2)
    .some(h=>{const o=opts.find(x=>x[0]===h.result.key);return o&&o[2]>=_bigMult;});
-  if(_recentBig)opts.forEach((o,i)=>{if(o[2]>=_bigMult)weights[i]*=0.25;});}
+  if(_recentBig)opts.forEach((o,i)=>{if(o[2]>=_bigMult)weights[i]*=0.10; /* v421 bada aaya to agle rounds aur sakht dabao */});}
  const total=weights.reduce((a,b)=>a+b,0);
  let x=(crypto.randomInt(1000000000)/1000000000)*total;
  for(let i=0;i<opts.length;i++){x-=weights[i];if(x<0)return opts[i];}return opts[opts.length-1];}
@@ -1249,16 +1243,16 @@ function newRound(g){const control=gameControl(g),win=pickWeighted(g);
  return rounds[g];}
 function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g].options.find(o=>o[0]===r.secretKey);
  /* v213 Koni screenshot hisaab: Greedy payout BILKUL tile par likha
-    multiplier — Apple x1.2, Banana x1.8, Lemon x2.5, Watermelon x4, BAR x15
-    (100 coins Apple par = 120, Lemon par = 250). x2 badge wale tile par
-    uska double (Apple x2.4, Lemon x5, Banana x3.6, Watermelon x8).
+    multiplier — Apple x3, Banana x6, Lemon x8, Watermelon x12, BAR x30
+    (100 coins Apple par = 300, Lemon par = 800). x2 badge wale tile par
+    uska double (Apple x6, Lemon x16, Banana x12, Watermelon x24).
     Lucky ke baad final fruit tile hi hisaab deta hai. Pehle win% scaling
     se Apple ~x1.6 / Lemon ~x4 milta tha — screenshot se match nahi tha,
     is liye Greedy par scaling khatam (Supercar/Football waisay hi). */
  const fruitTileIdx=g==='greedy'?(r.secretFruitTile!=null?r.secretFruitTile:r.secretTile):null;
  const tile=g==='greedy'?GREEDY_TILES[fruitTileIdx]:null;
  /* v372/v420: Supercar/Football bilkul likha hua x pura —
-    x65 par jeet = bet x65, board wala number hi milega. */
+    x100 par jeet = bet x100, board wala number hi milega. */
  const eff=g==='greedy'?win[2]*(tile&&tile[1]?2:1):win[2];
  /* v190 Koni: TEENO games mein same tabdeeli — result stage itna
     lamba ke SLOW smooth ghoomna (Greedy Lucky par chhota 2 baar /
@@ -1292,7 +1286,7 @@ function settle(g){const r=rounds[g];if(!r||r.result)return r;const win=GAMES[g]
    (bets/winner dono mehfooz, payout sirf ek dafa kyunke settle r.result
    check karta hai). */
 for(const _g of GAME_KEYS){const _r=rounds[_g];if(!_r||typeof _r!=='object'){delete rounds[_g];continue;}
- /* v420 multiplier badle: purane number wala adhoora round ho to bet wapas (coin jaya nahi), naya round naye number se */
+ /* v421 multiplier restore: purane number wala adhoora round ho to bet wapas (coin jaya nahi), naya round purane number se */
  if(!_r.result&&_r.secretKey&&!GAMES[_g].options.some(o=>o[0]===_r.secretKey)){for(const _b of(_r.bets||[])){const _u=db.users.find(x=>x.id===_b.userId);if(_u&&!freeAll(_u))_u.coins+=_b.amount;}delete rounds[_g];continue;}
  if(_r.result){if(_r.nextAt&&_r.nextAt>now())setTimeout(()=>{if(rounds[_g]===_r)newRound(_g);},_r.nextAt-now());else delete rounds[_g];}
  else if(_r.endsAt)setTimeout(()=>{if(rounds[_g]===_r&&!_r.result)settle(_g);},Math.max(0,_r.endsAt-now()));}
