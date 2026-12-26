@@ -8305,3 +8305,47 @@ body:has(.room-stage) .global-back,body:has(.greedy-sheet) .global-back{display:
 .fx-banner{bottom:calc(12px + env(safe-area-inset-bottom));gap:4px;padding:0 14px}
 .fx-progress{width:min(46vw,220px);height:3px;opacity:.85}
 .fx-skip{padding:4px 16px;font-size:12px;opacity:.9}
+
+/* ===== v383 CEO + OFFICIAL frames (Koni approved "Good") =====
+   In frames ka DP hole chhota hai (CEO ~33%, OFFICIAL ~27% width),
+   normal 142-156% wrap par DP hole se bahar phat-ti. Sirf in do par
+   per-frame big wrap: CEO 295% (hole ~98% DP), OFFICIAL 310%
+   (hole ~84% DP, ring DP kinare par overlap, gap nahi). Ornament
+   DP ke gird bada, centre wahi left/top 50% translate system.
+   Baaki sab frames ke size/centre bilkul waisay hi. */
+.vip-frame-real.vfr-big-ceo{width:295%!important;height:295%!important}
+.vip-frame-real.vfr-big-official{width:310%!important;height:310%!important}
+/* har context mein wahi big scale (v238 size rules ko sirf in do par override) */
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-ceo,.seat-av>.vip-frame-real.vfr-big-ceo,
+.user-profile-av>.vip-frame-real.vfr-big-ceo,.royal-dp>.vip-frame-real.vfr-big-ceo,
+.profile-wrap .royal-dp>.vip-frame-real.vfr-big-ceo,.pro-host-av>.vip-frame-real.vfr-big-ceo,
+.yt-room .pro-host-av>.vip-frame-real.vfr-big-ceo,.vip-card-dp>.vip-frame-real.vfr-big-ceo,
+.chat-av>.vip-frame-real.vfr-big-ceo,.mini-av>.vip-frame-real.vfr-big-ceo,
+.chat-head .vip-frame-real.vfr-big-ceo,.dm-row .vip-frame-real.vfr-big-ceo,
+.stack-av>.vip-frame-real.vfr-big-ceo,.ranked-img>.vip-frame-real.vfr-big-ceo,
+.vip-frame-mini>.vip-frame-real.vfr-big-ceo{width:295%!important;height:295%!important}
+.room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-official,.seat-av>.vip-frame-real.vfr-big-official,
+.user-profile-av>.vip-frame-real.vfr-big-official,.royal-dp>.vip-frame-real.vfr-big-official,
+.profile-wrap .royal-dp>.vip-frame-real.vfr-big-official,.pro-host-av>.vip-frame-real.vfr-big-official,
+.yt-room .pro-host-av>.vip-frame-real.vfr-big-official,.vip-card-dp>.vip-frame-real.vfr-big-official,
+.chat-av>.vip-frame-real.vfr-big-official,.mini-av>.vip-frame-real.vfr-big-official,
+.chat-head .vip-frame-real.vfr-big-official,.dm-row .vip-frame-real.vfr-big-official,
+.stack-av>.vip-frame-real.vfr-big-official,.ranked-img>.vip-frame-real.vfr-big-official,
+.vip-frame-mini>.vip-frame-real.vfr-big-official{width:310%!important;height:310%!important}
+@media(max-width:380px){
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-ceo,.seat-av>.vip-frame-real.vfr-big-ceo{width:285%!important;height:285%!important}
+ .room-stage .seat.taken .seat-av>.vip-frame-real.vfr-big-official,.seat-av>.vip-frame-real.vfr-big-official{width:300%!important;height:300%!important}}
+/* Mall detail + frame sheet preview: DP chhoti centre taaki bada frame
+   preview box ke andar poora dikhe, kata nahi */
+.frame-preview:has(>.frame-preview-av>.vfr-big)>.frame-preview-av{width:30%!important;height:30%!important}
+.frame-preview:has(>.frame-preview-av>.vfr-big-official)>.frame-preview-av{width:28%!important;height:28%!important}
+.frame-preview-av>.vip-frame-real.vfr-big-ceo{width:295%!important;height:295%!important}
+.frame-preview-av>.vip-frame-real.vfr-big-official{width:310%!important;height:310%!important}
+.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big)>.frame-sheet-av{width:30%!important;height:30%!important}
+.frame-sheet-preview:has(>.frame-sheet-av>.vfr-big-official)>.frame-sheet-av{width:28%!important;height:28%!important}
+.frame-sheet-av>.vip-frame-real.vfr-big-ceo{width:295%!important;height:295%!important}
+.frame-sheet-av>.vip-frame-real.vfr-big-official{width:310%!important;height:310%!important}
+/* asset khud shining hai — purani shine ring in par DP se door ghoomegi, band */
+.vip-frame-real.vfr-big .vfr-shine{display:none!important}
+/* bada ornament padosi seat ke neeche na dabe */
+.seat-av:has(>.vfr-big){z-index:6}
