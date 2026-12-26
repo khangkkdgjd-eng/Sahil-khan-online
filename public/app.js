@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=389;
+const BUILD_VERSION=390;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1336,7 +1336,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
-  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=389" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=390" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
   <div class="fx-banner">
    ${entryCard}
@@ -1361,7 +1361,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=389&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=390&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -3951,7 +3951,7 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
    <div class="vip-crest"><i class="vip-crest-spark sl"></i><b>${L}</b><small>VIP</small><i class="vip-crest-spark sr"></i></div></div></div>
   ${privGrid('vip',L,col)}
   <div class="vip-buybar"><div class="vip-buy-txt"><b>VIP${L} — ${fmtN(vipPrice(L))} golds</b><small>30 days • Renew ${fmtN(vipRenew(L))} golds</small><small>Daily ${fmtN(vipDaily(L))} golds/day</small></div>
-   <button class="vip-send" onclick="sendVip(${L})">Send</button>
+   ${(me.role==='owner'&&String(me.displayId)==='1111')?`<button class="vip-send" onclick="sendVip(${L})">Send</button>`:''}
    <button class="vip-buy" onclick="${permGrant?`toast('VIP${L} permanent active hai — renew ki zaroorat nahi 👑')`:`buyVip(${L})`}">${permGrant?'Permanent ✓':active&&me.vipBought===L?'Renew':'Purchase'}</button></div>
   <button class="gold" style="width:100%;margin-top:10px" onclick="claimDaily()">Claim daily VIP golds (${fmtN(vipDaily(me.vip)||100)})</button>
   <button style="width:100%;margin-top:8px" onclick="closeSheet();go('wallet')">Recharge to purchase</button></div>`);return;}
@@ -3972,11 +3972,11 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
   <div class="svip-progress"><span>S${me.svip||0}</span><div><i style="width:${Math.min(100,pts/next*100)}%"></i><em>${pts}</em></div>
    <span>S${Math.min(8,(me.svip||0)+1)}</span><button class="vip-buy" onclick="closeSheet();go('wallet')">Recharge</button></div>
   <p class="hint center">${svipMax?'SVIP8 MAX 👑'+(permSvip?' • Permanent':''):('To next level: '+Math.max(0,next-pts))} • ${esc(cat.svipNames[L])} — frame mic seat par movement + shining karega</p></div>`);};
-window.buyVip=async(lv,toId)=>{try{const d=await post('/api/vip/purchase',{level:lv,toDisplayId:toId||undefined});me=d.user;
+window.buyVip=async(lv,toId)=>{if(toId&&String(toId)!==String(me.displayId)&&!(me.role==='owner'&&String(me.displayId)==='1111')){toast('VIP send sirf Owner (ID 1111) kar sakta hai');return;}try{const d=await post('/api/vip/purchase',{level:lv,toDisplayId:toId||undefined});me=d.user;
  toast('VIP'+lv+' active ✓ — '+fmtN(d.price)+' golds, 30 days. Frame shining on mic seat!');
  showFx(lv>=6?'Golden Lion':lv>=4?'Crown':'VIP Frame','VIP'+lv+' activated — real sound + movement');openVip('vip',lv);}
  catch(e){toast(e.message);if(/Coins kam/.test(e.message)){closeSheet();go('wallet');}}};
-window.sendVip=lv=>{const id=prompt('Friend ki ID likhein — VIP'+lv+' ('+fmtN(vipPrice(lv))+' golds / 30 days) gift bhejna hai');if(id)buyVip(lv,id.trim());};
+window.sendVip=lv=>{if(!(me.role==='owner'&&String(me.displayId)==='1111')){toast('VIP send sirf Owner (ID 1111) kar sakta hai');return;}const id=prompt('Friend ki ID likhein — VIP'+lv+' ('+fmtN(vipPrice(lv))+' golds / 30 days) gift bhejna hai');if(id)buyVip(lv,id.trim());};
 window.vipPrivilege=name=>{const acts={'Entrance effect':"openMall('Car')",'Aristocrat avatar frame':"openMall('Frame')",'Beast avatar frame':"openMall('Frame')",'Exclusive message frame':"openMall('Chat Bubbles')",'Mic ring glow':"openMall('Mic Seat Effects')",'Customized inbox theme':"openMall('Profile Effects')"};
  sheet(`<div class="center"><h2>${esc(name)}</h2><div class="mall-detail-art">${PRIV_IMG[name]?`<span class="art art-img"><img loading="lazy" decoding="async" src="${PRIV_IMG[name]}" alt=""></span>`:art(name)}</div>
  <p class="hint">VIP${me.vip} • SVIP${me.svip} — ${me.vip||me.svip?'this privilege is active on your ID in rooms, chat and gifting.':'purchase VIP to unlock privileges.'}</p>
