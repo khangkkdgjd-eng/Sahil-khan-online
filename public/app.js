@@ -57,7 +57,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=387;
+const BUILD_VERSION=388;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -840,10 +840,11 @@ function avatarHtml(u0,cls='avatar'){const u=displayUser(u0);const fr=frameInfo(
  const deco=fr?((fr.img||fr.svga)?svgaFrameHtml(fr,true):fr.bought?`<span class="${frameWrapCls(fr)}${fr.premium?' pf-'+fr.premium:''}" aria-hidden="true"><img src="https://sahil-khan-assets.pages.dev/assets/frames/frame-mall-${esc(fr.id)}.webp?v=254" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"><i class="vfr-shine"></i>${frameFireHtml(fr)}<i class="vfr-spark s1"></i><i class="vfr-spark s2"></i><i class="vfr-spark s3"></i></span>`
   :fr.kind?vipFrameArt(fr.kind,fr.lv,fr.color)
   :'<i class="frame-gem-live"></i><i class="frame-spark-live s1"></i><i class="frame-spark-live s2"></i>'):'';
- if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
- if(u&&u.picture)return `<span class="${cls} dp-frame${fc}"><img src="${esc(u.picture)}" alt="" loading="lazy" decoding="async">${deco}</span>`;
+ const _uid=esc(String((u&&(u.id||u.userId))||''));
+ if(u&&u.role==='owner')return `<span class="${cls} dp-frame${fc}" data-av-uid="${_uid}"><img src="${u.customDp&&u.picture?esc(u.picture):OWNER_DP}" alt="Sahil Khan" loading="lazy" decoding="async">${deco}</span>`;
+ if(u&&u.picture)return `<span class="${cls} dp-frame${fc}" data-av-uid="${_uid}"><img src="${esc(u.picture)}" alt="" loading="lazy" decoding="async">${deco}</span>`;
  const ch=esc(String((u&&u.name)||'S').trim().charAt(0).toUpperCase()||'S');
- return `<span class="${cls} initial-av${fc}">${ch}${deco}</span>`;}
+ return `<span class="${cls} initial-av${fc}" data-av-uid="${_uid}">${ch}${deco}</span>`;}
 
 const coins=()=>me?(me.coins==='∞'?'∞':Number(me.coins).toLocaleString()):'0';
 function lvBadge(u0){const u=displayUser(u0)||{};return `<span class="badge lv-badge" title="Level">Lv${u.level||0}</span> `;}
@@ -1335,7 +1336,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.classList.remove('fx-in');void e.offsetWidth;e.classList.add('fx-in');
   return;}
  e.innerHTML=`<div class="fx-stage fx-premium fx-video-stage${isEntry?' fx-entry fx-vip-entry':''}">
-  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=387" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
+  <video class="fx-video" src="https://sahil-khan-assets.pages.dev/assets/fx/${fxKey(title,opts&&opts.itemId)}.mp4?v=388" autoplay playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video>
   <div class="fx-shade"></div><div class="fx-rays"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
   <div class="fx-banner">
    ${entryCard}
@@ -1360,7 +1361,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
    if(pr)pr.then(_hidePill).catch(()=>{v.muted=true;v.play().catch(()=>{});_showPill();});
    else _hidePill();};
   const tryPlay=()=>{playLoud();}; /* v226 direct voice, speaker tap nahi */
-  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=387&r='+Date.now();v.load();tryPlay();}else close();};
+  v.onerror=()=>{if(!v.dataset.fb){v.dataset.fb='1';v.src='https://sahil-khan-assets.pages.dev/assets/fx/'+fxKey(title,opts&&opts.itemId)+'.mp4?v=388&r='+Date.now();v.load();tryPlay();}else close();};
   tryPlay();
   setTimeout(()=>{if(!e._closing&&v.muted&&!v.paused)_showPill();},1600); /* v226 pill sirf asal fail par */
   const _unmute=()=>{if(!v.muted){_hidePill();return;}playLoud();};
@@ -1484,7 +1485,7 @@ function seatStyleKey(k){if(['royal-golden-crown','golden-wings','lion-king','vi
 window.openSeatStyles=()=>{if(!me)return;const cur=seatStyleKey(me.seatStyle);
  const _ssCard=([k,label,sub,p0,pack])=>{const own=seatStyleOwned(k),price=seatStylePrice(k);
   return `<button class="seat-style-card ${cur===k?'on':''} ${own?'':'locked'}" onclick="setSeatStyle('${k}')" aria-label="${label}">
-  ${pack?`<span class="mic-theme-preview seat-pack-preview">${avatarHtml(me,'avatar mic-theme-av seat-pack-av')}<img class="mic-theme-frame seat-pack-frame" src="${seatDesignImg(k)}" alt="" loading="lazy" decoding="async">${SEAT_SPARKLES}${price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}</span>`
+  ${pack?`<span class="mic-theme-preview seat-pack-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),frameOff:true}},'avatar mic-theme-av seat-pack-av')}<img class="mic-theme-frame seat-pack-frame" src="${seatDesignImg(k)}" alt="" loading="lazy" decoding="async">${SEAT_SPARKLES}${price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}</span>`
         :`<span class="seat seat-style-${k} seat-preview">${own?'':'<span class="seat-lock-badge">🔒</span>'}<span class="face">${icon('lock','seat-ic')}</span><span class="seat-name">${label.split(' ').slice(1).join(' ')}</span></span>`}
   <b>${label}</b><small>${sub}</small>${cur===k?'<em>✓ Lagi hui hai</em>':own?'<em class="tap">Tap karke lagao</em>':`<em class="locked">🔒 🪙 ${price.toLocaleString()} coins — Unlock karo</em>`}</button>`;};
  sheet(`<div class="opt-head"><span class="opt-head-logo">🪑</span><div><h2>Seat Style</h2><p>Baithne wali mic seat ke premium designs — DP centre mein</p></div></div>
@@ -1529,7 +1530,7 @@ window.openMicThemes=()=>{if(!me)return;const cur=micThemeKey(me.micTheme);
  const _mtCard=([k,label,sub])=>{const own=micThemeOwned(k),price=micThemePrice(k);
   return `<button class="mic-theme-card ${cur===k?'on':''}" onclick="setMicTheme('${k}')" aria-label="${label}">
   ${price?'<span class="premium-badge">PREMIUM</span>':'<span class="premium-badge free-badge">FREE</span>'}
-  <span class="mic-theme-preview">${avatarHtml(me,'avatar mic-theme-av')}<img class="mic-theme-frame" src="${micThemeImg(k)}" alt="" loading="lazy" decoding="async"></span>
+  <span class="mic-theme-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),frameOff:true}},'avatar mic-theme-av')}<img class="mic-theme-frame" src="${micThemeImg(k)}" alt="" loading="lazy" decoding="async"></span>
   <b>${label}</b><small>${sub||''}</small>${cur===k?'<em>✓ Laga hua hai</em>':own?'<em class="tap">Tap karke lagao</em>':`<em class="locked">🔒 🪙 ${price.toLocaleString()} coins — Unlock karo</em>`}</button>`;};
  const _vip=micThemeList(); /* v292 sirf 5 VIP premium */
  sheet(`<div class="opt-head"><span class="opt-head-logo">🎤</span><div><h2>Mic Theme</h2><p>Premium mic seat themes — DP centre mein saaf, frame gird, bolne par sound-wave</p></div></div>
@@ -2248,10 +2249,15 @@ catch(e){if(e.code==='room-locked'){window._joining=false;const p2=await askShee
  }catch(e){toast(e.message)}finally{window._joining=false;}};
 
 function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=m0?displayUser(m0):null;const mine=s.userId===me.id;
- const _sfx=m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
+ /* v388 Koni double-frame: frame laga ho to SIRF wahi frame — diamond
+    seat design / mic theme / seat-effect ring sab band, warna do frame
+    ek saath look kharab karte thay. Frame na ho to purana look waisa hi. */
+ const _hasFrame=!!(s.userId&&m&&frameInfo(m));
+ const _sfx=!_hasFrame&&m&&m.equipped&&m.equipped['Mic Seat Effects']&&cat&&cat.mall?cat.mall.find(x=>x.id===m.equipped['Mic Seat Effects']):null;
  const _ss=seatStyleKey(m0?m0.seatStyle:(room.ownerSeatStyle||'royal'));
- const _mt=s.userId?micThemeKey(m0?m0.micTheme:(room.ownerMicTheme||'')):'';
- const _pack=(SEAT_STYLES_UI.find(x=>x[0]===_ss)||[])[4]?_ss:''; /* v279 premium seat design: DP centre, khaali seat par mic centre */
+ const _mt=!_hasFrame&&s.userId?micThemeKey(m0?m0.micTheme:(room.ownerMicTheme||'')):'';
+ const _pack0=(SEAT_STYLES_UI.find(x=>x[0]===_ss)||[])[4]?_ss:'';
+ const _pack=_hasFrame?'':_pack0; /* v279 premium seat design: DP centre, khaali seat par mic centre */
  const _mtHtml=_pack?`<img class="mic-theme-frame seat-mic-frame seat-pack-frame" src="${seatDesignImg(_pack)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${SEAT_SPARKLES}`
   :_mt?`<img class="mic-theme-frame seat-mic-frame" src="${micThemeImg(_mt)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${s.userId?'<span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''}`:''; /* v282 Koni: gol gol ghoomne wala circle (mic-orbit) + sparkles khatm, app halka */
  /* v217 Koni: lock/unlock NAZAR aana chahiye. Pehle har khaali
@@ -2259,7 +2265,7 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
     Ab khaali UNLOCKED = mic icon + hara Open, khaali LOCKED =
     lock icon + laal Locked, baithi ID locked ho to laal lock badge. */
  const _lockBadge=s.locked?`<span class="seat-lock-badge" title="Mic ${s.n} LOCKED" aria-label="Mic ${s.n} locked">${icon('lock','ic sm')}</span>`:'';
- return `<div class="seat seat-style-${_ss} ${_pack?'seat-pack':''} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
+ return `<div class="seat seat-style-${_ss} ${_pack?'seat-pack':''} ${_hasFrame?'seat-has-frame':''} ${_hasFrame&&_pack0?'seat-frame-packsize':''} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
  <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${_mtHtml}${s.userId?avatarHtml(m,'avatar seat-av'):s.locked?'<span class="seat-crown-lock">'+icon('crown','seat-crown-ic')+icon('lock','seat-ic')+'</span>':icon('mic','seat-ic')}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':'muted'}${s.ownerMuted?' owner-muted':''}" title="${s.mic?'Mic ON — unmute':'Mic MUTE'}" aria-label="${s.mic?'Mic on':'Mic muted'}">${icon('mic','ic sm')}<i class="seat-mic-slash" aria-hidden="true"></i></span>`:''}${_lockBadge}</div>
  <div class="seat-name">${m?esc(m.name)+(s.userId===room.ownerId?' <span class="seat-host-tag">Host</span>':'')+((m.coOwner||m.displayId==='1003')?' <span class="seat-coowner-tag">💎 Co-Owner</span>':'')+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n+' <span class="seat-state '+(s.locked?'is-locked':'is-open')+'">'+(s.locked?'Locked':'Open')+'</span>'}</div>
  </div>`;}
@@ -3890,22 +3896,23 @@ window.openMall=(tab)=>{if(tab)mallTab=tab==='Entrance'?'Car':tab;const cats=['F
  sheet(`<div class="mall-white"><div class="mall-head"><button class="mall-back" onclick="closeSheet()" aria-label="Back">‹</button><h2>Mall</h2><button class="mall-bag ${mallBag?'on':''}" onclick="mallBag=!mallBag;openMall()" aria-label="My Bag">▣</button></div>
  <div class="mall-tabs">${cats.map(c=>`<button class="mall-tab ${mallTab===c?'on':''}" onclick="setMallTab('${c}')">${c==='Entrance'?'Entry effects':c==='Profile Effects'?'Profile effect':c==='Chat Bubbles'?'Chat bubbles':c==='Mic Seat Effects'?'Mic seat effect':c}</button>`).join('')}</div>
  <p class="mall-balance">${coinIc()} ${coins()} coins ${mallBag?'• My Bag':''}</p>
- <div class="mall-grid">${items.map(x=>{const owned=(me.inventory||[]).includes(x.id),worn=(me.equipped||{})[x.cat]===x.id;
+ <div class="mall-grid">${items.map(x=>{const owned=(me.inventory||[]).includes(x.id),worn=(me.equipped||{})[x.cat]===x.id&&!(x.cat==='Frame'&&(me.equipped||{}).frameOff);
   return `<button class="mall-card ${worn?'worn':''}" onclick="mallDetail('${x.id}')">
    <span class="mall-art" style="--fc:${x.color||'#a855f7'}">${x.premium?`<em class="mall-badge premium-badge">👑 PREMIUM</em>`:x.vipReq?`<em class="mall-badge vipreq">VIP${x.vipReq}</em>`:x.levelReq?`<em class="mall-badge ${x.levelReq<=7?'star':'level'}">★ ${x.levelReq}</em>`:x.days?`<em class="mall-badge days">☀ ${x.days}</em>`:''}${art(x.name,x.cat,x.id,x.color)}</span>
    <span class="mall-name">${esc(x.name)}</span><span class="mall-price"><i>★</i> ${x.price}</span>
-   <span class="mall-state">${worn?'Wearing ✓':owned?'Equip':'Buy & wear'}</span></button>`}).join('')||'<p class="mall-empty">Bag empty here</p>'}</div></div>`);};
+   <span class="mall-state">${worn?'Wearing ✓':owned?(x.cat==='Frame'?'Wear':'Equip'):'Buy & wear'}</span></button>`}).join('')||'<p class="mall-empty">Bag empty here</p>'}</div></div>`);};
 window.mallDetail=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;
- sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?assetUrl(x.img)+'?v=254':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
+ sheet(`<div class="mall-white mall-detail center"><h2>${esc(x.name)}</h2><div class="mall-detail-art">${x.cat==='Frame'?`<span class="frame-preview">${avatarHtml({...me,equipped:{...(me.equipped||{}),Frame:x.id,frameOff:false}},'avatar frame-preview-av')}</span>`:x.cat==='Profile Effects'?`<span class="profile-fx-preview" style="background-image:linear-gradient(rgba(10,5,30,.25),rgba(10,5,30,.55)),url(${x.img?assetUrl(x.img)+'?v=254':'https://sahil-khan-assets.pages.dev/assets/'+(MALL_IMG[x.id]||'gifts/palace')+'.webp'})">${avatarHtml(me,'avatar mini-av')}<b>${esc(displayUser(me).name)}</b><small>Profile effect — peeche lagega</small></span>`:art(x.name,x.cat,x.id,x.color)}</div>
  <p class="price big">${coinIc()} ${x.price}${x.days?' / '+x.days+' days':''}${x.vipReq?' • VIP'+x.vipReq:x.levelReq?' • ★'+x.levelReq:''}</p>
  <p class="hint">${x.cat==='Frame'?(x.premium?'👑 Premium frame — shining ke saath profile, mic seat aur chat par DP ke gird lagega. Ek dafa kharido, hamesha tumhara.':'This frame shines around your DP on profile, mic seat and chat.'):x.cat==='Car'||x.cat==='Entrance'?'Your own name + DP with this shining effect when you join a room.':x.cat==='Chat Bubbles'?'Room chat mein aapka message aapke apne naam wale shining bubble mein dikhega.':x.cat==='Profile Effects'?'Ye effect aapki profile ke peeche lagega — sab ko dikhega.':x.cat==='Mic Seat Effects'?'Ring blinks around your seat while you speak.':'Shows on both profiles.'}</p>
- <button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>
- ${x.cat==='Frame'&&(me.equipped||{}).Frame===x.id?`<button class="frame-remove-btn" onclick="removeFrame('mall')">✕ Remove this frame from my DP</button>`:''}
+ ${x.cat==='Frame'?(()=>{const _worn=(me.equipped||{}).Frame===x.id&&!(me.equipped||{}).frameOff;const _any=!!frameInfo(displayUser(me));const _own=(me.inventory||[]).includes(x.id);
+  return `<div class="frame-wear-row"><button class="frame-wear-btn" ${_worn?'disabled':''} onclick="buyMall('${x.id}')">${_worn?'Wearing ✓':_own?'🖼️ Wear Frame':'Buy & Wear'}</button><button class="frame-remove-btn2" ${_any?'':'disabled'} onclick="removeFrame('mall-detail','${x.id}')">✕ Remove</button></div>`;})()
+ :`<button class="gold" style="width:100%" onclick="buyMall('${x.id}')">${(me.inventory||[]).includes(x.id)?((me.equipped||{})[x.cat]===x.id?'Equipped ✓':'Equip'):'Buy & wear'}</button>`}
  ${x.cat==='Car'||x.cat==='Entrance'?`<button style="width:100%;margin-top:8px" onclick="previewEntry('${x.id}')">▶ Preview entry</button>`:''}
  <button style="width:100%;margin-top:8px" onclick="openMall()">Back to Mall</button>`);};
 window.previewEntry=id=>{const x=cat.mall.find(i=>i.id===id);if(!x)return;const u=displayUser(me);
  showFx(x.name,u.name+' entered the room ✨',0,{preview:true,itemId:x.id,color:x.color,entryName:u.name,entryPicture:me.picture||'',entryCustomDp:!!me.customDp,entryDisplayId:me.displayId,entryRole:me.role,entryVip:me.vip,entrySvip:me.svip,entryEquipped:me.equipped});};
-window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')previewEntry(d.item.id);if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}openMall();}
+window.buyMall=async(id)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;toast(d.item.cat==='Frame'?d.item.name+' frame worn ✓':d.item.name+' equipped — shining on your DP, seat & chat!');if(d.item.cat==='Car'||d.item.cat==='Entrance')previewEntry(d.item.id);syncFrameEverywhere();if(d.item.cat==='Frame')mallDetail(id);else openMall();}
  catch(e){toast(e.message)}};
 const VIP_ROWS=[['Aristocrat frame + entrance effect','#b45309'],['Blue aristocrat frame + name card','#2563eb'],['Bronze aristocrat frame + ranking priority','#92400e'],['Purple aristocrat frame + grand entrance','#9333ea'],['Royal blue frame + shining entrance','#1d4ed8'],['Emerald aristocrat frame + royal entrance','#16a34a'],['Royal gold frame + grand entry, top badge','#b91c1c']];
 const SVIP_COLORS=['#38bdf8','#22c55e','#7dd3fc','#f59e0b','#a78bfa','#e2e8f0','#facc15','#38bdf8'];
@@ -3979,27 +3986,34 @@ window.vipFramePreview=(kind,lv)=>openVip(kind,lv);
 window.equipVipFrame=async(kind,lv,stay)=>{try{const d=await post('/api/profile/frame',{kind,level:lv});me=d.user;
  toast((kind==='vip'?'VIP':'SVIP')+lv+' frame equipped — shining movement!');syncFrameEverywhere();if(stay)openFrameSheet(stay);else openVip(kind,lv);}catch(e){toast(e.message)}};
 /* ===== DP Frame: lagana / utaarna — profile se, kabhi bhi ===== */
-function syncFrameEverywhere(){if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}if(view==='profile')renderProfile();}
-window.removeFrame=async(from)=>{try{me=(await post('/api/profile/frame/remove',{})).user;
- toast('Frame removed ✓ — DP saaf hai, kabhi bhi dobara laga sakte hain');syncFrameEverywhere();
- if(from==='mall')openMall('Frame');else openFrameSheet(from);}catch(e){toast(e.message)}};
+function syncFrameEverywhere(){if(room){const mm=room.members.find(x=>x.userId===me.id);if(mm)mm.equipped=me.equipped;patchRoomDom();}
+ /* v388: host card / ranked / online / chat / lists ke purane avatar bhi
+    foran badlo — seat patchRoomDom sambhalta hai, baaki yahan. */
+ try{document.querySelectorAll('[data-av-uid="'+me.id+'"]').forEach(el=>{if(el.closest('#seats'))return;
+  const base=el.className.replace(/\b(worn-frame|bought-frame|vip-frame-live)\b/g,'').replace(/\s+/g,' ').trim();
+  const tmp=document.createElement('div');tmp.innerHTML=avatarHtml(me,base);
+  if(tmp.firstElementChild)el.replaceWith(tmp.firstElementChild);});}catch(_){}
+ if(view==='profile')renderProfile();}
+window.removeFrame=async(from,itemId)=>{try{me=(await post('/api/profile/frame/remove',{})).user;
+ toast('Frame removed ✓ — DP is plain now');syncFrameEverywhere();
+ if(from==='mall')openMall('Frame');else if(from==='mall-detail'&&itemId)mallDetail(itemId);else if(from==='profile'){}else openFrameSheet(from);}catch(e){toast(e.message)}};
 window.equipOwnedFrame=async(id,from)=>{try{const d=await post('/api/mall/buy',{itemId:id});me=d.user;
- toast(d.item.name+' frame lag gaya ✓ — shining on your DP!');syncFrameEverywhere();openFrameSheet(from);}catch(e){toast(e.message)}};
+ toast(d.item.name+' frame worn ✓');syncFrameEverywhere();openFrameSheet(from);}catch(e){toast(e.message)}};
 window.openFrameSheet=(from)=>{const fr=frameInfo(displayUser(me));
  const owned=(cat.mall||[]).filter(x=>x.cat==='Frame'&&(me.inventory||[]).includes(x.id));
- const wornId=(me.equipped||{}).Frame;
+ const wornId=(me.equipped||{}).frameOff?'':(me.equipped||{}).Frame;
  sheet(`<div class="frame-sheet"><h2>🖼️ DP Frame</h2>
  <div class="frame-sheet-preview">${avatarHtml(me,'avatar frame-sheet-av')}</div>
- <p class="hint center">${fr?'<b>'+esc(fr.name)+'</b> laga hua hai — profile, mic seat aur chat mein dikhta hai.':'Abhi koi frame nahi laga — DP saaf hai.'}</p>
- ${fr?`<button class="frame-remove-btn" onclick="removeFrame('${from||''}')">✕ Remove frame — DP saaf karo</button>`:''}
- ${owned.length?`<h3 class="shine">Mere frames — tap karke lagao (free)</h3>
+ <p class="hint center">${fr?'<b>'+esc(fr.name)+'</b> is wearing — profile, mic seat and chat.':'No frame wearing — DP is plain.'}</p>
+ ${fr?`<button class="frame-remove-btn" onclick="removeFrame('${from||''}')">✕ Remove Frame</button>`:''}
+ ${owned.length?`<h3 class="shine">My Frames — tap Wear (free)</h3>
  <div class="frame-owned-grid">${owned.map(x=>`<button class="frame-owned-card ${wornId===x.id?'worn':''}" onclick="equipOwnedFrame('${x.id}','${from||''}')">
   <span class="mall-art" style="--fc:${x.color||'#ffd700'}">${art(x.name,x.cat,x.id,x.color)}</span>
-  <span class="mall-name">${esc(x.name)}</span><span class="mall-state">${wornId===x.id?'Wearing ✓':'Tap to wear'}</span></button>`).join('')}</div>`:''}
+  <span class="mall-name">${esc(x.name)}</span><span class="mall-state">${wornId===x.id&&!(me.equipped||{}).frameOff?'Wearing ✓':'Wear'}</span></button>`).join('')}</div>`:''}
  ${(me.vip||me.svip)?`<h3 class="shine">VIP / SVIP frame</h3><div class="row vip-center-btns">
-  ${me.vip?`<button class="gold small" onclick="equipVipFrame('vip',${Math.min(7,me.vip)},'${from||'profile'}')">👑 VIP${Math.min(7,me.vip)} frame lagao</button>`:''}
-  ${me.svip?`<button class="ice-btn small" onclick="equipVipFrame('svip',${Math.min(8,me.svip)},'${from||'profile'}')">💎 SVIP${Math.min(8,me.svip)} frame lagao</button>`:''}</div>`:''}
- <button class="gold" style="width:100%;margin-top:12px" onclick="openMall('Frame')">${icon('bag')} Mall se naya frame lo</button>
+  ${me.vip?`<button class="gold small" onclick="equipVipFrame('vip',${Math.min(7,me.vip)},'${from||'profile'}')">👑 Wear VIP${Math.min(7,me.vip)} Frame</button>`:''}
+  ${me.svip?`<button class="ice-btn small" onclick="equipVipFrame('svip',${Math.min(8,me.svip)},'${from||'profile'}')">💎 Wear SVIP${Math.min(8,me.svip)} Frame</button>`:''}</div>`:''}
+ <button class="gold" style="width:100%;margin-top:12px" onclick="openMall('Frame')">${icon('bag')} Get a New Frame from Mall</button>
  <button style="width:100%;margin-top:8px" onclick="${from==='edit'?"openEditProfile()":'closeSheet()'}">${from==='edit'?'‹ Back to Edit Profile':'Close'}</button></div>`);};
 window.claimDaily=async(from)=>{try{const d=await post('/api/tasks/claim',{});me=d.user;toast('+'+d.bonus+' daily golds');if(from==='task')renderProfile();else openVip();}catch(e){toast(e.message)}};
 let walletTab='Gold';window.setWalletTab=c=>{walletTab=c;renderWallet();};
@@ -4949,7 +4963,7 @@ window.openProfileOptions=()=>{
  ${row('🖼️ Profile Photos','3 photos — '+(me.profilePhotos||[]).length+'/3 set',"openEditProfile('photos')")}
  ${row('📷 Custom DP','Apni DP photo lagayein','openCustomDp()')}
  ${row('✨ Background','Profile background badlein',"openCustomDp('bg')")}
- ${row('🖼️ DP Frame',fr?fr.name:'Frame chunein / hatayein','openFrameSheet()')}
+ ${row('🖼️ DP Frame',fr?fr.name+' — Wear / Remove':'No frame — tap to wear','openFrameSheet()')}
  ${row('👛 Wallet',coins()+' coins — recharge / diamonds',"closeSheet();go('wallet')")}
  ${row('👑 VIP Center',me.vip?'VIP'+me.vip+' active':'VIP lein',"openVip('vip')")}
  ${row('💎 SVIP Center',me.svip?'SVIP'+me.svip+' active':'SVIP lein',"openVip('svip')")}
@@ -5008,7 +5022,8 @@ async function renderProfile(){
    :`<button class="profile-cover profile-cover-empty" onclick="openEditProfile('photos')">📷 Add 3 photos behind your profile<span>Tap here — choose 3 pictures from your gallery</span></button>`}
   ${!isOwner&&!me.picture?`<button class="setup-banner" onclick="openEditProfile('photos')">👋 Welcome ${esc(meD.name)}! Ye aapki apni profile hai — tap karke apni DP, naam aur bio set karein ›</button>`:''}
   <div class="cp-dp-wrap">${cpDpBackdrop(cpD&&cpD.cp,190)}<button class="royal-dp${_fr&&_fr.bought?' bought-frame':''}${_fr?'':' no-frame'}" style="--vc:${frameCol};--fc:${frameCol}" title="Tap to set your DP and 3 profile photos" onclick="openEditProfile('photos')" aria-label="Edit DP and profile photos">
-   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}"><i></i>${_fr&&_fr.img?svgaFrameHtml(_fr,true):_fr&&_fr.svga?svgaFrameHtml(_fr,true):_fr&&_fr.img?`<span class="${frameWrapCls(_fr)}" aria-hidden="true"><img src="${assetUrl(_fr.img)}?v=254" alt="" loading="lazy" decoding="async"><i class="vfr-shine"></i>${frameFireHtml(_fr)}</span>`:''}<span class="frame-spark f1"></span><span class="frame-spark f2"></span><span class="dp-cam">📷</span></button></div>
+   <img loading="lazy" decoding="async" src="${dp}" alt="${esc(meD.name)}">${_fr?'':'<i></i>'}${_fr&&_fr.img?svgaFrameHtml(_fr,true):''}${_fr?'':'<span class="frame-spark f1"></span><span class="frame-spark f2"></span>'}<span class="dp-cam">📷</span></button></div>
+  <div class="frame-wear-row profile-frame-row"><button class="frame-wear-btn" onclick="openFrameSheet('profile')">🖼️ Wear Frame</button><button class="frame-remove-btn2" ${_fr?'':'disabled'} onclick="removeFrame('profile')">✕ Remove</button></div>
   <button class="profile-options-btn" onclick="openProfileOptions()">⚙️ Options</button>
   <h2 class="royal-name">${esc(meD.name)}</h2>
   <p class="royal-tag">${me.bio?esc(me.bio):isOwner?'🎤 King of the voice party • Singing, friendship and fun':'✏️ Apni bio likhein — Edit Profile dabayein'}</p>
@@ -5185,7 +5200,7 @@ window.openEditProfile=(focus)=>{const photos=(me.profilePhotos||[]).slice(0,3);
  <div class="edit-dp-row"><span class="royal-dp small-dp edit-dp"><img loading="lazy" decoding="async" src="${esc(dp)}" alt=""><i></i></span>
  <label class="gallery-btn edit-gallery">📷 DP Change
   <input type="file" accept="image/*" class="file-overlay" onchange="uploadDp(this,'edit')"></label></div>
- <button class="frame-row-btn" onclick="openFrameSheet('edit')"><span>🖼️ DP Frame</span><b>${(()=>{const f=frameInfo(displayUser(me));return f?esc(f.name)+' — tap to remove / change':'No frame — tap to add';})()}</b><span class="vip-chev">›</span></button>
+ <button class="frame-row-btn" onclick="openFrameSheet('edit')"><span>🖼️ DP Frame</span><b>${(()=>{const f=frameInfo(displayUser(me));return f?esc(f.name)+' — Wear / Remove':'No frame — tap to wear';})()}</b><span class="vip-chev">›</span></button>
  <h3 class="shine" id="edit-photos-head">🖼️ Profile Photos (${photos.length}/3)</h3>
  <p class="hint">Set 3 pictures — they show behind your profile, and everyone who opens your profile can see them. Tap a photo to change it, ✕ to remove it.</p>
  <div class="edit-photo-grid edit-photo-grid-3">${slots}</div>
