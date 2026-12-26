@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=424;
+const BUILD_VERSION=425;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4542,7 +4542,7 @@ window.openParticipation=()=>{sheet(participationHtml());
  clearInterval(window._partTimer);window._partTimer=setInterval(()=>{
   const el=$('part-pop');if(!el){clearInterval(window._partTimer);return;}
   const h=participationHtml();if(el._h!==h){el.outerHTML=h;const n=$('part-pop');if(n)n._h=h;}},4000);}; /* v252 lag */
-window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x30, Watermelon x12, Lemon x8, Banana x6, Apple x3. Sirf BAR par bet zyada se zyada 60,000 coins — baaki sab pads par jitni chaaho bet allow hai. Ek round mein winning zyada se zyada 6,00,000 coins milegi. x2 wale tile par ruke to double (cap 6,00,000 tak). Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.greedyHelp=()=>sheet(`<h2>🍎 Lucky Fruits</h2><p class="hint">Chip chunein (10k, 5k, 3k, 1k, 500, 100), neeche gold pad par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir light ring par ghoomegi aur result aayega. BAR x30, Watermelon x12, Lemon x8, Banana x6, Apple x2. Sirf BAR par bet zyada se zyada 60,000 coins — baaki sab pads par jitni chaaho bet allow hai. Ek round mein winning zyada se zyada 6,00,000 coins milegi. x2 wale tile par ruke to double (cap 6,00,000 tak). Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.fruitHelp=()=>sheet(`<h2>🍉 Greedy Fruit</h2><p class="hint">Chip chunein (100, 500, 1K, 2K, 5K, 10K), neeche Watermelon / 77 / Plum par tap karke bet taiyaar karein, phir Bet dabayein — bet confirm hogi, phir wheel ghoomega aur result centre mein aayega. Watermelon x2, 77 x8, Plum x2. Payout bilkul item wala multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
 window.greedyList=()=>{const d=window._gData;const mine=d?(d.bets||[]).filter(b=>me&&b.userId===me.id):[];
  const hist=d?(d.history||[]).slice(0,8):[];
@@ -4572,7 +4572,7 @@ function centrePodiumHtml(d,myBet,myPay,topHtml){
  const _byChoice={};_mine.forEach(x=>{_byChoice[x.choice]=(_byChoice[x.choice]||0)+(x.amount||0);});
  const _betLine=Object.entries(_byChoice).map(([k,v])=>esc(k)+' '+Number(v).toLocaleString()).join(' • ');
  /* v423 Khan hisaab saaf: jeet wali bet x likha multiplier = won coins
-    (Apple 30,000 x3 = +90,000), saath total bet aur net bhi — kata
+    (Apple 30,000 x2 = +60,000), saath total bet aur net bhi — kata
     hua 'Your bet: apple 30,000 • water…' wala confusion khatam. */
  const _winBet=_mine.filter(x=>x.choice===d.result.key).reduce((a,x)=>a+(x.amount||0),0);
  const _mult=Number(d.result.mult||0),_rawWin=_winBet*_mult,_net=myPay-myBet;
@@ -5807,7 +5807,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
    :`<button class="small" onclick="resolveReport('${r.id}')">Resolve</button>`):''}
  </div>`).join('')||'<p class="hint">None</p>'}`);
  }catch(e){localStorage.removeItem('sk_owner');toast(e.message);}};
-window.gcEffectText=v=>{v=Math.min(100,Math.max(10,+v||50));return v<50?'Winning kam hai — chhote result zyada aayenge, bade result kam, Owner saving zyada.':v===50?'Normal 50% — 50% unka, 50% hamara. Mix winning aayegi, bade result kam.':v<80?'Winning normal se zyada hai — bade result thode zyada aayenge.':'Winning zyada hai — bade result zyada aayenge, winning zyada milegi, Owner saving kam.';};
+window.gcEffectText=v=>{v=Math.min(100,Math.max(10,+v||50));return v<50?'Winning kam hai — sakhti se chhote 2x/Apple result aayenge, bade BAR/77/x30+ bahut kam, Owner saving zyada.':v===50?'Normal 50% — 50% unka, 50% hamara. Mix winning aayegi, bade result kam.':v<80?'Winning normal se zyada hai — bade result thode zyada aayenge.':'Winning zyada hai — bade result zyada aayenge, winning zyada milegi, Owner saving kam.';};
 window.gcWinInput=(k,v)=>{v=Math.min(100,Math.max(10,Math.round(+v||50)));const r=$('o-g-'+k+'-win-range'),n=$('o-g-'+k+'-win'),sv=$('o-g-'+k+'-save'),ef=$('o-g-'+k+'-effect');if(r)r.value=v;if(n)n.value=v;if(sv)sv.textContent=100-v;if(ef)ef.textContent=gcEffectText(v);};
 window.saveOwner=async()=>{const s=window._osettings;
  s.announcement=$('o-ann').value;s.banner=$('o-banner').value;
