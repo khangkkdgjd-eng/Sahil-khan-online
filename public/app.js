@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=412;
+const BUILD_VERSION=413;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -874,7 +874,7 @@ const DRAGON_FIRE_IDS=['frame-pretty-golden-dragon'];
 function frameFireHtml(fr){
  if(!fr||DRAGON_FIRE_IDS.indexOf(fr.id)<0)return '';
  return `<i class="vfr-fire" aria-hidden="true"><svg viewBox="0 0 64 32" preserveAspectRatio="none"><defs><linearGradient id="vfrFireG" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff7cc"/><stop offset=".35" stop-color="#fbbf24"/><stop offset=".7" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626" stop-opacity=".15"/></linearGradient></defs><path class="vfr-flame f-out" fill="url(#vfrFireG)" d="M63 16 C50 8 38 6 26 10 C16 13 7 12 1 7 C6 14 5 18 1 25 C9 21 17 23 27 21 C40 19 52 22 63 16 Z"/><path class="vfr-flame f-mid" fill="#fb923c" opacity=".9" d="M62 16 C52 11 42 10 33 13 C25 15 17 15 10 12 C14 16 14 18 10 21 C18 19 26 20 35 19 C46 18 55 19 62 16 Z"/><path class="vfr-flame f-core" fill="#fef3c7" d="M61 16 C54 13 46 13 39 15 C33 16 27 16 22 14 C25 16 25 17 22 19 C29 18 36 18 44 18 C51 18 57 17 61 16 Z"/></svg><i class="vfr-ember e1"></i><i class="vfr-ember e2"></i><i class="vfr-ember e3"></i></i>`;}
-const BIG_FRAME_CLS={'frame-vip7-phoenix':' vfr-big vfr-big-vip7phoenix','frame-admin-royal':' vfr-big vfr-big-admin','frame-top-agency':' vfr-big vfr-big-topagency','frame-country-manager':' vfr-big vfr-big-country','frame-ceo-royal':' vfr-big vfr-big-ceo','frame-official-royal':' vfr-big vfr-big-official'}; /* v383/v386 hole chhota frame — per-frame big wrap, sirf ye teen */
+const BIG_FRAME_CLS={'frame-vip7-phoenix':' vfr-big vfr-big-vip7phoenix','frame-welcome-2027':' vfr-big vfr-big-welcome2027','frame-happy-new-year-2027':' vfr-big vfr-big-happy2027','frame-admin-royal':' vfr-big vfr-big-admin','frame-top-agency':' vfr-big vfr-big-topagency','frame-country-manager':' vfr-big vfr-big-country','frame-ceo-royal':' vfr-big vfr-big-ceo','frame-official-royal':' vfr-big vfr-big-official'}; /* v383/v386 hole chhota frame — per-frame big wrap, sirf ye teen */
 function frameWrapCls(fr){return 'vip-frame-real premium-frame vfr-working'+(fr&&DRAGON_FIRE_IDS.indexOf(fr.id)>=0?' vfr-dragon':'')+((fr&&BIG_FRAME_CLS[fr.id])||'');}
 
 function svgaFrameHtml(fr,big){
