@@ -8564,3 +8564,20 @@ body.sk-lagfix .chat-msg{box-shadow:none!important}
 #sheet{z-index:70}
 .toast{z-index:80;pointer-events:none!important}
 .seat-menu-backdrop,.room-menu-backdrop{z-index:65}
+
+/* ===== v408 host card DP+frame clear visible (Koni screenshot:
+   room top host DP nahi dikh rahi, frame bhi nahi) =====
+   Host DP bada gol, frame DP ke gird poora, card overflow visible
+   taake frame kate nahi. Lag Fix static thumb bhi DP cover na kare:
+   DP img frame se upar centre hole mein saaf. */
+.pro-host-card{overflow:visible!important}
+.pro-host-dp{width:76px!important;height:76px!important;flex:0 0 76px!important;position:relative;z-index:4;overflow:visible!important}
+.pro-host-av{width:56px!important;height:56px!important;border-radius:50%!important;position:relative;overflow:visible!important;display:block;margin:auto}
+.pro-host-av>img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;position:relative;z-index:2;display:block}
+.pro-host-av>.vip-frame-real,.pro-host-av>.vfr-working{z-index:3;pointer-events:none}
+.pro-host-av>.vip-frame-real.vfr-big,.pro-host-av>.vip-frame-real.vfr-big-ceo,
+.pro-host-av>.vip-frame-real.vfr-big-official,.pro-host-av>.vip-frame-real.vfr-big-country,
+.pro-host-av>.vip-frame-real.vfr-big-admin,.pro-host-av>.vip-frame-real.vfr-big-topagency{width:215%!important;height:215%!important}
+.pro-host-av>.vip-frame-real:not(.vfr-big){width:170%!important;height:170%!important}
+.pro-lv{z-index:5}
+@media(max-width:420px){.pro-host-dp{width:68px!important;height:68px!important;flex-basis:68px!important}.pro-host-av{width:50px!important;height:50px!important}}

@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baaz — Download App</title>
-<link rel="icon" href="/assets/logo.png?v=401"><link rel="apple-touch-icon" href="/assets/logo.png?v=401">
+<link rel="icon" href="/assets/logo.png?v=408"><link rel="apple-touch-icon" href="/assets/logo.png?v=408">
 <meta name="description" content="Download the Baaz voice club app — voice rooms, gifts, games and music.">
 <meta property="og:title" content="Baaz — Voice Club App">
 <meta property="og:description" content="Voice rooms, gifts, games and music. Tap to download the app.">
-<meta property="og:image" content="/assets/logo.png?v=401">
+<meta property="og:image" content="/assets/logo.png?v=408">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;color:#fff;
@@ -20,7 +20,7 @@ h1{font-size:34px;letter-spacing:.5px;margin-top:18px;
 background:linear-gradient(180deg,#fff6d8,#f5c542 60%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:#e9d9ff;font-size:16px;margin-top:6px}
 .meta{color:#b9a8d9;font-size:13px;margin-top:8px}
-.dl{display:block;margin:26px auto 0;max-width:340px;padding:18px 20px;border-radius:999px;text-decoration:none;
+.dl{display:block;margin:26px auto 0;max-width:360px;padding:22px 20px;min-height:72px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(245,197,66,.45);border-radius:999px;text-decoration:none;
 font-size:21px;font-weight:800;color:#3a2200;position:relative;overflow:hidden;
 background:linear-gradient(180deg,#ffe89a,#f5c542 55%,#e09a10);
 box-shadow:0 10px 30px rgba(245,197,66,.45),inset 0 2px 0 rgba(255,255,255,.8);
@@ -43,15 +43,18 @@ border-radius:18px;padding:18px 18px 8px}
 .num{flex:0 0 28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#ffe89a,#e09a10);
 color:#3a2200;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
 .step p{font-size:14.5px;line-height:1.45;color:#f3ecff;padding-top:3px}
+.status{display:none;margin:16px auto 0;max-width:360px;background:rgba(46,204,113,.16);border:1.5px solid #2ecc71;border-radius:16px;padding:14px 16px;font-size:15.5px;line-height:1.5;color:#eafff2;font-weight:700}
+.status b{color:#7dffb0}
 .note{margin-top:18px;font-size:12.5px;color:#a893cc;line-height:1.5}
 </style></head>
 <body><div class="wrap">
 <div class="glow"></div>
-<img class="logo" src="/assets/logo.png?v=401" alt="Baaz">
+<img class="logo" src="/assets/logo.png?v=408" alt="Baaz">
 <h1>Baaz</h1>
 <p class="sub">🎤 Voice Club — rooms, gifts, games &amp; music</p>
 <p class="meta">Android App • Version 1.8 • Only 0.1 MB</p>
-<a class="dl" href="/apk" download="sahil-khan.apk">⬇️ Download App</a>
+<a class="dl" id="installBtn" href="/apk" download="Baaz.apk">⬇️ Install Baaz</a>
+<div class="status" id="dlStatus">⬇️ Downloading…<br>Download complete hote hi <b>upar wali notification</b> par tap karein → <b>Install</b> dabayein → phir <b>Open</b> dabayein. ✅</div>
 <a class="open" href="/">🌐 Open in Browser</a>
 <div class="feats">
 <div class="feat"><div class="ic">🎙️</div><p>Live Voice Rooms</p></div>
@@ -59,12 +62,25 @@ color:#3a2200;font-weight:800;display:flex;align-items:center;justify-content:ce
 <div class="feat"><div class="ic">🎮</div><p>Games</p></div>
 <div class="feat"><div class="ic">🎵</div><p>Music Rooms</p></div>
 </div>
-<div class="steps"><h2>Install in easy steps — آسان طریقہ</h2>
-<div class="step"><div class="num">1</div><p>Tap the golden <b>Download App</b> button above.<br><span style="color:#cbb8ee">اوپر سنہرا بٹن دبائیں۔</span></p></div>
-<div class="step"><div class="num">2</div><p>If Chrome says the file may be harmful, tap <b>Keep</b> / <b>Download anyway</b>. This is normal — the app is not on the Play Store yet.<br><span style="color:#cbb8ee">اگر فائل خطرناک لکھا آئے تو <b>Keep</b> دبائیں، یہ نارمل ہے۔</span></p></div>
-<div class="step"><div class="num">3</div><p>Open the downloaded file. If your phone asks, tap <b>Settings → Allow from this source</b>, then go back and tap <b>Install</b>.<br><span style="color:#cbb8ee">فون پوچھے تو <b>Allow</b> کر کے واپس آئیں اور <b>Install</b> دبائیں۔</span></p></div>
-<div class="step"><div class="num">4</div><p>If Play Protect blocks it, tap <b>More details → Install anyway</b>.<br><span style="color:#cbb8ee">اگر روکے تو <b>More details</b> پھر <b>Install anyway</b> دبائیں۔</span></p></div>
-<div class="step"><div class="num">5</div><p>Open <b>Baaz</b>, tap <b>Allow</b> for the microphone, make your ID and join a room! 🎉</p></div>
+<div class="steps"><h2>Direct Install — سیدھا انسٹال</h2>
+<div class="step"><div class="num">1</div><p>Tap the big golden <b>Install Baaz</b> button above — download starts itself.<br><span style="color:#cbb8ee">اوپر بڑا سنہرا <b>Install Baaz</b> بٹن دبائیں، ڈاؤن لوڈ خود شروع ہو جائے گا۔</span></p></div>
+<div class="step"><div class="num">2</div><p>Download complete → tap the <b>notification at the top</b> (or the downloaded <b>Baaz</b> file) → tap <b>Install</b>.<br><span style="color:#cbb8ee">ڈاؤن لوڈ مکمل ہو تو اوپر والی نوٹیفکیشن دبائیں، پھر <b>Install</b> دبائیں۔</span></p></div>
+<div class="step"><div class="num">3</div><p>Install finish → tap <b>Open</b>. Baaz is ready! 🎉<br><span style="color:#cbb8ee">انسٹال مکمل ہو تو <b>Open</b> دبائیں، باز تیار ہے!</span></p></div>
+<div class="step"><div class="num">!</div><p>Only if your phone asks: <b>Keep / Download anyway</b>, <b>Allow from this source</b>, or <b>More details → Install anyway</b>. This is normal — Baaz is not on the Play Store yet.<br><span style="color:#cbb8ee">فون پوچھے تو یہ دبائیں، یہ نارمل ہے۔</span></p></div>
 </div>
 <p class="note">Free to download. Works on Android phones. iPhone users can tap “Open in Browser” above.</p>
-</div></body></html>
+</div><script>
+(function(){
+ var btn=document.getElementById('installBtn'),st=document.getElementById('dlStatus'),started=false;
+ function start(){if(started)return;started=true;if(st)st.style.display='block';
+  btn.innerHTML='⬇️ Downloading… Install dabayein';
+  var a=document.createElement('a');a.href='/apk?t='+Date.now();a.download='Baaz.apk';
+  document.body.appendChild(a);a.click();a.remove();}
+ btn.addEventListener('click',function(e){e.preventDefault();start();});
+ /* Android par page khulte hi download khud shuru — beech ka option kam.
+    ?noauto=1 ho ya iPhone/desktop ho to sirf button. */
+ var q=new URLSearchParams(location.search);
+ if(/Android/i.test(navigator.userAgent)&&!q.has('noauto'))setTimeout(start,900);
+})();
+</script>
+</body></html>
