@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=431;
+const BUILD_VERSION=432;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -5738,7 +5738,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
   <label class="gc-label">🎯 ${label} Winning % (10–100) — slider ghumao ya number likho
    <input id="o-g-${k}-win-range" type="range" min="10" max="100" step="1" value="${c.winPercent!=null?c.winPercent:50}" oninput="gcWinInput('${k}',this.value)">
    <input id="o-g-${k}-win" type="number" min="10" max="100" value="${c.winPercent!=null?c.winPercent:50}" oninput="gcWinInput('${k}',this.value)"></label>
-  <div class="row"><button type="button" class="small" onclick="gcWinInput('${k}',10)">Sakht 10%</button><button type="button" class="small" onclick="gcWinInput('${k}',30)">Kam 30%</button><button type="button" class="small gold" onclick="gcWinInput('${k}',50)">Normal 50%</button><button type="button" class="small" onclick="gcWinInput('${k}',80)">80%</button><button type="button" class="small" onclick="gcWinInput('${k}',100)">Zyada 100%</button></div>
+  <div class="row"><button type="button" class="small" onclick="gcWinInput('${k}',10)">Sakht 10%</button><button type="button" class="small" onclick="gcWinInput('${k}',30)">Kam 30%</button><button type="button" class="small gold" onclick="gcWinInput('${k}',50)">Pattern 50%</button><button type="button" class="small" onclick="gcWinInput('${k}',80)">80%</button><button type="button" class="small" onclick="gcWinInput('${k}',100)">Zyada 100%</button></div>
   <p class="hint">👑 Owner saving: <b><span id="o-g-${k}-save">${100-(c.winPercent!=null?c.winPercent:50)}</span>%</b> • <span id="o-g-${k}-effect">${gcEffectText(c.winPercent!=null?c.winPercent:50)}</span> Neeche <b>Save Games Control</b> dabane par next round se apply.</p>
   <div class="row"><label class="gc-label">Round time (seconds)<input id="o-g-${k}-round" type="number" min="10" max="180" value="${c.roundSeconds||30}"></label>
   <label class="gc-label">Result show (seconds)<input id="o-g-${k}-result" type="number" min="3" max="20" value="${c.resultSeconds||5}"></label></div>
@@ -5811,7 +5811,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
    :`<button class="small" onclick="resolveReport('${r.id}')">Resolve</button>`):''}
  </div>`).join('')||'<p class="hint">None</p>'}`);
  }catch(e){localStorage.removeItem('sk_owner');toast(e.message);}};
-window.gcEffectText=v=>{v=Math.min(100,Math.max(10,+v||50));return v<=10?'10% SAKHT rule — sirf chhote 2x result aayenge, bade BAR/77/x5+ bilkul nahi aayenge.':v<50?'Winning kam hai — sakhti se chhote 2x/Apple result aayenge, bade BAR/77/x30+ bahut kam, Owner saving zyada.':v===50?'Normal 50% — 50% unka, 50% hamara. Mix winning aayegi, bade result kam.':v<80?'Winning normal se zyada hai — bade result thode zyada aayenge.':'Winning zyada hai — bade result zyada aayenge, winning zyada milegi, Owner saving kam.';};
+window.gcEffectText=v=>{v=Math.min(100,Math.max(10,+v||50));return v<=10?'10% SAKHT rule — sirf chhote 2x result aayenge, bade BAR/77/x5+ bilkul nahi aayenge.':v<50?'Winning kam hai — sakhti se chhote 2x/Apple result aayenge, bade BAR/77/x30+ bahut kam, Owner saving zyada.':v===50?'Pattern 50% — 3-6 chhote 2x, phir ek bada, aage-peeche multiple type. BAR ghante mein 1-2 dafa. Kisi ko samajh nahi aayega kis ke baad kya marega.':v<80?'Winning normal se zyada hai — bade result thode zyada aayenge.':'Winning zyada hai — bade result zyada aayenge, winning zyada milegi, Owner saving kam.';};
 window.gcWinInput=(k,v)=>{v=Math.min(100,Math.max(10,Math.round(+v||50)));const r=$('o-g-'+k+'-win-range'),n=$('o-g-'+k+'-win'),sv=$('o-g-'+k+'-save'),ef=$('o-g-'+k+'-effect');if(r)r.value=v;if(n)n.value=v;if(sv)sv.textContent=100-v;if(ef)ef.textContent=gcEffectText(v);};
 window.saveOwner=async()=>{const s=window._osettings;
  s.announcement=$('o-ann').value;s.banner=$('o-banner').value;
