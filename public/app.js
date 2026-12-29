@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=432;
+const BUILD_VERSION=433;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4192,9 +4192,16 @@ window.copyPayAccount=async()=>{const c=(window._payChannels||[]).find(x=>x[0]==
 let payMethod='easypaisa';
 window.selChannel=(m,el)=>{payMethod=m;const h=$('pay-method');if(h)h.value=m;
  document.querySelectorAll('.channel-card').forEach(x=>x.classList.toggle('sel',x===el));
- const c=(window._payChannels||[]).find(x=>x[0]===m),d=$('pay-account-detail');
- if(d&&c){const amt=window._selPackPrice; d.innerHTML=`<span><b>${esc(c[1])} — Owner Number</b><small class="rc-owner-num">${esc(c[3]||'Owner account number jald add hoga')}${c[4]?' • '+esc(c[4]):''}</small><small class="rc-urdu" dir="rtl" lang="ur">یہ اونر کا نمبر ہے، اسی نمبر پر پیسے بھیجیں</small><small id="rc-amount">${amt?'Amount: Rs '+Number(amt).toLocaleString()+' bhejein':'Pehle pack chunein — amount yahan ayega'}</small><small class="rc-urdu" dir="rtl" lang="ur">اتنے پیسے بھیجیں جتنی رقم یہاں لکھی ہے</small></span>
-  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button><small class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">نمبر کاپی کر کے ایزی پیسہ / جاز کیش / یو پیسہ ایپ سے پیسے بھیجیں</small>`;}};
+ renderPayInstructions();};
+function renderPayInstructions(){const d=$('pay-instructions');if(!d)return;
+ const c=(window._payChannels||[]).find(x=>x[0]===payMethod)||(window._payChannels||[])[0];if(!c)return;
+ const amt=window._selPackPrice;
+ d.innerHTML=`<ul class="rc-inst-list">
+  <li>Send ${amt?'<b>Rs '+Number(amt).toLocaleString()+'</b>':'the pack amount'} to <b>${esc(c[1])}</b> —<br><span class="rc-inst-num">${esc(c[3]||'Owner will add number')}</span>${c[4]?'<br><small>'+esc(c[4])+'</small>':''}</li>
+  <li>Upload the payment screenshot below and tap <b>Submit request</b></li>
+  <li>Coins will be added after Owner verification</li></ul>
+  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy ${esc(c[1])} Number</button>
+  <small class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">اسی نمبر پر پیسے بھیج کر اسکرین شاٹ نیچے لگائیں اور سبمٹ دبائیں</small>`;}
 
 /* ===== v36 Diamond exchange (screenshot) + owner targets 25k/50k ===== */
 function diaTargets(s){const t=(s.diamond&&s.diamond.targets)||[];
@@ -4274,57 +4281,36 @@ async function renderWallet(){const s=cat.settings;const mine=await api('/api/re
   <span class="balance-main"><b>${bal.n}</b><small>${bal.label} • Lv${me.level}</small></span>
   <span class="balance-actions"><button onclick="refreshWallet()" aria-label="Refresh balance">↻</button>
   <button onclick="walletHistory()" aria-label="Recharge history">▤</button></span></div>
- <div class="rewards-banner"><span class="rewards-txt"><b>Recharge Rewards</b>
-  <small>${maxBonus?'Bigger packs give up to +'+maxBonus.toLocaleString()+' bonus coins':'Bonus coins on selected packs'}</small></span></div>
- <div class="rc-step"><span class="rc-step-n">1</span><b>Pack aur channel chunein</b></div>
- <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">پہلا قدم: جتنے کوائن چاہئیں، وہ پیک منتخب کریں اور ایزی پیسہ، جاز کیش یا یو پیسہ چنیں۔</p>
- <h3 class="recharge-h"><span class="recharge-h-ic">▭</span> Recharge Channels
-  <span class="recharge-country">◎ Pakistan <i>▾</i></span></h3>
- <div class="channel-grid">${channels.map(([m,name,col,num,title])=>`
-  <button class="channel-card ${payMethod===m?'sel':''}" onclick="selChannel('${m}',this)" aria-label="${name}">
-   ${payLogo(m)}<b>${name}</b>
-   <small>${esc(num||'Owner will add')}</small>${title?`<small>${esc(title)}</small>`:''}</button>`).join('')}</div>
- <div class="rc-step"><span class="rc-step-n">2</span><b>Owner number copy karke pay karein</b></div>
- <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">دوسرا قدم: نیچے اونر کا نمبر دیا ہے۔ نمبر کاپی کریں اور اسی نمبر پر اتنے پیسے بھیجیں جتنی رقم پیک کے ساتھ لکھی ہے۔</p>
- <div id="pay-account-detail" class="pay-account-detail rc-copy-box"><span><b>${esc(selCh[1])} — Owner Number</b>
-  <small class="rc-owner-num">${esc(selCh[3]||'Owner account number jald add hoga')}${selCh[4]?' • '+esc(selCh[4]):''}</small>
-  <small class="rc-urdu" dir="rtl" lang="ur">یہ اونر کا نمبر ہے، اسی نمبر پر پیسے بھیجیں</small>
-  <small id="rc-amount">${selPackId?'Amount: Rs '+Number((s.coinPacks.find(p=>p.id===selPackId)||{}).price||0).toLocaleString()+' bhejein':'Pehle pack chunein — amount yahan ayega'}</small>
-  <small class="rc-urdu" dir="rtl" lang="ur">اتنے پیسے بھیجیں جتنی رقم یہاں لکھی ہے</small></span>
-  <button class="copy-pay-btn rc-copy-big" onclick="copyPayAccount()">📋 Copy Owner Number</button>
-  <small class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">نمبر کاپی کر کے ایزی پیسہ / جاز کیش / یو پیسہ ایپ سے پیسے بھیجیں</small></div>
- <input type="hidden" id="pay-method" value="${payMethod}">
  <div class="sk-packs-head"><span>🪙</span><b>Coins Packages</b><span>🪙</span></div>
- <p class="sk-packs-rate">1,000 Coins = Rs 100</p>
+ <p class="sk-packs-rate">1,000 Coins = Rs 100 — pack par tap karein</p>
  <div class="pack-grid sk-pack-grid">${s.coinPacks.map(p=>`
   <button class="pack sk-pack ${selPackId===p.id?'sel':''}" data-id="${p.id}" onclick="selPack('${p.id}',this)" aria-label="${p.coins.toLocaleString()} coins Rs ${p.price.toLocaleString()}">
    ${p.bonus?`<span class="pack-bonus">+${p.bonus.toLocaleString()} Bonus</span>`:'<span class="pack-bonus-spacer"></span>'}
    <span class="pack-main">${coinPackArt(p.coins)}<span class="pack-coins-num"><b>${p.coins.toLocaleString()}</b><small>Coins</small></span></span>
    ${p.bonus?`<small class="pack-total">Total: ${(p.coins+p.bonus).toLocaleString()}</small>`:`<small class="pack-total">Total: ${p.coins.toLocaleString()}</small>`}
    <span class="pack-price">Rs ${p.price.toLocaleString()}</span></button>`).join('')}</div>
- <div class="rc-step"><span class="rc-step-n">3</span><b>Screenshot ya Transaction ID bhejein</b></div>
- <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">تیسرا قدم: پیسے بھیجنے کے بعد ادائیگی کا اسکرین شاٹ یہاں لگائیں۔ اسکرین شاٹ نہ ہو تو ٹرانزیکشن آئی ڈی لکھیں۔</p>
- <label class="rc-shot-btn" id="rc-shot-box"><span class="rc-shot-prompt">📸 Payment Screenshot Chunein<span class="rc-urdu rc-urdu-center" dir="rtl" lang="ur">ادائیگی کا اسکرین شاٹ یہاں لگائیں</span></span><span id="rc-shot-preview" hidden></span><input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
- <input class="recharge-input" id="pay-txn" placeholder="OR Transaction ID (screenshot na ho to)">
- <input class="recharge-input" id="pay-sender" placeholder="Your sender number (optional)" value="${esc(localStorage.getItem('sk_sender_number')||'')}">
- <label class="rc-tick-row" id="rc-tick-row"><input type="checkbox" id="rc-tick" onchange="toggleRechargeTick(this)"><span class="rc-tick-box" aria-hidden="true"></span><span class="rc-tick-txt"><b>Submit Tick karein — payment bhej di hai</b><small>Submit Tick karne ke baad hi Coin Purchasing chalega</small></span></label>
- <button class="recharge-btn rc-btn-off" id="rc-buy-btn" disabled onclick="submitRecharge()">Coin Purchasing</button>
- <p class="rc-tick-hint" id="rc-tick-hint">☝️ Pehle upar Submit Tick karein, phir Coin Purchasing dabayein</p>
- <p class="rc-urdu rc-urdu-box" dir="rtl" lang="ur">اونر اسکرین شاٹ چیک کر کے منظور کرے گا، پھر کوائن آپ کی آئی ڈی میں آ جائیں گے۔</p>
- <p class="recharge-note">Owner screenshot / txn check karke Approve karega, coins foran ID par aa jayenge.<br>
- Targets — daily gift ${(s.targets||{}).dailyGift||0} • weekly ${(s.targets||{}).weeklyGift||0} • host ${(s.targets||{}).host||0}</p>
+ <h3 class="recharge-h rc-simple-h">Payment Instructions</h3>
+ <div class="channel-grid rc-channel-simple">${channels.map(([m,name,col,num,title])=>`
+  <button class="channel-card ${payMethod===m?'sel':''}" onclick="selChannel('${m}',this)" aria-label="${name}">
+   ${payLogo(m)}<b>${name}</b></button>`).join('')}</div>
+ <div id="pay-instructions" class="rc-instructions"></div>
+ <input type="hidden" id="pay-method" value="${payMethod}">
+ <h3 class="recharge-h rc-simple-h">Payment screenshot</h3>
+ <label class="rc-shot-btn rc-shot-simple" id="rc-shot-box"><span class="rc-shot-prompt"><span class="rc-shot-icon">⇪</span>Tap to upload a screenshot</span><span id="rc-shot-preview" hidden></span><input type="file" id="pay-shot" accept="image/*" hidden onchange="pickRechargeShot(this)"></label>
+ <button class="rc-submit-btn" id="rc-buy-btn" onclick="submitRecharge()">Submit request</button>
  <h3 class="recharge-h" id="my-recharges">My recharges</h3>
- ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}<br><small>txn ${esc(r.txn||'')} • ${r.at?new Date(r.at).toLocaleString():''}</small></span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
- </section></div>${nav()}`;}
+ ${mine.recharges.map(r=>`<p class="recharge-row"><span>${esc(r.method)} • 🪙 ${r.coins.toLocaleString()} • Rs ${r.price}<br><small>${r.at?new Date(r.at).toLocaleString():''}</small></span><b class="st-${esc(r.status)}">${esc(r.status)}</b></p>`).join('')||'<p class="recharge-note">None yet</p>'}
+ </section></div>${nav()}`;renderPayInstructions();}
 let selPackId=null;window._selPackPrice=0;window.selPack=(id,el)=>{selPackId=id;
  document.querySelectorAll('.pack').forEach(x=>x.classList.toggle('sel',x===el));
  const p=(cat.settings.coinPacks||[]).find(x=>x.id===id);window._selPackPrice=p?p.price:0;
- const a=$('rc-amount');if(a&&p)a.textContent='Amount: Rs '+Number(p.price).toLocaleString()+' bhejein';};
+ renderPayInstructions();
+ const d=$('pay-instructions');if(d)d.scrollIntoView({behavior:'smooth',block:'center'});};
 let _rcShot='';
 window.pickRechargeShot=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;
  try{_rcShot=await compressPhoto(f);const pv=$('rc-shot-preview'),box=$('rc-shot-box');
   if(pv){pv.hidden=false;pv.innerHTML='<img loading="lazy" decoding="async" class="rc-shot-img" src="'+_rcShot+'" alt="Payment screenshot">'
-   +'<span class="rc-shot-badge">✅ Screenshot lag gaya — tap karke badlein</span>'
+   +'<span class="rc-shot-badge">✅ Screenshot lag gaya — tap to change</span>'
    +'<button type="button" class="rc-shot-remove" aria-label="Screenshot hataein" onclick="removeRechargeShot(event)">✕</button>';}
   if(box)box.classList.add('has-shot');}
  catch(_){toast('Screenshot nahi laga — dobara chunein');}};
@@ -4332,17 +4318,13 @@ window.removeRechargeShot=ev=>{if(ev){ev.preventDefault();ev.stopPropagation();}
  _rcShot='';const pv=$('rc-shot-preview'),box=$('rc-shot-box'),inp=$('pay-shot');
  if(pv){pv.hidden=true;pv.innerHTML='';}if(box)box.classList.remove('has-shot');if(inp)inp.value='';};
 let _rechargeBusy=false;
-window.toggleRechargeTick=cb=>{const btn=$('rc-buy-btn'),hint=$('rc-tick-hint'),row=$('rc-tick-row');
- if(btn){btn.disabled=!cb.checked;btn.classList.toggle('rc-btn-off',!cb.checked);btn.textContent=cb.checked?'✅ Coin Purchasing':'Coin Purchasing';}
- if(hint)hint.style.display=cb.checked?'none':'';
- if(row)row.classList.toggle('on',cb.checked);};
-window.submitRecharge=async()=>{if(_rechargeBusy)return;const _tick=$('rc-tick');if(!_tick||!_tick.checked)return toast('Pehle Submit Tick karein — phir Coin Purchasing dabayein');if(!selPackId)return toast('Step 1: pehle coin pack chunein');
- if(!_rcShot&&!$('pay-txn').value.trim())return toast('Step 3: payment screenshot ya transaction ID dein');
- const sender=$('pay-sender').value.trim();if(sender)localStorage.setItem('sk_sender_number',sender);
- _rechargeBusy=true;const btn=document.querySelector('.recharge-btn');if(btn){btn.disabled=true;btn.textContent='Sending…';}
- try{const d=await post('/api/recharge',{packId:selPackId,method:$('pay-method').value,sender,txn:$('pay-txn').value.trim(),screenshot:_rcShot});
+window.submitRecharge=async()=>{if(_rechargeBusy)return;
+ if(!selPackId)return toast('Pehle coin pack chunein');
+ if(!_rcShot)return toast('Payment screenshot lagayein');
+ _rechargeBusy=true;const btn=$('rc-buy-btn');if(btn){btn.disabled=true;btn.textContent='Sending…';}
+ try{const d=await post('/api/recharge',{packId:selPackId,method:payMethod,screenshot:_rcShot});
  _rcShot='';toast('✅ Recharge request Owner ko gaya — approval par 🪙 '+(d.recharge?d.recharge.coins.toLocaleString():'')+' coins milenge');renderWallet();}
- catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='✅ Coin Purchasing';}}_rechargeBusy=false;};
+ catch(e){toast(e.message);if(btn){btn.disabled=false;btn.textContent='Submit request';}}_rechargeBusy=false;};
 window.diaExchange=async()=>{if(!+$('dia-amt').value)return toast('Write how many diamonds');try{me=(await post('/api/diamond/exchange',{amount:+$('dia-amt').value})).user;toast('Diamonds golds mein exchange ho gaye ✓');renderWallet();}
  catch(e){toast(e.message)}};
 // ---- Games: Greedy Lucky Fruits (screenshot layout) + Supercar/Bounty wheels ----
@@ -5684,7 +5666,7 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
  ${d.recharges.length?d.recharges.map(r=>`<div class="rc-card ${r.status==='pending'?'rc-pending':''}">
   <p class="hint"><b>${esc(r.name||'')}</b> <span class="gold-id">ID ${esc(r.displayId||'')}</span> • <b class="st-${esc(r.status)}">${esc(r.status)}</b></p>
   <p class="hint">🪙 <b>${Number(r.coins||0).toLocaleString()} coins</b>${r.packBonus?' (pack '+Number(r.packCoins||0).toLocaleString()+' + bonus '+Number(r.packBonus).toLocaleString()+')':''} • <b>Rs ${Number(r.price||0).toLocaleString()}</b> • ${esc(r.method)}</p>
-  <p class="hint">Sender number: <b>${esc(r.sender||'—')}</b> • Txn ID: <b>${esc(r.txn||'—')}</b></p>
+  ${(r.sender||r.txn)?`<p class="hint">${r.sender?'Sender number: <b>'+esc(r.sender)+'</b>':''}${r.sender&&r.txn?' • ':''}${r.txn?'Txn ID: <b>'+esc(r.txn)+'</b>':''}</p>`:''}
   ${r.screenshot?`<p class="hint">📸 Payment screenshot proof:</p><img loading="lazy" decoding="async" class="rc-proof-img" src="${r.screenshot}" alt="Payment proof" onclick="window.open(this.src)">`:''}
   <p class="hint">${r.at?new Date(r.at).toLocaleString():''}</p>
   ${r.status==='pending'?`<div class="row"><button class="small gold" onclick="decideRecharge('${r.id}',true)">✅ Approve — coins bhejo</button>
