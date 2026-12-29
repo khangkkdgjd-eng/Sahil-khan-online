@@ -9032,3 +9032,17 @@ body.sk-lagfix .lucky-frame .greedy-result-sheet{box-shadow:none}
 .lucky-frame .greedy-result-sheet{flex:none}
 .greedy-sheet.greedy-compact:has(.lucky-frame .greedy-result-sheet:not([hidden])){height:min(88dvh,calc(100dvh - 8px));max-height:min(88dvh,calc(100dvh - 8px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .games-wrap:has(.lucky-frame .greedy-result-sheet:not([hidden])){overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* v433 Khan simple recharge: pack -> Payment Instructions -> screenshot -> Submit request (photo type) */
+.rc-simple-h{margin:20px 0 10px!important;font-size:18px!important;font-weight:800!important;color:#111827}
+.rc-channel-simple{margin-bottom:10px}
+.rc-instructions{background:#f8fafc;border:1.5px solid #e5e7eb;border-radius:16px;padding:14px 16px;color:#374151}
+.rc-inst-list{margin:0 0 12px;padding-left:18px;line-height:1.55;font-size:15px}
+.rc-inst-list li{margin:6px 0}
+.rc-inst-num{font-size:20px;font-weight:900;letter-spacing:.5px;color:#111827}
+.rc-shot-simple{min-height:170px;display:flex!important;align-items:center;justify-content:center;border:1.5px solid #e5e7eb!important;background:#fff;color:#6b7280;font-weight:600}
+.rc-shot-simple .rc-shot-prompt{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px}
+.rc-shot-icon{font-size:34px;color:#2563eb;line-height:1}
+.rc-shot-simple.has-shot{min-height:0}
+.rc-submit-btn{width:100%;margin-top:14px;padding:16px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.rc-submit-btn:disabled{opacity:.6}
