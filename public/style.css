@@ -9046,3 +9046,6 @@ body.sk-lagfix .lucky-frame .greedy-result-sheet{box-shadow:none}
 .rc-shot-simple.has-shot{min-height:0}
 .rc-submit-btn{width:100%;margin-top:14px;padding:16px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,.35)}
 .rc-submit-btn:disabled{opacity:.6}
+
+/* v435 Khan: Room Lv pill room top host card mein (room level gifting se, ID level sending se — alag) */
+.pro-room-lv{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;font-size:10px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
