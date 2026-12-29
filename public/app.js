@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=434;
+const BUILD_VERSION=435;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1150,6 +1150,7 @@ function fmtTrophy(n){n=+n||0;if(n<10000)return n.toLocaleString();let u=n<1e6?[
 function patchRoomMeta(){if(!room)return;const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
  set('room-trophy-count',fmtTrophy(room.giftTotal));
  const heat=$('room-heat');if(heat)heat.innerHTML=icon('flame','ic sm')+' '+(room.giftTotal||0).toLocaleString();
+ set('room-lv','Room Lv'+(room.roomLevel||1));
  set('room-no',room.rank?'NO.'+room.rank:'NO.30+');
  set('room-online-num',String(roomOnline(room).online));
  }
@@ -2529,7 +2530,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
       <span class="pro-host-shine" aria-hidden="true"></span>
       <span class="pro-host-dp">${avatarHtml(host,'avatar pro-host-av')}<span class="pro-lv">Lv${host.level||0}</span></span>
       <span class="pro-host-info"><span class="pro-host-name">${esc(host.name||room.ownerName)}</span>
-      <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat" id="room-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span></span></span>
+      <span class="pro-host-id">ID:${esc(host.displayId||'1111')} <span class="pro-heat" id="room-heat">${icon('flame','ic sm')} ${heat.toLocaleString()}</span> <span class="pro-room-lv" id="room-lv">Room Lv${room.roomLevel||1}</span></span></span>
       <span class="sig-slot">${(sigCompute(),sigHtml())}</span>
       ${room.type==='youtube'?'<span class="pro-clapper" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 16l3-8 34 6-2 8z" fill="#e5e7eb"/><path d="M12 9l5 7M22 11l5 7M32 13l5 7" stroke="#111827" stroke-width="4"/><rect x="6" y="22" width="36" height="20" rx="3" fill="#0284c7"/><path d="M12 29h24M12 35h16" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2"/><path d="M35 38a3 3 0 1 1 3-3" fill="none" stroke="#fff" stroke-width="2"/></svg></span>':''}
     </button>
