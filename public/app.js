@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=455; /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
+const BUILD_VERSION=456; /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4606,7 +4606,7 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
  return centrePodiumHtml(d,myBet,myPay,
   `<small class="gcr-kicker">Winning Result</small>
- <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=455" alt="">`:g==='supercar'?`<img class="gcr-wheel-img" src="/assets/supercar-${SUPER_LOGO[d.result.key]||'vw'}.webp?v=455" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
+ <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=456" alt="">`:g==='supercar'?`<img class="gcr-wheel-img" src="/assets/supercar-${SUPER_LOGO[d.result.key]||'vw'}.webp?v=456" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
  <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
 
 function greedyResultSheet(d){
@@ -4639,7 +4639,7 @@ function buntyBoard(){
   <span class="bunty-mypill" data-amt="${k}" style="left:${mx}%;top:${y+1.15}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
  const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="bunty-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${1.2+i*19.76}%" onclick="setChip(${c})" aria-label="Chip ${c}"><span class="bunty-chip c${c}">${c>=1000?(c/1000)+'K':c}</span></button>`).join('');
  return `<div class="greedy-frame bunty-frame"><div class="bunty-wrap">
-  <img class="bunty-bg" src="/assets/bunty-board.webp?v=455" alt="Bunty Football" fetchpriority="high" decoding="async">
+  <img class="bunty-bg" src="/assets/bunty-board.webp?v=456" alt="Bunty Football" fetchpriority="high" decoding="async">
   <button class="bunty-topbtn" style="left:1%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="bunty-topbtn" style="left:11%" onclick="openLeaderboard()" aria-label="Players rank"></button>
   <button class="bunty-topbtn" style="left:81%" onclick="buntyHelp()" aria-label="Help"></button>
@@ -4690,9 +4690,9 @@ function supercarBoard(){
  const cells=SUPER_CELLS.map(([k,mx,y],i)=>{const left=i%2===0;
   return `<button class="super-cell" style="left:${left?18:50}%;top:${y-4.6}%;width:32%;height:9.2%" onclick="stageBet('${k}')" aria-label="Bet ${k}"></button>
   <span class="super-mypill" data-amt="${k}" style="left:${mx}%;top:${y+3.4}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
- const chips=[100,500,2000,10000].map((c,i)=>`<button class="super-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${[12.5,32.5,52.5,72.5][i]}%" onclick="setChip(${c})" aria-label="Chip ${c}"></button>`).join('');
+ const chips=[100,500,2000,10000].map((c,i)=>`<button class="super-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${[14,34.2,54.3,74.4][i]}%" onclick="setChip(${c})" aria-label="Chip ${c}"></button>`).join('');
  return `<div class="greedy-frame super-frame"><div class="super-wrap">
-  <img class="super-bg" src="/assets/supercar-board.webp?v=455" alt="Supercar" fetchpriority="high" decoding="async">
+  <img class="super-bg" src="/assets/supercar-board.webp?v=456" alt="Supercar" fetchpriority="high" decoding="async">
   <button class="super-topbtn" style="left:2%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="super-topbtn" style="left:15%" onclick="greedySoundToggle(this)" aria-label="Sound"></button>
   <button class="super-topbtn" style="left:76%" onclick="supercarList()" aria-label="My bets list"></button>
@@ -4960,7 +4960,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const _histSig=(d.history||[]).slice(0,10).map(h=>h.result&&h.result.roundNo).join(',');
   if(window._gHistSig!==g+':'+_histSig){window._gHistSig=g+':'+_histSig;
   $('g-history').innerHTML=d.history.slice(0,10).map((h,hi)=>
-   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=455" alt="x${h.result.baseMult||h.result.mult}">`:g==='supercar'?`<img class="hist-img super-hist-img" src="/assets/supercar-${SUPER_LOGO[h.result.key]||'vw'}.webp?v=455" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
+   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=456" alt="x${h.result.baseMult||h.result.mult}">`:g==='supercar'?`<img class="hist-img super-hist-img" src="/assets/supercar-${SUPER_LOGO[h.result.key]||'vw'}.webp?v=456" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
   if(!d.result&&!_holding&&(d.history||[]).length){const _h=d.history[0];
    if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&!(window._winnerShownRounds&&window._winnerShownRounds.has(g+':'+_h.result.roundNo))&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
     gState.resultShown='hist'+_h.result.roundNo;showResultSheet(_h);}}
