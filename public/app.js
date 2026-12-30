@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=437;
+const BUILD_VERSION=438;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1755,14 +1755,29 @@ window.openMicChange=()=>{ /* v437 Khan: Room Options Mic tile — seat design +
  </div></div>`);};
 window.openRoomOptions=()=>{
  const tile=(ic,label,sub,fn,col)=>`<button class="opt-tile store-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><b>${label}</b><small>${sub}</small></button>`;
- sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Games, Mall, Deals, Theme aur Mic</p></div></div>
+ sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Games, Mall, Deals, Theme, Mic aur Room</p></div></div>
  <div class="opt-grid store-grid">
  ${tile('game','5 Games','Greedy • Fruit',"openRoomGame('greedy')",'#f97316')}
  ${tile('bag','Mall','App Store',"openMall('Frame')",'#fb7185')}
  ${tile('trophy','Deals','Events','openEvents()','#ef4444')}
  ${tile('palette','Theme','Background Change','openThemes()','#8b5cf6')}
  ${tile('mic','Mic','Seat • Mic Design','openMicChange()','#06b6d4')}
+ ${tile('home','Room Change','Rooms • 20/10/8 Mic','openRoomChange()','#22c55e')}
  </div></div>`);};
+/* v438 Khan: Room Change — multiple rooms switch + 20/10/8 mic count yahin */
+window.openRoomChange=async()=>{if(!room)return;const isHost=myRoomRank()>=2;const cur=room.seats?room.seats.length:10;
+ sheet(`<div class="room-change"><div class="opt-head"><span class="opt-head-logo">🏠</span><div><h2>Room Change</h2><p>Doosra room chuno, mic count bhi yahin se</p></div></div>
+ <div class="rs-sec"><b>🎤 Mic Count — is room mein</b>
+  <div class="rs-quick rc-mics">${[20,10,8].map(n=>`<button class="${cur===n?'on':''}" ${isHost?'':'disabled'} onclick="rcSetMicCount(${n})">${n} Mic</button>`).join('')}</div>
+  <p class="hint">${isHost?'Mic kam karne par baithe members pehli seats par safe rahenge, kick nahi honge.':'Mic count sirf Owner ya Super Admin badal sakta hai.'}</p></div>
+ <div class="rs-sec"><b>🏠 Rooms — tap karke switch karo</b><div id="rc-rooms"><p class="hint">Rooms load ho rahe hain…</p></div></div></div>`);
+ try{const d=await api('/api/rooms');const rooms=d.rooms||[];window._roomsCache=rooms;const el=document.getElementById('rc-rooms');if(!el)return;
+  el.innerHTML=rooms.length?rooms.map(r=>{const here=r.id===room.id;return `<button class="rc-room ${here?'on':''}" ${here?'disabled':''} onclick="closeSheet();joinRoom('${esc(r.id)}')"><span class="rc-room-main"><b>${esc(r.name||'Room')}</b><small>${esc(r.ownerName||'')} • ${r.onlineCount||0} online • ${r.seatCount||10} mic${r.locked?' • 🔒':''}</small></span><em>${here?'✓ Current':'Switch ›'}</em></button>`}).join(''):'<p class="hint">Abhi koi doosra room nahi hai.</p>';
+ }catch(e){const el=document.getElementById('rc-rooms');if(el)el.innerHTML='<p class="hint">Rooms load nahi hue — net check karke dobara kholo.</p>';}};
+window.rcSetMicCount=async(n)=>{if(!room||window._rcBusy)return;if(myRoomRank()<2)return toast('Mic count sirf Owner ya Super Admin badal sakta hai');
+ if(room.seats&&room.seats.length===n)return toast(n+' mic pehle se hai ✓');window._rcBusy=true;
+ try{const d=await post(`/api/rooms/${room.id}/settings`,{seatCount:n});room=d.room;renderRoom(true);toast(n+' mic ho gaye ✓');openRoomChange();}
+ catch(e){toast(e.message)}finally{window._rcBusy=false;}};
 
 
 /* One room, modes inside settings: Normal/Family/Sweet/Couple/YouTube/Chat/Meeting */
