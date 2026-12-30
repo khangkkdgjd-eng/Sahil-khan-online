@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=452; /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
+const BUILD_VERSION=453; /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4606,7 +4606,7 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
  return centrePodiumHtml(d,myBet,myPay,
   `<small class="gcr-kicker">Winning Result</small>
- <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=452" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
+ <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=453" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
  <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
 
 function greedyResultSheet(d){
@@ -4637,9 +4637,9 @@ function buntyBoard(){
   return `<button class="bunty-cell" style="left:${left?11:50}%;top:${y-4.2}%;width:39%;height:8.4%" onclick="stageBet('${k}')" aria-label="Bet ${k}"></button>
   <span class="bunty-total" style="left:${BUNTY_TOTX[k]}%;top:${y+1.15}%">TOTAL <span data-total="${k}">0</span></span>
   <span class="bunty-mypill" data-amt="${k}" style="left:${mx}%;top:${y+1.15}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
- const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="bunty-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${1.5+i*19.7}%" onclick="setChip(${c})" aria-label="Chip ${c}"></button>`).join('');
+ const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="bunty-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${1.2+i*19.76}%" onclick="setChip(${c})" aria-label="Chip ${c}"><span class="bunty-chip c${c}">${c>=1000?(c/1000)+'K':c}</span></button>`).join('');
  return `<div class="greedy-frame bunty-frame"><div class="bunty-wrap">
-  <img class="bunty-bg" src="/assets/bunty-board.webp?v=452" alt="Bunty Football" fetchpriority="high" decoding="async">
+  <img class="bunty-bg" src="/assets/bunty-board.webp?v=453" alt="Bunty Football" fetchpriority="high" decoding="async">
   <button class="bunty-topbtn" style="left:1%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="bunty-topbtn" style="left:11%" onclick="openLeaderboard()" aria-label="Players rank"></button>
   <button class="bunty-topbtn" style="left:81%" onclick="buntyHelp()" aria-label="Help"></button>
@@ -4656,7 +4656,7 @@ function buntyBoard(){
   <div class="history-strip bunty-history" id="g-history"></div>
   ${chips}
   <div id="g-result" hidden></div><div id="g-live-dps" class="live-dps" hidden></div>
-  <div id="g-chips" hidden></div><div id="g-centre-result" hidden></div>
+  <div id="g-chips" hidden></div><div id="g-centre-result" class="greedy-centre-result bunty-centre-result" hidden aria-live="polite"></div>
  </div><div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
 window.buntyBack=()=>{if(window._roomKept&&room)returnRoom();else go('home');};
 window.buntyHelp=()=>sheet(`<h2>⚽ Bunty Football</h2><p class="hint">Chip chunein (100, 500, 1K, 5K, 10K), phir board par club / X par tap karein — bet foran lag jayegi. <b>REPEAT</b> dabane se wahi bet dobara lagegi.<br><br>Laal circle ghoom kar jis club par rukega wahi result hai: X2, X5, X8, X18, X50, X66, X88, X100, X30, X20. Payout = bet × multiplier. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
@@ -4834,15 +4834,14 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(!quiet){const pays=d.payouts||[];const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
    const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
    if(myBet)gameSnd(myPay?'win':'lose');}
-  if(sh){sh.innerHTML=g==='supercar'?supercarResultSheet(d):g==='football'?wheelResultSheet(d,g):greedyResultSheet(d);sh.hidden=false;} /* v439 podium sab games neeche */
+  /* v453 Khan: winner podium NEECHE nahi — win karte waqt UP AR
+     CENTRE mein 1st/2nd/3rd bande saaf nazar aayein. Neeche wala
+     result sheet option khatam (sab games). */
+  if(sh){sh.hidden=true;sh.innerHTML='';}
   const r=$('g-result');if(r)r.innerHTML='';
-  /* v190: teeno games — result bilkul centre, pure 7 second,
-     1st/2nd/3rd profile aur jeete coins saaf nazar aayein */
   const cr=$('g-centre-result');
-  if(cr){/* v439 Khan: winner podium centre/upar nahi, sab games sirf board ke neeche 1st/2nd/3rd */
-   clearTimeout(window._greedyCentreTimer);cr.hidden=true;cr.innerHTML='';cr.classList.remove('gcr-show');}
-  else if(cr){clearTimeout(window._greedyCentreTimer);
-   cr.innerHTML=g==='fruit'?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
+  if(cr){clearTimeout(window._greedyCentreTimer);
+   cr.innerHTML=(g==='greedy'||g==='fruit')?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
    cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
    window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},winnerShowMs(d));}}
  /* v189 Koni: light Lucky par aaye to wahan ruk kar phir ghoome —
@@ -4907,7 +4906,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const _histSig=(d.history||[]).slice(0,10).map(h=>h.result&&h.result.roundNo).join(',');
   if(window._gHistSig!==g+':'+_histSig){window._gHistSig=g+':'+_histSig;
   $('g-history').innerHTML=d.history.slice(0,10).map((h,hi)=>
-   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=452" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
+   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=453" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
   if(!d.result&&!_holding&&(d.history||[]).length){const _h=d.history[0];
    if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&!(window._winnerShownRounds&&window._winnerShownRounds.has(g+':'+_h.result.roundNo))&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
     gState.resultShown='hist'+_h.result.roundNo;showResultSheet(_h);}}
