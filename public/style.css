@@ -9072,3 +9072,11 @@ body.sk-lagfix .lucky-frame .greedy-result-sheet{box-shadow:none}
 body.sk-lagfix .ny2027-fx{display:none}
 body.sk-lagfix .seat.ny2027-seat .ny2027-globe{animation:none}
 @media(prefers-reduced-motion:reduce){.ny2027-fx{display:none}.seat.ny2027-seat .ny2027-globe{animation:none}}
+
+/* v437 Khan: Room Options 5 tiles — upar 3, neeche Theme+Mic barabar */
+.room-opts-clean .store-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.room-opts-clean .store-grid .store-tile{grid-column:span 2;min-height:118px!important}
+.room-opts-clean .store-grid .store-tile:nth-child(4),.room-opts-clean .store-grid .store-tile:nth-child(5){grid-column:span 3}
+.room-opts-clean .mic-change-grid .store-tile{grid-column:span 3!important}
+#sheet:has(.room-opts-clean){max-height:72dvh}
+@media(max-width:380px){.room-opts-clean .store-grid .store-tile{min-height:104px!important}}
