@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=440;
+const BUILD_VERSION=441;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -686,7 +686,7 @@ const _svgaItemCache={};
 function loadSvgaItem(url){if(_svgaItemCache[url])return _svgaItemCache[url];
  _svgaItemCache[url]=loadSvgaLib().then(SVGA=>new Promise((res,rej)=>{
   const parser=new SVGA.Parser();
-  parser.load(assetUrl(url)+'?v=254',vi=>res(vi),err=>{try{new SVGA.Parser().load('/'+String(url).replace(/^\//,'')+'?v=254',vi=>res(vi),e2=>rej(e2||err||new Error('svga parse fail')));}catch(_){rej(err||new Error('svga parse fail'));}});}))
+  parser.load(assetUrl(url)+'?v='+(String(url).includes('lion-king')?'441':'254'),vi=>res(vi),err=>{try{new SVGA.Parser().load('/'+String(url).replace(/^\//,'')+'?v='+(String(url).includes('lion-king')?'441':'254'),vi=>res(vi),e2=>rej(e2||err||new Error('svga parse fail')));}catch(_){rej(err||new Error('svga parse fail'));}});}))
   .catch(e=>{delete _svgaItemCache[url];throw e;});
  return _svgaItemCache[url];}
 const _svgaFramePlayers=new Set();
@@ -1325,7 +1325,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
  const giftBoxIntro=(!isEntry&&fxFrom&&fxTo)?`<div class="fx-giftbox-intro" aria-hidden="true"><span class="fx-gb-glow"></span><div class="giftbox fx-giftbox"><i class="gb-spark s1"></i><i class="gb-spark s2"></i><i class="gb-spark s3"></i><span class="gb-lid"></span><span class="gb-body"></span><span class="gb-ribbon"></span><span class="gb-bow"></span></div></div>`:''; /* v289 Koni: gift send par shining gift box khulta hai, phir gift full screen */
  const _efx=(opts&&opts.itemId&&ENTRY_FX_BY_ID[opts.itemId])||null;
  const entryWho=isEntry?((opts&&opts.entryName)||String(sub||'').replace(/ entered the room.*$/,'').trim()):'';
- const entryCard=isEntry&&entryWho?`<span class="fx-entry-card" style="--fxc:${esc((opts&&opts.color)||'#f59e0b')}">${avatarHtml({name:entryWho,picture:(opts&&opts.entryPicture)||'',customDp:!!(opts&&opts.entryCustomDp),role:(opts&&opts.entryRole)||'member',vip:(opts&&opts.entryVip)||0,svip:(opts&&opts.entrySvip)||0,equipped:(opts&&opts.entryEquipped)||{}},'avatar fx-entry-av')}<span class="fx-entry-txt"><b>${esc(entryWho)}</b><small>${esc(title)} • entered the room${opts&&opts.entryDisplayId?' • ID '+esc(opts.entryDisplayId):''}</small>${tribeBadgeHtml({tribe:opts&&opts.entryTribe,role:(opts&&opts.entryRole)||'member'},'tribe345-entry')}</span></span>`:'';
+ const _lionClean=(opts&&opts.itemId)==='entry-lion-king-throne';const entryCard=isEntry&&entryWho&&!_lionClean?`<span class="fx-entry-card" style="--fxc:${esc((opts&&opts.color)||'#f59e0b')}">${avatarHtml({name:entryWho,picture:(opts&&opts.entryPicture)||'',customDp:!!(opts&&opts.entryCustomDp),role:(opts&&opts.entryRole)||'member',vip:(opts&&opts.entryVip)||0,svip:(opts&&opts.entrySvip)||0,equipped:(opts&&opts.entryEquipped)||{}},'avatar fx-entry-av')}<span class="fx-entry-txt"><b>${esc(entryWho)}</b><small>${esc(title)} • entered the room${opts&&opts.entryDisplayId?' • ID '+esc(opts.entryDisplayId):''}</small>${tribeBadgeHtml({tribe:opts&&opts.entryTribe,role:(opts&&opts.entryRole)||'member'},'tribe345-entry')}</span></span>`:'';
  /* v172: udne wale cartoon motif SAARE khatam — sirf real video */
  const dur=30000; /* v141 Koni: gift/entry video EK hi baar — loop/repeat khatam; asal duration clip ki apni length (loadedmetadata par progress+close timer set) */
  const sparks=Array.from({length:8} /* v168 lag: 26->12 sparkles, shining waisi hi */,()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(2.6+Math.random()*3.2).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></span>`).join('');
@@ -1337,7 +1337,7 @@ function showFxNow(title,sub,ms,opts){if(localStorage.getItem('sk_giftanim')==='
   e.innerHTML=`<div class="fx-stage fx-premium fx-svga-stage${isEntry?' fx-entry fx-vip-entry':''}">
    ${_svgaFx.thumb?`<img decoding="async" class="fx-svga-thumb" src="${assetUrl(_svgaFx.thumb)}?v=254" alt="">`:''}
    <div class="svga-fx-host"></div>
-   <div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>${giftBoxIntro}
+   ${_lionClean?'':`<div class="fx-shade"></div><div class="fx-sparkles">${sparks}</div>`}${giftBoxIntro}
    <div class="fx-banner">
     ${entryCard}
     <button type="button" class="fx-sound fx-sound-btn" hidden>🔊 Tap for sound</button>
