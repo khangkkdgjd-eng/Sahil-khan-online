@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=435;
+const BUILD_VERSION=436;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1133,17 +1133,18 @@ function themeStyle(th){if(room&&room.customTheme&&th&&/custom/i.test(th.name))
  return `background-image:url(${room.customTheme});background-size:cover;background-position:center;`;
  if(th&&th.img)return `background-image:url(${assetUrl(th.img)});background-size:cover;background-position:center;`;
  const i=cat.themes.indexOf(th);return `background:${THEME_BG[i<0?0:i%THEME_BG.length]};`;}
-const DEFAULT_ROOM_BG='https://sahil-khan-assets.pages.dev/assets/themes/golden-palace.webp';
+const DEFAULT_ROOM_BG='https://sahil-khan-assets.pages.dev/assets/themes/2027-celebration.webp?v=436';
+function isNy2027(){return !room||!room.theme||['theme-2027','theme-default','theme0'].includes(room.theme);} /* v436 Khan approved 2027 theme default + selectable */
 function themeSrc(th){let src=(room&&room.customTheme&&th&&/custom/i.test(th.name))?room.customTheme:(th&&th.img);
  /* Default/Original theme is a flat purple abstract = the 'structure' look.
     Show a real picture behind the seats instead. */
- if(!src||!th)src=room&&room.type==='sweet'?'https://sahil-khan-assets.pages.dev/assets/themes/dream-castle.webp':room&&room.type==='family'?'https://sahil-khan-assets.pages.dev/assets/themes/obsidian-portal.webp':DEFAULT_ROOM_BG;
+ if(isNy2027())src=DEFAULT_ROOM_BG;else if(!src||!th)src=room&&room.type==='sweet'?'https://sahil-khan-assets.pages.dev/assets/themes/dream-castle.webp':room&&room.type==='family'?'https://sahil-khan-assets.pages.dev/assets/themes/obsidian-portal.webp':DEFAULT_ROOM_BG;
  if(/^\/?assets\//.test(src)&&!src.includes('?'))src+='?v=254';
  return assetUrl(src);}
 function themeImgTag(th){return `<img loading="eager" fetchpriority="high" decoding="async" class="room-bg" src="${themeSrc(th)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='https://sahil-khan-assets.pages.dev/assets/palace-bg.webp'">`;}
 /* Theme sirf background patch karta hai — poora room re-render nahi,
    warna YouTube iframe dobara banta aur song band/restart ho jata tha. */
-function patchThemeDom(){if(!room||view!=='room')return false;const img=document.querySelector('.room-stage .room-bg');if(!img)return false;
+function patchThemeDom(){if(!room||view!=='room')return false;const stage=document.querySelector('.room-stage');if(stage&&stage.classList.contains('ny2027-room')!==isNy2027())return false;const img=document.querySelector('.room-stage .room-bg');if(!img)return false;
  const th=cat&&cat.themes?cat.themes.find(x=>x.id===room.theme):null;const src=themeSrc(th);
  if(img.getAttribute('src')!==src)img.setAttribute('src',src);return true;}
 function fmtTrophy(n){n=+n||0;if(n<10000)return n.toLocaleString();let u=n<1e6?['K',1e3]:n<1e9?['M',1e6]:['B',1e9];let v=n/u[1];if(v>=999.5&&u[0]!=='B'){u=u[0]==='K'?['M',1e6]:['B',1e9];v=n/u[1];}return (v>=100?Math.round(v):(Math.round(v*10)/10).toString().replace(/\.0$/,''))+u[0];}
@@ -2409,9 +2410,12 @@ function seatHtml(s){const m0=room.members.find(x=>x.userId===s.userId);const m=
     seat par lock icon tha — locked/unlocked ek jaisay lagtay thay.
     Ab khaali UNLOCKED = mic icon + hara Open, khaali LOCKED =
     lock icon + laal Locked, baithi ID locked ho to laal lock badge. */
- const _lockBadge=s.locked?`<span class="seat-lock-badge" title="Mic ${s.n} LOCKED" aria-label="Mic ${s.n} locked">${icon('lock','ic sm')}</span>`:'';
- return `<div class="seat seat-style-${_ss} ${_pack?'seat-pack':''} ${_hasFrame?'seat-has-frame':''} ${_hasFrame&&_pack0?'seat-frame-packsize':''} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
- <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${_mtHtml}${s.userId?avatarHtml(m,'avatar seat-av'):s.locked?'<span class="seat-crown-lock">'+icon('crown','seat-crown-ic')+icon('lock','seat-ic')+'</span>':icon('mic','seat-ic')}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':'muted'}${s.ownerMuted?' owner-muted':''}" title="${s.mic?'Mic ON — unmute':'Mic MUTE'}" aria-label="${s.mic?'Mic on':'Mic muted'}">${icon('mic','ic sm')}<i class="seat-mic-slash" aria-hidden="true"></i></span>`:''}${_lockBadge}</div>
+ const _ny=isNy2027()&&!_hasFrame;
+ const _nyHtml=_ny?(s.userId?`<img class="ny2027-pedestal" src="https://sahil-khan-assets.pages.dev/assets/seat-designs/seat-2027-globe.webp?v=436" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${s.userId===room.ownerId?'<img class="ny2027-crown" src="https://sahil-khan-assets.pages.dev/assets/seat-designs/crown-2027.webp?v=436" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">':''}`
+  :`<img class="ny2027-globe" src="https://sahil-khan-assets.pages.dev/assets/seat-designs/seat-${s.locked?'2027-lock':'2027-globe'}.webp?v=436" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`):'';
+ const _lockBadge=s.locked&&!(_ny&&!s.userId)?`<span class="seat-lock-badge" title="Mic ${s.n} LOCKED" aria-label="Mic ${s.n} locked">${icon('lock','ic sm')}</span>`:'';
+ return `<div class="seat ${_ny?'ny2027-seat':''} seat-style-${_ss} ${_pack?'seat-pack':''} ${_hasFrame?'seat-has-frame':''} ${_hasFrame&&_pack0?'seat-frame-packsize':''} ${_mt?'mic-theme-'+_mt:''} ${s.userId?'taken':'empty-seat'} ${s.locked?'locked-seat':'open-seat'} ${s.userId&&s.mic?'micon':''} ${s.userId&&s.userId===room.ownerId?'host-seat':''} ${m&&m.away?'away-seat':''}" data-seat="${s.n}" onclick="seatTap(${s.n})" title="Mic ${s.n}${s.userId?'':s.locked?' — Locked':' — Open'}" aria-label="Mic ${s.n}${s.userId?'':s.locked?' locked':' open'}">
+ <div class="face">${_sfx?`<span class="seat-fx-ring ${s.mic?'speaking':''}" style="--bc:${_sfx.color}" title="${esc(_sfx.name)}"></span>`:''}${_ny?_nyHtml:_mtHtml}${s.userId?avatarHtml(m,'avatar seat-av'):_ny?'':s.locked?'<span class="seat-crown-lock">'+icon('crown','seat-crown-ic')+icon('lock','seat-ic')+'</span>':icon('mic','seat-ic')}${s.userId?`<span class="seat-mic-ic ${s.mic?'on':'muted'}${s.ownerMuted?' owner-muted':''}" title="${s.mic?'Mic ON — unmute':'Mic MUTE'}" aria-label="${s.mic?'Mic on':'Mic muted'}">${icon('mic','ic sm')}<i class="seat-mic-slash" aria-hidden="true"></i></span>`:''}${_lockBadge}</div>
  <div class="seat-name">${m?esc(m.name)+(s.userId===room.ownerId?' <span class="seat-host-tag">Host</span>':'')+((m.coOwner||m.displayId==='1003')?' <span class="seat-coowner-tag">💎 Co-Owner</span>':'')+(m.away&&s.userId!==me.id?' <span class="seat-away" title="Away — WhatsApp/minimize, seat isi ki hai">🌙</span>':''):s.n+' <span class="seat-state '+(s.locked?'is-locked':'is-open')+'">'+(s.locked?'Locked':'Open')+'</span>'}</div>
  </div>`;}
 /* v145 mic seats 2-20: zyada seats = chhoti saaf grid (style.css
@@ -2449,7 +2453,7 @@ let _seatSigs={},_cpSig='';
 function seatSig(s){const mm=room.members.find(x=>x.userId===s.userId);
  return [s.userId||'',s.mic?1:0,s.ownerMuted?1:0,s.locked?1:0,mm?mm.name:'',mm?mm.level||0:0,mm?mm.vip||0:0,mm?mm.svip||0:0,
   mm&&mm.picture?mm.picture.length+':'+mm.picture.slice(-24):'',roomRoleOfId(s.userId)||'', /* v252 lag: poori DP string join nahi */mm&&mm.cp?mm.cp.partnerId+'/'+mm.cp.level:'',
-  mm&&mm.equipped?mm.equipped['Mic Seat Effects']||'':'',mm&&mm.equipped?mm.equipped.frameOff?'off':(mm.equipped['VIP Frame']||mm.equipped.Frame||''):'',mm?mm.seatStyle||'':(room.ownerSeatStyle||''),mm?mm.micTheme||'':(room.ownerMicTheme||'')].join(':');}
+  mm&&mm.equipped?mm.equipped['Mic Seat Effects']||'':'',mm&&mm.equipped?mm.equipped.frameOff?'off':(mm.equipped['VIP Frame']||mm.equipped.Frame||''):'',mm?mm.seatStyle||'':(room.ownerSeatStyle||''),mm?mm.micTheme||'':(room.ownerMicTheme||''),isNy2027()?'ny27':''].join(':');}
 function patchRoomDom(){syncSongOwnerMute();if(!room||view!=='room')return false;const box=$('seats');if(!box)return false;
  const _dc='seats '+seatsDensityClass(room.seats.length);if(box.className!==_dc)box.className=_dc;box.dataset.seatCount=room.seats.length; /* v145: seat count badle to grid size bhi foran, bina re-render */
  /* Per-seat patch: sirf badli hui seat ka DOM badlo, baaki seats ke img
@@ -2524,7 +2528,7 @@ function _renderRoomNow(keepChat){syncBackBtn();if(!room)return;const old=keepCh
  const heat=room.giftTotal||0;
  const treasure=Math.min(100,Math.floor(room.giftTotal/1000))||10;
  const _html=`<div class="wrap room-wrap">
- <section class="card room-stage demo-room ${esc(room.type||'chat')}-room${room.type==='youtube'?' yt-room':''}">${themeImgTag(theme)}<div class="room-content">
+ <section class="card room-stage demo-room ${esc(room.type||'chat')}-room${room.type==='youtube'?' yt-room':''}${isNy2027()?' ny2027-room':''}">${themeImgTag(theme)}${isNy2027()?'<div class="ny2027-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>':''}<div class="room-content">
   <div class="pro-room-top">
     <button class="pro-host-card" onclick="openTopGifters()" title="Top gifters">
       <span class="pro-host-shine" aria-hidden="true"></span>
