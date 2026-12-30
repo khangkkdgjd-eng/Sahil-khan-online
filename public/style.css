@@ -9094,7 +9094,7 @@ body.sk-lagfix .seat.ny2027-seat .ny2027-globe{animation:none}
 
 /* v445 Bunty Football approved demo v4 */
 .bunty-frame{background:#04140a;border:2px solid #d97706;padding:6px}
-.bunty-wrap{position:relative;width:100%;max-width:540px;margin:0 auto;aspect-ratio:1089/1445;container-type:inline-size;border-radius:14px;overflow:hidden;background:#06351a;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bunty-wrap{position:relative;width:min(100%,540px,40dvh);margin:0 auto;aspect-ratio:1089/1445;container-type:inline-size;border-radius:14px;overflow:hidden;background:#06351a;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .bunty-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .bunty-cell{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;z-index:3}
 .bunty-cell:active{background:rgba(255,215,0,.18)}
@@ -9114,13 +9114,13 @@ body.sk-lagfix .seat.ny2027-seat .ny2027-globe{animation:none}
 @keyframes buntyPulse{from{box-shadow:0 0 0 2px rgba(255,255,255,.65),0 0 12px 3px rgba(239,68,68,.7)}to{box-shadow:0 0 0 3px #fff,0 0 26px 10px rgba(239,68,68,.95)}}
 .bunty-repeat{position:absolute;left:85.5%;top:67.5%;width:14%;height:7.8%;z-index:5;background:transparent;border:0;cursor:pointer;border-radius:50%}
 .bunty-repeat:active{background:rgba(255,215,0,.25)}
-.bunty-invest{position:absolute;left:0;right:0;top:73.1%;height:6.7%;z-index:4;background:linear-gradient(180deg,rgba(6,60,28,.96),rgba(4,40,18,.98));color:#fff;font-weight:800;font-size:3.4cqw}
+.bunty-invest{position:absolute;left:0;right:17%;top:72.6%;height:6.4%;border-radius:0 10px 10px 0;z-index:4;background:linear-gradient(180deg,rgba(6,60,28,.96),rgba(4,40,18,.98));color:#fff;font-weight:800;font-size:3.4cqw}
 .bunty-no{position:absolute;left:2%;top:5%;font-size:3.2cqw;text-shadow:0 1px 3px #000}
 .bunty-inv-l{position:absolute;left:2%;bottom:8%}
 .bunty-inv-r{position:absolute;right:2%;bottom:8%}
-.bunty-history{position:absolute;left:5%;right:5%;top:82.2%;height:5.4%;z-index:4;display:flex;align-items:center;gap:1.2cqw;padding:0 2cqw;box-sizing:border-box;background:rgba(4,32,14,.96);border:2px solid #d97706;border-radius:10px;overflow:hidden}
+.bunty-history{position:absolute;left:2%;right:2%;top:79.6%;height:6.2%;z-index:4;display:flex;align-items:center;gap:1.2cqw;padding:0 2cqw;box-sizing:border-box;background:rgba(4,32,14,.96);border:2px solid #d97706;border-radius:10px;overflow:hidden}
 .bunty-history .hist-tile{flex:0 0 auto;display:flex;align-items:center}
 .bunty-hist-img{width:7cqw;height:7cqw;object-fit:contain}
-.bunty-chipframe{position:absolute;top:88.6%;width:18%;height:10.2%;z-index:5;background:transparent;border:3px solid transparent;border-radius:12%;cursor:pointer;padding:0}
+.bunty-chipframe{position:absolute;top:87.2%;width:18%;height:11.4%;z-index:5;background:transparent;border:3px solid transparent;border-radius:12%;cursor:pointer;padding:0}
 .bunty-chipframe.on{border-color:#facc15;box-shadow:0 0 16px 4px rgba(250,204,21,.85),inset 0 0 12px rgba(250,204,21,.45)}
 .bunty-frame .greedy-result-sheet{margin-top:8px}
