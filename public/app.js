@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=436;
+const BUILD_VERSION=437;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1746,13 +1746,22 @@ window.lkLeave=async()=>{if(_lkRoom){try{await _lkRoom.disconnect()}catch(_){}_l
  _lkMicOn=false;lkStatus('Leave ho gaya. Dobara test ke liye Join dabao.');
  const el=document.getElementById('lk-people');if(el)el.innerHTML='';};
 
+window.openMicChange=()=>{ /* v437 Khan: Room Options Mic tile — seat design + mic theme dono yahin */
+ const tile=(ic,label,sub,fn,col)=>`<button class="opt-tile store-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><b>${label}</b><small>${sub}</small></button>`;
+ sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('mic','ic')}</span><div><h2>Mic Change</h2><p>Seat design aur mic theme</p></div></div>
+ <div class="opt-grid store-grid mic-change-grid">
+ ${tile('crown','Seat Design','Diamond • Lock',"openSeatStyles()",'#f5c542')}
+ ${tile('mic','Mic Theme','Premium Frames',"openMicThemes()",'#a855f7')}
+ </div></div>`);};
 window.openRoomOptions=()=>{
  const tile=(ic,label,sub,fn,col)=>`<button class="opt-tile store-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><b>${label}</b><small>${sub}</small></button>`;
- sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Games, Mall aur Deals</p></div></div>
+ sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Games, Mall, Deals, Theme aur Mic</p></div></div>
  <div class="opt-grid store-grid">
  ${tile('game','5 Games','Greedy • Fruit',"openRoomGame('greedy')",'#f97316')}
  ${tile('bag','Mall','App Store',"openMall('Frame')",'#fb7185')}
  ${tile('trophy','Deals','Events','openEvents()','#ef4444')}
+ ${tile('palette','Theme','Background Change','openThemes()','#8b5cf6')}
+ ${tile('mic','Mic','Seat • Mic Design','openMicChange()','#06b6d4')}
  </div></div>`);};
 
 
