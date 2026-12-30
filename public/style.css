@@ -9091,3 +9091,35 @@ body.sk-lagfix .seat.ny2027-seat .ny2027-globe{animation:none}
 .rc-room-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-room-main small{color:#e9d5ff}
 .rc-room em{font-style:normal;font-weight:800;color:#86efac;white-space:nowrap}
+
+/* v445 Bunty Football approved demo v4 */
+.bunty-frame{background:#04140a;border:2px solid #d97706;padding:6px}
+.bunty-wrap{position:relative;width:100%;max-width:540px;margin:0 auto;aspect-ratio:1089/1445;container-type:inline-size;border-radius:14px;overflow:hidden;background:#06351a;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bunty-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.bunty-cell{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;z-index:3}
+.bunty-cell:active{background:rgba(255,215,0,.18)}
+.bunty-topbtn{position:absolute;top:.4%;width:9%;height:5.6%;background:transparent;border:0;z-index:5;cursor:pointer}
+.bunty-balance{position:absolute;left:23.5%;top:1.1%;width:53.5%;height:5.4%;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 4%;box-sizing:border-box;background:linear-gradient(180deg,#22c55e,#16a34a);border:2px solid #bbf7d0;border-radius:999px;color:#fff;font-weight:800;font-size:4.2cqw;white-space:nowrap}
+.bunty-balance b{display:flex;align-items:center;gap:.6cqw}
+.bunty-stage{position:absolute;left:80.5%;top:6.3%;width:19%;height:2.5%;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);border-radius:6px;color:#4ade80;font-weight:700;font-size:2.5cqw;white-space:nowrap;overflow:hidden}
+.bunty-timer{position:absolute;left:86.5%;top:9%;width:11%;aspect-ratio:1;z-index:4;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fdba74,#f97316 65%,#c2410c);border:2px solid #ffedd5;border-radius:50%;color:#fff;font-weight:900;font-size:4.6cqw;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.bunty-timer.final{background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 65%,#7f1d1d)}
+.bunty-total{position:absolute;transform:translate(-50%,-50%);z-index:4;background:rgba(5,46,22,.92);border:1px solid #4ade80;color:#fff;border-radius:999px;padding:.35cqw 1.6cqw;font-size:2.7cqw;font-weight:800;white-space:nowrap;pointer-events:none}
+.bunty-mypill{position:absolute;transform:translate(-50%,-50%);z-index:4;display:none;align-items:center;gap:.7cqw;background:rgba(10,10,10,.92);border:1.5px solid #fbbf24;color:#fff;border-radius:999px;padding:.35cqw 1.8cqw;font-size:3cqw;font-weight:900;white-space:nowrap;pointer-events:none}
+.bunty-mypill.show{display:flex}
+.bunty-mypill i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 70%,#92400e);display:inline-block}
+.bunty-ring{position:absolute;width:11.5%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:6;border:4px solid #ef4444;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.65),0 0 18px 6px rgba(239,68,68,.75),inset 0 0 14px rgba(239,68,68,.55);pointer-events:none}
+.bunty-ring.pulse{animation:buntyPulse .55s ease-in-out infinite alternate}
+@keyframes buntyPulse{from{box-shadow:0 0 0 2px rgba(255,255,255,.65),0 0 12px 3px rgba(239,68,68,.7)}to{box-shadow:0 0 0 3px #fff,0 0 26px 10px rgba(239,68,68,.95)}}
+.bunty-repeat{position:absolute;left:85.5%;top:67.5%;width:14%;height:7.8%;z-index:5;background:transparent;border:0;cursor:pointer;border-radius:50%}
+.bunty-repeat:active{background:rgba(255,215,0,.25)}
+.bunty-invest{position:absolute;left:0;right:0;top:74.6%;height:5.2%;z-index:4;background:linear-gradient(180deg,rgba(6,60,28,.96),rgba(4,40,18,.98));color:#fff;font-weight:800;font-size:3.4cqw}
+.bunty-no{position:absolute;left:2%;top:-38%;font-size:3.2cqw;text-shadow:0 1px 3px #000}
+.bunty-inv-l{position:absolute;left:2%;bottom:8%}
+.bunty-inv-r{position:absolute;right:2%;bottom:8%}
+.bunty-history{position:absolute;left:5%;right:5%;top:80.1%;height:5.9%;z-index:4;display:flex;align-items:center;gap:1.2cqw;padding:0 2cqw;box-sizing:border-box;background:rgba(4,32,14,.96);border:2px solid #d97706;border-radius:10px;overflow:hidden}
+.bunty-history .hist-tile{flex:0 0 auto;display:flex;align-items:center}
+.bunty-hist-img{width:7cqw;height:7cqw;object-fit:contain}
+.bunty-chipframe{position:absolute;top:88.6%;width:18%;height:10.2%;z-index:5;background:transparent;border:3px solid transparent;border-radius:12%;cursor:pointer;padding:0}
+.bunty-chipframe.on{border-color:#facc15;box-shadow:0 0 16px 4px rgba(250,204,21,.85),inset 0 0 12px rgba(250,204,21,.45)}
+.bunty-frame .greedy-result-sheet{margin-top:8px}
