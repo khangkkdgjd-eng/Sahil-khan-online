@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=438;
+const BUILD_VERSION=439;
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4642,7 +4642,7 @@ function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8',
   <button class="gb-btn" onclick="openLeaderboard()" aria-label="Winners trophy" title="Winners">🏆</button>
  </div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div>`
- :'<div class="history-strip" id="g-history"></div>'}</div>`;}
+ :'<div class="history-strip" id="g-history"></div><div id="g-result-sheet" class="greedy-result-sheet" hidden></div>'}</div>`;}
 window.supercarHelp=()=>sheet(`<h2>🏎️ Supercar</h2>
  <p class="hint">Chip chunein (100, 500, 1k, 2k, 5k ya 10k — default 100), phir wheel ke <b>car segment par seedha tap = bet lag gayi</b> (x2, x5, x8, x18, x20, x30, x50, x66, x88, x100). Dobara tap = dobara bet. <b>Bet</b> button = last bet repeat.<br><br>
  Wheel slow aur smooth ghum kar upar wale pointer par rukega — wahi result hai, phir jeet ka result wheel ke bilkul centre mein 7 second dikhega (1st/2nd/3rd + jeete coins).
@@ -4660,7 +4660,13 @@ function supercarResultSheet(d){const pays=d.payouts||[];
  <div class="gr-result-car">${wheelImg('supercar',idx,'gr-car-img')}<b class="gr-car-mult">x${d.result.baseMult||d.result.mult}</b></div>
  <div class="gr-win-pill">${myPay?'+'+myPay.toLocaleString():'0'}</div>
  <p class="gr-participate">${myBet?(myPay?'🎉 You won '+myPay.toLocaleString()+' coins!':'Better luck next round 🍀'):'You did not participate in this round'}</p>
+ <div class="gr-below-winner">${centrePodiumHtml(d,myBet,myPay,'<small class="gcr-kicker">🏆 1st / 2nd / 3rd Position</small>')}</div>
  <p class="anticheat-ok">🛡 Anti-Cheat ON • Result verified ✓</p>`;}
+function wheelResultSheet(d,g){const pays=d.payouts||[];
+ const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
+ const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
+ return `<div class="gr-head"><span class="gr-remaining">Result</span><span class="gr-round">Round ${String(d.roundNo||(d.result&&d.result.roundNo)||0).padStart(4,'0')}</span><span class="gr-head-spacer"></span></div>
+ <div class="gr-below-winner">${wheelCentreResult(d,g)}</div>`;}
 function setWheelAngle(deg){gState.wheelAngle=deg;
  const w=$('g-wheel'),l=$('g-wheel-labels');if(!w)return;
  w.style.transform=`rotate(${deg}deg)`;
@@ -4767,12 +4773,12 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(!quiet){const pays=d.payouts||[];const myPay=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.pay||0),0);
    const myBet=pays.filter(x=>me&&x.userId===me.id).reduce((a,x)=>a+(x.amount||0),0);
    if(myBet)gameSnd(myPay?'win':'lose');}
-  if(sh&&g!=='football'){sh.innerHTML=g==='supercar'?supercarResultSheet(d):greedyResultSheet(d);sh.hidden=false;}
+  if(sh){sh.innerHTML=g==='supercar'?supercarResultSheet(d):g==='football'?wheelResultSheet(d,g):greedyResultSheet(d);sh.hidden=false;} /* v439 podium sab games neeche */
   const r=$('g-result');if(r)r.innerHTML='';
   /* v190: teeno games — result bilkul centre, pure 7 second,
      1st/2nd/3rd profile aur jeete coins saaf nazar aayein */
   const cr=$('g-centre-result');
-  if(cr&&g==='greedy'){/* v429 Khan: Greedy winner centre/upar bilkul nahi, sirf neeche sheet */
+  if(cr){/* v439 Khan: winner podium centre/upar nahi, sab games sirf board ke neeche 1st/2nd/3rd */
    clearTimeout(window._greedyCentreTimer);cr.hidden=true;cr.innerHTML='';cr.classList.remove('gcr-show');}
   else if(cr){clearTimeout(window._greedyCentreTimer);
    cr.innerHTML=g==='fruit'?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
