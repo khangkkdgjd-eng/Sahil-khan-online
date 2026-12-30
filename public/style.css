@@ -9125,3 +9125,33 @@ body.sk-lagfix .seat.ny2027-seat .ny2027-globe{animation:none}
 .bunty-chipframe{position:absolute;top:87.2%;width:18%;height:11.4%;z-index:5;background:transparent;border:3px solid transparent;border-radius:12%;cursor:pointer;padding:0}
 .bunty-chipframe.on{border-color:#facc15;box-shadow:0 0 16px 4px rgba(250,204,21,.85),inset 0 0 12px rgba(250,204,21,.45)}
 .bunty-frame .greedy-result-sheet{margin-top:8px}
+
+/* v452 Khan: game screen yahin FIX — touch se upar-neeche scroll
+   bilkul band (standalone sab games + room sheet). Board ek screen
+   fit, hero compact (Greedy wala hi naap sab par), result podium
+   aaye to sirf frame ke andar scroll. Bet buttons thode neeche. */
+html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100dvh!important;overscroll-behavior:none!important}
+#app:has(.games-wrap){height:100dvh;overflow:hidden;overscroll-behavior:none}
+.games-wrap{height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden!important;padding-top:46px!important;padding-bottom:calc(72px + env(safe-area-inset-bottom))!important;overscroll-behavior:none;touch-action:none}
+.games-wrap .hero,.games-wrap .tabs{flex:none}
+.games-wrap .hero{padding:0 4px 1px}
+.games-wrap .hero h1{font-size:19px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:6px}
+.games-wrap .hero .logo-dp{width:26px;height:26px;flex:none}
+.games-wrap .hero p{margin:1px 0;font-size:11px;line-height:1.25}
+.games-wrap .hero p:first-of-type{display:none}
+.games-wrap .tabs button{padding:6px 1px!important}
+.games-wrap #g-anticheat{flex:none;margin:2px 0 0;font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.games-wrap .game-compact{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.games-wrap .bunty-wrap{width:min(100%,540px,40dvh,calc((100dvh - 270px)*.754))}
+.games-wrap .fruit-frame,.games-wrap .wheel-frame{max-height:100%;overflow:hidden;margin-inline:auto}
+.games-wrap:has(.greedy-result-sheet:not([hidden])) .greedy-frame{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.greedy-sheet-backdrop,.greedy-sheet.greedy-compact{touch-action:none;overscroll-behavior:none}
+.greedy-sheet.greedy-compact{overflow-y:hidden!important}
+.greedy-sheet.greedy-compact:has(.greedy-result-sheet:not([hidden])){overflow-y:auto!important;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#sheet{touch-action:pan-y}
+/* bet buttons thode neeche, baaki set */
+.bunty-chipframe{top:88%;height:10.6%}
+.lucky-frame .lf-betrow{margin-top:6px}
+.lucky-frame .lf-chipbet{margin-top:4px}
+.wheel-frame .chiprow,.fruit-frame .chiprow{margin-top:10px}
+@media(max-height:720px){.games-wrap .hero p{display:none}}
