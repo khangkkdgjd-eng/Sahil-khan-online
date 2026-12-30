@@ -9223,3 +9223,14 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
 .super-chipframe.on{border-color:#facc15;box-shadow:0 0 18px 5px rgba(250,204,21,.9),inset 0 0 12px rgba(250,204,21,.5)}
 .super-chipframe:active{transform:scale(.96)}
 .super-centre-result{top:7%}
+
+/* v455 Khan Supercar chips/balance fit: board ek screen mein pura —
+   chips + history neeche kate nahi, Balance lamba number pill ke
+   andar pura saaf. Header/tabs/anticheat ke baad bachi height ke
+   hisaab se board width (aspect 720/1050), baaki look same. */
+.games-wrap .game-supercar .super-frame{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box}
+.games-wrap .super-wrap{width:min(100%,540px,36dvh,calc((100dvh - 430px)*.686));flex:none}
+.greedy-sheet .super-wrap{width:min(100%,540px,38dvh)}
+.super-balance{font-size:2.35cqw;gap:.7cqw;letter-spacing:-.02em}
+.super-earnings{font-size:2.6cqw;gap:.8cqw}
+.super-balance .ic,.super-balance img,.super-earnings .ic,.super-earnings img{width:2.6cqw;height:2.6cqw}
