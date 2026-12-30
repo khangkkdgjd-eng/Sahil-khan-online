@@ -9114,13 +9114,13 @@ body.sk-lagfix .seat.ny2027-seat .ny2027-globe{animation:none}
 @keyframes buntyPulse{from{box-shadow:0 0 0 2px rgba(255,255,255,.65),0 0 12px 3px rgba(239,68,68,.7)}to{box-shadow:0 0 0 3px #fff,0 0 26px 10px rgba(239,68,68,.95)}}
 .bunty-repeat{position:absolute;left:85.5%;top:67.5%;width:14%;height:7.8%;z-index:5;background:transparent;border:0;cursor:pointer;border-radius:50%}
 .bunty-repeat:active{background:rgba(255,215,0,.25)}
-.bunty-invest{position:absolute;left:0;right:17%;top:71.6%;height:7.6%;border-radius:0 10px 10px 0;z-index:4;background:linear-gradient(180deg,rgba(6,60,28,.96),rgba(4,40,18,.98));color:#fff;font-weight:800;font-size:3.15cqw;line-height:1.1}
+.bunty-invest{position:absolute;left:0;right:17%;top:71.4%;height:7.4%;border-radius:0 10px 10px 0;z-index:4;background:linear-gradient(180deg,rgba(6,60,28,.96),rgba(4,40,18,.98));color:#fff;font-weight:800;font-size:3.15cqw;line-height:1.1}
 .bunty-no{position:absolute;left:2%;top:8%;font-size:3cqw;line-height:1.1;text-shadow:0 1px 3px #000}
 .bunty-inv-l{position:absolute;left:2%;bottom:8%;line-height:1.1}
 .bunty-inv-r{position:absolute;right:2%;bottom:8%;line-height:1.1}
-.bunty-history{position:absolute;left:2%;right:2%;top:79.6%;height:6.2%;z-index:4;display:flex;align-items:center;gap:1.2cqw;padding:0 2cqw;box-sizing:border-box;background:rgba(4,32,14,.96);border:2px solid #d97706;border-radius:10px;overflow:hidden}
-.bunty-history .hist-tile{flex:0 0 auto;display:flex;align-items:center}
-.bunty-hist-img{width:7cqw;height:7cqw;object-fit:contain}
+.bunty-history{position:absolute;left:2%;right:2%;top:79.2%;height:6.6%;margin:0;z-index:4;display:flex;align-items:center;gap:1cqw;padding:0 1.6cqw;box-sizing:border-box;background:rgba(4,32,14,.96);border:2px solid #d97706;border-radius:10px;overflow:hidden}
+.bunty-history .hist-tile{flex:0 0 auto;width:6.4cqw;height:6.4cqw;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border-radius:18%;overflow:hidden}
+.bunty-history .hist-img.bunty-hist-img{width:92%;height:92%;object-fit:contain;border:0;border-radius:0}
 .bunty-chipframe{position:absolute;top:87.2%;width:18%;height:11.4%;z-index:5;background:transparent;border:3px solid transparent;border-radius:12%;cursor:pointer;padding:0}
 .bunty-chipframe.on{border-color:#facc15;box-shadow:0 0 16px 4px rgba(250,204,21,.85),inset 0 0 12px rgba(250,204,21,.45)}
 .bunty-frame .greedy-result-sheet{margin-top:8px}
