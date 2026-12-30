@@ -9234,3 +9234,26 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
 .super-balance{font-size:2.35cqw;gap:.7cqw;letter-spacing:-.02em}
 .super-earnings{font-size:2.6cqw;gap:.8cqw}
 .super-balance .ic,.super-balance img,.super-earnings .ic,.super-earnings img{width:2.6cqw;height:2.6cqw}
+
+/* v456 Khan Supercar BADA full-width same reference: v455 board
+   36dvh se chhota ho gaya tha — ab standalone board poori width,
+   header ek line compact (Khanzaada + Lag Fix), chips/history/
+   balance/round sab board ke andar pure saaf, koi kata nahi.
+   Overlay naap board tasveer ke pill/strip par exact set. */
+.games-wrap:has(.game-supercar){padding:44px 0 calc(66px + env(safe-area-inset-bottom))!important}
+.games-wrap:has(.game-supercar) .hero{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px 2px;min-height:30px}
+.games-wrap:has(.game-supercar) .hero h1{font-size:18px;line-height:1.1}
+.games-wrap:has(.game-supercar) .hero p{display:none!important}
+.games-wrap:has(.game-supercar) .lagfix-btn{padding:4px 11px;font-size:11px;flex:none}
+.games-wrap:has(.game-supercar) .tabs{margin:4px 6px 6px}
+.games-wrap:has(.game-supercar) #g-anticheat{margin:3px 6px 0}
+.games-wrap .game-supercar .super-frame{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:0;box-sizing:border-box}
+.games-wrap .super-wrap{width:min(100%,560px,calc((100dvh - 198px)*.686));border-radius:0;flex:none}
+.greedy-sheet .super-wrap{width:min(100%,540px,38dvh);border-radius:14px}
+.super-round{left:33%;width:34%;font-size:2.6cqw}
+.super-balance{left:13.9%;width:35.4%;top:10.4%;font-size:2.15cqw;gap:.6cqw}
+.super-earnings{left:50.6%;width:46.4%;top:10.4%;font-size:2.35cqw;gap:.7cqw}
+.super-balance .ic,.super-balance img,.super-earnings .ic,.super-earnings img{width:2.3cqw;height:2.3cqw}
+.super-history{top:90.2%;height:4.4%}
+.super-history .hist-tile{width:5.8cqw;height:5.8cqw}
+.super-chipframe{top:77.4%}
