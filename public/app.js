@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=446; /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
+const BUILD_VERSION=447; /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4606,7 +4606,7 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
  return centrePodiumHtml(d,myBet,myPay,
   `<small class="gcr-kicker">Winning Result</small>
- <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=446" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
+ <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=447" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
  <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
 
 function greedyResultSheet(d){
@@ -4639,7 +4639,7 @@ function buntyBoard(){
   <span class="bunty-mypill" data-amt="${k}" style="left:${mx}%;top:${y+1.15}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
  const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="bunty-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${1.5+i*19.7}%" onclick="setChip(${c})" aria-label="Chip ${c}"></button>`).join('');
  return `<div class="greedy-frame bunty-frame"><div class="bunty-wrap">
-  <img class="bunty-bg" src="/assets/bunty-board.webp?v=446" onerror="this.onerror=null;this.src='/assets/board.webp?v=446'" alt="Bunty Football" fetchpriority="high" decoding="async">
+  <img class="bunty-bg" src="/assets/bunty-board.webp?v=447" onerror="this.onerror=null;this.src='/assets/board.webp?v=447'" alt="Bunty Football" fetchpriority="high" decoding="async">
   <button class="bunty-topbtn" style="left:1%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="bunty-topbtn" style="left:11%" onclick="openLeaderboard()" aria-label="Players rank"></button>
   <button class="bunty-topbtn" style="left:81%" onclick="buntyHelp()" aria-label="Help"></button>
@@ -4907,7 +4907,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const _histSig=(d.history||[]).slice(0,10).map(h=>h.result&&h.result.roundNo).join(',');
   if(window._gHistSig!==g+':'+_histSig){window._gHistSig=g+':'+_histSig;
   $('g-history').innerHTML=d.history.slice(0,10).map((h,hi)=>
-   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=446" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
+   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=447" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='supercar'?`<small class="hist-mult">x${h.result.baseMult||h.result.mult}</small>`:''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
   if(!d.result&&!_holding&&(d.history||[]).length){const _h=d.history[0];
    if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&!(window._winnerShownRounds&&window._winnerShownRounds.has(g+':'+_h.result.roundNo))&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
     gState.resultShown='hist'+_h.result.roundNo;showResultSheet(_h);}}
