@@ -9524,3 +9524,9 @@ body.sk-lagfix .lucky-frame .lf-clockbox:before,body.sk-lagfix .lucky-frame .lf-
 .fx-video{mix-blend-mode:normal} /* v469 alpha WebM asal transparent, blend nahi */
 .fx-video-fallback{mix-blend-mode:screen} /* sirf purana mp4 fallback */
 .fx-premium .fx-banner{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* v473 Khan: gift pura bright nazar, kata nahi — fx-video object-fit
+   contain (cover/zoom subject kinare kaat raha tha), zoom animation
+   khatam sirf halka fade-in, peeche room/mic pure nazar */
+.fx-video{object-fit:contain!important;animation:fxFade473 .45s ease-out forwards!important}
+@keyframes fxFade473{from{opacity:0}to{opacity:1}}
