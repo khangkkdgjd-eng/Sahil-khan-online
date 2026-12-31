@@ -9377,3 +9377,40 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
  .games-wrap>.lucky-frame .lf-cup{font-size:18px}
  .games-wrap>.lucky-frame .lf-history .hist-tile{width:26px;height:26px}
 }
+
+/* v465 Khan Greedy timer box side LIGHTING pyari centre +
+   BLINKING alternate: asal galti bulb-dot grid (14px) + mask
+   ring ki phase thi — dots sirf right/bottom kinare par pad
+   rahe thay, left/top par lighting gayab thi (Khan screenshot
+   ghera). Ab chaaron side (upar/neeche/daayein/baayein) bulb
+   patti exact kinare par, mask khatam, laal-sona shadow glow.
+   Khan order: lights gol blinking karein — band ho, on ho.
+   Is liye do bulb layer hain: :before even bulb (28px fasla),
+   :after odd bulb (14px offset) — dono ulta phase mein blink
+   karte hain, ek on to doosra off, phir ulta, pyara marquee
+   jaisa. Off bulb halka sa dikhta hai taaki shape na toote.
+   Timer box centre waisa hi, board/pads/chips/Bet sab same. */
+.lucky-frame .lf-clockbox{align-self:center;margin-inline:auto;
+ box-shadow:0 0 0 2px #7f1d1d,0 0 18px rgba(220,38,38,.85),0 0 36px rgba(245,158,11,.55),0 10px 22px rgba(0,0,0,.55),inset 0 0 18px #000,inset 0 1px 0 rgba(255,247,204,.35)}
+.lucky-frame .lf-clockbox:before,.lucky-frame .lf-clockbox:after{content:"";position:absolute;inset:-8px;border-radius:14px;padding:0;
+ -webkit-mask:none;mask:none;pointer-events:none}
+.lucky-frame .lf-clockbox:before{
+ background:
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 0 0/28px 8px repeat-x,
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 0 100%/28px 8px repeat-x,
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 0 0/8px 28px repeat-y,
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 100% 0/8px 28px repeat-y;
+ animation:lfClockBlinkA465 .6s ease-in-out infinite alternate}
+.lucky-frame .lf-clockbox:after{
+ background:
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 14px 0/28px 8px repeat-x,
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 14px 100%/28px 8px repeat-x,
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 0 14px/8px 28px repeat-y,
+  radial-gradient(circle at 50% 50%,#fffbe6 0 2px,#fbbf24 2.7px,rgba(245,158,11,0) 4.2px) 100% 14px/8px 28px repeat-y;
+ animation:lfClockBlinkB465 .6s ease-in-out infinite alternate}
+@keyframes lfClockBlinkA465{from{opacity:1;filter:drop-shadow(0 0 6px rgba(251,191,36,1)) drop-shadow(0 0 14px rgba(220,38,38,.9))}
+ to{opacity:.16;filter:drop-shadow(0 0 1px rgba(251,191,36,.35))}}
+@keyframes lfClockBlinkB465{from{opacity:.16;filter:drop-shadow(0 0 1px rgba(251,191,36,.35))}
+ to{opacity:1;filter:drop-shadow(0 0 6px rgba(251,191,36,1)) drop-shadow(0 0 14px rgba(220,38,38,.9))}}
+body.sk-lagfix .lucky-frame .lf-clockbox:before,body.sk-lagfix .lucky-frame .lf-clockbox:after{animation:none!important;opacity:.92}
+@media(prefers-reduced-motion:reduce){.lucky-frame .lf-clockbox:before,.lucky-frame .lf-clockbox:after{animation:none;opacity:.92}}
