@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=465; /* v465 Khan Greedy timer box chaaron side bulb lighting + laal-sona shadow glow centre pyara, left/top gayab lighting fix */ /* v464 Khan Greedy bottom medal/list/cup CENTRE pure: button padding reset + flex centre (global padding se icon kinare kat raha tha), history tile kata nahi */ /* v463 Khan Greedy screen bada full, header ek line, chips/Bet/bottombar pure ek screen */ /* v462 Khan Football TOTAL 0 sab hatao, sirf bet pill chota x centre */ /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
+const BUILD_VERSION=466; /* v466 Khan red Supercar Greedy Fruit ki jagah, purple untouched */ /* v465 Khan Greedy timer box chaaron side bulb lighting + laal-sona shadow glow centre pyara, left/top gayab lighting fix */ /* v464 Khan Greedy bottom medal/list/cup CENTRE pure: button padding reset + flex centre (global padding se icon kinare kat raha tha), history tile kata nahi */ /* v463 Khan Greedy screen bada full, header ek line, chips/Bet/bottombar pure ek screen */ /* v462 Khan Football TOTAL 0 sab hatao, sirf bet pill chota x centre */ /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -1757,7 +1757,7 @@ window.openRoomOptions=()=>{
  const tile=(ic,label,sub,fn,col)=>`<button class="opt-tile store-tile" style="--oc:${col}" onclick="${fn}"><span class="opt-logo">${icon(ic,'ic')}</span><b>${label}</b><small>${sub}</small></button>`;
  sheet(`<div class="room-opts room-opts-clean"><div class="opt-head"><span class="opt-head-logo">${icon('spark','ic')}</span><div><h2>Room Options</h2><p>Games, Mall, Deals, Theme, Mic aur Room</p></div></div>
  <div class="opt-grid store-grid">
- ${tile('game','5 Games','Greedy • Fruit',"openRoomGame('greedy')",'#f97316')}
+ ${tile('game','5 Games','Greedy • Red',"openRoomGame('greedy')",'#f97316')}
  ${tile('bag','Mall','App Store',"openMall('Frame')",'#fb7185')}
  ${tile('trophy','Deals','Events','openEvents()','#ef4444')}
  ${tile('palette','Theme','Background Change','openThemes()','#8b5cf6')}
@@ -1844,7 +1844,7 @@ window.setRoomMode=async(mode)=>{if(!room||window._modeBusy)return;
   toast(wasYt&&mode!=='youtube'?'YouTube band ✓ '+label+' Room aa gaya':label+' Room ✓');
  }catch(e){toast(e.message)}finally{window._modeBusy=false;}};
 window.openRoomGame=(g)=>{closeSheet();window._roomKept=true;game=g||'greedy';view='games';render();
- toast('🎮 5 Games — room Keep hai, upar tabs se Greedy / Fruit / Supercar / Football ek-ek karke khelo');};
+ toast('🎮 5 Games — room Keep hai, upar tabs se Greedy / Red / Supercar / Football ek-ek karke khelo');};
 /* v213 Koni: ek hi room mein teeno games — sheet ke andar hi tabs,
    tap karte hi wahi room/seat/voice rehte hue doosri game aa jaye. */
 window.switchRoomGame=(g)=>{if(!g||g===game||view!=='games')return;
@@ -4387,7 +4387,7 @@ function chipRow(g){const chips=g==='greedy'?[5000,3000,1000,500,100]:[100,500,1
  return `<div class="chiprow chiprow-${g}">${chips.map(c=>
  `<button class="chip ${gState.chip===c?'on':''}" onclick="setChip(${c})" aria-label="Chip ${c}">${c>=1000?c/1000+'k':c}</button>`).join('')}
  ${(g==='greedy'||g==='fruit')?'':`<button class="betbtn" onclick="betGame('${g}')">Bet</button>`}</div>`;}
-window.setChip=c=>{gState.chip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===(c>=1000?c/1000+'k':''+c)));document.querySelectorAll('.bunty-chipframe,.super-chipframe').forEach(x=>x.classList.toggle('on',+x.dataset.chip===c));};
+window.setChip=c=>{gState.chip=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===(c>=1000?c/1000+'k':''+c)));document.querySelectorAll('.bunty-chipframe,.super-chipframe,.red-chipframe').forEach(x=>x.classList.toggle('on',+x.dataset.chip===c));};
 function gameBetLocked(){return gState.phase!=='select'||(gState.lockAt&&Date.now()+(gState.serverOffset||0)>=gState.lockAt);}
 window.stageBet=key=>{if(game==='greedy'){
   /* v353 Koni: item tap = bet taiyaar, neeche Bet dabane par confirm,
@@ -4398,11 +4398,9 @@ window.stageBet=key=>{if(game==='greedy'){
   if(key==='bar'){const _barMax=Math.min(60000,(window._gData&&window._gData.control&&window._gData.control.barMaxBet)||60000);
    if(((gState.myBets||{}).bar||0)+(gState.staged.bar||0)+gState.chip>_barMax)return toast('BAR par bet zyada se zyada '+_barMax.toLocaleString()+' coins hai — baaki sab pads par jitni chaaho bet allow hai');}
   gState.selected=key;gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();gameSnd('coin');return;}
- if(game==='fruit'){
-  /* v354 Koni: Fruit bhi Greedy wali tarteeb — item tap = bet taiyaar,
-     neeche Bet dabane par confirm, phir spin, phir result. */
+ if(game==='redcar'){ /* v466 chip tap = bet foran centre pill, har X apna colour + apni pitch sound */
   if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
-  gState.selected=key;gState.staged[key]=(gState.staged[key]||0)+gState.chip;paintStaged();gameSnd('coin');return;}
+  gState.selected=key;paintStaged();redBetSnd(key);queueBet(game,key,gState.chip);return;}
  if(game==='supercar'){
   if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
   gState.selected=key;paintStaged();gameSnd('coin');queueBet(game,key,gState.chip);return;}
@@ -4434,7 +4432,7 @@ function paintStaged(){document.querySelectorAll('[data-amt]').forEach(e=>{const
  const b=$('g-betting');if(b&&b.textContent!==_ownFmt){b.textContent=_ownFmt;b.title=_own.toLocaleString();}
  const mb=$('g-mybet');if(mb&&mb.textContent!==_ownFmt){mb.textContent=_ownFmt;mb.title=_own.toLocaleString();}
  const bal=$('g-balance');const _gc=gameCoins();if(bal&&bal.textContent!==_gc){bal.textContent=_gc;bal.title=_gc;}
- document.querySelectorAll('.bunty-mypill,.super-mypill').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);e.classList.toggle('show',v>0);});
+ document.querySelectorAll('.bunty-mypill,.super-mypill,.red-mypill').forEach(e=>{const v=(gState.myBets[e.dataset.amt]||0)+(gState.staged[e.dataset.amt]||0);e.classList.toggle('show',v>0);});
  const _bi=$('bunty-myinvest');if(_bi)_bi.textContent=_own.toLocaleString();
  const _bt=$('bunty-totalinvest');if(_bt&&window._gData)_bt.textContent=Number(window._gData.totalBet||0).toLocaleString();}
 const fmtBal=v=>v==null?'—':(v==='∞'?'∞':Number(v).toLocaleString());
@@ -4490,7 +4488,7 @@ function fruitBoard(){const segs=Array.from({length:12},(_,i)=>['watermelon','lu
  <div class="gl-bottom"><span class="gl-win">My Bet: ${coinIc()} <b id="g-mybet">0</b></span><button class="gl-auto" id="g-bet-confirm" onclick="confirmGreedyBet()">Bet</button></div>
  <div id="g-live-dps" class="live-dps" hidden></div><div id="g-result" hidden></div>
  <div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
-window.confirmGreedyBet=()=>{if(game!=='greedy'&&game!=='fruit')return;
+window.confirmGreedyBet=()=>{if(game!=='greedy')return;
  if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
  const entries=Object.entries(gState.staged).filter(([,a])=>a>0);
  if(!entries.length)return toast('Pehle item par tap karke bet lagao, phir Bet dabao');
@@ -4606,7 +4604,7 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
  return centrePodiumHtml(d,myBet,myPay,
   `<small class="gcr-kicker">Winning Result</small>
- <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=465" alt="">`:g==='supercar'?`<img class="gcr-wheel-img" src="/assets/supercar-${SUPER_LOGO[d.result.key]||'vw'}.webp?v=465" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
+ <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=466" alt="">`:(g==='supercar'||g==='redcar')?`<img class="gcr-wheel-img" src="/assets/supercar-${SUPER_LOGO[d.result.key]||'vw'}.webp?v=466" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
  <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
 
 function greedyResultSheet(d){
@@ -4640,7 +4638,7 @@ function buntyBoard(){
   <span class="bunty-mypill" data-amt="${k}" style="left:${mx}%;top:${y+2.65}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
  const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="bunty-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${1.2+i*19.76}%" onclick="setChip(${c})" aria-label="Chip ${c}"><span class="bunty-chip c${c}">${c>=1000?(c/1000)+'K':c}</span></button>`).join('');
  return `<div class="greedy-frame bunty-frame"><div class="bunty-wrap">
-  <img class="bunty-bg" src="/assets/bunty-board.webp?v=465" alt="Bunty Football" fetchpriority="high" decoding="async">
+  <img class="bunty-bg" src="/assets/bunty-board.webp?v=466" alt="Bunty Football" fetchpriority="high" decoding="async">
   <button class="bunty-topbtn" style="left:1%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="bunty-topbtn" style="left:11%" onclick="openLeaderboard()" aria-label="Players rank"></button>
   <button class="bunty-topbtn" style="left:81%" onclick="buntyHelp()" aria-label="Help"></button>
@@ -4697,7 +4695,7 @@ function supercarBoard(){
   <span class="super-mypill" data-amt="${k}" style="left:${mx}%;top:${y+2.55}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
  const chips=[100,500,2000,10000].map((c,i)=>`<button class="super-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${[12.56,33.02,53.53,73.95][i]}%" onclick="setChip(${c})" aria-label="Chip ${c}"></button>`).join('');
  return `<div class="greedy-frame super-frame"><div class="super-wrap">
-  <img class="super-bg" src="/assets/supercar-board.webp?v=465" alt="Supercar" fetchpriority="high" decoding="async">
+  <img class="super-bg" src="/assets/supercar-board.webp?v=466" alt="Supercar" fetchpriority="high" decoding="async">
   <button class="super-topbtn" style="left:2%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="super-topbtn" style="left:15%" onclick="greedySoundToggle(this)" aria-label="Sound"></button>
   <button class="super-topbtn" style="left:76%" onclick="supercarList()" aria-label="My bets list"></button>
@@ -4734,6 +4732,84 @@ function superSpinTo(key,done){const target=SUPER_WINRING[key]??9;
   if(p<1&&view==='games'&&game==='supercar')requestAnimationFrame(frame);
   else{gState.superRing=target;superRingAt(target,true);tickSnd(true);if(done&&view==='games')done();}}
  requestAnimationFrame(frame);}
+
+/* v466 Khan approved red Supercar Greedy demo v11 — Fruit ki jagah.
+   Board code-built demo geometry par: logo+X group exact centre,
+   bet pill har X alag colour centre neeche, boundary 3D badge,
+   red circle badge exact centre, winning side card +0 centre,
+   podium centre, chips 100/500/1K/5K/10K, REPEAT, history. */
+const RED_CELLS=[['x2','vw',34.03,26.90],['x5','bmw',65.97,26.90],['x8','merc',34.03,38.36],['x18','porsche',65.97,38.36],['x66','ferrari',34.03,49.81],['x50','lambo',65.97,49.81],['x100','rolls',34.03,61.27],['x88','maybach',65.97,61.27],['x30','maserati',34.03,72.73],['x20','bugatti',65.97,72.73]]; /* y board-box % (demo 368..736) */
+const RED_COL={x2:'#00a651',x5:'#1976d2',x8:'#7b1fa2',x18:'#f57c00',x66:'#d81b60',x50:'#00897b',x100:'#3949ab',x88:'#c2189b',x30:'#689f38',x20:'#0097a7'};
+const RED_RING=['bugatti','bmw','merc','vw','lambo','porsche','maybach','maserati','rolls','bmw','porsche','ferrari','lambo','merc','porsche','vw'];
+const RED_WINRING={x2:15,x5:1,x8:2,x18:5,x66:11,x50:4,x100:8,x88:6,x30:7,x20:0};
+function redVoice(msg){if(localStorage.getItem('sk_sound')==='off')return;
+ try{const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';u.rate=1.0;u.pitch=.95;u.volume=.95;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch(_){}}
+function redBetSnd(key){if(localStorage.getItem('sk_sound')==='off')return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const idx=Math.max(0,RED_CELLS.findIndex(c=>c[0]===key)),base=880*Math.pow(2,idx/12),t=audioCtx.currentTime;
+  [[base,0,.07,'square',.08],[base*1.5,.05,.14,'sine',.1]].forEach(([f,at,dur,type,vol])=>{
+   const o=audioCtx.createOscillator(),gn=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);
+   gn.gain.setValueAtTime(.0001,t+at);gn.gain.exponentialRampToValueAtTime(vol,t+at+.015);
+   gn.gain.exponentialRampToValueAtTime(.0001,t+at+dur);o.connect(gn).connect(audioCtx.destination);
+   o.start(t+at);o.stop(t+at+dur+.03);});}catch(_){}}
+function paintRedWinning(d){const el=$('red-winning');if(!el)return;
+ const w=(d&&d.winners)||[];const total=w.reduce((a,x)=>a+(x.pay||0),0);
+ if(!d||!d.result||!w.length){el.innerHTML=`<div class="red-win-head"><span>TOTAL</span><b>WINNING</b></div><div class="red-win-zero">+0</div>`;return;}
+ el.innerHTML=`<div class="red-win-head"><span>TOTAL</span><b>WINNING</b></div>
+  <div class="red-win-total">+${total.toLocaleString()}</div><div class="red-win-coins">coins</div>
+  <div class="red-win-rows">${w.slice(0,3).map(x=>`<div class="red-win-row"><i>${x.rank===1?'1st':x.rank===2?'2nd':'3rd'}</i><span>${esc(x.name)}</span><b>+${Number(x.pay||0).toLocaleString()}</b></div>`).join('')}</div>`;}
+function redBoard(){
+ const badges=RED_RING.map((n,i)=>{const a=(-90+i*22.5)*Math.PI/180;
+  const x=(360+288*Math.cos(a))/720*100,y=(545+288*Math.sin(a)-152)/803*100;
+  return `<span class="red-badge" style="left:${x}%;top:${y}%"><img src="/assets/supercar-${n}.webp?v=466" alt="" decoding="async"></span>`;}).join('');
+ const cells=RED_CELLS.map(([k,logo,x,y],i)=>`<button class="red-cell" style="left:${i%2?50:8}%;top:${y-3.6}%;width:42%;height:7.2%" onclick="stageBet('${k}')" aria-label="Bet ${k}"></button>
+  <span class="red-group ${k==='x8'?'red-group-merc':''}" style="left:${x}%;top:${y-(i<2?.5:2.24)}%"><span class="red-logo"><img src="/assets/supercar-${logo}.webp?v=466" alt="" decoding="async"></span><b>${k.toUpperCase()}</b></span>
+  <span class="red-mypill" data-amt="${k}" style="left:${x}%;top:${y+(i<2?3.74:3.36)}%;--bc:${RED_COL[k]}"><i>$</i><span data-amt="${k}">0</span></span>`).join('');
+ const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="red-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${[10,30,50,70,90][i]}%" onclick="setChip(${c})" aria-label="Chip ${c}"><span class="red-chip rc${c}">${c>=1000?(c/1000)+'K':c}</span></button>`).join('');
+ return `<div class="greedy-frame red-frame"><div class="red-wrap">
+  <div class="red-header">
+   <button class="red-iconbtn" style="left:6.67%" onclick="buntyBack()" aria-label="Back">‹</button>
+   <button class="red-iconbtn red-people" style="left:16.39%" onclick="openLeaderboard()" aria-label="Players rank">👥</button>
+   <div class="red-balance"><span>Balance</span><b>${coinIc()} <span id="g-balance">${gameCoins()}</span> &gt;&gt;</b></div>
+   <button class="red-iconbtn" style="left:80.83%" onclick="redHelp()" aria-label="Help">?</button>
+   <button class="red-iconbtn" style="left:91.94%" onclick="greedySoundToggle(this)" aria-label="Sound">🔊</button>
+  </div>
+  <div class="red-winning" id="red-winning"><div class="red-win-head"><span>TOTAL</span><b>WINNING</b></div><div class="red-win-zero">+0</div></div>
+  <div class="red-timer"><span id="g-clock">30</span></div>
+  <span id="g-stage" hidden>Select stage</span>
+  <div class="red-board"><div class="red-inner"></div>${badges}${cells}
+   <div class="red-ring" id="red-ring" hidden></div>
+   <div class="red-stop" id="red-stop" hidden>STOP SELECTION</div>
+  </div>
+  <button class="red-repeat" onclick="redRepeat()" aria-label="Repeat bet">REPEAT</button>
+  <div class="red-no" id="red-roundno">NO.—</div>
+  <div class="history-strip red-history" id="g-history"></div>
+  <div class="red-tray">${chips}</div>
+  <div id="g-result" hidden></div><div id="g-live-dps" class="live-dps" hidden></div>
+  <div id="g-chips" hidden></div><div id="g-centre-result" class="greedy-centre-result red-centre-result" hidden aria-live="polite"></div>
+ </div><div id="g-result-sheet" class="greedy-result-sheet" hidden></div></div>`;}
+window.redHelp=()=>sheet(`<h2>🏎️ Red Supercar Greedy</h2><p class="hint">Chip chunein (100, 500, 1K, 5K, 10K), phir board par logo / X par tap karein — bet foran centre mein lagegi, har X ka apna colour aur sound hai. <b>REPEAT</b> dabane se wahi bet dobara lagegi.<br><br>Laal circle ghoom kar jis logo par rukega wahi result hai: X2, X5, X8, X18, X50, X66, X88, X100, X30, X20. Payout = bet × multiplier. Winning side par total winning aur 1st/2nd/3rd hissa dikhega. Result server par pehle se locked — Anti-Cheat ON 🛡</p>`);
+window.redRepeat=()=>{if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
+ const cur=Object.entries(gState.myBets||{}).filter(([,a])=>a>0);
+ const entries=cur.length?cur:(window._redcarLast||[]);
+ if(!entries.length)return toast('Pehle bet lagao, phir REPEAT dabao');
+ entries.forEach(([choice,amount])=>{redBetSnd(choice);queueBet('redcar',choice,amount);});};
+function redRingAt(i,pulse){const r=$('red-ring');if(!r)return;
+ const a=(-90+(((i%16)+16)%16)*22.5)*Math.PI/180;
+ r.hidden=false;r.style.left=((360+288*Math.cos(a))/720*100)+'%';r.style.top=((545+288*Math.sin(a)-152)/803*100)+'%';
+ r.classList.toggle('pulse',!!pulse);}
+function redSpinTo(key,done){const target=RED_WINRING[key]??15;
+ const start=gState.redRing||0;const steps=48+(((target-start)%16)+16)%16;
+ const t0=performance.now(),dur=6500;let shown=-1;gameSnd('spin');try{playFx('car');}catch(_){}
+ function frame(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,2.2);
+  const n=p>=1?steps:Math.floor(e*steps);
+  if(n!==shown){shown=n;gState.redRing=(start+n)%16;redRingAt(gState.redRing,p>=1);if(p<0.98)tickSnd(false);}
+  if(p<1&&view==='games'&&game==='redcar')requestAnimationFrame(frame);
+  else{gState.redRing=target;redRingAt(target,true);tickSnd(true);if(done&&view==='games')done();}}
+ requestAnimationFrame(frame);}
+
 function wheelBoard(g){const cols=g==='football'?['#15803d','#eab308','#1d4ed8','#dc2626','#16a34a','#f59e0b','#0284c7','#15803d','#7c3aed','#b91c1c']
  :['#38bdf8','#a78bfa','#f472b6','#fbbf24','#60a5fa','#22d3ee','#c084fc','#fb7185','#facc15','#818cf8'];
  const grad=cols.map((c,i)=>`${c} ${i*36}deg ${(i+1)*36}deg`).join(',');
@@ -4813,7 +4889,7 @@ function winnersPodium(d){const w=d.winners||[];if(!w.length)return `<div class=
 
 function pkDate(ts){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',year:'numeric'}).format(new Date(ts));}catch(e){return new Date(ts).toLocaleDateString();}}
 function pkTime(ts){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(ts));}catch(e){return new Date(ts).toLocaleTimeString();}}
-const GAME_META={greedy:{title:'Lucky Fruits',icon:'🍎'},fruit:{title:'Greedy Fruit',icon:'🍉'},supercar:{title:'Supercar',icon:'🏎️'},football:{title:'Bunty Football',icon:'⚽'}};
+const GAME_META={greedy:{title:'Lucky Fruits',icon:'🍎'},redcar:{title:'Red Supercar Greedy',icon:'🏎️'},supercar:{title:'Supercar',icon:'🏎️'},football:{title:'Bunty Football',icon:'⚽'}};
 function scoreboardHtml(d,g){const meta=GAME_META[g]||GAME_META.greedy,rows=(d.scoreboard||[]).slice(0,8);
  const head=`<div class="sb-panel-head"><b>🏆 ${meta.title} Scoreboard</b><button class="sb-close" onclick="toggleScoreboard(false)" aria-label="Close scoreboard">✕</button></div>
  <p class="sb-sub">Sab se zyada jeetne wala #1 upar • Date &amp; time (Pakistan)</p>`;
@@ -4852,7 +4928,7 @@ function miniScoreboardHtml(d,g){const rows=[];
   <span class="mini-sb-amt ${x.net>=0?'win':'loss'}"><b>${x.net>=0?'Win +'+Number(x.pay).toLocaleString():'Loss −'+Number(x.bet).toLocaleString()}</b><small>${x.net>=0?'Bet '+Number(x.bet).toLocaleString()+' • Net +'+Number(x.net).toLocaleString():'Net −'+Number(-x.net).toLocaleString()}</small></span>
   <span class="mini-sb-when">${pkDate(x.at)}<small>${pkTime(x.at)} PKT</small></span></div>`).join('');}
 async function renderGames(){const g=game||'greedy';game=g;
- gState={walletCoins:gState.walletCoins,chip:100,staged:{},confirmed:0,totalBet:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:g==='supercar'?'x2':g==='fruit'?'watermelon':'apple',myBets:{},phase:'select',betting:false,betQueue:[],pending:{},lastBet:null,luckLabel:'',endsAt:0,lockAt:0,serverOffset:0,resultUntil:0,holdUntil:0};
+ gState={walletCoins:gState.walletCoins,chip:100,staged:{},confirmed:0,totalBet:0,roundKey:'',light:0,spinUntil:0,spinTarget:-1,resultShown:'',wheelAngle:0,lastTick:-1,podiumUntil:0,selected:(g==='supercar'||g==='redcar')?'x2':'apple',myBets:{},phase:'select',betting:false,betQueue:[],pending:{},lastBet:null,luckLabel:'',endsAt:0,lockAt:0,serverOffset:0,resultUntil:0,holdUntil:0};
  const inRoomSheet=window._roomKept&&room; /* v187: teeno games room mein Greedy jaisi chhoti sheet */
  if(inRoomSheet){/* v97: game room ke andar lower sheet — seat/voice chalta rehta hai */
   renderRoom(true);
@@ -4860,16 +4936,16 @@ async function renderGames(){const g=game||'greedy';game=g;
    <div class="greedy-sheet-head"><span class="sheet-grab"></span>
    <div class="room-game-tabs" role="tablist" aria-label="Room games">
     <button class="rgt-back" onclick="returnRoom()" aria-label="Room mein wapas — ${esc(room.name)}">Room</button>
-    ${[['greedy','Greedy'],['fruit','Fruit'],['supercar','Supercar'],['football','Football']].map(x=>`<button role="tab" aria-selected="${g===x[0]}" class="rgt ${g===x[0]?'on':''}" onclick="switchRoomGame('${x[0]}')">${x[1]}</button>`).join('')}
+    ${[['greedy','Greedy'],['redcar','Red'],['supercar','Supercar'],['football','Football']].map(x=>`<button role="tab" aria-selected="${g===x[0]}" class="rgt ${g===x[0]?'on':''}" onclick="switchRoomGame('${x[0]}')">${x[1]}</button>`).join('')}
    </div></div>
-   ${g==='greedy'?greedyBoard():g==='fruit'?fruitBoard():g==='football'?buntyBoard():supercarBoard()}
+   ${g==='greedy'?greedyBoard():g==='redcar'?redBoard():g==='football'?buntyBoard():supercarBoard()}
    <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result</p>
   </div></div>`);
  }else{
   $('app').innerHTML=`<div class="wrap games-wrap">${window._roomKept&&room?`<button class="kept-room-bar" onclick="returnRoom()">🎤 Room mein wapas — <b>${esc(room.name)}</b> ›</button>`:''}${header()}
-  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['fruit','🍉 Fruit'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Football']]
+  <div class="tabs">${[['greedy',icon('star')+' Greedy'],['redcar','🏎️ Red'],['supercar',icon('car')+' Supercar'],['football',icon('trophy')+' Football']]
   .map(x=>`<button class="${g===x[0]?'on':''}" onclick="game='${x[0]}';renderGames()">${x[1]}</button>`).join('')}</div>
-  ${g==='greedy'?greedyBoard():g==='fruit'?fruitBoard():g==='football'?`<div class="game-compact greedy-compact game-${g}">${buntyBoard()}</div>`:g==='supercar'?`<div class="game-compact greedy-compact game-${g}">${supercarBoard()}</div>`:`<div class="game-compact greedy-compact game-${g}">${wheelBoard(g)}</div>`}
+  ${g==='greedy'?greedyBoard():g==='redcar'?`<div class="game-compact greedy-compact game-${g}">${redBoard()}</div>`:g==='football'?`<div class="game-compact greedy-compact game-${g}">${buntyBoard()}</div>`:g==='supercar'?`<div class="game-compact greedy-compact game-${g}">${supercarBoard()}</div>`:`<div class="game-compact greedy-compact game-${g}">${wheelBoard(g)}</div>`}
   <p class="hint center" id="g-anticheat">🛡 Anti-Cheat ON • Server locked result • Chip chuno, bet lagao</p>
   </div>${nav()}`;}
  $('g-chips').innerHTML=chipRow(g);
@@ -4879,7 +4955,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(litIdx===gState.light&&tileEls[litIdx]&&tileEls[litIdx].classList.contains('lit'))return;
   if(tileEls[litIdx])tileEls[litIdx].classList.remove('lit');
   litIdx=gState.light;if(tileEls[litIdx])tileEls[litIdx].classList.add('lit');}
- const winnerShowMs=d=>Math.min(15,Math.max(3,+(d.control&&d.control.winnerShowSeconds)||(g==='fruit'?15:7)))*1000;
+ const winnerShowMs=d=>Math.min(15,Math.max(3,+(d.control&&d.control.winnerShowSeconds)||7))*1000;
  function showResultSheet(d,quiet){
   /* v361 Koni: winner profile har round mein sirf EK baar upar aaye —
      centre podium ek dafa, phir history/reconnect se dobara nahi. */
@@ -4898,7 +4974,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const r=$('g-result');if(r)r.innerHTML='';
   const cr=$('g-centre-result');
   if(cr){clearTimeout(window._greedyCentreTimer);
-   cr.innerHTML=(g==='greedy'||g==='fruit')?greedyCentreResult(d):wheelCentreResult(d,g);cr.hidden=false;
+   cr.innerHTML=g==='greedy'?greedyCentreResult(d):wheelCentreResult(d,g);if(g==='redcar')paintRedWinning(d);cr.hidden=false;
    cr.classList.remove('gcr-show');void cr.offsetWidth;cr.classList.add('gcr-show');
    window._greedyCentreTimer=setTimeout(()=>{const el=$('g-centre-result');if(el){el.hidden=true;el.innerHTML='';el.classList.remove('gcr-show');}},winnerShowMs(d));}}
  /* v189 Koni: light Lucky par aaye to wahan ruk kar phir ghoome —
@@ -4942,7 +5018,8 @@ async function renderGames(){const g=game||'greedy';game=g;
   const _gr=$('g-round');if(_gr&&d.roundNo)_gr.textContent='round:'+d.roundNo;if(gState.roundKey&&gState.roundKey!==rk&&!d.result&&!_holding){gState.staged={};gState.confirmed=0;gState.myBets={};gState.pending={};gState.resultShown='';gState.spinTarget=-1;gState.phase='select';gState.luckLabel='';
    const sh=$('g-result-sheet');if(sh){sh.hidden=true;sh.innerHTML='';}
    clearTimeout(window._greedyCentreTimer);const cr=$('g-centre-result');if(cr){cr.hidden=true;cr.innerHTML='';cr.classList.remove('gcr-show');}
-   document.querySelectorAll('.tile.lit').forEach(e=>e.classList.remove('lit'));const _br=$('bunty-ring');if(_br){_br.hidden=true;_br.classList.remove('pulse');}const _sr=$('super-ring');if(_sr){_sr.hidden=true;_sr.classList.remove('pulse');}}
+   document.querySelectorAll('.tile.lit').forEach(e=>e.classList.remove('lit'));const _br=$('bunty-ring');if(_br){_br.hidden=true;_br.classList.remove('pulse');}const _sr=$('super-ring');if(_sr){_sr.hidden=true;_sr.classList.remove('pulse');}const _rr=$('red-ring');if(_rr){_rr.hidden=true;_rr.classList.remove('pulse');}const _rs=$('red-stop');if(_rs)_rs.hidden=true;if(g==='redcar'){paintRedWinning(null);redVoice('Start selection. Place your bets.');}}
+  if(g==='redcar'&&!d.result&&!gState._redStartSaid){gState._redStartSaid=1;redVoice('Start selection. Place your bets.');}
   gState.roundKey=rk;
   if(!_holding){const _prev=gState.myBets||{};gState.myBets={};(d.bets||[]).forEach(b=>{if(me&&b.userId===me.id)gState.myBets[b.choice]=(gState.myBets[b.choice]||0)+b.amount;});
    /* v316: pending optimistic bet poll se peeche na hate (flicker/lag feel khatam) */
@@ -4956,16 +5033,15 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(g==='football'&&$('g-opts')&&!$('g-opts').children.length)$('g-opts').innerHTML=opts.map(o=>
    `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.baseMult||o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
   paintStaged();
-  if(g==='fruit'){const tot={};(d.bets||[]).forEach(b=>tot[b.choice]=(tot[b.choice]||0)+b.amount);
-   document.querySelectorAll('[data-total]').forEach(e=>{const tv=tot[e.dataset.total]||0;e.textContent=fmtAmt(tv);e.title=tv.toLocaleString();});}
   if(g==='supercar'){const _rn=$('super-roundno');if(_rn&&d.roundNo)_rn.textContent=d.roundNo;
    const _se=$('super-earn');if(_se){const _today=pkDate(Date.now());let _earn=0;(d.history||[]).forEach(h=>{if(pkDate(h.at||(h.result&&h.result.at)||0)===_today)(h.payouts||[]).forEach(x=>{if(me&&x.userId===me.id)_earn+=x.pay||0;});});if(d.result)(d.payouts||[]).forEach(x=>{if(me&&x.userId===me.id)_earn+=x.pay||0;});_se.textContent=_earn.toLocaleString();}}
+  if(g==='redcar'){const _rn2=$('red-roundno');if(_rn2&&d.roundNo)_rn2.textContent='NO.'+d.roundNo;}
   if(g==='football'){const _no=$('bunty-no');if(_no&&d.roundNo)_no.textContent='NO.'+(1231000000+d.roundNo);
    const _bt2=$('bunty-totalinvest');if(_bt2)_bt2.textContent=Number(d.totalBet||0).toLocaleString();}
   const _histSig=(d.history||[]).slice(0,10).map(h=>h.result&&h.result.roundNo).join(',');
   if(window._gHistSig!==g+':'+_histSig){window._gHistSig=g+':'+_histSig;
   $('g-history').innerHTML=d.history.slice(0,10).map((h,hi)=>
-   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=465" alt="x${h.result.baseMult||h.result.mult}">`:g==='supercar'?`<img class="hist-img super-hist-img" src="/assets/supercar-${SUPER_LOGO[h.result.key]||'vw'}.webp?v=465" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
+   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${g==='greedy'?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=466" alt="x${h.result.baseMult||h.result.mult}">`:(g==='supercar'||g==='redcar')?`<img class="hist-img super-hist-img" src="/assets/supercar-${SUPER_LOGO[h.result.key]||'vw'}.webp?v=466" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
   if(!d.result&&!_holding&&(d.history||[]).length){const _h=d.history[0];
    if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&!(window._winnerShownRounds&&window._winnerShownRounds.has(g+':'+_h.result.roundNo))&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
     gState.resultShown='hist'+_h.result.roundNo;showResultSheet(_h);}}
@@ -4973,13 +5049,15 @@ async function renderGames(){const g=game||'greedy';game=g;
    if(g==='greedy'){const target=d.result.tileIndex!=null?d.result.tileIndex:Math.max(0,TILES.findIndex(t=>t[0]===d.result.key&&!t[1]));
     if(Date.now()-(d.result.at||0)>3000){gState.light=d.result.fruitTileIndex!=null?d.result.fruitTileIndex:target;paintLight();showResultSheet(d,Date.now()-(d.result.at||0)>9000);}
     else spinGreedyTo(target,d);}
-   else if(g==='fruit'){const idx=['watermelon','luck77','plum'].indexOf(d.result.key);
-    const finish=()=>{if(view!=='games')return;showResultSheet(d,Date.now()-(d.result.at||0)>9000);gState.podiumUntil=Date.now()+winnerShowMs(d);};
-    const w=$('fw-wheel');
-    if(w&&Date.now()-(d.result.at||0)<=3000){gState.phase='luck';gameSnd('spin');
-     w.classList.add('fw-spinning');w.style.transition='transform 6.4s cubic-bezier(.08,.72,.06,1)';
-     w.style.transform=`rotate(${1440-(idx*30)}deg)`;setTimeout(()=>{w.classList.remove('fw-spinning');finish();},6600);}
-    else{if(w)w.style.transform=`rotate(${-(idx*30)}deg)`;finish();}}
+   else if(g==='redcar'){const finish=()=>{if(view!=='games')return;
+     window._redcarLast=Object.entries(gState.myBets||{}).filter(([,a])=>a>0);
+     const _sb=$('red-stop');if(_sb)_sb.hidden=true;
+     showResultSheet(d,Date.now()-(d.result.at||0)>9000);
+     gState.podiumUntil=Date.now()+winnerShowMs(d);
+     redVoice('Congratulations! '+String(d.result.label||'').replace(/[^A-Za-z ]/g,'').trim()+', times '+d.result.mult+'!');};
+    if(Date.now()-(d.result.at||0)>3000){redRingAt(RED_WINRING[d.result.key]??15,true);finish();}
+    else{gState.phase='luck';const _sb=$('red-stop');if(_sb)_sb.hidden=false;redVoice('Stop selection.');
+     setTimeout(()=>{const x=$('red-stop');if(x)x.hidden=true;if(view==='games'&&game==='redcar')redSpinTo(d.result.key,finish);},950);}}
    else if(g==='football'){const finish=()=>{if(view!=='games')return;
      window._buntyLast=Object.entries(gState.myBets||{}).filter(([,a])=>a>0);
      showResultSheet(d,Date.now()-(d.result.at||0)>9000);
@@ -5021,11 +5099,11 @@ async function renderGames(){const g=game||'greedy';game=g;
    /* v365: single timing — redSec sirf main clock ko laal karta hai,
       alag overlay counting nahi chalegi. */
    if(redSec&&redSec<=4&&redLabel==='Next bet'&&gState._redSnd!==redSec){gState._redSnd=redSec;gameSnd('count',redSec);}
-   const c=$('g-clock');if(c){const _ct=(g==='greedy'||g==='fruit')?(gState.phase==='luck'?'00':String(gState.phase==='result'?remain:left).padStart(2,'0')):String(g==='supercar'?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.dataset.seg)paintSegClock(c,_ct);else if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
+   const c=$('g-clock');if(c){const _ct=g==='greedy'?(gState.phase==='luck'?'00':String(gState.phase==='result'?remain:left).padStart(2,'0')):String((g==='supercar'||g==='redcar')?(gState.phase==='luck'?'★':gState.phase==='result'?remain:left):(data.result?'★':left));if(c.dataset.seg)paintSegClock(c,_ct);else if(c.textContent!==_ct)c.textContent=_ct; /* v168 lag */
     c.classList.toggle('clock-final',redSec>0||!!data.result);const _cb=c.closest('.lf-clockbox');if(_cb)_cb.classList.toggle('lf-clock-red',!!data.result||redSec>0);
     const _btm=c.closest('.bunty-timer,.super-timer');if(_btm)_btm.classList.toggle('final',redSec>0||!!data.result);const hub=c.closest('.wheel-hub');if(hub)hub.style.setProperty('--tp',Math.min(100,msLeft/(((data.control&&data.control.roundSeconds)||35)*10)).toFixed(1)+'%');}
    if(!data.result&&left<=4&&left>0&&gState.lastTick!==left){gState.lastTick=left;gameSnd('count',left);}
-   const s=$('g-stage');if(s){const _st=(g==='greedy'||g==='fruit'||g==='supercar')
+   const s=$('g-stage');if(s){const _st=(g==='greedy'||g==='supercar'||g==='redcar')
     ?(data.control&&!data.control.open&&!data.result?'Band hai':gState.phase==='luck'?(gState.luckLabel||'Luck stage'):gState.phase==='result'?'Result stage':'Select stage')
     :(data.result?'— Result —':(data.control&&!data.control.open?'— Band hai —':'— Select stage —'));if(s.textContent!==_st)s.textContent=_st;}
    const ld=$('g-live-dps');if(ld){const show=!data.result&&left<=4&&left>0;ld.hidden=!show;if(show&&ld._sec!==left){ld._sec=left;ld.innerHTML=liveDpsHtml(data,left);}}} /* v168: live DPs har second, har tick nahi */
@@ -5063,7 +5141,7 @@ async function processBetQueue(){
   }catch(e){_betRollback(choice,amount);paintStaged();_betPaintBal();toast(e.message);}
   clearTimeout(window._gLoadDeb);window._gLoadDeb=setTimeout(()=>{if(window.loadGame&&view==='games')loadGame();},600);})();}}
 window.betGame=async(g)=>{
- if(g==='greedy'||g==='fruit'||g==='supercar'){if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
+ if(g==='greedy'||g==='redcar'||g==='supercar'){if(gameBetLocked())return toast('Bet lock ho gayi — next round ka wait karein');
   const last=gState.lastBet||{choice:gState.selected,amount:gState.chip};
   gameSnd('coin');queueBet(g,last.choice,last.amount);return;}
  const entries=Object.entries(gState.staged).filter(([,a])=>a>0);
@@ -5882,9 +5960,9 @@ window.openOwner=async()=>{if(!me||me.role!=='owner'||String(me.displayId)!=='11
  <p class="hint">Room voice Agora server se jayegi (kam net par bhi clear). App ID neeche hai; Agora Console se <b>App Certificate</b> copy karke yahan daalo aur Save karo — voice khud Agora par on ho jayegi. Certificate khaali ho to purani voice chalti rahegi.</p>
  <input id="o-agora-id" placeholder="Agora App ID" value="${esc(s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7')}">
  <input id="o-agora-cert" type="password" autocomplete="off" placeholder="${(s.loginSecrets||{}).agora==='saved'?'Agora App Certificate — saved hai (khaali chhodo, wahi rahega)':'Agora App Certificate'}">
- <h3 class="shine">🎮 5 Games Control — Room + Greedy / Fruit / Supercar / Football (Owner)</h3>
- <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. <b>50% = Khan ki setting — purane bade multiplier waisay hi, magar bade result rare.</b> Winning % kam karne par sakhti se chhote result (Apple/x2 type) zyada aayenge, bade result (BAR, Fruit 77, x88/x100 type) nahi ke barabar aayenge. <b>10% par sakht rule: sab games mein sirf chhote 2x result, bade bilkul nahi</b> (Greedy sirf chhota x2 tile, BAR/Lucky nahi; Fruit 77 nahi; Supercar/Football x5+ nahi). Bada result aane ke baad agle rounds mein bade result aur kam ho jate hain, taake bar-bar bade na marein. Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
- ${[['greedy','🍎 Lucky Fruits'],['fruit','🍉 Greedy Fruit'],['supercar','🏎️ Supercar'],['football','⚽ Bunty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
+ <h3 class="shine">🎮 5 Games Control — Room + Greedy / Red / Supercar / Football (Owner)</h3>
+ <p class="hint">Upar 5 tabs hain: <b>Room</b> room hai, baaki <b>4 games</b> hain — har game ka Winning % <b>alag</b> set hota hai, room ke andar aur bahar standalone dono par wahi control chalega. <b>Winning % kam</b> = chhote result zyada, bade result kam (Owner saving zyada). <b>Winning % zyada</b> = bade result zyada, winning zyada. <b>50% = Khan ki setting — purane bade multiplier waisay hi, magar bade result rare.</b> Winning % kam karne par sakhti se chhote result (Apple/x2 type) zyada aayenge, bade result (BAR, Fruit 77, x88/x100 type) nahi ke barabar aayenge. <b>10% par sakht rule: sab games mein sirf chhote 2x result, bade bilkul nahi</b> (Greedy sirf chhota x2 tile, BAR/Lucky nahi; Red/Supercar/Football x5+ nahi). Bada result aane ke baad agle rounds mein bade result aur kam ho jate hain, taake bar-bar bade na marein. Result round shuru hote hi lock ho jata hai (🛡 Anti-Cheat ON), nayi setting next round se apply hogi — khaali round par foran.</p>
+ ${[['greedy','🍎 Lucky Fruits'],['redcar','🏎️ Red Supercar Greedy'],['supercar','🏎️ Supercar'],['football','⚽ Bunty Football']].map(([k,label])=>{const c=((s.games||{}).controls||{})[k]||{};const st=(d.gameStats||{})[k]||{};
   return `<div class="game-control"><label class="setrow"><b>${label}</b> <span>ON <input type="checkbox" id="o-g-${k}-on" style="width:auto" ${(s.games||{})[k]!==false?'checked':''}></span></label>
   <p class="hint">Ab tak: Bet ${Number(st.totalBet||0).toLocaleString()} • Win diya ${Number(st.totalPay||0).toLocaleString()} • Owner saved <b>${Number(st.ownerSaved||0).toLocaleString()}</b> • Actual winning ${st.actualWinPercent||0}% (${st.rounds||0} rounds)<br>🛡 Anti-Cheat <b>ON</b> • Abhi chal raha round Winning <b>${st.liveWinPercent!=null?st.liveWinPercent:(c.winPercent!=null?c.winPercent:50)}%</b> • Save ke baad next round <b>${c.winPercent!=null?c.winPercent:50}%</b></p>
   <label class="gc-label">🎯 ${label} Winning % (10–100) — slider ghumao ya number likho
@@ -5978,8 +6056,8 @@ window.saveOwner=async()=>{const s=window._osettings;
  s.maintenance=$('o-maint').checked;s.loginKeys={facebook:$('o-fb').value.trim(),google:$('o-go').value.trim()||(s.loginKeys||{}).google||'',x:$('o-x').value.trim()||(s.loginKeys||{}).x||''};
  s.loginSecrets={google:$('o-go-secret').value.trim()||(s.loginSecrets||{}).google||'',x:$('o-x-secret').value.trim()||(s.loginSecrets||{}).x||'',facebook:$('o-fb-secret').value.trim()||(s.loginSecrets||{}).facebook||'',agora:$('o-agora-cert').value.trim()||(s.loginSecrets||{}).agora||''};
  s.agoraAppId=$('o-agora-id').value.trim()||s.agoraAppId||'c3f800baf0394c39b2cfb403c6ff93c7';
- s.games={greedy:$('o-g-greedy-on').checked,fruit:$('o-g-fruit-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
-  controls:Object.fromEntries(['greedy','fruit','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,winnerShowSeconds:+$('o-g-'+k+'-winner').value||7,...(k==='greedy'?{luckyChancePercent:+$('o-g-greedy-lucky').value,bigLuckyPercent:+$('o-g-greedy-big').value,x2ChancePercent:+$('o-g-greedy-x2').value,barMaxBet:Math.min(60000,+$('o-g-greedy-barmaxbet').value||60000),maxWin:Math.min(600000,+$('o-g-greedy-maxwin').value||600000),smallLuckySpins:+$('o-g-greedy-smallspin').value||2,bigLuckySpins:+$('o-g-greedy-bigspin').value||3}:{}),startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
+ s.games={greedy:$('o-g-greedy-on').checked,redcar:$('o-g-redcar-on').checked,supercar:$('o-g-supercar-on').checked,football:$('o-g-football-on').checked,minBet:+$('o-g-min').value,maxBet:+$('o-g-max').value,
+  controls:Object.fromEntries(['greedy','redcar','supercar','football'].map(k=>[k,{winPercent:+$('o-g-'+k+'-win').value,roundSeconds:+$('o-g-'+k+'-round').value,resultSeconds:+$('o-g-'+k+'-result').value,lockSeconds:+$('o-g-'+k+'-lock').value,winnerShowSeconds:+$('o-g-'+k+'-winner').value||7,...(k==='greedy'?{luckyChancePercent:+$('o-g-greedy-lucky').value,bigLuckyPercent:+$('o-g-greedy-big').value,x2ChancePercent:+$('o-g-greedy-x2').value,barMaxBet:Math.min(60000,+$('o-g-greedy-barmaxbet').value||60000),maxWin:Math.min(600000,+$('o-g-greedy-maxwin').value||600000),smallLuckySpins:+$('o-g-greedy-smallspin').value||2,bigLuckySpins:+$('o-g-greedy-bigspin').value||3}:{}),startTime:$('o-g-'+k+'-start').value||'00:00',endTime:$('o-g-'+k+'-end').value||'00:00'}]))};
  try{await post('/api/owner/settings',{settings:s},window._oh);cat=await api('/api/catalog');
  toast('Settings saved — applied in the app!');closeSheet();render();}catch(e){toast(e.message)}};
 window.ownerRoom=async(id,action)=>{try{await post('/api/owner/room/'+action,{roomId:id},window._oh);toast(action==='delete'?'Room deleted':'Room featured');openOwner();}catch(e){toast(e.message)}};
