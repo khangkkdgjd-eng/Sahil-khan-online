@@ -9509,3 +9509,17 @@ body.sk-lagfix .lucky-frame .lf-clockbox:before,body.sk-lagfix .lucky-frame .lf-
 .red-history{left:2%;right:18.6%;top:73.6%;height:5.7%}
 .red-history .hist-tile{width:6.3cqw;height:6.3cqw}
 .red-no{left:2.6%;top:71.9%}
+
+/* v468 Khan: sab gifts/entries transparent — blue screen/shade khatam,
+   sirf gift play, peeche poora room nazar. SVGA/static pehle se
+   transparent hain, sirf stage ka neela background + shade + rays +
+   sparkles + giftbox parat hatayi. Video gifts ke andar background
+   baked hai, is liye screen blend: gehra hissa transparent ho kar
+   room dikhta hai, gift ke gehre hisse halke ho sakte hain. */
+#fx-overlay{background:transparent!important}
+.fx-stage,.fx-svga-stage,.fx-static-stage,.fx-video-stage{background:transparent!important}
+.fx-stage::before,.fx-stage::after{content:none!important;display:none!important}
+.fx-shade,.fx-rays,.fx-sparkles,.fx-giftbox-intro{display:none!important}
+.fx-svga-thumb{display:none!important}
+.fx-video{mix-blend-mode:screen}
+.fx-premium .fx-banner{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
