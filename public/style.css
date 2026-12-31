@@ -9257,3 +9257,14 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
 .super-history{top:90.2%;height:4.4%}
 .super-history .hist-tile{width:5.8cqw;height:5.8cqw}
 .super-chipframe{top:77.4%}
+
+/* v457 Khan Supercar history tiles FULL SAAF CENTRE: logo crop
+   dobara exact centre + transparent (purane crop off-centre thay,
+   logo tile ke neeche kata dikhta tha, Bugatti crop galat tha).
+   Strip baked khane ke andar ek row, tile bada, logo pura. */
+.super-history{left:11%;right:11%;top:90.35%;height:4.55%;padding:0 .6cqw;gap:.4cqw;overflow:visible}
+.super-history .hist-tile{width:6.4cqw;height:6.4cqw;background:transparent;border:0;border-radius:18%;overflow:visible}
+.super-history .hist-tile:first-child{box-shadow:none}
+.super-history .hist-img.super-hist-img{width:100%;height:100%;object-fit:contain;border:0;border-radius:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+.super-history .hist-tile:first-child .super-hist-img{filter:drop-shadow(0 0 3px rgba(250,204,21,.95)) drop-shadow(0 0 7px rgba(250,204,21,.55))}
+.super-history .hist-x2{top:-.9cqw;right:-.9cqw;z-index:3}
