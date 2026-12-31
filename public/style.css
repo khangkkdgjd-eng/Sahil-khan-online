@@ -9275,3 +9275,15 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
    19.26/39.72/60.14/80.65, cy 82.32). */
 .super-history{top:89.85%;height:4.55%}
 .super-chipframe{top:77.72%;width:13.4%;height:9.2%;box-sizing:border-box}
+
+/* v459 Khan Supercar PERFECT centre: asal galti v458 mein chip
+   inline left purane [14,34.2,54.3,74.4] reh gaye thay, width
+   13.4% ke saath ring centre baked chip se ~1.5% right bhaag
+   raha tha. Ab left = baked centre - 6.7 (centres pixel naap
+   19.26/39.72/60.23/80.65, cy 82.29; frame top 77.72 h 9.2
+   centre 82.32). History strip centre ke liye thoda aur upar
+   (89.85 -> 89.3) aur tile halka chhota taaki logo strip ke
+   andar upar-neeche barabar jagah ke saath bilkul centre aaye. */
+.super-history{top:89.3%;height:4.55%}
+.super-history .hist-tile{width:6.1cqw;height:6.1cqw}
+.super-chipframe{top:77.72%;width:13.4%;height:9.2%;box-sizing:border-box}
