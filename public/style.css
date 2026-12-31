@@ -9477,3 +9477,35 @@ body.sk-lagfix .lucky-frame .lf-clockbox:before,body.sk-lagfix .lucky-frame .lf-
 .red-chip.rc10000{background:radial-gradient(circle at 35% 30%,#f06a6a,#dc2d2d 65%,#8c1414)}
 .red-centre-result{top:30%;width:min(94%,340px);z-index:30}
 @media(prefers-reduced-motion:reduce){.red-ring.pulse{animation:none}}
+
+/* v467 Khan Red Greedy board BADA full + REPEAT side neeche:
+   asal galti standalone par header bada tha (Khanzaada + Lag Fix +
+   ID/badges line, Supercar/Greedy par compact tha, Red par nahi) aur
+   red-wrap ki height-naap header ko gin hi nahi rahi thi — frame
+   neeche se kat raha tha, history/chips tray gayab thay, board
+   chhota lag raha tha. REPEAT board ke upar right chadha hua tha
+   (X20 dhak raha tha). Ab standalone Red par header ek line
+   compact (Khanzaada + Lag Fix, ID line hide — coins Balance mein
+   dikhte hain), frame poori width + bachi height flex se, wrap
+   width bachi height se naapi hui taaki header/tabs/board/history/
+   chips/anticheat sab ek screen mein pure aayein, kuch kata nahi.
+   REPEAT board se hata kar history row ke right SIDE neeche hai,
+   history us ke left mein pure 10 tile ke saath. Approved look/
+   rang/cells/pills/winning card waisa hi, sirf size/fit/REPEAT
+   jagah. Room sheet Red par bhi REPEAT/history side wala set
+   lagta hai, size waisa hi. */
+.games-wrap:has(.game-redcar){padding:44px 0 calc(66px + env(safe-area-inset-bottom))!important}
+.games-wrap:has(.game-redcar) .hero{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px 2px;min-height:30px;flex:none}
+.games-wrap:has(.game-redcar) .hero h1{font-size:18px;line-height:1.1}
+.games-wrap:has(.game-redcar) .hero p{display:none!important}
+.games-wrap:has(.game-redcar) .lagfix-btn{padding:4px 11px;font-size:11px;flex:none}
+.games-wrap:has(.game-redcar) .tabs{margin:4px 6px 6px;flex:none}
+.games-wrap:has(.game-redcar) #g-anticheat{margin:3px 6px 0;flex:none}
+.games-wrap .game-redcar{flex:1 1 auto;min-height:0;width:100%}
+.games-wrap .game-redcar .red-frame{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:0;box-sizing:border-box;background:transparent}
+.games-wrap .red-wrap{width:min(100%,560px,calc((100dvh - 202px)*.595));flex:none}
+.red-repeat{left:auto;right:1.8%;top:76.95%;width:14.2cqw;height:14.2cqw;transform:translateY(-50%);font-size:2.7cqw;z-index:8}
+.red-repeat:active{transform:translateY(-50%) scale(.96)}
+.red-history{left:2%;right:18.6%;top:73.6%;height:5.7%}
+.red-history .hist-tile{width:6.3cqw;height:6.3cqw}
+.red-no{left:2.6%;top:71.9%}
