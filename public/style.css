@@ -9287,3 +9287,12 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
 .super-history{top:89.3%;height:4.55%}
 .super-history .hist-tile{width:6.1cqw;height:6.1cqw}
 .super-chipframe{top:77.72%;width:13.4%;height:9.2%;box-sizing:border-box}
+
+/* v460 Khan Supercar history purana peeche chhupao: board strip
+   interior poora saaf shining repaint (purane logo upar jhaank
+   rahe thay), history container par bhi solid shining dark pill
+   background taaki peeche ka purana kuch nazar na aaye, history
+   thoda upar strip ke andar centre, logo saaf shining. */
+.super-history{left:10.2%;right:10.2%;top:88.95%;height:5.55%;padding:0 1.2cqw;background:linear-gradient(180deg,#2e2248 0%,#171126 45%,#0e0a1a 100%);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 14px rgba(124,58,237,.22),0 2px 8px rgba(0,0,0,.35);overflow:hidden}
+.super-history .hist-tile{width:6.1cqw;height:6.1cqw}
+.super-history .hist-img.super-hist-img{filter:drop-shadow(0 1px 2px rgba(0,0,0,.7)) brightness(1.08)}
