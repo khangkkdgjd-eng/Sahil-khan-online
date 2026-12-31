@@ -9314,3 +9314,41 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
 .bunty-total{display:none!important}
 .bunty-mypill{gap:.35cqw;padding:.26cqw .6cqw;font-size:2.05cqw;letter-spacing:-.03em;max-width:9.0cqw;box-sizing:border-box;justify-content:center;border-width:1.2px}
 .bunty-mypill i{width:1.6cqw;height:1.6cqw;flex:0 0 auto}
+
+/* v463 Khan Greedy screen BADA full (Bunty/Supercar jaisa):
+   asal galti header bada tha (Khanzaada + Lag Fix + ID/badges
+   line) aur frame height-naap purana tha, is liye neeche chips/
+   Bet/bottombar kate hue thay. Ab standalone Greedy par header
+   ek line compact (Khanzaada + Lag Fix, ID line hide — coins
+   Balance mein dikhte hain), frame poori width + bachi height
+   flex se leta hai, board flex mein BADA hota hai, aur pads/
+   chips/Bet/bottombar/anticheat sab flex-none pakki jagah par
+   ek screen mein pure dikhte hain, kuch kata nahi. Approved
+   look/rang/pads/chips/Bet waisa hi, sirf size/fit. Room sheet
+   Greedy untouched. */
+.games-wrap:has(>.lucky-frame){padding:44px 0 calc(66px + env(safe-area-inset-bottom))!important}
+.games-wrap:has(>.lucky-frame) .hero{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px 2px;min-height:30px;flex:none}
+.games-wrap:has(>.lucky-frame) .hero h1{font-size:18px;line-height:1.1}
+.games-wrap:has(>.lucky-frame) .hero p{display:none!important}
+.games-wrap:has(>.lucky-frame) .lagfix-btn{padding:4px 11px;font-size:11px;flex:none}
+.games-wrap:has(>.lucky-frame) .tabs{margin:4px 6px 6px;flex:none}
+.games-wrap:has(>.lucky-frame) #g-anticheat{margin:3px 6px 0;flex:none}
+.games-wrap>.lucky-frame{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin-inline:auto;padding:0;display:flex;flex-direction:column;box-sizing:border-box}
+.games-wrap>.lucky-frame .lf-topbar{flex:none;min-height:0;padding:4px 8px}
+.games-wrap>.lucky-frame .lf-board{flex:1 1 auto;min-height:0;aspect-ratio:auto;margin:0;padding:8px 26px;gap:4px}
+.games-wrap>.lucky-frame .lf-pads{flex:none;gap:5px;padding:2px 6% 5px}
+.games-wrap>.lucky-frame .lf-pad{aspect-ratio:1.38}
+.games-wrap>.lucky-frame .lf-chipbet{flex:none;gap:8px;padding:5px 8px;margin-top:0}
+.games-wrap>.lucky-frame .chip{height:38px}
+.games-wrap>.lucky-frame .lf-bet{flex:0 0 28%;width:auto;height:40px;font-size:18px}
+.games-wrap>.lucky-frame .lf-bottombar{flex:none;padding:4px 8px}
+.games-wrap>.lucky-frame .lf-bb-btn,.games-wrap>.lucky-frame .lf-cup{width:38px;height:38px;max-width:38px}
+.games-wrap>.lucky-frame .lf-history .hist-tile{width:36px;height:36px}
+@media(max-height:700px){
+ .games-wrap>.lucky-frame .lf-board{padding:6px 22px}
+ .games-wrap>.lucky-frame .lf-pads{padding:1px 5% 4px}
+ .games-wrap>.lucky-frame .chip{height:32px}
+ .games-wrap>.lucky-frame .lf-bet{height:34px;font-size:16px}
+ .games-wrap>.lucky-frame .lf-bb-btn,.games-wrap>.lucky-frame .lf-cup{width:32px;height:32px;max-width:32px}
+ .games-wrap>.lucky-frame .lf-history .hist-tile{width:30px;height:30px}
+}
