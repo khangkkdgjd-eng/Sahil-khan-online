@@ -9352,3 +9352,28 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
  .games-wrap>.lucky-frame .lf-bb-btn,.games-wrap>.lucky-frame .lf-cup{width:32px;height:32px;max-width:32px}
  .games-wrap>.lucky-frame .lf-history .hist-tile{width:30px;height:30px}
 }
+
+/* v464 Khan Greedy bottom medal/list/cup button CENTRE pure:
+   asal galti global button{padding:11px 15px} tha aur .lf-bb-btn
+   ne padding reset hi nahi kiya tha — 38px button mein content
+   sirf ~4px bachta tha, is liye medal/list/cup icon right-neeche
+   kinare par kat rahe thay, idhar-udhar bhaag rahe thay (? patla
+   tha is liye theek dikha). Ab padding 0 + flex centre, icon
+   bilkul button ke centre mein pura. Grid column bhi button ke
+   barabar (38px), history tile 38px — 360px par history khana
+   168px, chaar tile 167px pure aate hain, kata nahi. Room sheet compact par
+   bhi wahi padding fix lagta hai. */
+.lucky-frame .lf-bb-btn{padding:0;display:flex;align-items:center;justify-content:center;line-height:1;text-align:center}
+.lucky-frame .lf-history{align-items:center}
+.games-wrap>.lucky-frame .lf-bottombar{grid-template-columns:38px 38px minmax(0,1fr) 38px 38px}
+.games-wrap>.lucky-frame .lf-history .hist-tile{width:38px;height:38px}
+@media(max-height:700px){
+ .games-wrap>.lucky-frame .lf-bottombar{grid-template-columns:32px 32px minmax(0,1fr) 32px 32px}
+ .games-wrap>.lucky-frame .lf-history .hist-tile{width:30px;height:30px}
+}
+@media(max-width:340px){
+ .games-wrap>.lucky-frame .lf-bottombar{grid-template-columns:32px 32px minmax(0,1fr) 32px 32px}
+ .games-wrap>.lucky-frame .lf-bb-btn,.games-wrap>.lucky-frame .lf-cup{width:32px;height:32px;max-width:32px;font-size:16px}
+ .games-wrap>.lucky-frame .lf-cup{font-size:18px}
+ .games-wrap>.lucky-frame .lf-history .hist-tile{width:26px;height:26px}
+}
