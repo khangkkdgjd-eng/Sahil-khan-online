@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=461; /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
+const BUILD_VERSION=462; /* v462 Khan Football TOTAL 0 sab hatao, sirf bet pill chota x centre */ /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -4606,7 +4606,7 @@ function wheelCentreResult(d,g){const pays=d.payouts||[];
  const idx=Math.max(0,WHEEL_MULT.indexOf(d.result.baseMult||d.result.mult));
  return centrePodiumHtml(d,myBet,myPay,
   `<small class="gcr-kicker">Winning Result</small>
- <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=461" alt="">`:g==='supercar'?`<img class="gcr-wheel-img" src="/assets/supercar-${SUPER_LOGO[d.result.key]||'vw'}.webp?v=461" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
+ <div class="gcr-top"><div class="gcr-fruit gcr-wheel-art">${g==='football'?`<img class="gcr-wheel-img" src="/assets/bunty-${BUNTY_CREST[d.result.key]||'psg'}.webp?v=462" alt="">`:g==='supercar'?`<img class="gcr-wheel-img" src="/assets/supercar-${SUPER_LOGO[d.result.key]||'vw'}.webp?v=462" alt="">`:wheelImg(g,idx,'gcr-wheel-img')}</div>
  <b class="gcr-label">${esc(d.result.label)} <span>x${d.result.mult}</span></b></div>`);}
 
 function greedyResultSheet(d){
@@ -4628,18 +4628,19 @@ function wheelImg(g,i,cls){return `<img class="${cls||''}" src="https://sahil-kh
    Pattern control (Winning%/10% sakht/50% randomised), payout bet x
    multiplier aur 1st/2nd/3rd podium board ke neeche waisa hi hai. */
 const BUNTY_CREST={x2:'psg',x5:'bayern',x8:'manu',x18:'eagle',x66:'eagleshield',x50:'gshield',x100:'redeagle',x88:'greencrest',x30:'qadsia',x20:'alhilal'};
-const BUNTY_CELLS=[['x2',44.3,55.7,25.3],['x5',54.4,55.7,25.3],['x8',43.3,55.7,33.8],['x18',55.3,55.7,33.8],['x66',42.7,55.7,42.1],['x50',55.7,55.7,42.1],['x100',41.5,55.7,50.5],['x88',56.2,55.7,50.5],['x30',42.7,55.7,59.2],['x20',56.0,55.7,59.2]];
-const BUNTY_TOTX={x2:30.8,x8:30.8,x66:30.8,x100:30.3,x30:31.2,x5:68.4,x18:68.4,x50:68.4,x88:68.9,x20:67.5};
+/* v462: [key, x-label exact pixel centre %, y %] board 900x1194 naap.
+   TOTAL 0 pill sab khatam — sirf apna bet pill chota, usi x ke
+   bilkul centre neeche nazar aayega, baaki board saaf. */
+const BUNTY_CELLS=[['x2',45.11,22.45],['x5',55.22,22.45],['x8',44.83,30.78],['x18',56.17,30.78],['x66',43.11,39.07],['x50',57.06,39.07],['x100',41.89,47.78],['x88',57.11,47.78],['x30',43.22,56.53],['x20',57.11,56.65]];
 const BUNTY_RING=[[543,186],[708,214],[851,306],[939,449],[968,571],[955,714],[874,838],[732,941],[544,988],[356,941],[211,841],[139,717],[121,571],[149,444],[240,308],[386,214]];
 const BUNTY_WINRING={x2:3,x5:1,x8:10,x18:11,x66:12,x50:4,x100:0,x88:8,x30:5,x20:6};
 function buntyBoard(){
- const cells=BUNTY_CELLS.map(([k,mx,,y],i)=>{const left=i%2===0;
-  return `<button class="bunty-cell" style="left:${left?11:50}%;top:${y-4.2}%;width:39%;height:8.4%" onclick="stageBet('${k}')" aria-label="Bet ${k}"></button>
-  <span class="bunty-total" style="left:${BUNTY_TOTX[k]}%;top:${y+1.15}%">TOTAL <span data-total="${k}">0</span></span>
-  <span class="bunty-mypill" data-amt="${k}" style="left:${mx}%;top:${y+1.15}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
+ const cells=BUNTY_CELLS.map(([k,mx,y],i)=>{const left=i%2===0;
+  return `<button class="bunty-cell" style="left:${left?11:50}%;top:${y-4}%;width:39%;height:8%" onclick="stageBet('${k}')" aria-label="Bet ${k}"></button>
+  <span class="bunty-mypill" data-amt="${k}" style="left:${mx}%;top:${y+2.65}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
  const chips=[100,500,1000,5000,10000].map((c,i)=>`<button class="bunty-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${1.2+i*19.76}%" onclick="setChip(${c})" aria-label="Chip ${c}"><span class="bunty-chip c${c}">${c>=1000?(c/1000)+'K':c}</span></button>`).join('');
  return `<div class="greedy-frame bunty-frame"><div class="bunty-wrap">
-  <img class="bunty-bg" src="/assets/bunty-board.webp?v=461" alt="Bunty Football" fetchpriority="high" decoding="async">
+  <img class="bunty-bg" src="/assets/bunty-board.webp?v=462" alt="Bunty Football" fetchpriority="high" decoding="async">
   <button class="bunty-topbtn" style="left:1%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="bunty-topbtn" style="left:11%" onclick="openLeaderboard()" aria-label="Players rank"></button>
   <button class="bunty-topbtn" style="left:81%" onclick="buntyHelp()" aria-label="Help"></button>
@@ -4696,7 +4697,7 @@ function supercarBoard(){
   <span class="super-mypill" data-amt="${k}" style="left:${mx}%;top:${y+2.55}%"><i></i><span data-amt="${k}">0</span></span>`;}).join('');
  const chips=[100,500,2000,10000].map((c,i)=>`<button class="super-chipframe ${gState.chip===c?'on':''}" data-chip="${c}" style="left:${[12.56,33.02,53.53,73.95][i]}%" onclick="setChip(${c})" aria-label="Chip ${c}"></button>`).join('');
  return `<div class="greedy-frame super-frame"><div class="super-wrap">
-  <img class="super-bg" src="/assets/supercar-board.webp?v=461" alt="Supercar" fetchpriority="high" decoding="async">
+  <img class="super-bg" src="/assets/supercar-board.webp?v=462" alt="Supercar" fetchpriority="high" decoding="async">
   <button class="super-topbtn" style="left:2%" onclick="buntyBack()" aria-label="Back"></button>
   <button class="super-topbtn" style="left:15%" onclick="greedySoundToggle(this)" aria-label="Sound"></button>
   <button class="super-topbtn" style="left:76%" onclick="supercarList()" aria-label="My bets list"></button>
@@ -4955,7 +4956,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   if(g==='football'&&$('g-opts')&&!$('g-opts').children.length)$('g-opts').innerHTML=opts.map(o=>
    `<button class="wheel-opt" data-key="${o.key}" onclick="stageBet('${o.key}')">${wheelImg(g,opts.indexOf(o),'wheel-opt-img')}<b>x${o.baseMult||o.mult}</b><span data-amt="${o.key}">0</span></button>`).join('');
   paintStaged();
-  if(g==='fruit'||g==='football'){const tot={};(d.bets||[]).forEach(b=>tot[b.choice]=(tot[b.choice]||0)+b.amount);
+  if(g==='fruit'){const tot={};(d.bets||[]).forEach(b=>tot[b.choice]=(tot[b.choice]||0)+b.amount);
    document.querySelectorAll('[data-total]').forEach(e=>{const tv=tot[e.dataset.total]||0;e.textContent=fmtAmt(tv);e.title=tv.toLocaleString();});}
   if(g==='supercar'){const _rn=$('super-roundno');if(_rn&&d.roundNo)_rn.textContent=d.roundNo;
    const _se=$('super-earn');if(_se){const _today=pkDate(Date.now());let _earn=0;(d.history||[]).forEach(h=>{if(pkDate(h.at||(h.result&&h.result.at)||0)===_today)(h.payouts||[]).forEach(x=>{if(me&&x.userId===me.id)_earn+=x.pay||0;});});if(d.result)(d.payouts||[]).forEach(x=>{if(me&&x.userId===me.id)_earn+=x.pay||0;});_se.textContent=_earn.toLocaleString();}}
@@ -4964,7 +4965,7 @@ async function renderGames(){const g=game||'greedy';game=g;
   const _histSig=(d.history||[]).slice(0,10).map(h=>h.result&&h.result.roundNo).join(',');
   if(window._gHistSig!==g+':'+_histSig){window._gHistSig=g+':'+_histSig;
   $('g-history').innerHTML=d.history.slice(0,10).map((h,hi)=>
-   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=461" alt="x${h.result.baseMult||h.result.mult}">`:g==='supercar'?`<img class="hist-img super-hist-img" src="/assets/supercar-${SUPER_LOGO[h.result.key]||'vw'}.webp?v=461" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
+   `<span class="hist-tile" title="Round ${String(h.result.roundNo||'').padStart(4,'0')} ${esc(h.result.label)} x${h.result.mult}">${(g==='greedy'||g==='fruit')?greedyItemHtml(h.result.key,'gl-hist'):g==='football'?`<img class="hist-img bunty-hist-img" src="/assets/bunty-${BUNTY_CREST[h.result.key]||'psg'}.webp?v=462" alt="x${h.result.baseMult||h.result.mult}">`:g==='supercar'?`<img class="hist-img super-hist-img" src="/assets/supercar-${SUPER_LOGO[h.result.key]||'vw'}.webp?v=462" alt="x${h.result.baseMult||h.result.mult}">`:wheelImg(g,Math.max(0,WHEEL_MULT.indexOf(h.result.baseMult||h.result.mult)),'hist-img')}${h.result.x2?'<small class="hist-x2">x2</small>':''}${g==='greedy'&&hi===0?'<small class="hist-latest">latest</small>':''}</span>`).join('')||'<span class="hist-empty">latest</span>';}
   if(!d.result&&!_holding&&(d.history||[]).length){const _h=d.history[0];
    if(_h&&_h.result&&gState.resultShown!=='hist'+_h.result.roundNo&&!(window._winnerShownRounds&&window._winnerShownRounds.has(g+':'+_h.result.roundNo))&&Date.now()-(_h.at||0)<45000&&(_h.payouts||[]).some(x=>me&&x.userId===me.id)){
     gState.resultShown='hist'+_h.result.roundNo;showResultSheet(_h);}}

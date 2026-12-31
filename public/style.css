@@ -9305,3 +9305,12 @@ html:has(.games-wrap),body:has(.games-wrap){overflow:hidden!important;height:100
    bilkul centre neeche aayega, idhar-udhar nahi jayega. */
 .super-mypill{gap:.35cqw;padding:.26cqw .6cqw;font-size:2.05cqw;letter-spacing:-.03em;max-width:9.0cqw;box-sizing:border-box;justify-content:center;border-width:1.2px}
 .super-mypill i{width:1.6cqw;height:1.6cqw;flex:0 0 auto}
+
+/* v462 Khan Football TOTAL 0 sab hatao: TOTAL pill bilkul
+   khatam (app.js se bhi gaya, ye safety), sirf apna bet pill
+   CHOTA (Supercar v461 jaisa) x label ke exact centre neeche —
+   10,000 par bhi bagal wale pill par nahi chadhega (sab se
+   qareeb x2/x5 centre fasla 10.11%). */
+.bunty-total{display:none!important}
+.bunty-mypill{gap:.35cqw;padding:.26cqw .6cqw;font-size:2.05cqw;letter-spacing:-.03em;max-width:9.0cqw;box-sizing:border-box;justify-content:center;border-width:1.2px}
+.bunty-mypill i{width:1.6cqw;height:1.6cqw;flex:0 0 auto}
