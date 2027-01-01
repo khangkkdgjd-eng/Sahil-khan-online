@@ -10,7 +10,7 @@ window.__skBootFail=function(msg){if(window.__skBooted)return;window.__skBooted=
    setTimeout(()=>{try{location.replace(location.pathname+'?skr='+Date.now());}catch(_){location.reload();}},5000);}}catch(_){}
  var a=document.getElementById('app');if(!a)return;
  a.innerHTML='<div style="max-width:520px;margin:12vh auto;padding:24px;text-align:center;color:#fff;font-family:system-ui,sans-serif">'
- +'<div style="font-size:52px">📶</div><h2>Khanzaada load nahi hua</h2>'
+ +'<div style="font-size:52px">📶</div><h2>Talkiva load nahi hua</h2>'
  +'<p style="color:#e9d5ff">Internet slow hai ya app update ho rahi hai. Dobara try karein.</p>'
  +'<button onclick="try{location.replace(location.pathname+\'?skr=\'+Date.now())}catch(e){location.reload()}" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffb300,#ffe27a);color:#3a2400;font-weight:800;font-size:16px">↻ Dobara try karein</button></div>';};
 window.addEventListener('error',function(e){if(!window.__skBooted)window.__skBootFail(e&&e.message);});
@@ -116,7 +116,7 @@ function micPermToast(){const n=Date.now();if(n-(window._micPermToastAt||0)<6000
    baad seedha usi room mein wapas join (seat server par grace mein
    rehti hai). Loop rok: jis build ke liye ek baar reload ho gaya,
    usi ke liye dobara reload nahi (stale cache phir bhi loop nahi). */
-const BUILD_VERSION=478; /* v473 Khan approved demo v2 sab 21 gifts bright pura peeche room mic */ /* v472 Khan approved bright saaf Welcome/Moon/Rose/Cherry CP peeche room mic */ /* v470 Khan Welcome 2027 car entry + Moon Couple CP gift transparent peeche room */ /* v469 Khan sab gift/entry/CP/car transparent peeche room mic, video gifts alpha WebM (car arch/floor gayab), SVGA/static pehle se transparent */ /* v468 Khan sab gifts/entries transparent blue shade khatam peeche room */ /* v467 Khan Red board BADA full, REPEAT side neeche, history/chips pure */ /* v466 Khan red Supercar Greedy Fruit ki jagah, purple untouched */ /* v465 Khan Greedy timer box chaaron side bulb lighting + laal-sona shadow glow centre pyara, left/top gayab lighting fix */ /* v464 Khan Greedy bottom medal/list/cup CENTRE pure: button padding reset + flex centre (global padding se icon kinare kat raha tha), history tile kata nahi */ /* v463 Khan Greedy screen bada full, header ek line, chips/Bet/bottombar pure ek screen */ /* v462 Khan Football TOTAL 0 sab hatao, sirf bet pill chota x centre */ /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
+const BUILD_VERSION=479; /* v479 Talkiva naam + cat logo fix centre, Owner DP purani */ /* v473 Khan approved demo v2 sab 21 gifts bright pura peeche room mic */ /* v472 Khan approved bright saaf Welcome/Moon/Rose/Cherry CP peeche room mic */ /* v470 Khan Welcome 2027 car entry + Moon Couple CP gift transparent peeche room */ /* v469 Khan sab gift/entry/CP/car transparent peeche room mic, video gifts alpha WebM (car arch/floor gayab), SVGA/static pehle se transparent */ /* v468 Khan sab gifts/entries transparent blue shade khatam peeche room */ /* v467 Khan Red board BADA full, REPEAT side neeche, history/chips pure */ /* v466 Khan red Supercar Greedy Fruit ki jagah, purple untouched */ /* v465 Khan Greedy timer box chaaron side bulb lighting + laal-sona shadow glow centre pyara, left/top gayab lighting fix */ /* v464 Khan Greedy bottom medal/list/cup CENTRE pure: button padding reset + flex centre (global padding se icon kinare kat raha tha), history tile kata nahi */ /* v463 Khan Greedy screen bada full, header ek line, chips/Bet/bottombar pure ek screen */ /* v462 Khan Football TOTAL 0 sab hatao, sirf bet pill chota x centre */ /* v455 Khan Supercar chips/balance fit: board ek screen pura, chips/history kate nahi, balance pill andar */ /* v454 Khan approved Supercar demo: purani wheel hata kar exact purple board, red centre ring, chips 100/500/2K/10K, Repeat, podium upar centre */ /* v453 Khan bet buttons saaf, winner podium upar centre, neeche wala khatam */ /* v452 Khan game screen scroll lock fix, bet buttons thode neeche */ /* v451 Bunty history tiles bade saaf: crest centre crop, tile 6.4->8.55cqw */ /* v445 Khan approved Bunty Football demo v4: purani Football hata kar exact approved look, red centre spin, bet/total centre, REPEAT, pattern+podium same */
 /* v285 Cloudflare Pages free assets: tasveerein/gift/entry/sound Cloudflare se
    (unlimited free bandwidth), Render ki 5GB limit bachegi. CDN fail ho to
    khud Render /assets par fallback — feature band nahi hoga. */
@@ -207,7 +207,7 @@ async function checkApkUpdate(){try{
  const ov=document.createElement('div');
  ov.id='skUpdSheet';
  ov.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(10,4,24,.72);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;touch-action:manipulation';
- ov.innerHTML='<div style="position:relative;z-index:1;width:min(440px,94vw);background:linear-gradient(160deg,#2a1450,#160a30);border:1px solid #d4af37;border-radius:22px;padding:22px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:auto"><img src="/assets/logo.png?v=478" style="width:76px;height:76px;border-radius:18px;pointer-events:none"><h3 style="margin:12px 0 6px;font-size:21px">✨ New Update Available</h3><p style="margin:0 0 16px;opacity:.85">Khanzaada v'+d.apkVersion+' aa gaya hai — nayi DP aur tez app.</p><button type="button" id="skUpdNow" style="display:block;width:100%;min-height:62px;background:linear-gradient(90deg,#d4af37,#f6d365);color:#241300;font-weight:900;font-size:19px;padding:16px;border:0;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.45)">⬇ Update Now</button><button type="button" id="skUpdPage" style="display:none;width:100%;min-height:52px;margin-top:10px;background:rgba(212,175,55,.14);border:1px solid #d4af37;color:#f6d365;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Download page kholein</button><button type="button" id="skUpdLater" style="display:block;width:100%;min-height:52px;margin-top:6px;background:none;border:0;color:#cfc4ee;padding:14px 18px;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Later</button></div>';
+ ov.innerHTML='<div style="position:relative;z-index:1;width:min(440px,94vw);background:linear-gradient(160deg,#2a1450,#160a30);border:1px solid #d4af37;border-radius:22px;padding:22px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:auto"><img src="/assets/talkiva-logo.png?v=479" style="width:76px;height:76px;border-radius:18px;pointer-events:none"><h3 style="margin:12px 0 6px;font-size:21px">✨ New Update Available</h3><p style="margin:0 0 16px;opacity:.85">Talkiva v'+d.apkVersion+' aa gaya hai — nayi DP aur tez app.</p><button type="button" id="skUpdNow" style="display:block;width:100%;min-height:62px;background:linear-gradient(90deg,#d4af37,#f6d365);color:#241300;font-weight:900;font-size:19px;padding:16px;border:0;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.45)">⬇ Update Now</button><button type="button" id="skUpdPage" style="display:none;width:100%;min-height:52px;margin-top:10px;background:rgba(212,175,55,.14);border:1px solid #d4af37;color:#f6d365;font-weight:800;font-size:16px;padding:12px;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Download page kholein</button><button type="button" id="skUpdLater" style="display:block;width:100%;min-height:52px;margin-top:6px;background:none;border:0;color:#cfc4ee;padding:14px 18px;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation">Later</button></div>';
  ov._shownAt=Date.now();document.body.appendChild(ov);
  const nowBtn=ov.querySelector('#skUpdNow'),pageBtn=ov.querySelector('#skUpdPage'),laterBtn=ov.querySelector('#skUpdLater');
  const closeSheet=()=>{_apkSheetOpen=false;try{ov.remove();}catch(_){}};
@@ -471,7 +471,8 @@ window.askOk=()=>{const i=$('ask-input');const v=i?i.value:true;
 window.askCancel=()=>{const r=_askResolve;_askResolve=null;const _sh=$('sheet');if(_sh)_sh.hidden=true;if(r)r(null);};
 
 document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('sk-hidden',document.hidden);}); /* v402 lag: background mein decorative animation band */
-const OWNER_DP='https://sahil-khan-assets.pages.dev/assets/logo.png?v=478'; /* v394 cartoon app DP */
+const OWNER_DP='https://sahil-khan-assets.pages.dev/assets/logo.png?v=478'; /* Owner DP purani, Khan ne sirf app logo badla */
+const APP_LOGO='https://sahil-khan-assets.pages.dev/assets/talkiva-logo.png?v=479'; /* v479 Talkiva cat logo fix centre */
 const ICONS={
 search:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm4.5 10.5L21 21',
 crown:'M3 18h18M4 18l-1-9 5 4 4-7 4 7 5-4-1 9z',
@@ -1113,7 +1114,7 @@ window.go=v=>{if(window._emojiPanelOpen)closeEmojiPanel();pushNav();view=v;windo
  /* v183: room enter hai to Exit tak left nahi — nav/Keep par room+SSE zinda */
  if(window._keptRoomId){window._roomKept=true;}else{room=null;if(events)events.close();}
  window.scrollTo(0,0);render();};
-function header(){return `<div class="hero"><h1><span class="logo-dp"><img loading="lazy" decoding="async" src="${OWNER_DP}" alt=""></span>Khanzaada</h1><p>Online Voice Club • Greedy Room</p>${lagFixBtnHtml('lagfix-home')}
+function header(){return `<div class="hero"><h1><span class="logo-dp"><img loading="lazy" decoding="async" src="${APP_LOGO}" alt="Talkiva"></span>Talkiva</h1><p>Online Voice Club • Greedy Room</p>${lagFixBtnHtml('lagfix-home')}
  ${me?`<p><b>${esc(me.name)}</b> <span class="gold-id">ID ${esc(me.displayId)}</span> ${badges(me)}<br>${coinIc()} ${coins()} • ${gemIc()} ${me.diamonds||0} • Lv${me.level}</p>`:''}</div>`;}
 
 // ---- parity extras: themes, overlays, sounds, filters ----
@@ -2135,12 +2136,12 @@ window.shareToFriend=async(uid,btn)=>{if(!window._shareRoomId)return;
   toast(d.message||'Room invite bhej diya 💌');}
  catch(e){if(btn){btn.disabled=false;btn.textContent='Invite 💌';}toast(e.message);}};
 window.shareCopyLink=async()=>{if(!room)return;
- const txt='Join my Khanzaada room: '+room.name+' '+location.origin;
+ const txt='Join my Talkiva room: '+room.name+' '+location.origin;
  try{await navigator.clipboard.writeText(txt);toast('Room link copied — doston ko bhejein');}
  catch(_){toast(txt);}};
 window.shareNative=async()=>{if(!room)return;
- const txt='Join my Khanzaada room: '+room.name+' '+location.origin;
- try{if(navigator.share){await navigator.share({title:'Khanzaada — '+room.name,text:txt,url:location.origin});return;}}catch(_){}
+ const txt='Join my Talkiva room: '+room.name+' '+location.origin;
+ try{if(navigator.share){await navigator.share({title:'Talkiva — '+room.name,text:txt,url:location.origin});return;}}catch(_){}
  shareCopyLink();};
 window._roomMenuAt=0;
 window.openRoomMenu=()=>{const old=document.querySelector('.room-menu-backdrop');
@@ -2167,7 +2168,7 @@ window.keepRoom=()=>{closeRoomMenu();if(room){window._keptRoomId=room.id;try{loc
 window.returnRoom=()=>{clearInterval(gameTimer);window._roomKept=false;view='room';renderRoom(true);};
 
 async function render(){syncBackBtn();const a=$('app');
- if(!me){a.innerHTML=`<div class="wrap">${header()}<img loading="lazy" decoding="async" class="splash-img" src="https://sahil-khan-assets.pages.dev/assets/sahil-splash.jpg?v=440" alt="Khanzaada"><section class="card"><h2>Welcome</h2>
+ if(!me){a.innerHTML=`<div class="wrap">${header()}<img loading="lazy" decoding="async" class="splash-img" src="https://sahil-khan-assets.pages.dev/assets/talkiva-splash.jpg?v=479" alt="Talkiva"><section class="card"><h2>Welcome</h2>
   <input id="name" placeholder="Your name" autocomplete="name"><input id="email" type="email" placeholder="Email (for account)" autocomplete="email" inputmode="email">
   <span class="pw-wrap"><input id="password" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth('login')"><button type="button" class="pw-eye" onclick="togglePw('password',this)" aria-label="Show password" title="Show password">👁️</button></span>
   <select id="country">${(cat.countries||['Pakistan']).map(c=>`<option>${c}</option>`).join('')}</select>
@@ -2300,7 +2301,7 @@ async function renderHome(){let rooms;
   ${roomFilter.search?`<input class="home-search" placeholder="Search room or host" value="${esc(roomFilter.q)}" oninput="_homeSearch(this.value)">`:''}`;
  const mallRow=`<div class="home-mallrow">
   <button class="home-mall pink" onclick="homeMall()"><i class="home-mall-ic">${icon('bag','ic')}</i><b>Mall</b><span>Frame · Car · Effects</span></button>
-  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/logo.png?v=478" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
+  <button class="home-mall purple" onclick="homeMall('Frame')"><i class="home-frame-logo"><img loading="lazy" decoding="async" src="${APP_LOGO}" alt=""><em></em></i><b>Frames</b><span>Buy &amp; wear</span></button>
   <button class="home-mall goldcard" onclick="homeRecharge()"><i class="home-mall-ic">${icon('coin','ic')}</i><b>Recharge</b><span>Coins for Mall</span></button></div>`;
  const createForm=roomFilter.create?`<section class="card home-create"><h2>${t('create')}</h2>
   <input id="room-name" placeholder="Room name">
@@ -2310,7 +2311,7 @@ async function renderHome(){let rooms;
 ${createForm}`;
  const pastel=(r,i)=>{const host=(r.members||[]).find(m=>m.userId===r.ownerId)||{};const lv=(r.ownerLevel!=null?r.ownerLevel:(host.level||0));
   return `<article class="home-pastel"><button class="home-pastel-cover" onclick="joinRoom('${r.id}')" aria-label="Join ${esc(r.name)}">
-   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||'https://sahil-khan-assets.pages.dev/assets/logo.png?v=478'):roomCover(r)}" alt=""></button>
+   <img loading="lazy" decoding="async" src="${r.ownerId===me.id?(localStorage.getItem('sk_room_cover')||APP_LOGO):roomCover(r)}" alt=""></button>
    <div class="home-pastel-info"><button class="home-room-title" onclick="joinRoom('${r.id}')">${esc(r.name)}</button>
    <p><span class="home-flag">${flag(r.country)}</span> <span class="home-tag">${esc(tag(r))}</span></p>
    <p><span class="home-lv">Lv ${lv}</span> <span class="home-room-id">ID:${rooms.indexOf(r)+1}</span></p>
@@ -2352,9 +2353,9 @@ ${createForm}`;
    <section class="home-pastel-list">${live.length?live.map(pastel).join(''):empty('No moments yet — create the first room')}</section>${createBtn}`;
  }else{
   const countries=['Hot','Pakistan','India','Bangladesh'];
-  body=`<button class="home-celebration" onclick="openEvents()" aria-label="Khanzaada Monthly Time-limit Bonus — open events">
+  body=`<button class="home-celebration" onclick="openEvents()" aria-label="Talkiva Monthly Time-limit Bonus — open events">
    <img loading="lazy" decoding="async" src="https://sahil-khan-assets.pages.dev/assets/royal-banner.webp" alt=""><span class="home-celebration-shade"></span>
-   <span class="home-celebration-text"><b>Khanzaada Monthly<br>Time-limit Bonus</b><small>Receive for free on 1st, 10th, 20th day of each month</small></span></button>
+   <span class="home-celebration-text"><b>Talkiva Monthly<br>Time-limit Bonus</b><small>Receive for free on 1st, 10th, 20th day of each month</small></span></button>
    <div class="home-countries">${countries.map(c=>`<button class="${(roomFilter.country===c||(c==='Hot'&&roomFilter.country==='All'))?'on':''}" onclick="setRoomFilter('country','${c}')">${c==='Hot'?'🔥 Hot':flag(c)+' '+c}</button>`).join('')}
    <button class="country-more" onclick="roomFilter.allCountries=!roomFilter.allCountries;renderHome()" aria-label="All countries">${roomFilter.allCountries?'▴':'▾'}</button></div>
    ${roomFilter.allCountries?`<div class="home-all-countries">${(cat.countries||[]).map(c=>`<button class="${roomFilter.country===c?'on':''}" onclick="setRoomFilter('country','${esc(c)}')">${flag(c)} ${esc(c)}</button>`).join('')}</div>`:''}
@@ -2687,7 +2688,7 @@ window.closeSeatMenu=()=>{window._seatMenu=null;window._seatInvite=false;refresh
 window.seatInviteOpen=async()=>{const n=window._seatMenu;const s=room.seats.find(x=>x.n===n);
  const isHost=myRoomRank()>=1;
  if(s&&s.userId)return toast('Mic '+n+' full hai — khaali mic par invite karein');
- if(!isHost){const text='Khanzaada Voice Club room "'+room.name+'" join karein: '+location.origin;
+ if(!isHost){const text='Talkiva Voice Club room "'+room.name+'" join karein: '+location.origin;
   try{await navigator.clipboard.writeText(text);toast('Room invite copy ho gaya 💌');}
   catch(_){toast(text);}return;}
  window._seatInvite=true;refreshSeatMenu();};
@@ -3515,7 +3516,7 @@ function voiceStatusEl(){let b=$('voice-status');if(!b){b=document.createElement
  b.id='voice-status';b.className='voice-status';document.body.appendChild(b);
  b.onclick=()=>{if(room&&view==='room'&&myMicOn()&&!micStream&&!agoraTrack)
   (lkVoiceActive?lkVoicePublishSync():agoraActive?agoraPublishSync():ensureMic()).then(()=>{syncRtc();patchRoomDom();updateVoiceStatus();})
-  .catch(()=>{toast('Mic Allow nahi hua — phone Settings > Apps > Khanzaada > Permissions > Microphone ON karein');updateVoiceStatus();});};}return b;}
+  .catch(()=>{toast('Mic Allow nahi hua — phone Settings > Apps > Talkiva > Permissions > Microphone ON karein');updateVoiceStatus();});};}return b;}
 function updateVoiceStatus(){
  const b=voiceStatusEl();
  if(!room||view!=='room'||document.body.classList.contains('fx-open')){b.hidden=true;return;} /* v172 mic pill entry/gift ke upar kabhi nahi */
@@ -4140,7 +4141,7 @@ window.openVip=(tab,lv)=>{window._vipTab=tab||window._vipTab||'vip';const tabNow
  sheet(`<div class="vip-page svip-page" style="--vc:${col}">
   <div class="vip-topbar"><button onclick="openVip('vip')" aria-label="VIP">‹ VIP</button>
    <div class="vip-tabs">${[1,2,3,4,5,6,7,8].map(i=>`<button class="${i===L?'on':''}" onclick="openVip('svip',${i})">SVIP${i}</button>`).join('')}</div></div>
-  <p class="svip-congrats">🎉 Congratulations to honorable SVIP members of Khanzaada</p>
+  <p class="svip-congrats">🎉 Congratulations to honorable SVIP members of Talkiva</p>
   <div class="svip-crest-big"><img loading="lazy" decoding="async" src="${SVIP_CREST[L-1]}" alt="SVIP${L} ${esc(cat.svipNames[L]||'')}"><b>SVIP${L}</b><small>${esc(cat.svipNames[L]||'')}</small></div>
   <p class="svip-threshold">${cat.svipT[L]}</p>
   <p class="svip-settle">SVIP Points Pending Settlement<br><b>Settlement countdown</b></p>
@@ -6141,7 +6142,7 @@ function showInviteNotification(inv){try{
  bar.querySelector('.invite-notif-join').onclick=()=>{bar.remove();joinRoom(inv.roomId);};
  bar.querySelector('.invite-notif-x').onclick=()=>bar.remove();
  setTimeout(()=>{if(bar.isConnected)bar.remove();},15000);
- try{if('Notification' in window&&Notification.permission==='granted')new Notification('💌 Room Invite — Khanzaada',{body:(inv.fromName||'Member')+': '+ (inv.roomName||'Room')+' mein aao'});}catch(_){}
+ try{if('Notification' in window&&Notification.permission==='granted')new Notification('💌 Room Invite — Talkiva',{body:(inv.fromName||'Member')+': '+ (inv.roomName||'Room')+' mein aao'});}catch(_){}
  try{navigator.vibrate&&navigator.vibrate(120);}catch(_){}
 }catch(_){}}
 window.askNotifPermission=()=>{try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(_){}};
@@ -6572,7 +6573,7 @@ window.bootApp=async()=>{try{songRestore();}catch(_){} /* v180 saved gaane pehle
   try{const _r=parseInt(sessionStorage.getItem('sk_boot_retries')||'0',10)||0;
    if(_r<2){sessionStorage.setItem('sk_boot_retries',String(_r+1));setTimeout(()=>bootApp(),4000);}}catch(_){}
   const a=$('app');if(a)a.innerHTML=`<div class="wrap">
-  <section class="card center"><div style="font-size:44px">📶</div><h2>Khanzaada load nahi hua</h2>
+  <section class="card center"><div style="font-size:44px">📶</div><h2>Talkiva load nahi hua</h2>
   <p class="hint">${esc(e.message||'Network slow hai')} — internet check karke dobara try karein.</p>
   <button class="gold" style="width:100%" onclick="bootApp()">↻ Dobara try karein</button></section></div>`;}};
 bootApp();
